@@ -192,11 +192,10 @@ const worachetRoleMap: Record<string, string> = {
 };
 const worachetRoleLine = worachetRoleMap[p.slug] ?? `Graphic & Visual Designer · ${clientLabel || 'Bangkok'}`;
 const isWorachetMediaFirst = variant === 'worachet';
-const hasParallaxCover = ['k2o', 'startup-standup', 'thumbnails-posters', '16-personalities', 'sybil-husky'].includes(
-  p.slug,
-);
+const hasParallaxCover = ['k2o', 'startup-standup', '16-personalities', 'sybil-husky'].includes(p.slug);
 const hasCardSurface = variant === 'worachet';
-const hasFeaturedTriptych = p.slug === 'visual-content';
+const hasFeaturedTriptych = p.slug === 'visual-content' || p.slug === 'thumbnails-posters';
+const isLandscapeTriptych = p.slug === 'thumbnails-posters';
 const hasGridMotion = p.slug === 'infographic';
 const gridMotionItems = hasGridMotion
   ? p.media
@@ -207,23 +206,43 @@ const gridMotionItems = hasGridMotion
       }))
       .filter((item) => Boolean(item.src))
   : [];
-const triptychCards = [
-  {
-    pos: 'is-left',
-    name: '04-content-chatgpt',
-    alt: 'Social post comparing ChatGPT and Google Translate',
-  },
-  {
-    pos: 'is-right',
-    name: '04-content-call-center',
-    alt: 'Social post on call-center scam psychology',
-  },
-  {
-    pos: 'is-center',
-    name: '04-content-buyback',
-    alt: 'Social post explaining crypto buyback and token burn',
-  },
-];
+const triptychMap: Record<string, { pos: string; name: string; alt: string }[]> = {
+  'thumbnails-posters': [
+    {
+      pos: 'is-left',
+      name: '03-thumbs-netflix-codex',
+      alt: 'Netflix Thailand The Codex six technologies YouTube thumbnail',
+    },
+    {
+      pos: 'is-right',
+      name: '03-thumbs-netflix-yaya',
+      alt: 'Netflix Thailand Playback Yaya roles YouTube thumbnail',
+    },
+    {
+      pos: 'is-center',
+      name: '03-thumbs-netflix-snow',
+      alt: 'Netflix Thailand snow challenge Sapporo trip YouTube thumbnail',
+    },
+  ],
+  'visual-content': [
+    {
+      pos: 'is-left',
+      name: '04-content-chatgpt',
+      alt: 'Social post comparing ChatGPT and Google Translate',
+    },
+    {
+      pos: 'is-right',
+      name: '04-content-call-center',
+      alt: 'Social post on call-center scam psychology',
+    },
+    {
+      pos: 'is-center',
+      name: '04-content-buyback',
+      alt: 'Social post explaining crypto buyback and token burn',
+    },
+  ],
+};
+const triptychCards = triptychMap[p.slug] ?? [];
 ---
 
 <article
@@ -250,7 +269,14 @@ const triptychCards = [
           <div class="wr-media-bleed">
             <FadeContent client:load once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
               <a
-                class:list={['wr-media', { 'is-triptych': hasFeaturedTriptych, 'is-grid-motion': hasGridMotion }]}
+                class:list={[
+                  'wr-media',
+                  {
+                    'is-triptych': hasFeaturedTriptych,
+                    'is-landscape': isLandscapeTriptych,
+                    'is-grid-motion': hasGridMotion,
+                  },
+                ]}
                 href={`#project-${p.slug}`}
                 data-open-case={p.slug}
                 data-case-trigger
@@ -265,7 +291,7 @@ const triptychCards = [
                         <Picture
                           name={card.name}
                           alt={card.alt}
-                          sizes="(min-width: 1200px) 560px, 50vw"
+                          sizes={isLandscapeTriptych ? '(min-width: 1200px) 760px, 68vw' : '(min-width: 1200px) 560px, 50vw'}
                           eager
                         />
                       </div>
@@ -1897,6 +1923,45 @@ const triptychCards = [
     box-shadow:
       0 22px 54px rgb(0 0 0 / 0.22),
       0 4px 14px rgb(0 0 0 / 0.1);
+  }
+
+  /* Project 03 — Landscape 16:9 Thumbnail Triptych variant */
+  .wr-media.is-triptych.is-landscape {
+    background-color: #f4eee6;
+    background-image:
+      radial-gradient(rgb(17 17 17 / 0.055) 1px, transparent 1px),
+      radial-gradient(circle at 18% 24%, rgb(229 9 20 / 0.18), transparent 52%),
+      radial-gradient(circle at 50% 82%, rgb(56 189 248 / 0.24), transparent 58%),
+      radial-gradient(circle at 84% 24%, rgb(245 158 11 / 0.2), transparent 52%),
+      linear-gradient(135deg, #fbe9ea 0%, #eef5fb 50%, #fbf0e3 100%);
+    background-size: 16px 16px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  }
+  :global(:root[data-theme='dark']) .wr-media.is-triptych.is-landscape {
+    background-color: #191a1f;
+    background-image:
+      radial-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px),
+      radial-gradient(circle at 18% 24%, rgb(229 9 20 / 0.26), transparent 52%),
+      radial-gradient(circle at 50% 82%, rgb(56 189 248 / 0.24), transparent 58%),
+      radial-gradient(circle at 84% 24%, rgb(245 158 11 / 0.2), transparent 52%),
+      linear-gradient(135deg, #28161a 0%, #161d26 50%, #261e17 100%);
+    background-size: 16px 16px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  }
+  .wr-media.is-triptych.is-landscape .vc-card {
+    aspect-ratio: 16 / 9;
+  }
+  .wr-media.is-triptych.is-landscape .vc-card.is-left {
+    left: 4%;
+    top: 13%;
+    width: 52%;
+  }
+  .wr-media.is-triptych.is-landscape .vc-card.is-right {
+    right: 4%;
+    top: 13%;
+    width: 52%;
+  }
+  .wr-media.is-triptych.is-landscape .vc-card.is-center {
+    top: 34%;
+    width: 64%;
   }
   .wr-media.is-triptych:hover .vc-card.is-left,
   .wr-media.is-triptych:focus-visible .vc-card.is-left {

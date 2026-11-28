@@ -31,31 +31,26 @@ import FadeContent from './FadeContent.jsx';
         </figure>
       </FadeContent>
 
-      <!-- Option 1 Concise Bio (EN / TH) + Direct Contact -->
+      <!-- Concise Editorial Intro (EN / TH) + Direct Contact -->
       <FadeContent client:load effect="focus" blur={2} duration={0.75} delay={0.1} ease="power2.out" threshold={0.08} once={false} exit={true}>
         <div class="hero-copy">
           <p class="hero-lead">
             <span class="lead-dot" aria-hidden="true"></span>
             <span data-lang-text="en">
-              I love shaping ideas into visual systems — from key visuals, infographics, and motion to UI and web interfaces.
+              Designing visuals people stop scrolling for.
             </span>
             <span data-lang-text="th">
-              ชอบเปลี่ยนไอเดียให้กลายเป็นงานภาพที่สื่อสารได้ชัด — ตั้งแต่ Key Visual, Infographic, Motion Graphics ไปจนถึง UI และหน้าเว็บ
+              ออกแบบงานภาพที่หยุดสายตาและเล่าเรื่องได้ในแวบแรก
             </span>
           </p>
 
-          <p class="hero-prev">
+          <p class="hero-sub">
             <span data-lang-text="en">
-              Previously crafting campaigns at <strong>S2O Festival</strong>, <strong>MollageBKK (Netflix TH)</strong> &amp; <strong>Binance TH</strong>.
+              Blending graphic craft, motion, and web interfaces into cohesive visual stories—from festival campaigns to digital products.
             </span>
             <span data-lang-text="th">
-              เคยดูแลงานแคมเปญให้ <strong>S2O Festival</strong>, <strong>MollageBKK (Netflix TH)</strong> และ <strong>Binance TH</strong>
+              ผสานงานกราฟิก โมชัน และหน้าเว็บให้เป็นระบบเดียวกัน — ตั้งแต่แคมเปญเทศกาลดนตรี คอนเทนต์บันเทิง ไปจนถึงโปรดักต์ดิจิทัล
             </span>
-          </p>
-
-          <p class="hero-meta">
-            <span data-lang-text="en">Based in Bangkok · Open to Visual, Graphic &amp; UI/Web roles</span>
-            <span data-lang-text="th">ประจำอยู่ที่กรุงเทพฯ · พร้อมรับงาน Visual, Graphic &amp; UI/Web</span>
           </p>
 
           <div class="hero-contact" aria-label="Contact links">
@@ -80,6 +75,17 @@ import FadeContent from './FadeContent.jsx';
       </FadeContent>
     </div>
   </div>
+
+  <a class="hero-scroll-cue" href="#work" aria-label="Scroll down to selected projects">
+    <span class="hsc-label" data-lang-text="en">Scroll to explore</span>
+    <span class="hsc-label" data-lang-text="th">เลื่อนลงเพื่อดูผลงาน</span>
+    <span class="hsc-arrow" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 4v11"></path>
+        <path d="m5.5 10.5 4.5 4.5 4.5-4.5"></path>
+      </svg>
+    </span>
+  </a>
 </header>
 
 <style>
@@ -276,28 +282,14 @@ import FadeContent from './FadeContent.jsx';
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 20%, transparent);
   }
 
-  .hero-prev {
+  .hero-sub {
     margin: 0;
     padding-left: 20px;
     font-family: var(--f-nav);
     font-weight: 400;
-    font-size: clamp(0.95rem, 1.1vw, 1.05rem);
-    line-height: 1.55;
+    font-size: clamp(0.95rem, 1.1vw, 1.0625rem);
+    line-height: 1.62;
     color: var(--c-fg-soft);
-  }
-  .hero-prev strong {
-    font-weight: 600;
-    color: var(--c-fg);
-  }
-
-  .hero-meta {
-    margin: 0;
-    padding-left: 20px;
-    font-family: var(--f-nav);
-    font-weight: 400;
-    font-size: 13.5px;
-    line-height: 1.45;
-    color: var(--c-muted);
   }
 
   .hero-contact {
@@ -306,7 +298,7 @@ import FadeContent from './FadeContent.jsx';
     align-items: center;
     gap: 8px;
     padding-left: 20px;
-    margin-top: 6px;
+    margin-top: 8px;
   }
   .hc-pill {
     display: inline-flex;
@@ -348,13 +340,70 @@ import FadeContent from './FadeContent.jsx';
     box-shadow: var(--focus);
   }
 
+  /* Minimal Editorial Scroll-Down Cue */
+  .hero-scroll-cue {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 0 auto clamp(24px, 4vh, 40px);
+    padding: 6px 14px;
+    text-decoration: none;
+    color: var(--c-muted);
+    font-family: var(--f-nav);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: color 0.18s ease;
+  }
+  .hero-scroll-cue:hover {
+    color: var(--c-fg);
+  }
+  .hero-scroll-cue:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+    border-radius: 999px;
+  }
+  .hsc-arrow {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--c-line);
+    background: color-mix(in srgb, var(--c-fg) 4%, var(--c-bg));
+    color: inherit;
+    animation: hsc-bob 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+  .hero-scroll-cue:hover .hsc-arrow {
+    border-color: var(--c-accent);
+    background: color-mix(in srgb, var(--c-accent) 10%, var(--c-bg));
+    color: var(--c-accent);
+  }
+  @keyframes hsc-bob {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(5px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hsc-arrow {
+      animation: none;
+    }
+  }
+
   @media (max-width: 859px) {
     .hero-copy {
       max-width: 460px;
     }
     .hero-lead,
-    .hero-prev,
-    .hero-meta,
+    .hero-sub,
     .hero-contact {
       padding-left: 0;
     }
