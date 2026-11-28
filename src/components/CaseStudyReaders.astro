@@ -203,6 +203,16 @@ const sybilCardItems = [
 
           <!-- Right Scrollable Editorial Reading Column -->
           <div class="cs-pane">
+            {isSplitReader && (
+              <>
+                <svg class="cs-ios-corner is-top" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
+                  <path d="M -1 72 L 0 72 L 0.04 56.05 L 0.17 49.46 L 0.39 44.42 L 0.70 40.20 L 1.09 36.51 L 1.57 33.21 L 2.14 30.21 L 2.79 27.46 L 3.54 24.92 L 4.38 22.57 L 5.32 20.38 L 6.35 18.33 L 7.47 16.43 L 8.70 14.65 L 10.02 13.00 L 11.46 11.46 L 13.00 10.02 L 14.65 8.70 L 16.43 7.47 L 18.33 6.35 L 20.38 5.32 L 22.57 4.38 L 24.92 3.54 L 27.46 2.79 L 30.21 2.14 L 33.21 1.57 L 36.51 1.09 L 40.20 0.70 L 44.42 0.39 L 49.46 0.17 L 56.05 0.04 L 72 0 L 72 -1 L -1 -1 Z" />
+                </svg>
+                <svg class="cs-ios-corner is-bottom" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
+                  <path d="M -1 72 L 0 72 L 0.04 56.05 L 0.17 49.46 L 0.39 44.42 L 0.70 40.20 L 1.09 36.51 L 1.57 33.21 L 2.14 30.21 L 2.79 27.46 L 3.54 24.92 L 4.38 22.57 L 5.32 20.38 L 6.35 18.33 L 7.47 16.43 L 8.70 14.65 L 10.02 13.00 L 11.46 11.46 L 13.00 10.02 L 14.65 8.70 L 16.43 7.47 L 18.33 6.35 L 20.38 5.32 L 22.57 4.38 L 24.92 3.54 L 27.46 2.79 L 30.21 2.14 L 33.21 1.57 L 36.51 1.09 L 40.20 0.70 L 44.42 0.39 L 49.46 0.17 L 56.05 0.04 L 72 0 L 72 -1 L -1 -1 Z" />
+                </svg>
+              </>
+            )}
             <div class="cs-scroller" data-cs-scroller tabindex="-1">
             <article class="cs-scope">
               <!-- Section 1: Overview + Full-Width Flush-Top Cover Banner -->
@@ -760,18 +770,24 @@ const sybilCardItems = [
 
   const reduceMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   const closeTimers = new WeakMap<HTMLDialogElement, number>();
+  const settleTimers = new WeakMap<HTMLDialogElement, number>();
 
-  function clearCloseTimer(dlg: HTMLDialogElement) {
-    const tid = closeTimers.get(dlg);
-    if (tid) {
-      window.clearTimeout(tid);
+  function clearDialogTimers(dlg: HTMLDialogElement) {
+    const cid = closeTimers.get(dlg);
+    if (cid) {
+      window.clearTimeout(cid);
       closeTimers.delete(dlg);
+    }
+    const sid = settleTimers.get(dlg);
+    if (sid) {
+      window.clearTimeout(sid);
+      settleTimers.delete(dlg);
     }
   }
 
   function finishCloseDialog(dlg: HTMLDialogElement) {
-    clearCloseTimer(dlg);
-    dlg.classList.remove('is-entered', 'is-closing', 'is-switch-enter');
+    clearDialogTimers(dlg);
+    dlg.classList.remove('is-entered', 'is-settled', 'is-closing', 'is-switch-enter');
     if (dlg.open) {
       pauseDialogMedia(dlg);
       dlg.close();
@@ -784,12 +800,15 @@ const sybilCardItems = [
 
     dialogs.forEach((dlg) => {
       if (!dlg.open) return;
-      clearCloseTimer(dlg);
+      clearDialogTimers(dlg);
       pauseDialogMedia(dlg);
 
       const isSplit = dlg.dataset.splitReader === 'true' && !reduceMotionMq.matches;
       if (isSplit) {
         waitForSplitClose = true;
+        // Release opaque settled backdrop first so main page is visible behind the slide-out
+        dlg.classList.remove('is-settled');
+        void dlg.offsetWidth;
         dlg.classList.remove('is-entered', 'is-switch-enter');
         dlg.classList.add('is-closing');
         const tid = window.setTimeout(() => {
@@ -831,7 +850,7 @@ const sybilCardItems = [
       }
     });
 
-    clearCloseTimer(dlg);
+    clearDialogTimers(dlg);
     dlg.classList.remove('is-closing');
     activeSlug = slug;
 
@@ -841,20 +860,26 @@ const sybilCardItems = [
 
     if (!dlg.open) {
       if (isSplit) {
-        dlg.classList.remove('is-entered');
+        dlg.classList.remove('is-entered', 'is-settled');
         dlg.classList.toggle('is-switch-enter', isSwitching);
       }
       dlg.showModal();
       document.documentElement.style.overflow = 'hidden';
       if (isSplit) {
         if (reduceMotionMq.matches) {
-          dlg.classList.add('is-entered');
+          dlg.classList.add('is-entered', 'is-settled');
         } else {
           // Force initial offscreen frame before entering so CSS transitions play smoothly
           void dlg.offsetWidth;
           requestAnimationFrame(() => {
             if (activeSlug !== slug || !dlg.open) return;
             dlg.classList.add('is-entered');
+            const sid = window.setTimeout(() => {
+              if (activeSlug === slug && dlg.open && !dlg.classList.contains('is-closing')) {
+                dlg.classList.add('is-settled');
+              }
+            }, 760);
+            settleTimers.set(dlg, sid);
           });
         }
       }
@@ -1511,7 +1536,7 @@ const sybilCardItems = [
     background: rgb(18 18 18 / 0.88);
   }
 
-  /* ================= K2O Split Slide-Over Transition & Elevated Content Sheet ================= */
+  /* ================= K2O Split Slide-Over Transition & Elevated iOS Squircle Content Sheet ================= */
   .cs-pane {
     min-width: 0;
     width: 100%;
@@ -1520,6 +1545,11 @@ const sybilCardItems = [
 
   .cs-reader.is-split-reader {
     background: transparent;
+    transition: color 0.25s ease;
+  }
+  /* Once entrance settles, switch dialog to opaque solid backdrop so scrolling NEVER accumulates black alpha in corners */
+  .cs-reader.is-split-reader.is-settled {
+    background: var(--cs-side-bg);
   }
   .cs-reader.is-split-reader[open] {
     animation: none;
@@ -1553,26 +1583,26 @@ const sybilCardItems = [
       background-color 0.25s ease;
     will-change: transform, opacity;
   }
-  /* Seamless backdrop extension behind the 40px rounded left corners of .cs-pane */
+  /* Seamless backdrop extension behind the rounded left corners of .cs-pane during motion */
   .cs-reader.is-split-reader .cs-sidebar::after {
     content: '';
     position: absolute;
     top: 0;
     bottom: 0;
     left: 100%;
-    width: 56px;
+    width: 80px;
     background: var(--cs-side-bg);
     pointer-events: none;
     transition: background-color 0.25s ease;
   }
 
-  /* Hero pane (Right Content Sheet): clipped rounded outer frame (no scroll on transformed layer -> zero black corners) */
+  /* Hero pane (Right Content Sheet): iOS continuous squircle left corners + soft drop shadow */
   .cs-reader.is-split-reader .cs-pane {
     position: relative;
     z-index: 2;
     overflow: hidden;
     background: var(--cs-bg);
-    border-radius: 40px 0 0 40px;
+    border-radius: 38px 0 0 38px;
     box-shadow:
       -16px 0 48px rgb(23 21 20 / 0.08),
       -2px 0 12px rgb(23 21 20 / 0.04);
@@ -1583,11 +1613,48 @@ const sybilCardItems = [
       box-shadow 0.25s ease;
     will-change: transform;
   }
+  @supports (corner-shape: squircle) {
+    .cs-reader.is-split-reader .cs-pane {
+      border-radius: 72px 0 0 72px;
+      corner-shape: squircle;
+    }
+  }
   :global(:root[data-theme='dark']) .cs-reader.is-split-reader .cs-pane {
     box-shadow:
       -18px 0 56px rgb(0 0 0 / 0.45),
       -2px 0 14px rgb(0 0 0 / 0.24);
   }
+
+  /* Cross-browser Apple iOS continuous squircle corner fillets (x^4 + y^4 = 72^4) */
+  .cs-ios-corner {
+    position: absolute;
+    left: 0;
+    z-index: 12;
+    width: 72px;
+    height: 72px;
+    fill: var(--cs-side-bg);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 0.22s ease 0.52s,
+      fill 0.25s ease;
+  }
+  .cs-ios-corner.is-top {
+    top: 0;
+  }
+  .cs-ios-corner.is-bottom {
+    bottom: 0;
+    transform: scaleY(-1);
+  }
+  .cs-reader.is-split-reader.is-entered .cs-ios-corner {
+    opacity: 1;
+  }
+  .cs-reader.is-split-reader.is-closing .cs-ios-corner {
+    opacity: 0;
+    transition-delay: 0s;
+    transition-duration: 0.08s;
+  }
+
   .cs-reader.is-split-reader .cs-scroller {
     height: 100%;
     background: var(--cs-bg);
@@ -1600,6 +1667,18 @@ const sybilCardItems = [
   }
   .cs-reader.is-split-reader.is-entered .cs-pane {
     transform: translate3d(0, 0, 0);
+  }
+
+  /* Release GPU layer promotion while settled/reading so inner scrolling never triggers Skia corner mask bugs */
+  .cs-reader.is-split-reader.is-settled .cs-sidebar {
+    transform: none;
+    will-change: auto;
+    transition: background-color 0.25s ease;
+  }
+  .cs-reader.is-split-reader.is-settled .cs-pane {
+    transform: none;
+    will-change: auto;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   /* Smooth, unhurried exit (520ms pane / 420ms sidebar, no delay) */
@@ -1631,6 +1710,10 @@ const sybilCardItems = [
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
+  .cs-reader.is-split-reader.is-settled .cs-hero-banner,
+  .cs-reader.is-split-reader.is-settled .cs-article {
+    transform: none;
+  }
   .cs-reader.is-split-reader.is-closing .cs-hero-banner,
   .cs-reader.is-split-reader.is-closing .cs-article {
     transition-delay: 0s;
@@ -1661,6 +1744,9 @@ const sybilCardItems = [
     .cs-pane {
       height: calc(100dvh - 56px);
     }
+    .cs-ios-corner {
+      display: none;
+    }
     .cs-reader.is-split-reader .cs-layout {
       background: var(--cs-bg);
       transform: translate3d(100%, 0, 0);
@@ -1669,6 +1755,10 @@ const sybilCardItems = [
     }
     .cs-reader.is-split-reader.is-entered .cs-layout {
       transform: translate3d(0, 0, 0);
+    }
+    .cs-reader.is-split-reader.is-settled .cs-layout {
+      transform: none;
+      will-change: auto;
     }
     .cs-reader.is-split-reader.is-closing .cs-layout {
       transition-duration: 0.46s;
@@ -1696,7 +1786,8 @@ const sybilCardItems = [
     .cs-reader.is-split-reader .cs-sidebar,
     .cs-reader.is-split-reader .cs-pane,
     .cs-reader.is-split-reader .cs-hero-banner,
-    .cs-reader.is-split-reader .cs-article {
+    .cs-reader.is-split-reader .cs-article,
+    .cs-ios-corner {
       transition: none !important;
       transform: none !important;
       opacity: 1 !important;
