@@ -4,7 +4,7 @@
 // Indents the 7 project names inward beneath the PROJECTS heading so top-level
 // sections and nested project items have clear visual hierarchy.
 import { projects } from '../data/projects';
-import { contact, profile } from '../data/site';
+import { contact } from '../data/site';
 import ThemeToggle from './ThemeToggle.astro';
 ---
 
@@ -13,7 +13,6 @@ import ThemeToggle from './ThemeToggle.astro';
     <div class="side-top-row">
       <a class="brand" href="#top" aria-label="tutphong, back to top">tutphong</a>
     </div>
-    <p class="role">{profile.role}</p>
   </div>
 
   <nav class="side-scroll" aria-label="Sections & Projects">
@@ -54,9 +53,7 @@ import ThemeToggle from './ThemeToggle.astro';
         ))
       }
 
-      <span class="sn-hook-heading" aria-hidden="true">Profile</span>
-
-      <a class="sn-hook-item is-top" href="#experience" data-hook-item data-hook-id="experience" data-depth="0">
+      <a class="sn-hook-item is-top is-after-group" href="#experience" data-hook-item data-hook-id="experience" data-depth="0">
         Experience
       </a>
       <a class="sn-hook-item is-top" href="#contact" data-hook-item data-hook-id="contact" data-depth="0">
@@ -496,9 +493,9 @@ import ThemeToggle from './ThemeToggle.astro';
     }
 
     .sn-hook-heading {
-      margin-top: 12px;
-      margin-bottom: 3px;
-      padding-left: 18px;
+      margin-top: 10px;
+      margin-bottom: 2px;
+      padding-left: 20px;
       font-family: var(--f-clash);
       font-size: 11px;
       font-weight: 500;
@@ -512,30 +509,29 @@ import ThemeToggle from './ThemeToggle.astro';
     .sn-hook-item {
       position: relative;
       display: block;
-      padding-block: 4.5px;
-      padding-right: 6px;
+      padding-block: 6px;
+      padding-right: 8px;
+      border-radius: 8px;
       text-decoration: none;
-      font-family: var(--f-nav);
-      font-weight: 500;
-      line-height: 1.3;
-      color: var(--c-muted);
-      transition: color 0.16s ease;
+      font: 400 14px / 1.4 var(--f-nav);
+      color: color-mix(in srgb, var(--c-fg) 52%, transparent);
+      transition: color 0.2s ease;
     }
     .sn-hook-item.is-top {
-      padding-left: 18px;
-      font-size: 13.5px;
+      padding-left: 20px;
     }
     .sn-hook-item.is-child {
-      padding-left: 32px;
-      font-size: 13px;
+      padding-left: 34px;
+    }
+    .sn-hook-item.is-after-group {
+      margin-top: 10px;
     }
 
     .sn-hook-item:hover {
-      color: var(--c-fg);
+      color: color-mix(in srgb, var(--c-fg) 84%, transparent);
     }
     .sn-hook-item.is-active {
       color: var(--c-fg);
-      font-weight: 600;
     }
 
     .side-bottom {

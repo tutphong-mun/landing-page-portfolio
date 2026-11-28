@@ -1,23 +1,12 @@
 ---
 import { contact, profile } from '../data/site';
 import Picture from './Picture.astro';
-import ThemeToggle from './ThemeToggle.astro';
-import LangToggle from './LangToggle.astro';
 import FadeContent from './FadeContent.jsx';
 ---
 
 <header class="hero" id="top">
   <nav class="hero-nav container" aria-label="Primary">
     <a class="brand" href="#top" aria-label="tutphong, back to top">tutphong</a>
-    <ul role="list">
-      <li><a href="#work">Projects</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#contact">Contact</a></li>
-      <li class="hero-utils">
-        <LangToggle variant="surface" />
-        <ThemeToggle />
-      </li>
-    </ul>
   </nav>
 
   <div class="hero-body container">
