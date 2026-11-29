@@ -2365,22 +2365,22 @@ const sybilCardItems = [
     border-radius: 4px;
   }
 
-  /* K2O (#project-k2o) Artist Posters: crisp 4px corners + wider/taller stage to balance left-right with 864px blocks */
-  .cs-reader[data-case-dialog='k2o'] :global(.pd-card),
-  .cs-reader[data-case-dialog='k2o'] :global(.pd-card-media) {
+  /* K2O & Startup Standup Poster Decks: crisp 4px corners + wider/taller stage to balance left-right with 864px blocks */
+  .cs-reader:is([data-case-dialog='k2o'], [data-case-dialog='startup-standup']) :global(.pd-card),
+  .cs-reader:is([data-case-dialog='k2o'], [data-case-dialog='startup-standup']) :global(.pd-card-media) {
     border-radius: 4px;
   }
-  .cs-reader[data-case-dialog='k2o'] :global(.pd-stage) {
+  .cs-reader:is([data-case-dialog='k2o'], [data-case-dialog='startup-standup']) :global(.pd-stage) {
     height: clamp(330px, 49vw, 462px);
   }
-  .cs-reader[data-case-dialog='k2o'] :global(.pd-card) {
+  .cs-reader:is([data-case-dialog='k2o'], [data-case-dialog='startup-standup']) :global(.pd-card) {
     width: clamp(220px, 39.5%, 340px);
   }
   @media (max-width: 720px) {
-    .cs-reader[data-case-dialog='k2o'] :global(.pd-stage) {
+    .cs-reader:is([data-case-dialog='k2o'], [data-case-dialog='startup-standup']) :global(.pd-stage) {
       height: 318px;
     }
-    .cs-reader[data-case-dialog='k2o'] :global(.pd-card) {
+    .cs-reader:is([data-case-dialog='k2o'], [data-case-dialog='startup-standup']) :global(.pd-card) {
       width: 222px;
     }
   }

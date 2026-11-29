@@ -168,6 +168,46 @@
       1000
     ]
   },
+  "02-standup-speaker-1": {
+    "width": 960,
+    "height": 1200,
+    "sizes": [
+      800,
+      960
+    ]
+  },
+  "02-standup-speaker-2": {
+    "width": 960,
+    "height": 1200,
+    "sizes": [
+      800,
+      960
+    ]
+  },
+  "02-standup-speaker-3": {
+    "width": 960,
+    "height": 1200,
+    "sizes": [
+      800,
+      960
+    ]
+  },
+  "02-standup-speaker-4": {
+    "width": 960,
+    "height": 1200,
+    "sizes": [
+      800,
+      960
+    ]
+  },
+  "02-standup-speaker-5": {
+    "width": 960,
+    "height": 1200,
+    "sizes": [
+      800,
+      960
+    ]
+  },
   "02-standup-wall-posters": {
     "width": 2000,
     "height": 1500,
