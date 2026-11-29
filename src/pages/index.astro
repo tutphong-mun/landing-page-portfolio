@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import ProjectSection from '../components/ProjectSection.astro';
+import SideWorks from '../components/SideWorks.astro';
 import Experience from '../components/Experience.astro';
 import Contact from '../components/Contact.astro';
 import StickyNav from '../components/StickyNav.astro';
@@ -48,6 +49,7 @@ import { projects } from '../data/projects';
       <section id="work" aria-label="Projects">
         {projects.map((project) => <ProjectSection project={project} />)}
       </section>
+      <SideWorks />
       <Experience />
       <Contact />
     </div>
