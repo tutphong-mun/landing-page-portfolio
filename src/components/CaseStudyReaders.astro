@@ -117,8 +117,8 @@ const sybilCardItems = [
   projects.map((p, idx) => {
     const cs = caseStudies[p.slug];
     if (!cs) return null;
-    const prevProject = projects[(idx - 1 + projects.length) % projects.length];
-    const nextProject = projects[(idx + 1) % projects.length];
+    const prevProject = idx > 0 ? projects[idx - 1] : null;
+    const nextProject = idx < projects.length - 1 ? projects[idx + 1] : null;
     const tocItems = [
       { id: `${p.slug}-overview`, label: 'Overview' },
       { id: `${p.slug}-challenge`, label: 'The challenge' },
@@ -198,16 +198,18 @@ const sybilCardItems = [
                   <span aria-hidden="true">↗</span>
                 </a>
               )}
-              <a
-                href={`#project-${nextProject.slug}`}
-                class="cs-next"
-                data-next-case={nextProject.slug}
-              >
-                <span class="cs-next-lbl">Next project</span>
-                <span class="cs-next-title">
-                  {nextProject.spine.label} <span aria-hidden="true">→</span>
-                </span>
-              </a>
+              {nextProject && (
+                <a
+                  href={`#project-${nextProject.slug}`}
+                  class="cs-next"
+                  data-next-case={nextProject.slug}
+                >
+                  <span class="cs-next-lbl">Next project</span>
+                  <span class="cs-next-title">
+                    {nextProject.spine.label} <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              )}
             </div>
           </aside>
 
@@ -706,29 +708,35 @@ const sybilCardItems = [
 
                   <!-- Bottom Editorial Previous / Next Project Navigation -->
                   <nav class="cs-foot-nav" aria-label="Previous and next project">
-                    <a
-                      href={`#project-${prevProject.slug}`}
-                      class="cs-foot-link is-prev"
-                      data-switch-case={prevProject.slug}
-                    >
-                      <span class="cs-foot-lbl">Previous project</span>
-                      <span class="cs-foot-title">
-                        <span class="cs-foot-arrow" aria-hidden="true">←</span>
-                        <span>{prevProject.spine.label}</span>
-                      </span>
-                    </a>
+                    {prevProject ? (
+                      <a
+                        href={`#project-${prevProject.slug}`}
+                        class="cs-foot-link is-prev"
+                        data-switch-case={prevProject.slug}
+                      >
+                        <span class="cs-foot-lbl">Previous project</span>
+                        <span class="cs-foot-title">
+                          <span class="cs-foot-arrow" aria-hidden="true">←</span>
+                          <span>{prevProject.spine.label}</span>
+                        </span>
+                      </a>
+                    ) : (
+                      <span aria-hidden="true"></span>
+                    )}
 
-                    <a
-                      href={`#project-${nextProject.slug}`}
-                      class="cs-foot-link is-next"
-                      data-switch-case={nextProject.slug}
-                    >
-                      <span class="cs-foot-lbl">Next project</span>
-                      <span class="cs-foot-title">
-                        <span>{nextProject.spine.label}</span>
-                        <span class="cs-foot-arrow" aria-hidden="true">→</span>
-                      </span>
-                    </a>
+                    {nextProject && (
+                      <a
+                        href={`#project-${nextProject.slug}`}
+                        class="cs-foot-link is-next"
+                        data-switch-case={nextProject.slug}
+                      >
+                        <span class="cs-foot-lbl">Next project</span>
+                        <span class="cs-foot-title">
+                          <span>{nextProject.spine.label}</span>
+                          <span class="cs-foot-arrow" aria-hidden="true">→</span>
+                        </span>
+                      </a>
+                    )}
                   </nav>
                 </section>
               </div>
