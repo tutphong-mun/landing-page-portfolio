@@ -1,4 +1,12 @@
 {
+  "01-k2o-bg-wide": {
+    "width": 4096,
+    "height": 1516,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
   "01-k2o-kv": {
     "width": 2160,
     "height": 2700,

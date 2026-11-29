@@ -145,8 +145,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     ],
     cover: {
       kind: 'photo',
-      image: '01-k2o-planb-poster',
-      alt: 'K2O Songkran Music Festival panoramic BTS Asok Plan B digital OOH takeover',
+      image: '01-k2o-bg-wide',
+      alt: 'K2O Songkran Music Festival wide underwater neon glass emblem over Bangkok skyline',
       bg: '#051026',
       position: 'center center',
     },
