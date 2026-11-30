@@ -835,11 +835,25 @@ const sybilCardItems = [
                         class="cs-foot-link is-prev"
                         data-switch-case={prevProject.slug}
                       >
-                        <span class="cs-foot-lbl">Previous project</span>
-                        <span class="cs-foot-title">
-                          <span class="cs-foot-arrow" aria-hidden="true">←</span>
-                          <span>{prevProject.spine.label}</span>
-                        </span>
+                        {p.slug === 'startup-standup' ? (
+                          <>
+                            <span class="cs-foot-lbl">
+                              <span class="cs-foot-arrow" aria-hidden="true">←</span>
+                              <span>Previous project</span>
+                            </span>
+                            <span class="cs-foot-title">
+                              <span>{prevProject.spine.label}</span>
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span class="cs-foot-lbl">Previous project</span>
+                            <span class="cs-foot-title">
+                              <span class="cs-foot-arrow" aria-hidden="true">←</span>
+                              <span>{prevProject.spine.label}</span>
+                            </span>
+                          </>
+                        )}
                       </a>
                     ) : (
                       <span aria-hidden="true"></span>
@@ -851,11 +865,25 @@ const sybilCardItems = [
                         class="cs-foot-link is-next"
                         data-switch-case={nextProject.slug}
                       >
-                        <span class="cs-foot-lbl">Next project</span>
-                        <span class="cs-foot-title">
-                          <span>{nextProject.spine.label}</span>
-                          <span class="cs-foot-arrow" aria-hidden="true">→</span>
-                        </span>
+                        {p.slug === 'startup-standup' ? (
+                          <>
+                            <span class="cs-foot-lbl">
+                              <span>Next project</span>
+                              <span class="cs-foot-arrow" aria-hidden="true">→</span>
+                            </span>
+                            <span class="cs-foot-title">
+                              <span>{nextProject.spine.label}</span>
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span class="cs-foot-lbl">Next project</span>
+                            <span class="cs-foot-title">
+                              <span>{nextProject.spine.label}</span>
+                              <span class="cs-foot-arrow" aria-hidden="true">→</span>
+                            </span>
+                          </>
+                        )}
                       </a>
                     )}
                   </nav>
@@ -3093,6 +3121,63 @@ const sybilCardItems = [
   }
   .cs-foot-link.is-next:hover .cs-foot-arrow {
     transform: translateX(3px);
+  }
+
+  /* Startup Standup bottom Tools & Software + Prev/Next nav */
+  .cs-reader[data-case-dialog='startup-standup'] .cs-tools-bar {
+    margin-top: 8px;
+    padding: 16px 0 0;
+    border-radius: 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--cs-line);
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .cs-reader[data-case-dialog='startup-standup'] .cs-tools-lbl {
+    font: 500 12px / 1.3 var(--f-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cs-muted);
+  }
+  .cs-reader[data-case-dialog='startup-standup'] .cs-tool-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--cs-surface);
+    border: 1px solid var(--cs-line);
+    font: 400 13px / 1.2 var(--f-body);
+    color: var(--cs-muted);
+  }
+  .cs-reader[data-case-dialog='startup-standup'] .cs-tool-pill strong {
+    font-family: var(--f-body);
+    font-weight: 700;
+    color: var(--cs-fg);
+    margin-right: 0;
+  }
+  .cs-reader[data-case-dialog='startup-standup'] .cs-foot-nav {
+    margin-top: 24px;
+    padding-top: 24px;
+  }
+  .cs-reader[data-case-dialog='startup-standup'] .cs-foot-link {
+    gap: 4px;
+  }
+  .cs-reader[data-case-dialog='startup-standup'] .cs-foot-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font: 400 12px / 1.3 var(--f-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cs-muted);
+  }
+  .cs-reader[data-case-dialog='startup-standup'] .cs-foot-title {
+    font: 700 18px / 1.15 var(--f-display);
+    color: var(--cs-fg);
   }
 
   /* ================= Full-Bleed Per-Section Aspect & Grid Alignment ================= */
