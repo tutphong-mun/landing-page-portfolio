@@ -23,6 +23,14 @@
       1200
     ]
   },
+  "01-k2o-logo-loop-poster": {
+    "width": 1920,
+    "height": 1080,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
   "01-k2o-logo-water": {
     "width": 2048,
     "height": 2048,

@@ -285,6 +285,14 @@ export const caseStudies: Record<string, CaseStudy> = {
             captionTh: 'ระบบสายรัดข้อมือทอลายแยกสี ช่วยให้ทีมหน้าประตูตรวจสอบสิทธิ์เข้าโซนต่าง ๆ ได้รวดเร็ว',
           },
           {
+            kind: 'video',
+            name: '01-k2o-logo-loop',
+            label: 'K2O 3D neon glass logo 360-degree turntable loop',
+            poster: '01-k2o-logo-loop-poster',
+            caption: '360° Blender turntable loop showcasing the refractive glass tubing and neon core.',
+            captionTh: 'วิดีโอลูปหมุนรอบ 360° จาก Blender แสดงรายละเอียดหลอดแก้วหักเหแสงและแกนไฟนีออน',
+          },
+          {
             kind: 'model',
             name: '01-k2o-logo',
             label: 'K2O 3D neon glass logo, interactive viewer',
