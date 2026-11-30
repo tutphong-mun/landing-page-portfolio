@@ -137,6 +137,14 @@
       1600
     ]
   },
+  "02-standup-banner-wide": {
+    "width": 1920,
+    "height": 1080,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
   "02-standup-banners": {
     "width": 1270,
     "height": 1920,

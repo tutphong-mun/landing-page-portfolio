@@ -52,6 +52,22 @@ export type CaseBlock =
     }
   | {
       kind: 'palette';
+      variant?: 'strip' | 'bencho' | 'cards';
+      caption?: string;
+      captionTh?: string;
+    }
+  | {
+      kind: 'logo-showcase';
+      leftSvg: string;
+      leftAlt: string;
+      rightSvg: string;
+      rightAlt: string;
+      bg?: string;
+      caption?: string;
+      captionTh?: string;
+    }
+  | {
+      kind: 'standup-mockups';
       caption?: string;
       captionTh?: string;
     }
@@ -120,6 +136,8 @@ export interface CaseStudy {
   cover: CaseCover;
   overviewParagraphs: string[];
   overviewParagraphsTh: string[];
+  challengeHeading?: string;
+  challengeTocLabel?: string;
   challenge: {
     paragraphs: string[];
     paragraphsTh: string[];
@@ -339,93 +357,46 @@ export const caseStudies: Record<string, CaseStudy> = {
     subtitleTh:
       'อัตลักษณ์อีเวนต์และแคมเปญโปรโมตงาน Startup Standup Comedy ที่จับเรื่องการลงทุนมาเล่าคู่กับเดี่ยวไมโครโฟน ผ่านตัวอักษรขนาดใหญ่ สีฟ้า Electric Cyan และ Motion Graphics สุดจัดจ้าน',
     meta: [
-      { label: 'Category', value: 'Event Identity & Motion' },
-      { label: 'Scope', value: 'Key Visual, OOH, Print & Intro Motion' },
-      { label: 'Year', value: '2023' },
+      { label: 'Category', value: 'Event Branding' },
+      { label: 'Scope', value: 'Key Visual · Logo · OOH · Motion' },
+      { label: 'Year', value: '2025' },
     ],
     cover: {
       kind: 'photo',
-      image: '02-standup-billboard',
-      alt: 'Startup Standup Comedy roadside billboard campaign mockup',
+      image: '02-standup-banner-wide',
+      alt: 'Startup Standup Comedy wide key visual banner with comedian holding microphone and bold stacked wordmark',
       bg: '#003C58',
-      position: 'center 35%',
+      position: 'center 25%',
     },
-    overviewParagraphs: [
-      'Startup Standup Comedy brought founders, investors, and comedians onto the same stage to unpack startup life with punchlines instead of pitch decks. Created for Enter to Start, the identity balances playful late-night comedy club attitude with crisp editorial structure across print, outdoor billboards, social promos, and stage motion.',
-    ],
-    overviewParagraphsTh: [
-      'Startup Standup Comedy คืองานทอล์กโชว์ที่พาผู้ก่อตั้งสตาร์ทอัพ นักลงทุน และนักแสดงตลกมาขึ้นเวทีเดียวกัน เพื่อเล่าเบื้องหลังวงการธุรกิจด้วยมุกตลกแทนสไลด์นำเสนอ งานออกแบบสำหรับ Enter to Start จึงผสมกลิ่นอายคอมเมดี้คลับเข้ากับเลย์เอาต์ที่อ่านชัด ทั้งสื่อสิ่งพิมพ์ บิลบอร์ด โปรโมตออนไลน์ และภาพเปิดเวที',
-    ],
+    overviewParagraphs: [],
+    overviewParagraphsTh: [],
+    challengeHeading: 'Concept',
+    challengeTocLabel: 'Concept',
     challenge: {
       paragraphs: [
-        'Business and investment events usually default to sterile navy grids and stock photography, while comedy flyers often become chaotic and hard to read.',
-        'The challenge was inventing a typographic voice that immediately signaled both worlds—stacking condensed bold headlines with a hand-lettered script accent so the event stood out on city billboards and venue roll-ups alike.',
+        'Business and investment events usually default to sterile navy grids and stock photography, while comedy flyers often become chaotic and hard to read. The challenge was inventing a typographic voice that immediately signaled both startup ambition and stand-up comedy energy.',
       ],
       paragraphsTh: [
-        'งานสัมมนาธุรกิจส่วนใหญ่มักติดภาพจำโทนน้ำเงินทึมดูเคร่งขรึม ในขณะที่โปสเตอร์สายตลกมักรกตาและจัดลำดับข้อมูลยาก',
-        'ความท้าทายจึงอยู่ที่การออกแบบคู่ตัวอักษรที่สื่อสารทั้งสองโลกได้ในพริบตา จับฟอนต์หัวข้อหนาแนวตรงมาซ้อนทับด้วยลายมือเขียน (Script) สีฟ้าสว่าง เพื่อให้โดดเด่นทั้งบนป้ายบิลบอร์ดกลางแจ้งและแบนเนอร์หน้างาน',
+        'งานสัมมนาธุรกิจและการลงทุนส่วนใหญ่มักติดภาพจำกริดสีน้ำเงินเรียบนิ่งและภาพสต็อก ในขณะที่โปสเตอร์สายตลกมักรกตาและอ่านยาก ความท้าทายจึงอยู่ที่การสร้างน้ำเสียงของตัวอักษรที่สื่อสารทั้งความทะเยอทะยานแบบสตาร์ทอัพและพลังของเดี่ยวไมโครโฟนได้ในพริบตา',
       ],
-      callouts: [
-        {
-          title: '01 · Pitch meets punchline',
-          titleTh: '01 · ผสานคำคมธุรกิจเข้ากับมุกเดี่ยวไมโครโฟน',
-          body: 'Paired towering condensed "START UP / STAND UP" display typography with a loose electric-cyan script "Comedy" overlay and expressive mascot icons.',
-          bodyTh:
-            'จัดวางฟอนต์หนาสูงคำว่า "START UP / STAND UP" โดยเชื่อมด้วยคำว่า "UP" สีเหลืองสด แล้วคาดทับด้วยลายมือเขียน "Comedy" สีฟ้า Electric Cyan พร้อมไอคอนการ์ตูนเสริมอารมณ์',
-        },
-        {
-          title: '02 · Modular venue adaptability',
-          titleTh: '02 · ปรับสัดส่วนได้ครบทุกสื่อทั้ง Online และ On-site',
-          body: 'Engineered one scalable layout system that re-composed cleanly from vertical speaker posters and roll-up banners to horizontal roadside billboards and 16:9 stage screens.',
-          bodyTh:
-            'ออกแบบโครงสร้างกริดเดียวที่ยืดหดได้อย่างลงตัว ตั้งแต่โปสเตอร์วิทยากรแนวตั้ง Roll-Up ทางเข้า ไปจนถึงป้ายบิลบอร์ดแนวนอนและจอ LED 16:9 บนเวที',
-        },
-      ],
+      callouts: [],
     },
     sections: [
       {
-        id: 'identity',
-        tocLabel: 'Identity & key visual',
-        heading: 'Key visual, logo & color system',
-        paragraphs: [
-          'At the heart of the campaign sits a stacked wordmark where the shared "UP" links Startup and Standup in Vivid Yellow (#FCD700). Layered over Deep Ocean (#003C58) and Electric Cyan (#06C5F2), the palette delivers electric stage energy while keeping speaker names, dates, and ticket info razor sharp.',
-        ],
-        paragraphsTh: [
-          'หัวใจของแคมเปญคือ Wordmark แบบซ้อนสองบรรทัดที่เชื่อมคำว่า Startup และ Standup เข้าด้วยกันด้วยตัว "UP" สีเหลือง Vivid Yellow (#FCD700) ตัดบนพื้น Deep Ocean (#003C58) และ Electric Cyan (#06C5F2) ให้ความรู้สึกสนุกมีพลังพร้อมความคมชัดของวัน เวลา และรายชื่อวิทยากร',
-        ],
+        id: 'main-poster',
+        tocLabel: 'Main Poster',
+        heading: 'Main Poster',
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
-            kind: 'grid',
-            cols: 2,
-            items: [
-              { image: '02-standup-kv', alt: 'Startup Standup Comedy primary key visual featuring speaker with microphone', label: 'Primary Key Visual' },
-              { image: '02-standup-logo', alt: 'Startup Standup Comedy official logo lockup on dark background', label: 'Event Logo Lockup' },
-            ],
-            fit: 'contain',
-            caption: 'Primary campaign key visual alongside the official stacked logo guideline.',
-            captionTh: 'Key Visual หลักของงานคู่กับ Logo Lockup และ Guideline อย่างเป็นทางการ',
+            kind: 'figure',
+            image: '02-standup-kv',
+            alt: 'Startup Standup Comedy main key visual poster featuring comedian with microphone',
           },
-          {
-            kind: 'palette',
-            caption: 'High-visibility four-color event palette built for both print banners and bright LED projection.',
-            captionTh: 'ชุด 4 สีหลักที่คมชัดทั้งงานพิมพ์ป้ายไวนิลและการฉายบนจอ LED',
-          },
-        ],
-      },
-      {
-        id: 'rollout',
-        tocLabel: 'OOH & print rollout',
-        heading: 'Billboards, banners & speaker posters',
-        paragraphs: [
-          'The visual system rolled out across every physical attendee touchpoint: roadside billboards for citywide awareness, standing X-banners at venue entry, wall-mounted speaker highlight posters, and framed lineup prints.',
-        ],
-        paragraphsTh: [
-          'ระบบภาพทั้งหมดถูกขยายไปใช้ในทุกจุดสัมผัสหน้างาน ตั้งแต่ป้ายบิลบอร์ดริมทางเพื่อสร้างการรับรู้ สแตนดี้ Roll-Up จุดลงทะเบียน โปสเตอร์แนะนำวิทยากรบนผนัง จนถึงกรอบภาพไลน์อัพทั้งหมด',
-        ],
-        blocks: [
           {
             kind: 'poster-deck',
-            initialIndex: 2,
+            initialIndex: 1,
             items: [
               { image: '02-standup-speaker-1', alt: "Startup Standup Comedy speaker poster 1: P'Chit (Chitbeer)", label: "01 · พี่ชิต Chitbeer" },
               { image: '02-standup-speaker-2', alt: 'Startup Standup Comedy speaker poster 2: Apiwat Wangmeechai', label: '02 · อภิวัฒน์ หวังมีชัย' },
@@ -436,23 +407,42 @@ export const caseStudies: Record<string, CaseStudy> = {
             caption: 'Speaker announcement poster series (1–5) — click any side card, drag, or use arrows to browse.',
             captionTh: 'เซ็ตโปสเตอร์เปิดตัววิทยากรทั้ง 5 ท่าน — คลิกการ์ดด้านข้าง ลาก หรือกดลูกศรเพื่อเลื่อนดูทีละคน',
           },
+        ],
+      },
+      {
+        id: 'identity',
+        tocLabel: 'Logo & color',
+        heading: 'Logo & color system',
+        paragraphs: [
+          'At the heart of the campaign sits a stacked wordmark where the shared "UP" links Startup and Standup in Vivid Yellow (#FCD700). Layered over Deep Ocean (#003C58) and Electric Cyan (#06C5F2), the palette delivers electric stage energy.',
+        ],
+        paragraphsTh: [
+          'หัวใจของแคมเปญคือ Wordmark แบบซ้อนสองบรรทัดที่เชื่อมคำว่า Startup และ Standup เข้าด้วยกันด้วยตัว "UP" สีเหลือง Vivid Yellow (#FCD700) ตัดบนพื้น Deep Ocean (#003C58) และ Electric Cyan (#06C5F2) เพื่อถ่ายทอดพลังความสนุกบนเวทีอย่างเต็มที่',
+        ],
+        blocks: [
           {
-            kind: 'figure',
-            image: '02-standup-wall-posters',
-            alt: 'Three Startup Standup Comedy speaker posters mounted on a brick wall',
-            caption: 'Brick-wall poster installation preview in venue context.',
-            captionTh: 'ภาพจำลองโปสเตอร์วิทยากรติดตั้งบนผนังจริง',
+            kind: 'logo-showcase',
+            leftSvg: 'media/02-standup-logo-grid.svg',
+            leftAlt: 'Startup Standup Comedy wordmark construction grid',
+            rightSvg: 'media/02-standup-logo-main.svg',
+            rightAlt: 'Startup Standup Comedy full-color stacked wordmark',
+            bg: '#272727',
           },
           {
-            kind: 'grid',
-            cols: 2,
-            items: [
-              { image: '02-standup-banners', alt: 'Two standing roll-up banners featuring Startup Standup Comedy artwork', label: 'Venue Roll-Up Banners' },
-              { image: '02-standup-poster-mockup', alt: 'Framed full speaker lineup poster mockup', label: 'Full Lineup Poster' },
-            ],
-            fit: 'contain',
-            caption: 'On-site signage and framed event print collaterals.',
-            captionTh: 'ป้าย Roll-Up ทางเข้างานและโปสเตอร์รวมรายชื่อ Speaker ทั้งหมด',
+            kind: 'palette',
+            variant: 'cards',
+          },
+        ],
+      },
+      {
+        id: 'mockup',
+        tocLabel: 'Mockup',
+        heading: 'Mockup',
+        paragraphs: [],
+        paragraphsTh: [],
+        blocks: [
+          {
+            kind: 'standup-mockups',
           },
         ],
       },

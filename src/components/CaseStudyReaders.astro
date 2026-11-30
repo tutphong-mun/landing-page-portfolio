@@ -121,7 +121,7 @@ const sybilCardItems = [
     const nextProject = idx < projects.length - 1 ? projects[idx + 1] : null;
     const tocItems = [
       { id: `${p.slug}-overview`, label: 'Overview' },
-      { id: `${p.slug}-challenge`, label: 'The challenge' },
+      { id: `${p.slug}-challenge`, label: cs.challengeTocLabel ?? 'The challenge' },
       ...cs.sections.map((s) => ({ id: `${p.slug}-${s.id}`, label: s.tocLabel })),
       { id: `${p.slug}-outcome`, label: 'Outcome' },
     ];
@@ -320,9 +320,9 @@ const sybilCardItems = [
               </section>
 
               <div class="cs-article">
-                <!-- Section 2: The Challenge -->
+                <!-- Section 2: The Challenge / Concept -->
                 <section id={`${p.slug}-challenge`} class="cs-sec" data-cs-section>
-                  <h2 class="cs-h2">The challenge</h2>
+                  <h2 class="cs-h2">{cs.challengeHeading ?? 'The challenge'}</h2>
                   {cs.challenge.paragraphs.map((para, cIdx) => (
                     <p class="cs-prose">
                       <span data-lang-text="en">{para}</span>
@@ -330,20 +330,22 @@ const sybilCardItems = [
                     </p>
                   ))}
 
-                  <div class="cs-callout-grid">
-                    {cs.challenge.callouts.map((c) => (
-                      <div class="cs-callout">
-                        <h3>
-                          <span data-lang-text="en">{c.title}</span>
-                          <span data-lang-text="th">{c.titleTh}</span>
-                        </h3>
-                        <p>
-                          <span data-lang-text="en">{c.body}</span>
-                          <span data-lang-text="th">{c.bodyTh}</span>
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                  {cs.challenge.callouts.length > 0 && (
+                    <div class="cs-callout-grid">
+                      {cs.challenge.callouts.map((c) => (
+                        <div class="cs-callout">
+                          <h3>
+                            <span data-lang-text="en">{c.title}</span>
+                            <span data-lang-text="th">{c.titleTh}</span>
+                          </h3>
+                          <p>
+                            <span data-lang-text="en">{c.body}</span>
+                            <span data-lang-text="th">{c.bodyTh}</span>
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
 
                 <!-- Project-Specific Editorial Sections -->
@@ -469,10 +471,129 @@ const sybilCardItems = [
                         }
 
                         if (block.kind === 'palette' && p.palette) {
+                          const palVariant = block.variant ?? (p.slug === 'startup-standup' ? 'bencho' : 'strip');
                           return (
                             <figure class="cs-figure">
-                              <div class="cs-palette-wrap">
-                                <Palette swatches={p.palette} variant={p.slug === 'startup-standup' ? 'bencho' : 'strip'} />
+                              <div class:list={['cs-palette-wrap', palVariant === 'cards' && 'is-cards']}>
+                                <Palette swatches={p.palette} variant={palVariant} />
+                              </div>
+                              {block.caption && (
+                                <figcaption>
+                                  <span data-lang-text="en">{block.caption}</span>
+                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        }
+
+                        if (block.kind === 'logo-showcase') {
+                          return (
+                            <figure class="cs-figure">
+                              <div
+                                class="cs-logo-showcase"
+                                style={block.bg ? `background:${block.bg}` : undefined}
+                              >
+                                <div class="cs-logo-col is-grid">
+                                  <img
+                                    src={assetUrl(block.leftSvg)}
+                                    alt={block.leftAlt}
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                </div>
+                                <div class="cs-logo-col is-main">
+                                  <img
+                                    src={assetUrl(block.rightSvg)}
+                                    alt={block.rightAlt}
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                </div>
+                              </div>
+                              {block.caption && (
+                                <figcaption>
+                                  <span data-lang-text="en">{block.caption}</span>
+                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        }
+
+                        if (block.kind === 'standup-mockups') {
+                          const billboardZoom = posterUrl('02-standup-billboard');
+                          const bannersZoom = posterUrl('02-standup-banners');
+                          const posterMockupZoom = posterUrl('02-standup-poster-mockup');
+                          const wallPostersZoom = posterUrl('02-standup-wall-posters');
+                          return (
+                            <figure class="cs-figure">
+                              <div class="cs-standup-mockups">
+                                <div class="cs-sm-card is-billboard">
+                                  <button
+                                    type="button"
+                                    class="cs-zoom"
+                                    data-zoom={billboardZoom}
+                                    data-zoom-alt="Startup Standup Comedy roadside billboard mockup"
+                                    aria-label="View larger: Startup Standup Comedy roadside billboard mockup"
+                                  >
+                                    <Picture
+                                      name="02-standup-billboard"
+                                      alt=""
+                                      sizes="(min-width: 900px) 864px, 92vw"
+                                    />
+                                  </button>
+                                </div>
+
+                                <div class="cs-sm-mid">
+                                  <div class="cs-sm-card is-standee">
+                                    <button
+                                      type="button"
+                                      class="cs-zoom"
+                                      data-zoom={bannersZoom}
+                                      data-zoom-alt="Two standing roll-up banners featuring Startup Standup Comedy artwork"
+                                      aria-label="View larger: Venue roll-up banners"
+                                    >
+                                      <Picture
+                                        name="02-standup-banners"
+                                        alt=""
+                                        sizes="(min-width: 900px) 280px, 42vw"
+                                      />
+                                    </button>
+                                  </div>
+
+                                  <div class="cs-sm-card is-stairs">
+                                    <button
+                                      type="button"
+                                      class="cs-zoom"
+                                      data-zoom={posterMockupZoom}
+                                      data-zoom-alt="Framed full speaker lineup poster mockup on concrete stairs"
+                                      aria-label="View larger: Full lineup poster mockup"
+                                    >
+                                      <Picture
+                                        name="02-standup-poster-mockup"
+                                        alt=""
+                                        sizes="(min-width: 900px) 586px, 92vw"
+                                      />
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div class="cs-sm-card is-wall">
+                                  <button
+                                    type="button"
+                                    class="cs-zoom"
+                                    data-zoom={wallPostersZoom}
+                                    data-zoom-alt="Three Startup Standup Comedy speaker posters mounted on a brick wall"
+                                    aria-label="View larger: Three speaker posters on brick wall"
+                                  >
+                                    <Picture
+                                      name="02-standup-wall-posters"
+                                      alt=""
+                                      sizes="(min-width: 900px) 864px, 92vw"
+                                    />
+                                  </button>
+                                </div>
                               </div>
                               {block.caption && (
                                 <figcaption>
@@ -2516,6 +2637,131 @@ const sybilCardItems = [
     overflow: hidden;
     border: 1px solid transparent;
   }
+  .cs-palette-wrap.is-cards {
+    border-radius: 0;
+    overflow: visible;
+    border: 0;
+  }
+  .cs-reader[data-case-dialog='startup-standup'] .cs-img-box {
+    border-radius: 24px;
+  }
+
+  /* Startup Standup Logo Showcase (#272727 dark card with grid + color SVG lockups) */
+  .cs-logo-showcase {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+    gap: clamp(20px, 5%, 52px);
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: clamp(28px, 6%, 56px) clamp(24px, 7.5%, 68px);
+    box-sizing: border-box;
+    background: #272727;
+    border-radius: 24px;
+  }
+  .cs-logo-col {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+  }
+  .cs-logo-col img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .cs-logo-col.is-grid img {
+    max-width: 348px;
+  }
+  .cs-logo-col.is-main img {
+    width: 89%;
+    max-width: 310px;
+  }
+  @media (max-width: 600px) {
+    .cs-logo-showcase {
+      aspect-ratio: auto;
+      grid-template-columns: 1fr;
+      padding: 36px 28px;
+      gap: 32px;
+      border-radius: 18px;
+    }
+    .cs-logo-col.is-grid img,
+    .cs-logo-col.is-main img {
+      width: 78%;
+      max-width: 280px;
+    }
+  }
+
+  /* Startup Standup Mockup Bento (Billboard + Standee/Stairs + 3-Poster Brick Wall) */
+  .cs-standup-mockups {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    width: 100%;
+  }
+  .cs-sm-mid {
+    display: grid;
+    grid-template-columns: 266fr 585fr;
+    gap: 13px;
+    align-items: stretch;
+  }
+  .cs-sm-card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--cs-surface);
+  }
+  .cs-sm-card :global(picture),
+  .cs-sm-card :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cs-sm-card.is-billboard {
+    aspect-ratio: 864 / 460;
+  }
+  .cs-sm-card.is-billboard :global(img) {
+    object-position: center 42%;
+  }
+  .cs-sm-card.is-standee {
+    background: linear-gradient(14.99deg, #63a8e3 10.56%, #d5dfeb 115.24%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cs-sm-card.is-standee .cs-zoom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 6px 8px;
+    box-sizing: border-box;
+  }
+  .cs-sm-card.is-standee :global(picture),
+  .cs-sm-card.is-standee :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .cs-sm-card.is-stairs {
+    aspect-ratio: 585 / 457;
+  }
+  .cs-sm-card.is-wall {
+    aspect-ratio: 864 / 606;
+  }
+  @media (max-width: 640px) {
+    .cs-sm-mid {
+      grid-template-columns: 1fr;
+    }
+    .cs-sm-card.is-standee {
+      aspect-ratio: 3 / 4;
+      max-height: 440px;
+    }
+  }
+
   .cs-reader :global(.bencho-palette),
   :global(:root[data-theme='dark']) .cs-reader :global(.bencho-palette) {
     background: var(--cs-surface);
