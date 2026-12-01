@@ -26,6 +26,7 @@
     </div>
     <figcaption>
       <span data-lb-caption></span>
+      <a class="lb-ext" data-lb-ext hidden target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
       <span class="count" data-lb-count></span>
     </figcaption>
   </figure>
@@ -41,6 +42,7 @@
   const holoFx = dlg.querySelector<HTMLElement>('[data-lb-holo-fx]')!;
   const img = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
   const caption = dlg.querySelector<HTMLElement>('[data-lb-caption]')!;
+  const extLink = dlg.querySelector<HTMLAnchorElement>('[data-lb-ext]')!;
   const count = dlg.querySelector<HTMLElement>('[data-lb-count]')!;
   const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -197,6 +199,15 @@
     img.src = src;
     img.alt = b.dataset.zoomAlt ?? '';
     caption.textContent = b.dataset.zoomAlt ?? '';
+    const extHref = b.dataset.zoomHref;
+    if (extHref) {
+      extLink.href = extHref;
+      extLink.textContent = `${b.dataset.zoomLinkLabel || 'Watch on YouTube'} ↗`;
+      extLink.hidden = false;
+    } else {
+      extLink.removeAttribute('href');
+      extLink.hidden = true;
+    }
     count.textContent = set.length > 1 ? `${i + 1} / ${set.length}` : '';
     dlg.classList.toggle('single', set.length < 2);
     dlg.classList.toggle('is-holo', isHolo);
@@ -627,12 +638,37 @@
 
   figcaption {
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
     justify-content: center;
-    max-width: 70ch;
+    max-width: 78ch;
     font-size: var(--fs-0);
     text-align: center;
     color: #cfcfcf;
+  }
+  .lb-ext {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    color: #fff;
+    font-size: 0.85em;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .lb-ext:hover {
+    background: #fff;
+    border-color: #fff;
+    color: #0a0a0a;
+  }
+  .lb-ext[hidden] {
+    display: none;
   }
   .count {
     flex: none;

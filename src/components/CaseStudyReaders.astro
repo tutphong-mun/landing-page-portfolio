@@ -403,6 +403,8 @@ import { assetUrl, posterUrl } from '../lib/media';
                                             class="cs-zoom"
                                             data-zoom={zUrl}
                                             data-zoom-alt={item.alt}
+                                            data-zoom-href={item.href}
+                                            data-zoom-link-label={item.href ? (item.linkLabel ?? 'Watch on YouTube') : undefined}
                                             aria-label={`View larger: ${item.alt}`}
                                           >
                                             <Picture name={item.image} alt="" sizes={sizes} />
@@ -411,7 +413,22 @@ import { assetUrl, posterUrl } from '../lib/media';
                                           <Picture name={item.image} alt={item.alt} sizes={sizes} />
                                         )}
                                       </div>
-                                      {item.label && <span class="cs-gallery-lbl">{item.label}</span>}
+                                      {(item.label || item.href) && (
+                                        <div class="cs-gallery-lbl">
+                                          {item.label && <span class="cs-gallery-lbl-txt">{item.label}</span>}
+                                          {item.href && (
+                                            <a
+                                              class="cs-gallery-link"
+                                              href={item.href}
+                                              target="_blank"
+                                              rel="noopener noreferrer"
+                                              aria-label={`${item.label ?? 'Video'} — Watch on YouTube (opens in new tab)`}
+                                            >
+                                              {item.linkLabel ?? 'YouTube'} <span aria-hidden="true">↗</span>
+                                            </a>
+                                          )}
+                                        </div>
+                                      )}
                                     </div>
                                   );
                                 })}
@@ -2728,12 +2745,37 @@ import { assetUrl, posterUrl } from '../lib/media';
     object-fit: cover;
   }
   .cs-gallery-lbl {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     padding: 10px 14px;
     background: var(--cs-surface);
     border-top: 0;
     font: 500 12.5px / 1.3 var(--f-nav);
     color: var(--cs-fg-soft);
+  }
+  .cs-gallery-lbl-txt {
+    min-width: 0;
+  }
+  .cs-gallery-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--cs-line, rgb(128 128 128 / 0.28));
+    font: 600 11.5px / 1.2 var(--f-nav);
+    color: var(--cs-fg);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .cs-gallery-link:hover {
+    background: var(--cs-fg);
+    border-color: var(--cs-fg);
+    color: var(--cs-bg);
   }
 
   .cs-palette-wrap {

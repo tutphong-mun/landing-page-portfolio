@@ -51,7 +51,7 @@ export type CaseBlock =
   | {
       kind: 'grid';
       cols: 2 | 3;
-      items: { image: string; alt: string; label?: string }[];
+      items: { image: string; alt: string; label?: string; href?: string; linkLabel?: string }[];
       caption?: string;
       captionTh?: string;
       fit?: 'cover' | 'contain';
@@ -616,7 +616,12 @@ export const caseStudies: Record<string, CaseStudy> = {
             kind: 'grid',
             cols: 3,
             items: [
-              { image: '03-thumbs-hl-sakamoto-days', alt: 'Netflix Thailand Highlight thumbnail for Sakamoto Days with split composition', label: 'Highlight · Sakamoto Days' },
+              {
+                image: '03-thumbs-hl-sakamoto-days',
+                alt: 'Netflix Thailand Highlight thumbnail for Sakamoto Days with split composition',
+                label: 'Highlight · Sakamoto Days',
+                href: 'https://www.youtube.com/watch?v=3pwZ4LLcSWU',
+              },
               { image: '03-thumbs-hl-404-run-run', alt: 'Netflix Thailand Highlight thumbnail for 404 Run Run with three-panel cast cutout', label: 'Highlight · 404 Run Run' },
               { image: '03-thumbs-hl-adolescence', alt: 'Netflix Thailand Highlight thumbnail for Adolescence with foreground cutout and CCTV laptop', label: 'Highlight · Adolescence' },
               { image: '03-thumbs-hl-american-primeval', alt: 'Netflix Thailand Highlight thumbnail for American Primeval with dual-character cutout', label: 'Highlight · American Primeval' },
