@@ -77,6 +77,11 @@ export type CaseBlock =
       captionTh?: string;
     }
   | {
+      kind: 'personality-cast';
+      caption?: string;
+      captionTh?: string;
+    }
+  | {
       kind: 'video';
       name: string;
       label: string;
@@ -918,6 +923,24 @@ export const caseStudies: Record<string, CaseStudy> = {
             kind: 'palette',
             caption: 'Four signature MBTI group colors guiding chapter tabs, character accents, and spread lighting.',
             captionTh: 'ชุด 4 สีประจำกลุ่ม MBTI ที่ใช้คุมทั้งแท็บคั่นบท เสื้อผ้าตัวละคร และโทนแสงในแต่ละหน้าคู่',
+          },
+        ],
+      },
+      {
+        id: 'character-design',
+        tocLabel: 'Character design',
+        heading: 'Character design — 16 animated MBTI cast',
+        paragraphs: [
+          'Every personality type was crafted as a distinct animated character sharing one geometric proportion grid—so silhouettes, props, and looping micro-motions tell each archetype’s story instantly. Filter by group or click any character to explore their MBTI profile and design notes.',
+        ],
+        paragraphsTh: [
+          'ทุกบุคลิกภาพทั้ง 16 แบบถูกออกแบบเป็นคาแรคเตอร์แอนิเมชันบนโครงสร้างสัดส่วนเรขาคณิตชุดเดียวกัน ให้พร็อพ ท่าทาง และจังหวะการเคลื่อนไหวเล่าตัวตนของแต่ละไทป์ได้ทันที ลองกดกรองตามกลุ่มสี หรือคลิกที่ตัวละครใดก็ได้เพื่ออ่านรายละเอียด MBTI และแนวคิดการออกแบบ',
+        ],
+        blocks: [
+          {
+            kind: 'personality-cast',
+            caption: 'Click any animated character card to view full MBTI traits, suggested careers, and character design notes (use ← / → or Esc).',
+            captionTh: 'คลิกที่การ์ดตัวละครเพื่อดูรายละเอียด MBTI จุดเด่น สายอาชีพที่เหมาะ และแนวคิดการออกแบบ (กด ← / → หรือ Esc ได้)',
           },
         ],
       },

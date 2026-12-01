@@ -14,6 +14,7 @@ import VideoSlot from './VideoSlot.astro';
 import ModelSlot from './ModelSlot.astro';
 import FestivalMap from './FestivalMap.astro';
 import BookFlipbook from './BookFlipbook.astro';
+import PersonalityCast from './PersonalityCast.astro';
 import PosterDeck from './PosterDeck.astro';
 import ImageCompare from './ImageCompare.astro';
 import ThemeToggle from './ThemeToggle.astro';
@@ -698,6 +699,20 @@ const sybilCardItems = [
                                   </div>
                                 </div>
                               </div>
+                              {block.caption && (
+                                <figcaption>
+                                  <span data-lang-text="en">{block.caption}</span>
+                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        }
+
+                        if (block.kind === 'personality-cast') {
+                          return (
+                            <figure class="cs-figure">
+                              <PersonalityCast />
                               {block.caption && (
                                 <figcaption>
                                   <span data-lang-text="en">{block.caption}</span>
