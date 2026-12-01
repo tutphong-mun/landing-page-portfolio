@@ -192,7 +192,8 @@ const worachetRoleMap: Record<string, string> = {
 };
 const worachetRoleLine = worachetRoleMap[p.slug] ?? `Graphic & Visual Designer · ${clientLabel || 'Bangkok'}`;
 const isWorachetMediaFirst = variant === 'worachet';
-const hasParallaxCover = ['k2o', 'startup-standup', '16-personalities', 'sybil-husky'].includes(p.slug);
+const hasParallaxCover = ['k2o', 'startup-standup', 'sybil-husky'].includes(p.slug);
+const hasBookBento = p.slug === '16-personalities';
 const hasCardSurface = variant === 'worachet';
 const hasFeaturedTriptych = p.slug === 'visual-content' || p.slug === 'thumbnails-posters';
 const isLandscapeTriptych = p.slug === 'thumbnails-posters';
@@ -275,6 +276,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
                     'is-triptych': hasFeaturedTriptych,
                     'is-landscape': isLandscapeTriptych,
                     'is-grid-motion': hasGridMotion,
+                    'is-book-bento': hasBookBento,
                   },
                 ]}
                 href={`#project-${p.slug}`}
@@ -316,6 +318,55 @@ const triptychCards = triptychMap[p.slug] ?? [];
                     grayscale={false}
                     theme="light"
                   />
+                ) : hasBookBento ? (
+                  <div class="sp-16p-bento">
+                    <div class="sp-16p-card is-cover">
+                      <Picture
+                        name="06-16p-mockup-cover"
+                        alt="Stack of printed 16 Personalities books with colorful rounded cover typography"
+                        sizes="(min-width: 1100px) 520px, 92vw"
+                        eager
+                      />
+                    </div>
+                    <div class="sp-16p-right">
+                      <div class="sp-16p-row is-top">
+                        <div class="sp-16p-card">
+                          <Picture
+                            name="06-16p-mockup-purple"
+                            alt="Analysts (Purple) INTP double-page book spread mockup"
+                            sizes="(min-width: 1100px) 280px, 46vw"
+                            eager
+                          />
+                        </div>
+                        <div class="sp-16p-card">
+                          <Picture
+                            name="06-16p-mockup-green"
+                            alt="Diplomats (Green) INFJ double-page book spread mockup"
+                            sizes="(min-width: 1100px) 480px, 46vw"
+                            eager
+                          />
+                        </div>
+                      </div>
+                      <div class="sp-16p-row is-bottom">
+                        <div class="sp-16p-card">
+                          <Picture
+                            name="06-16p-mockup-blue"
+                            alt="Sentinels (Blue) ESFJ double-page book spread mockup"
+                            sizes="(min-width: 1100px) 500px, 46vw"
+                            eager
+                          />
+                        </div>
+                        <div class="sp-16p-card">
+                          <Picture
+                            name="06-16p-mockup-yellow"
+                            alt="Explorers (Yellow) ISFP double-page book spread mockup"
+                            sizes="(min-width: 1100px) 260px, 46vw"
+                            eager
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 ) : (
                   <Picture
                     name={heroImage}
@@ -1989,6 +2040,31 @@ const triptychCards = triptychMap[p.slug] ?? [];
   }
   .wr-media.is-grid-motion :global(img) {
     transition: none;
+  }
+
+  /* Project 06 — 16 Personalities Horizontal Book Mockup Bento (1180x587 white frame) */
+  .wr-media.is-book-bento {
+    background: #ffffff;
+    padding: clamp(12px, 2.3%, 27px) clamp(14px, 2.7%, 32px);
+    box-sizing: border-box;
+    aspect-ratio: 1180 / 587;
+  }
+  :global(:root[data-theme='dark']) .wr-media.is-book-bento {
+    background: var(--c-bg-raised);
+  }
+  .wr-media.is-book-bento .sp-16p-bento {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .wr-media.is-book-bento:hover :global(img) {
+    transform: scale(1.028);
+  }
+  @media (max-width: 760px) {
+    .wr-media.is-book-bento {
+      aspect-ratio: auto;
+      padding: 12px;
+    }
   }
 
   /* Project 04 — 3-Card Layered Featured Triptych (content bg.mov reference) */
