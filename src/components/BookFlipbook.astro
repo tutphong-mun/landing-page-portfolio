@@ -72,76 +72,89 @@ const chapters = [
 
     <!-- Unified Clean Minimal Bottom Control Dock -->
     <div class="bf-dock" data-bf-dock>
-      <div class="bf-bar">
-        <div class="bf-bar-left">
-          <div class="bf-arrows" role="group" aria-label="Turn pages">
-            <button
-              type="button"
-              class="bf-ghost-btn"
-              data-bf-prev
-              aria-label="Previous spread"
-              title="Previous spread"
-              disabled
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="bf-ghost-btn"
-              data-bf-next
-              aria-label="Next spread"
-              title="Next spread"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-          </div>
-
-          <span class="bf-divider" aria-hidden="true"></span>
-
-          <div class="bf-meta">
-            <span class="bf-counter" data-bf-counter>1 / 60</span>
-            <span class="bf-sep" aria-hidden="true">·</span>
-            <span class="bf-title" data-bf-title>Front Cover</span>
-          </div>
-        </div>
-
-        <div class="bf-scrub-wrap">
-          <input
-            type="range"
-            class="bf-scrubber"
-            data-bf-scrubber
-            min="0"
-            max="30"
-            step="1"
-            value="0"
-            style="--scrub-pct: 0%"
-            aria-label="Jump to spread"
-          />
-        </div>
-
-        <div class="bf-actions">
-          <button
-            type="button"
-            class="bf-ghost-btn"
-            data-bf-fs
-            aria-label="Toggle fullscreen reader"
-            title="Fullscreen"
-          >
-            <svg class="bf-ico-enter" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-            </svg>
-            <svg class="bf-ico-exit" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7" />
-            </svg>
-          </button>
-        </div>
+      <!-- Option A: Centered Title + PosterDeck-style Pill Pager ( < ) [dots] ( > ) ( ⤢ ) -->
+      <div class="bf-info" aria-live="polite">
+        <span class="bf-title" data-bf-title>Front Cover</span>
+        <span class="bf-sep" aria-hidden="true">·</span>
+        <span class="bf-counter" data-bf-counter>1 / 60</span>
       </div>
 
-      <!-- Quiet Chapter Index unified right underneath -->
+      <div class="bf-pager">
+        <button
+          type="button"
+          class="bf-nav"
+          data-bf-prev
+          aria-label="Previous spread"
+          title="Previous spread"
+          disabled
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+
+        <div class="bf-dots" role="tablist" aria-label="Jump to book chapter">
+          {
+            chapters.map((ch, idx) => (
+              <button
+                type="button"
+                class:list={['bf-dot', { 'is-active': idx === 0 }]}
+                data-bf-jump={ch.spread}
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                aria-label={`Jump to ${ch.label}`}
+                title={ch.label}
+                style={ch.dot ? `--bf-dot-c:${ch.dot}` : undefined}
+              >
+                <span class="bf-dot-pill" aria-hidden="true" />
+              </button>
+            ))
+          }
+        </div>
+
+        <button
+          type="button"
+          class="bf-nav"
+          data-bf-next
+          aria-label="Next spread"
+          title="Next spread"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="bf-nav bf-fs-btn"
+          data-bf-fs
+          aria-label="Toggle fullscreen reader"
+          title="Fullscreen"
+        >
+          <svg class="bf-ico-enter" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+          </svg>
+          <svg class="bf-ico-exit" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Option B: 60-Page Scrubber + Chapter Jump Pills underneath -->
+      <div class="bf-scrub-wrap">
+        <input
+          type="range"
+          class="bf-scrubber"
+          data-bf-scrubber
+          min="0"
+          max="30"
+          step="1"
+          value="0"
+          style="--scrub-pct: 0%"
+          aria-label="Jump to spread"
+        />
+      </div>
+
       <div class="bf-chapters" role="tablist" aria-label="Book chapters">
         {
           chapters.map((ch, idx) => (
@@ -290,15 +303,16 @@ const chapters = [
     };
 
     const updateChapterButtons = (sp: number) => {
-      let bestIdx = 0;
-      chBtns.forEach((btn, idx) => {
+      let bestSpread = 0;
+      chBtns.forEach((btn) => {
         const s = Number(btn.dataset.bfJump || 0);
-        if (sp >= s) bestIdx = idx;
+        if (sp >= s && s >= bestSpread) bestSpread = s;
       });
-      chBtns.forEach((btn, idx) => {
-        const hit = idx === bestIdx;
+      chBtns.forEach((btn) => {
+        const hit = Number(btn.dataset.bfJump || 0) === bestSpread;
         btn.classList.toggle('is-active', hit);
-        btn.setAttribute('aria-pressed', String(hit));
+        if (btn.hasAttribute('aria-pressed')) btn.setAttribute('aria-pressed', String(hit));
+        if (btn.hasAttribute('aria-selected')) btn.setAttribute('aria-selected', String(hit));
       });
     };
 
@@ -1639,116 +1653,171 @@ const chapters = [
     pointer-events: none;
   }
 
-  /* ================= Unified Clean Minimal Bottom Control Dock ================= */
+  /* ================= Unified Pill Pager + Scrubber + Chapter Dock ================= */
   .bf-dock {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
     width: 100%;
     max-width: 720px;
     margin-inline: auto;
-    padding-top: 12px;
-    border-top: 1px solid var(--cs-line, var(--c-line));
+    padding-top: 6px;
     box-sizing: border-box;
   }
 
   /* Floating subtle glass dock in fullscreen so controls stay crisp over blurred background */
   .bf-root.is-fullscreen .bf-dock {
     max-width: 760px;
-    padding: 12px 18px;
-    border-top: 0;
+    padding: 14px 20px;
     border: 1px solid var(--bf-dock-fs-line);
-    border-radius: 16px;
+    border-radius: 20px;
     background: var(--bf-dock-fs-bg);
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
   }
 
-  .bf-bar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .bf-bar-left {
+  .bf-info {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    min-width: 0;
-  }
-
-  .bf-arrows {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-  }
-
-  .bf-ghost-btn {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--cs-muted, var(--c-muted));
-    cursor: pointer;
-    transition: background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease, transform 0.14s ease;
-  }
-  .bf-ghost-btn:focus-visible,
-  .bf-ch-btn:focus-visible {
-    outline: 1.5px solid var(--bf-track-fill);
-    outline-offset: 2px;
-  }
-  .bf-ghost-btn:hover:not(:disabled) {
-    background: var(--bf-hover-tint);
+    min-height: 22px;
+    font: 500 15px / 1.3 var(--f-nav, var(--f-body));
     color: var(--cs-fg, var(--c-fg));
   }
-  .bf-ghost-btn:active:not(:disabled) {
-    transform: scale(0.92);
-  }
-  .bf-ghost-btn:disabled {
-    opacity: 0.22;
-    cursor: default;
-  }
-
-  .bf-divider {
-    width: 1px;
-    height: 13px;
-    background: var(--cs-line, var(--c-line));
-    flex: none;
-  }
-
-  .bf-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    font: 500 12px / 1.2 var(--f-nav, var(--f-body));
-  }
-  .bf-counter {
-    font-variant-numeric: tabular-nums;
+  .bf-title {
     color: var(--cs-fg, var(--c-fg));
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 340px;
   }
   .bf-sep {
     color: var(--cs-muted, var(--c-muted));
     opacity: 0.55;
   }
-  .bf-title {
+  .bf-counter {
+    font-variant-numeric: tabular-nums;
     color: var(--cs-muted, var(--c-muted));
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 200px;
+    font-size: 13.5px;
   }
 
-  /* Custom Ultra-Clean Hairline Scrubber */
+  /* PosterDeck-style Pager: ( < ) [dots] ( > ) ( ⤢ ) */
+  .bf-pager {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .bf-nav {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(23 21 20 / 0.055);
+    color: var(--cs-fg, var(--c-fg));
+    cursor: pointer;
+    transition: background-color 180ms ease, transform 150ms ease, opacity 180ms ease;
+  }
+  :global(:root[data-theme='dark']) .bf-nav {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .bf-nav:hover:not(:disabled) {
+    background: rgb(23 21 20 / 0.1);
+  }
+  :global(:root[data-theme='dark']) .bf-nav:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.14);
+  }
+  .bf-nav:active:not(:disabled) {
+    transform: scale(0.93);
+  }
+  .bf-nav:disabled {
+    opacity: 0.34;
+    cursor: default;
+  }
+  .bf-nav:focus-visible,
+  .bf-dot:focus-visible,
+  .bf-ch-btn:focus-visible {
+    outline: 2px solid var(--cs-accent, #171514);
+    outline-offset: 2px;
+    border-radius: 999px;
+  }
+
+  .bf-dots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: rgb(23 21 20 / 0.055);
+  }
+  :global(:root[data-theme='dark']) .bf-dots {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .bf-dot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    overflow: hidden;
+    transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bf-dot.is-active {
+    width: 40px;
+  }
+  .bf-dot-pill {
+    display: block;
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 999px;
+    background: #343740;
+    transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+  }
+  :global(:root[data-theme='dark']) .bf-dot-pill {
+    background: rgb(255 255 255 / 0.62);
+  }
+  .bf-dot:hover:not(.is-active) .bf-dot-pill {
+    background: #171514;
+  }
+  :global(:root[data-theme='dark']) .bf-dot:hover:not(.is-active) .bf-dot-pill {
+    background: #ffffff;
+  }
+  .bf-dot.is-active .bf-dot-pill {
+    width: 32px;
+    height: 6.5px;
+    background: var(--bf-dot-c, #343740);
+  }
+  :global(:root[data-theme='dark']) .bf-dot.is-active .bf-dot-pill {
+    background: var(--bf-dot-c, #f4f1ec);
+  }
+
+  .bf-ico-exit {
+    display: none;
+  }
+  .bf-root.is-fullscreen .bf-ico-enter {
+    display: none;
+  }
+  .bf-root.is-fullscreen .bf-ico-exit {
+    display: block;
+  }
+
+  /* Custom Ultra-Clean Hairline Scrubber underneath */
   .bf-scrub-wrap {
     display: flex;
     align-items: center;
+    width: min(520px, 100%);
     min-width: 0;
   }
   .bf-scrubber {
@@ -1811,21 +1880,7 @@ const chapters = [
     transform: scale(1.28);
   }
 
-  .bf-actions {
-    display: inline-flex;
-    align-items: center;
-  }
-  .bf-ico-exit {
-    display: none;
-  }
-  .bf-root.is-fullscreen .bf-ico-enter {
-    display: none;
-  }
-  .bf-root.is-fullscreen .bf-ico-exit {
-    display: block;
-  }
-
-  /* Quiet Chapter Index unified right underneath the bar */
+  /* Quiet Chapter Index unified right underneath the scrubber */
   .bf-chapters {
     display: flex;
     flex-wrap: wrap;
@@ -1883,19 +1938,21 @@ const chapters = [
       overflow: hidden;
     }
     .bf-dock {
-      gap: 8px;
-      padding-top: 10px;
-    }
-    .bf-bar {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 8px;
-    }
-    .bf-scrub-wrap {
-      grid-column: 1 / -1;
-      order: 3;
+      gap: 10px;
     }
     .bf-title {
-      max-width: 130px;
+      max-width: 200px;
+    }
+    .bf-pager {
+      gap: 8px;
+    }
+    .bf-nav {
+      width: 38px;
+      height: 38px;
+    }
+    .bf-dots {
+      height: 38px;
+      padding: 0 16px;
     }
     .bf-chapters {
       gap: 2px;
