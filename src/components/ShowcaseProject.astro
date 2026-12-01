@@ -2042,15 +2042,12 @@ const triptychCards = triptychMap[p.slug] ?? [];
     transition: none;
   }
 
-  /* Project 06 — 16 Personalities Horizontal Book Mockup Bento (1180x587 white frame) */
+  /* Project 06 — 16 Personalities Horizontal Book Mockup Bento (transparent, matches 16:9 hero size) */
   .wr-media.is-book-bento {
-    background: #ffffff;
-    padding: clamp(12px, 2.3%, 27px) clamp(14px, 2.7%, 32px);
-    box-sizing: border-box;
-    aspect-ratio: 1180 / 587;
-  }
-  :global(:root[data-theme='dark']) .wr-media.is-book-bento {
-    background: var(--c-bg-raised);
+    background: transparent;
+    padding: 0;
+    aspect-ratio: 16 / 9;
+    border-radius: 0;
   }
   .wr-media.is-book-bento .sp-16p-bento {
     width: 100%;
@@ -2063,7 +2060,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
   @media (max-width: 760px) {
     .wr-media.is-book-bento {
       aspect-ratio: auto;
-      padding: 12px;
+      padding: 0;
     }
   }
 
