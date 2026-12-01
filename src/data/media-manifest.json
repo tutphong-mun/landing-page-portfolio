@@ -553,6 +553,22 @@
       278
     ]
   },
+  "07-sybil-artwork-special": {
+    "width": 2880,
+    "height": 2880,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "07-sybil-artwork-tiers": {
+    "width": 2880,
+    "height": 1620,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
   "07-sybil-bg-day": {
     "width": 3840,
     "height": 2160,

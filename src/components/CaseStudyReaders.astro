@@ -23,57 +23,6 @@ import { caseStudies } from '../data/caseStudies';
 import { tools } from '../data/site';
 import { assetUrl, posterUrl } from '../lib/media';
 
-const sybilMintTiers = [
-  {
-    badge: 'Tier 01 · Apprentice',
-    title: 'Siberian Apprentice',
-    img: assetUrl('media/07-sybil-char-apprentice.webp'),
-    stats: '100 Runes · $100 · Base Tier',
-  },
-  {
-    badge: 'Tier 02 · Mage',
-    title: 'Siberian Mage',
-    img: assetUrl('media/07-sybil-char-mage.webp'),
-    stats: 'Bonus Frost Gear · Companion',
-  },
-  {
-    badge: 'Tier 03 · Sorcerer',
-    title: 'Siberian Sorcerer',
-    img: assetUrl('media/07-sybil-char-sorcerer.webp'),
-    stats: '660 Runes · $600 · +10% Bonus',
-  },
-  {
-    badge: 'Tier 04 · Supreme',
-    title: 'Siberian Supreme',
-    img: assetUrl('media/07-sybil-char-supreme.webp'),
-    stats: '1,820 Runes · $1,400 · +30% Bonus',
-  },
-  {
-    badge: 'Special · Detective',
-    title: 'Detective Husky',
-    img: assetUrl('media/07-sybil-char-special.webp'),
-    stats: 'Limited Lore Edition',
-  },
-  {
-    badge: 'Super Special · Cosmic',
-    title: 'Cosmic Archmage',
-    img: assetUrl('media/07-sybil-char-super-special.webp'),
-    stats: 'Ultra-Rare Collector Tier',
-  },
-  {
-    badge: 'Edition · Baby 01',
-    title: 'Baby Husky (Ember)',
-    img: assetUrl('media/07-sybil-char-baby1.webp'),
-    stats: 'Cream BG Community Edition',
-  },
-  {
-    badge: 'Edition · Baby 02',
-    title: 'Baby Husky (Frost)',
-    img: assetUrl('media/07-sybil-char-baby2.webp'),
-    stats: 'Cream BG Community Edition',
-  },
-];
-
 const sybilCardItems = [
   {
     image: '07-sybil-card-apprentice',
@@ -861,41 +810,17 @@ const sybilCardItems = [
 
                         if (block.kind === 'sybil-tiers') {
                           return (
-                            <>
-                              <div class="cs-char-grid">
-                                {sybilMintTiers.map((tier) => (
-                                  <div class="cs-char-card">
-                                    <div class="cs-char-thumb">
-                                      <img
-                                        src={tier.img}
-                                        width="160"
-                                        height="160"
-                                        alt={tier.title}
-                                        loading="lazy"
-                                        decoding="async"
-                                      />
-                                    </div>
-                                    <div class="cs-char-meta">
-                                      <span class="cs-char-badge">{tier.badge}</span>
-                                      <strong>{tier.title}</strong>
-                                      <span class="cs-char-stats">{tier.stats}</span>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-
-                              <figure class="cs-figure">
-                                <PosterDeck items={sybilCardItems} initialIndex={2} transparent holo />
-                                <figcaption>
-                                  <span data-lang-text="en">
-                                    Complete six-tier collectible card system — click any side card to browse, or click the active card to inspect in 3D Holo view.
-                                  </span>
-                                  <span data-lang-text="th">
-                                    ระบบออกแบบการ์ด NFT ครบทั้ง 6 ระดับ — คลิกการ์ดข้างๆ เพื่อเลื่อน หรือคลิกการ์ดกลางเพื่อขยายดูเอฟเฟกต์ Holo 3D
-                                  </span>
-                                </figcaption>
-                              </figure>
-                            </>
+                            <figure class="cs-figure">
+                              <PosterDeck items={sybilCardItems} initialIndex={2} transparent holo />
+                              <figcaption>
+                                <span data-lang-text="en">
+                                  Complete six-tier collectible card system — click any side card to browse, or click the active card to inspect in 3D Holo view.
+                                </span>
+                                <span data-lang-text="th">
+                                  ระบบออกแบบการ์ด NFT ครบทั้ง 6 ระดับ — คลิกการ์ดข้างๆ เพื่อเลื่อน หรือคลิกการ์ดกลางเพื่อขยายดูเอฟเฟกต์ Holo 3D
+                                </span>
+                              </figcaption>
+                            </figure>
                           );
                         }
 

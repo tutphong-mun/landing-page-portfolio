@@ -990,10 +990,6 @@ export const caseStudies: Record<string, CaseStudy> = {
       { label: 'Scope', value: 'Identity, 6 NFT Tiers & Next.js Site' },
       { label: 'Year', value: '2024' },
     ],
-    liveUrl: {
-      href: 'https://sybil-husky.vercel.app',
-      label: 'Visit live site',
-    },
     cover: {
       kind: 'logo',
       logoFile: 'media/07-sybil-logo-mark.webp',
@@ -1055,7 +1051,23 @@ export const caseStudies: Record<string, CaseStudy> = {
         paragraphsTh: [
           'ออกแบบขั้นบันไดระดับตัวละครหลัก 4 แรงก์ ตั้งแต่ Siberian Apprentice (100 Runes / $100) ไต่ระดับไปจนถึง Siberian Supreme (1,820 Runes / $1,400 พร้อมโบนัส +30%) เสริมด้วยรุ่น Special (Detective) และ Super Special (Cosmic) รวมถึง Baby Husky อีก 2 แบบ โดยไล่ระดับดีเทลหมวกเวทมนตร์ คทาคริสตัล และออร่าลงสู่ชุดการ์ดสะสมทั้ง 6 ระดับ',
         ],
-        blocks: [{ kind: 'sybil-tiers' }],
+        blocks: [
+          {
+            kind: 'figure',
+            image: '07-sybil-artwork-tiers',
+            alt: 'Sybil Husky character tiers artwork: Husky Apprentice, Husky Sorcerer, and Husky Supreme',
+            caption: 'Core character tiers — Husky Apprentice, Husky Sorcerer, and Husky Supreme.',
+            captionTh: 'ชุดคาแรคเตอร์ระดับหลัก — Husky Apprentice, Husky Sorcerer และ Husky Supreme',
+          },
+          {
+            kind: 'figure',
+            image: '07-sybil-artwork-special',
+            alt: 'Sybil Husky special editions artwork: Special Husky (Detective) and Super Special Husky (Cosmic)',
+            caption: 'Limited collector editions — Special Husky (Detective) and Super Special Husky (Cosmic).',
+            captionTh: 'คาแรคเตอร์รุ่นพิเศษ — Special Husky (นักสืบ) และ Super Special Husky (จักรวาล)',
+          },
+          { kind: 'sybil-tiers' },
+        ],
       },
       {
         id: 'landing',
