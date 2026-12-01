@@ -898,35 +898,6 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
       },
       {
-        id: 'cover-cast',
-        tocLabel: 'Cover & characters',
-        heading: 'Book cover, 16-character cast & color system',
-        paragraphs: [
-          'The book cover introduces the playful spirit immediately with vibrant, rounded multi-color display typography. Inside, all 16 original characters share unified geometric proportions and expressive silhouettes—allowing readers to spot their own type at a glance.',
-        ],
-        paragraphsTh: [
-          'ปกหนังสือเปิดด้วยตัวอักษรทรงมนหลากสีสันที่สะท้อนความขี้เล่นตั้งแต่แรกเห็น ส่วนภายในเล่ม ตัวละครทั้ง 16 ตัวถูกออกแบบบนสัดส่วนเรขาคณิตชุดเดียวกัน พร้อมพร็อพและท่าทางเฉพาะตัวที่เห็นปุ๊บก็เดาบุคลิกได้ทันที',
-        ],
-        blocks: [
-          {
-            kind: 'grid',
-            cols: 2,
-            items: [
-              { image: '06-16p-cover', alt: 'Stack of printed 16 Personalities books with colorful rounded cover type', label: 'Printed Book Cover' },
-              { image: '06-16p-characters', alt: 'Complete lineup of all 16 original MBTI characters', label: 'Complete 16-Character Cast' },
-            ],
-            fit: 'contain',
-            caption: 'Physical cover edition paired with the full 16-character illustrated cast.',
-            captionTh: 'ม็อกอัพปกหนังสือฉบับพิมพ์คู่กับไลน์อัพคาแรคเตอร์ครบทั้ง 16 บุคลิก',
-          },
-          {
-            kind: 'palette',
-            caption: 'Four signature MBTI group colors guiding chapter tabs, character accents, and spread lighting.',
-            captionTh: 'ชุด 4 สีประจำกลุ่ม MBTI ที่ใช้คุมทั้งแท็บคั่นบท เสื้อผ้าตัวละคร และโทนแสงในแต่ละหน้าคู่',
-          },
-        ],
-      },
-      {
         id: 'character-design',
         tocLabel: 'Character design',
         heading: 'Character design — 16 animated MBTI cast',
@@ -941,6 +912,12 @@ export const caseStudies: Record<string, CaseStudy> = {
             kind: 'personality-cast',
             caption: 'Click any animated character card to view full MBTI traits, suggested careers, and character design notes (use ← / → or Esc).',
             captionTh: 'คลิกที่การ์ดตัวละครเพื่อดูรายละเอียด MBTI จุดเด่น สายอาชีพที่เหมาะ และแนวคิดการออกแบบ (กด ← / → หรือ Esc ได้)',
+          },
+          {
+            kind: 'palette',
+            variant: 'cards',
+            caption: 'Four signature MBTI group colors guiding chapter tabs, character accents, and spread lighting.',
+            captionTh: 'ชุด 4 สีประจำกลุ่ม MBTI ที่ใช้คุมทั้งแท็บคั่นบท เสื้อผ้าตัวละคร และโทนแสงในแต่ละหน้าคู่',
           },
         ],
       },
