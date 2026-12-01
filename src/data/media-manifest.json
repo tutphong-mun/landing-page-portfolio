@@ -477,6 +477,46 @@
       399
     ]
   },
+  "06-16p-mockup-blue": {
+    "width": 3000,
+    "height": 2250,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "06-16p-mockup-cover": {
+    "width": 3000,
+    "height": 2250,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "06-16p-mockup-green": {
+    "width": 3000,
+    "height": 2250,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "06-16p-mockup-purple": {
+    "width": 3000,
+    "height": 2250,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "06-16p-mockup-yellow": {
+    "width": 3000,
+    "height": 2250,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
   "06-16p-spread-blue": {
     "width": 205,
     "height": 250,

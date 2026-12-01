@@ -72,6 +72,11 @@ export type CaseBlock =
       captionTh?: string;
     }
   | {
+      kind: 'book-mockups';
+      caption?: string;
+      captionTh?: string;
+    }
+  | {
       kind: 'video';
       name: string;
       label: string;
@@ -928,24 +933,9 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
         blocks: [
           {
-            kind: 'grid',
-            cols: 2,
-            items: [
-              { image: '06-16p-spread-purple', alt: 'Purple book spread for INTP personality with lab and DNA illustration', label: 'Analysts · INTP (Purple)' },
-              { image: '06-16p-spread-green', alt: 'Green book spread for INFJ wizard character', label: 'Diplomats · INFJ (Green)' },
-              { image: '06-16p-spread-blue', alt: 'Blue book spread with winter scene environment', label: 'Sentinels · Winter Scene (Blue)' },
-              { image: '06-16p-spread-yellow', alt: 'Yellow book spread featuring desert adventurer character', label: 'Explorers · Adventurer (Yellow)' },
-            ],
-            fit: 'contain',
-            caption: 'Representative spreads across all four MBTI personality groups.',
-            captionTh: 'ตัวอย่างหน้าคู่ตัวแทนจากทั้ง 4 กลุ่มบุคลิกภาพ',
-          },
-          {
-            kind: 'figure',
-            image: '06-16p-all-spreads',
-            alt: 'Complete matrix of all sixteen illustrated book spreads grouped by color family',
-            caption: 'Complete 16-spread editorial overview showing visual consistency across every chapter.',
-            captionTh: 'ภาพรวมหน้าคู่ทั้งหมด 16 หน้าเรียงตามกลุ่มสี แสดงความต่อเนื่องของเลย์เอาต์ทั้งเล่ม',
+            kind: 'book-mockups',
+            caption: 'Printed book cover and color-coded double-page spread mockups across all four MBTI personality families.',
+            captionTh: 'ม็อกอัพปกหนังสือฉบับพิมพ์และหน้าคู่แยกสีครบทั้ง 4 กลุ่มบุคลิกภาพ MBTI',
           },
         ],
       },

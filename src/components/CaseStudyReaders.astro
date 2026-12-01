@@ -605,6 +605,109 @@ const sybilCardItems = [
                           );
                         }
 
+                        if (block.kind === 'book-mockups') {
+                          const coverZoom = posterUrl('06-16p-mockup-cover');
+                          const purpleZoom = posterUrl('06-16p-mockup-purple');
+                          const greenZoom = posterUrl('06-16p-mockup-green');
+                          const blueZoom = posterUrl('06-16p-mockup-blue');
+                          const yellowZoom = posterUrl('06-16p-mockup-yellow');
+                          return (
+                            <figure class="cs-figure">
+                              <div class="cs-book-mockups">
+                                <div class="cs-bm-card is-cover">
+                                  <button
+                                    type="button"
+                                    class="cs-zoom"
+                                    data-zoom={coverZoom}
+                                    data-zoom-alt="Stack of printed 16 Personalities books with colorful cover typography"
+                                    aria-label="View larger: Printed 16 Personalities book cover mockup"
+                                  >
+                                    <Picture
+                                      name="06-16p-mockup-cover"
+                                      alt=""
+                                      sizes="(min-width: 900px) 864px, 92vw"
+                                    />
+                                  </button>
+                                </div>
+
+                                <div class="cs-bm-row is-r2">
+                                  <div class="cs-bm-card is-narrow">
+                                    <button
+                                      type="button"
+                                      class="cs-zoom"
+                                      data-zoom={purpleZoom}
+                                      data-zoom-alt="Analysts (Purple) INTP double-page book spread mockup"
+                                      aria-label="View larger: Analysts Purple book spread mockup"
+                                    >
+                                      <Picture
+                                        name="06-16p-mockup-purple"
+                                        alt=""
+                                        sizes="(min-width: 900px) 340px, 46vw"
+                                      />
+                                    </button>
+                                  </div>
+
+                                  <div class="cs-bm-card is-wide">
+                                    <button
+                                      type="button"
+                                      class="cs-zoom"
+                                      data-zoom={greenZoom}
+                                      data-zoom-alt="Diplomats (Green) INFJ double-page book spread mockup"
+                                      aria-label="View larger: Diplomats Green book spread mockup"
+                                    >
+                                      <Picture
+                                        name="06-16p-mockup-green"
+                                        alt=""
+                                        sizes="(min-width: 900px) 540px, 92vw"
+                                      />
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div class="cs-bm-row is-r3">
+                                  <div class="cs-bm-card is-wide">
+                                    <button
+                                      type="button"
+                                      class="cs-zoom"
+                                      data-zoom={blueZoom}
+                                      data-zoom-alt="Sentinels (Blue) ESFJ double-page book spread mockup"
+                                      aria-label="View larger: Sentinels Blue book spread mockup"
+                                    >
+                                      <Picture
+                                        name="06-16p-mockup-blue"
+                                        alt=""
+                                        sizes="(min-width: 900px) 540px, 92vw"
+                                      />
+                                    </button>
+                                  </div>
+
+                                  <div class="cs-bm-card is-narrow">
+                                    <button
+                                      type="button"
+                                      class="cs-zoom"
+                                      data-zoom={yellowZoom}
+                                      data-zoom-alt="Explorers (Yellow) ISFP double-page book spread mockup"
+                                      aria-label="View larger: Explorers Yellow book spread mockup"
+                                    >
+                                      <Picture
+                                        name="06-16p-mockup-yellow"
+                                        alt=""
+                                        sizes="(min-width: 900px) 340px, 46vw"
+                                      />
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                              {block.caption && (
+                                <figcaption>
+                                  <span data-lang-text="en">{block.caption}</span>
+                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        }
+
                         if (block.kind === 'video') {
                           return (
                             <figure class="cs-figure">
@@ -2763,6 +2866,62 @@ const sybilCardItems = [
     .cs-sm-card.is-standee {
       aspect-ratio: 3 / 4;
       max-height: 440px;
+    }
+  }
+
+  /* 16 Personalities Book Mockup Bento (Cover + Purple/Green + Blue/Yellow) */
+  .cs-book-mockups {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+  .cs-bm-row {
+    display: grid;
+    gap: 6px;
+    align-items: stretch;
+  }
+  .cs-bm-row.is-r2 {
+    grid-template-columns: 327.45fr 528fr;
+  }
+  .cs-bm-row.is-r3 {
+    grid-template-columns: 528fr 327.45fr;
+  }
+  .cs-bm-card {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--cs-surface);
+  }
+  .cs-bm-card.is-cover {
+    aspect-ratio: 861 / 530;
+    border-radius: 30px;
+  }
+  .cs-bm-card.is-narrow {
+    aspect-ratio: 327.45 / 321;
+  }
+  .cs-bm-card.is-wide {
+    aspect-ratio: 528 / 321;
+  }
+  .cs-bm-card :global(picture),
+  .cs-bm-card :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 600px) {
+    .cs-bm-row.is-r2,
+    .cs-bm-row.is-r3 {
+      grid-template-columns: 1fr;
+    }
+    .cs-bm-card,
+    .cs-bm-card.is-cover {
+      border-radius: 18px;
+    }
+    .cs-bm-card.is-narrow,
+    .cs-bm-card.is-wide {
+      aspect-ratio: 4 / 3;
     }
   }
 
