@@ -1100,7 +1100,6 @@ export const caseStudies: Record<string, CaseStudy> = {
             caption: 'Limited collector editions — Special Husky (Detective) and Super Special Husky (Cosmic).',
             captionTh: 'คาแรคเตอร์รุ่นพิเศษ — Special Husky (นักสืบ) และ Super Special Husky (จักรวาล)',
           },
-          { kind: 'sybil-tiers' },
         ],
       },
       {

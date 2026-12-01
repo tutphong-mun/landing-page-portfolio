@@ -16,45 +16,12 @@ import FestivalMap from './FestivalMap.astro';
 import BookFlipbook from './BookFlipbook.astro';
 import PersonalityCast from './PersonalityCast.astro';
 import PosterDeck from './PosterDeck.astro';
-import ImageCompare from './ImageCompare.astro';
+import ImageCompare from './ImageCompare.tsx';
 import ThemeToggle from './ThemeToggle.astro';
 import { projects } from '../data/projects';
 import { caseStudies } from '../data/caseStudies';
 import { tools } from '../data/site';
 import { assetUrl, posterUrl } from '../lib/media';
-
-const sybilCardItems = [
-  {
-    image: '07-sybil-card-apprentice',
-    alt: 'Sybil Husky Tier 01 Apprentice collectible card',
-    label: 'Apprentice · Tier 01',
-  },
-  {
-    image: '07-sybil-card-mage',
-    alt: 'Sybil Husky Tier 02 Mage collectible card',
-    label: 'Mage · Tier 02',
-  },
-  {
-    image: '07-sybil-card-sorcerer',
-    alt: 'Sybil Husky Tier 03 Sorcerer collectible card',
-    label: 'Sorcerer · Tier 03',
-  },
-  {
-    image: '07-sybil-card-supreme',
-    alt: 'Sybil Husky Tier 04 Supreme collectible card',
-    label: 'Supreme · Tier 04',
-  },
-  {
-    image: '07-sybil-card-special',
-    alt: 'Sybil Husky Special Detective collectible card',
-    label: 'Special Edition',
-  },
-  {
-    image: '07-sybil-card-super-special',
-    alt: 'Sybil Husky Super Special Cosmic collectible card',
-    label: 'Super Special Edition',
-  },
-];
 ---
 
 <!-- Singleton Floating Cursor Tooltip for Project Titles -->
@@ -787,13 +754,14 @@ const sybilCardItems = [
                           return (
                             <figure class="cs-figure">
                               <ImageCompare
-                                beforeImage="07-sybil-bg-night"
-                                afterImage="07-sybil-bg-day"
+                                client:load
+                                beforeSrc={posterUrl('07-sybil-bg-night')}
+                                afterSrc={posterUrl('07-sybil-bg-day')}
                                 beforeAlt="Sybil Husky Arctic fortress under the northern lights (Night mode)"
                                 afterAlt="Sybil Husky Arctic fortress at alpine sunrise (Day mode)"
-                                beforeLabel="Night · Aurora"
-                                afterLabel="Day · Sunrise"
-                                initial={50}
+                                tags={['Night · Aurora', 'Day · Sunrise']}
+                                afterFlip={true}
+                                aspect={16 / 9}
                                 corner={20}
                               />
                               <figcaption>
@@ -802,22 +770,6 @@ const sybilCardItems = [
                                 </span>
                                 <span data-lang-text="th">
                                   ลากหรือปัดเส้นแบ่งเพื่อเปรียบเทียบฉาก 4K (3840×2160) ระหว่างโหมดกลางคืน (Night) และกลางวัน (Day)
-                                </span>
-                              </figcaption>
-                            </figure>
-                          );
-                        }
-
-                        if (block.kind === 'sybil-tiers') {
-                          return (
-                            <figure class="cs-figure">
-                              <PosterDeck items={sybilCardItems} initialIndex={2} transparent holo />
-                              <figcaption>
-                                <span data-lang-text="en">
-                                  Complete six-tier collectible card system — click any side card to browse, or click the active card to inspect in 3D Holo view.
-                                </span>
-                                <span data-lang-text="th">
-                                  ระบบออกแบบการ์ด NFT ครบทั้ง 6 ระดับ — คลิกการ์ดข้างๆ เพื่อเลื่อน หรือคลิกการ์ดกลางเพื่อขยายดูเอฟเฟกต์ Holo 3D
                                 </span>
                               </figcaption>
                             </figure>
