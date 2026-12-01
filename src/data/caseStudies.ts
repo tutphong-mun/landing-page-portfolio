@@ -359,7 +359,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     meta: [
       { label: 'Category', value: 'Event Branding' },
       { label: 'Scope', value: 'Key Visual · Logo · OOH · Motion' },
-      { label: 'Year', value: '2025' },
+      { label: 'Year', value: '2023' },
     ],
     cover: {
       kind: 'photo',
@@ -384,8 +384,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     sections: [
       {
         id: 'main-poster',
-        tocLabel: 'Main Poster',
-        heading: 'Main Poster',
+        tocLabel: 'Main poster',
+        heading: 'Main poster',
         paragraphs: [],
         paragraphsTh: [],
         blocks: [
@@ -436,8 +436,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
       {
         id: 'mockup',
-        tocLabel: 'Mockup',
-        heading: 'Mockup',
+        tocLabel: 'Mockups',
+        heading: 'Mockups',
         paragraphs: [],
         paragraphsTh: [],
         blocks: [
