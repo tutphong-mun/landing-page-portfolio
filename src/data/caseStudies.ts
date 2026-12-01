@@ -937,6 +937,13 @@ export const caseStudies: Record<string, CaseStudy> = {
             caption: 'Printed book cover and color-coded double-page spread mockups across all four MBTI personality families.',
             captionTh: 'ม็อกอัพปกหนังสือฉบับพิมพ์และหน้าคู่แยกสีครบทั้ง 4 กลุ่มบุคลิกภาพ MBTI',
           },
+          {
+            kind: 'figure',
+            image: '06-16p-all-pages',
+            alt: 'Complete matrix of all sixteen 16 Personalities illustrated double-page spreads grouped by color family',
+            caption: 'Complete 16-spread editorial overview showing visual consistency across every chapter.',
+            captionTh: 'ภาพรวมหน้าคู่ทั้งหมด 16 หน้าเรียงตามกลุ่มสี แสดงความต่อเนื่องของเลย์เอาต์ทั้งเล่ม',
+          },
         ],
       },
     ],

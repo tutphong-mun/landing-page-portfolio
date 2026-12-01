@@ -455,6 +455,14 @@
       1024
     ]
   },
+  "06-16p-all-pages": {
+    "width": 5372,
+    "height": 2637,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
   "06-16p-all-spreads": {
     "width": 1192,
     "height": 592,

@@ -809,6 +809,61 @@ const triptychCards = triptychMap[p.slug] ?? [];
                 </div>
               </div>
             </FadeContent>
+          ) : p.slug === '16-personalities' ? (
+            /* ================= 06: 16 PERSONALITIES HORIZONTAL BENTO HERO ================= */
+            <FadeContent client:load once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
+              <a
+                class="sp-16p-bento"
+                href={`#project-${p.slug}`}
+                data-open-case={p.slug}
+                data-case-trigger
+                aria-label={`Explore ${p.title}`}
+              >
+                <div class="sp-16p-card is-cover">
+                  <Picture
+                    name="06-16p-mockup-cover"
+                    alt="Stack of printed 16 Personalities books with colorful rounded cover typography"
+                    sizes="(min-width: 1100px) 520px, 92vw"
+                  />
+                </div>
+
+                <div class="sp-16p-right">
+                  <div class="sp-16p-row is-top">
+                    <div class="sp-16p-card">
+                      <Picture
+                        name="06-16p-mockup-purple"
+                        alt="Analysts (Purple) INTP double-page book spread mockup"
+                        sizes="(min-width: 1100px) 280px, 46vw"
+                      />
+                    </div>
+                    <div class="sp-16p-card">
+                      <Picture
+                        name="06-16p-mockup-green"
+                        alt="Diplomats (Green) INFJ double-page book spread mockup"
+                        sizes="(min-width: 1100px) 480px, 46vw"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="sp-16p-row is-bottom">
+                    <div class="sp-16p-card">
+                      <Picture
+                        name="06-16p-mockup-blue"
+                        alt="Sentinels (Blue) ESFJ double-page book spread mockup"
+                        sizes="(min-width: 1100px) 500px, 46vw"
+                      />
+                    </div>
+                    <div class="sp-16p-card">
+                      <Picture
+                        name="06-16p-mockup-yellow"
+                        alt="Explorers (Yellow) ISFP double-page book spread mockup"
+                        sizes="(min-width: 1100px) 260px, 46vw"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </FadeContent>
           ) : (
             /* ================= OPTION 1: FULL-GRID 1280PX WIDE HERO ================= */
             heroImage && (
@@ -1077,6 +1132,84 @@ const triptychCards = triptychMap[p.slug] ?? [];
   .sp-wide-media {
     aspect-ratio: 21 / 9.4;
     max-height: 50vh;
+  }
+
+  /* ================= 06: 16 Personalities Horizontal Bento ================= */
+  .sp-16p-bento {
+    display: grid;
+    grid-template-columns: 438fr 666fr;
+    gap: 12px;
+    width: 100%;
+    aspect-ratio: 1116 / 533;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .sp-16p-right {
+    display: grid;
+    grid-template-rows: 262fr 261fr;
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+  }
+  .sp-16p-row {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+  }
+  .sp-16p-row.is-top {
+    grid-template-columns: 240fr 414fr;
+  }
+  .sp-16p-row.is-bottom {
+    grid-template-columns: 436fr 218fr;
+  }
+  .sp-16p-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--c-surface);
+    min-width: 0;
+    min-height: 0;
+  }
+  .sp-16p-card.is-cover {
+    border-radius: 22px;
+  }
+  .sp-16p-card :global(picture),
+  .sp-16p-card :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sp-16p-bento:hover .sp-16p-card :global(img) {
+    transform: scale(1.028);
+  }
+  @media (max-width: 760px) {
+    .sp-16p-bento {
+      grid-template-columns: 1fr;
+      aspect-ratio: auto;
+      gap: 8px;
+    }
+    .sp-16p-card.is-cover {
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+    }
+    .sp-16p-right {
+      grid-template-rows: auto auto;
+      gap: 8px;
+    }
+    .sp-16p-row {
+      gap: 8px;
+    }
+    .sp-16p-row.is-top,
+    .sp-16p-row.is-bottom {
+      grid-template-columns: 1fr 1fr;
+    }
+    .sp-16p-row .sp-16p-card {
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+    }
   }
 
   /* ================= OPTION 2 ("split") ================= */
