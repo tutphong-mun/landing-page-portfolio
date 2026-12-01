@@ -723,6 +723,57 @@ const sybilCardItems = [
                           );
                         }
 
+                        if (block.kind === 'book-identity') {
+                          const logoSrc = assetUrl('media/06-16p-logo.webp');
+                          return (
+                            <figure class="cs-figure">
+                              <div class="cs-book-identity">
+                                <div class="cs-bi-card is-logo">
+                                  <span class="cs-bi-kicker">Book Logotype</span>
+                                  <button
+                                    type="button"
+                                    class="cs-zoom cs-bi-logo-btn"
+                                    data-zoom={logoSrc}
+                                    data-zoom-alt="16 Personalities rounded geometric multi-color book logotype"
+                                    aria-label="View larger: 16 Personalities book logotype"
+                                  >
+                                    <img
+                                      src={logoSrc}
+                                      width="960"
+                                      height="998"
+                                      alt="16 Personalities rounded geometric multi-color book logotype"
+                                      loading="lazy"
+                                      decoding="async"
+                                    />
+                                  </button>
+                                </div>
+
+                                <div class="cs-bi-card is-type">
+                                  <span class="cs-bi-kicker">Typography · Mitr</span>
+                                  <div class="cs-bi-specimen" aria-label="Mitr font specimen">
+                                    <div class="cs-bi-hero-glyphs">Aa กข</div>
+                                    <p class="cs-bi-type-sub">
+                                      <span data-lang-text="en">Mitr (“Friend”) — Rounded, approachable &amp; legible</span>
+                                      <span data-lang-text="th">Mitr (“เพื่อน”) — โค้งมน เป็นมิตร และอ่านง่าย</span>
+                                    </p>
+                                    <div class="cs-bi-charset">
+                                      <p>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</p>
+                                      <p>ก ข ฃ ค ฅ ฆ ง จ ฉ ช ซ ฌ ญ ฎ ฏ ฐ ฑ ฒ ณ ด ต ถ ท ธ น บ ป ผ ฝ พ ฟ ภ ม ย ร ล ว ศ ษ ส ห ฬ อ ฮ</p>
+                                      <p>1 2 3 4 5 6 7 8 9 0</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              {block.caption && (
+                                <figcaption>
+                                  <span data-lang-text="en">{block.caption}</span>
+                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        }
+
                         if (block.kind === 'video') {
                           return (
                             <figure class="cs-figure">
@@ -2937,6 +2988,94 @@ const sybilCardItems = [
     .cs-bm-card.is-narrow,
     .cs-bm-card.is-wide {
       aspect-ratio: 4 / 3;
+    }
+  }
+
+  /* 16 Personalities Book Identity (Logo + Mitr Typography Specimen) */
+  .cs-book-identity {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+    gap: 16px;
+    width: 100%;
+  }
+  .cs-bi-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 26px;
+    border-radius: 22px;
+    background: var(--cs-surface);
+    border: 1px solid var(--cs-line);
+    box-sizing: border-box;
+  }
+  .cs-bi-card.is-logo {
+    background: #ffffff;
+  }
+  :global(:root[data-theme='dark']) .cs-bi-card.is-logo {
+    background: #1f1e1d;
+  }
+  .cs-bi-kicker {
+    font: 600 11px / 1.2 var(--f-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cs-muted);
+  }
+  .cs-bi-logo-btn {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 12px 16px 8px;
+  }
+  .cs-bi-logo-btn img {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    object-fit: contain;
+  }
+  .cs-bi-specimen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    font-family: 'Mitr', var(--f-body), sans-serif;
+  }
+  .cs-bi-hero-glyphs {
+    font-size: clamp(46px, 6vw, 64px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--cs-fg);
+  }
+  .cs-bi-type-sub {
+    margin: -6px 0 0;
+    font-family: var(--f-body);
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--cs-muted);
+  }
+  .cs-bi-charset {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--cs-line);
+    font-size: 14.5px;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: 0.04em;
+    color: var(--cs-fg);
+  }
+  .cs-bi-charset p {
+    margin: 0;
+  }
+  @media (max-width: 720px) {
+    .cs-book-identity {
+      grid-template-columns: 1fr;
+    }
+    .cs-bi-logo-btn img {
+      max-width: 200px;
     }
   }
 

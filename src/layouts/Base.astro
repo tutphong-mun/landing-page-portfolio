@@ -33,6 +33,9 @@ const ogImage = new URL(assetUrl('og.jpg'), Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap" />
     <meta name="theme-color" content="#fbf5eb" />
     <script is:inline>
       // Apply saved theme & language choice before first paint (no flash).

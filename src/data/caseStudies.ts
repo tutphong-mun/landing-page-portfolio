@@ -82,6 +82,11 @@ export type CaseBlock =
       captionTh?: string;
     }
   | {
+      kind: 'book-identity';
+      caption?: string;
+      captionTh?: string;
+    }
+  | {
       kind: 'video';
       name: string;
       label: string;
@@ -831,12 +836,12 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: '16-personalities',
     sidebarName: '16 Personalities',
     subtitle:
-      'An illustrated editorial print book visualizing all 16 MBTI personality types—pairing 16 original characters, custom environmental spreads, and a four-family color architecture.',
+      'A senior thesis editorial print book and Augmented Reality (AR) companion visualizing all 16 MBTI personality types for young readers—pairing 16 animated characters, custom environmental spreads, and a four-family color system.',
     subtitleTh:
-      'หนังสือภาพประกอบที่ถ่ายทอดบุคลิกภาพ MBTI ทั้ง 16 แบบ ผ่านคาแรคเตอร์ที่ออกแบบขึ้นใหม่ทั้งหมด ฉากเฉพาะตัวในหน้าคู่ และระบบแยกหมวดหมู่ด้วย 4 กลุ่มสี',
+      'โปรเจกต์ธีสิสหนังสือภาพประกอบและสื่อ Augmented Reality (AR) ที่ถ่ายทอดบุคลิกภาพ MBTI ทั้ง 16 แบบสำหรับวัยรุ่น ผ่านคาแรคเตอร์แอนิเมชัน 16 ตัว ฉากหน้าคู่เฉพาะตัว และระบบแยกหมวดหมู่ 4 กลุ่มสี',
     meta: [
-      { label: 'Category', value: 'Editorial Book & Illustration' },
-      { label: 'Scope', value: 'Cover, 16 Characters & 16 Spreads' },
+      { label: 'Category', value: 'Editorial Book & AR' },
+      { label: 'Scope', value: 'Book, AR Characters & 16 Spreads' },
       { label: 'Year', value: '2022' },
     ],
     cover: {
@@ -847,53 +852,61 @@ export const caseStudies: Record<string, CaseStudy> = {
       maxWidth: 960,
     },
     overviewParagraphs: [
-      '16 Personalities Book Design reimagines the Myers–Briggs Type Indicator (MBTI) as a tactile, collectible illustrated book. Rather than presenting personality traits as dry textbook profiles, every single type receives an original character, a tailored thematic environment, and a dedicated double-page spread.',
+      'Designed as an editorial illustration thesis for teen readers (ages 12–18), 16 Personalities Book Design moves beyond the simple Introvert vs. Extrovert label to help readers understand themselves and others. Crafted in a casual, playful, and curious tone, the 60-page square book pairs tactile print spreads with Augmented Reality (AR) character animations.',
     ],
     overviewParagraphsTh: [
-      'โปรเจกต์ 16 Personalities Book Design ตีความทฤษฎีบุคลิกภาพ MBTI ออกมาเป็นหนังสือภาพประกอบที่จับต้องและน่าสะสม แทนที่จะเป็นตำราจิตวิทยาที่มีแต่ตัวหนังสือ ทุกบุคลิกภาพจึงถูกสร้างคาแรคเตอร์ประจำตัว ฉากสภาพแวดล้อมเฉพาะโลกของตัวเอง และจัดเลย์เอาต์ลงหน้าคู่แบบเต็มอารมณ์',
+      'พัฒนาขึ้นเป็นโปรเจกต์ธีสิสหนังสือภาพประกอบสำหรับวัยรุ่นและวัยเรียน (อายุ 12–18 ปี) เพื่อพาผู้อ่านก้าวข้ามคำจำกัดความแค่ Introvert หรือ Extrovert ไปรู้จักบุคลิกภาพทั้ง 16 แบบและเข้าใจความหลากหลายของผู้คนในสังคม ในโทนที่สบาย ๆ สนุกสนาน น่าค้นหา ผสานหนังสือ 60 หน้าเข้ากับคาแรคเตอร์แอนิเมชันแบบ AR',
     ],
+    challengeHeading: 'Concept',
+    challengeTocLabel: 'Concept',
     challenge: {
       paragraphs: [
-        'Illustrating 16 unique personalities risks turning a book into 16 disconnected posters if proportions, line weight, and typographic grids drift apart.',
-        'The challenge was building a disciplined editorial grid and character design language that gave each MBTI archetype unmistakable charm while uniting the entire book under four instantly recognizable color families.',
+        'Psychology frameworks often feel dense and academic, while illustrating 16 distinct archetypes risks turning a book into disconnected posters if proportions, line weight, and grids drift apart.',
+        'The goal was building one cohesive visual language—uniting a custom geometric logotype, approachable Thai typography, 16 animated AR characters, and four instantly recognizable color families across every chapter.',
       ],
       paragraphsTh: [
-        'การวาดคาแรคเตอร์และฉากถึง 16 แบบมีความเสี่ยงที่จะทำให้งานดูหลุดจากกันเหมือนรวมโปสเตอร์คนละเล่ม หากสัดส่วนตัวละคร น้ำหนักเส้น หรือกริดหน้ากระดาษคลาดเคลื่อน',
-        'ความท้าทายคือการวางโครงสร้างหน้าหนังสือและมาตรฐานการวาดตัวละครให้เป็นเอกภาพทั้งเล่ม ภายใต้ระบบ 4 กลุ่มสีที่พลิกปุ๊บก็รู้ทันทีว่าอยู่หมวดหมู่ไหน',
+        'ทฤษฎีจิตวิทยามักดูเป็นวิชาการและเข้าถึงยาก ในขณะเดียวกันการวาดคาแรคเตอร์และฉากถึง 16 แบบก็เสี่ยงทำให้เล่มดูหลุดโทนหากสัดส่วนตัวละครและกริดหน้ากระดาษไม่เป็นระบบเดียวกัน',
+        'โจทย์หลักจึงเป็นการสร้างภาษาภาพหนึ่งเดียวที่เชื่อมโยงโลโก้ปก ฟอนต์ไทยที่เป็นมิตร คาแรคเตอร์ AR ทั้ง 16 ตัว และระบบ 4 กลุ่มสีให้ต่อเนื่องกันตลอดทั้ง 60 หน้า',
       ],
       callouts: [
         {
-          title: '01 · Four-family color architecture',
-          titleTh: '01 · ระบบแยกกลุ่มบุคลิกด้วย 4 ชุดสี',
-          body: 'Color-coded the publication into Analysts (Orchid Purple), Diplomats (Meadow Green), Sentinels (Lagoon Blue), and Explorers (Sunshine Yellow) for instant navigation.',
+          title: '01 · Four-family color & AR system',
+          titleTh: '01 · ระบบ 4 กลุ่มสีและคาแรคเตอร์ AR',
+          body: 'Color-coded the publication into Analysts (Orchid Purple), Diplomats (Meadow Green), Sentinels (Lagoon Blue), and Explorers (Sunshine Yellow)—each chapter opening with an AR character experience.',
           bodyTh:
-            'จัดหมวดหมู่หนังสือทั้ง 4 กลุ่มด้วยรหัสสีชัดเจน ได้แก่ นักวิเคราะห์ (ม่วง Orchid), นักการทูต (เขียว Meadow), ผู้พิทักษ์ (ฟ้า Lagoon) และนักสำรวจ (เหลือง Sunshine)',
+            'แบ่งหมวดหมู่ด้วย 4 รหัสสีชัดเจน ได้แก่ นักวิเคราะห์ (ม่วง), นักการทูต (เขียว), ผู้พิทักษ์ (ฟ้า) และนักสำรวจ (เหลือง) โดยเปิดแต่ละบทด้วยหน้าสแกน AR คาแรคเตอร์เคลื่อนไหว',
         },
         {
           title: '02 · Character-first double-page grid',
           titleTh: '02 · กริดหน้าคู่ที่เล่าเรื่องด้วยภาพนำข้อความ',
           body: 'Anchored each spread with an environmental illustration on the left flowing seamlessly into Thai trait profiles, strengths, and career tags on the right.',
           bodyTh:
-            'วางภาพประกอบคาแรคเตอร์พร้อมฉากขนาดใหญ่ฝั่งซ้าย แล้วไหลต่อเนื่องเข้าสู่คอลัมน์คำอธิบายลักษณะนิสัย จุดเด่น และสายอาชีพที่เหมาะฝั่งขวาอย่างสมดุล',
+            'วางภาพประกอบคาแรคเตอร์พร้อมฉากขนาดใหญ่ฝั่งซ้าย แล้วไหลต่อเนื่องเข้าสู่คำอธิบายลักษณะนิสัย จุดเด่น และสายอาชีพที่เหมาะฝั่งขวาอย่างสมดุล',
         },
       ],
     },
     sections: [
       {
-        id: 'interactive-book',
-        tocLabel: 'Interactive book',
-        heading: 'Explore the 60-page interactive book',
+        id: 'identity',
+        tocLabel: 'Identity & system',
+        heading: 'Logo, typography & color system',
         paragraphs: [
-          'Flip through the complete 60-page square edition directly below—from cover, preface, and personality quiz to all 16 illustrated character spreads. Click or drag any page edge, use the chapter tabs to jump between the four MBTI color families, or expand fullscreen to read the Thai copy up close.',
+          'The book logotype builds “16 PERSONALITIES” from rounded geometric capsules textured with soft stipple grain and layered in all four group colors. For body and headings, I paired it with Mitr—a Thai word meaning “friend”—whose friendly, rounded terminals stay clean and legible for young readers.',
         ],
         paragraphsTh: [
-          'ลองเปิดพลิกอ่านหนังสือฉบับเต็มทั้ง 60 หน้าขนาด 1:1 ได้จากด้านล่าง ตั้งแต่หน้าปก คำนำ สารบัญ แบบทดสอบบุคลิกภาพ ไปจนถึงหน้าคู่คาแรคเตอร์ครบทั้ง 16 แบบ สามารถคลิกหรือลากมุมหน้ากระดาษ กดข้ามหมวด 4 กลุ่มสี หรือขยายเต็มหน้าจอเพื่ออ่านรายละเอียดได้ทันที',
+          'โลโก้ปก “16 PERSONALITIES” ออกแบบจากรูปทรงเรขาคณิตโค้งมนผสานเท็กซ์เจอร์เกรนและ 4 สีหลักเพื่อสื่อถึงความหลากหลายของบุคลิกภาพ จับคู่กับฟอนต์ Mitr (มิตร) ที่มีความโค้งมน แปลกใหม่ เป็นมิตร และอ่านสบายตาสำหรับกลุ่มผู้อ่านวัยเรียน',
         ],
         blocks: [
           {
-            kind: 'book-flipbook',
-            caption: 'Interactive 60-page edition — click, drag a page edge, or use arrow keys (← / →) to flip.',
-            captionTh: 'หนังสือแบบ Interactive ครบ 60 หน้า — คลิก ลากมุมหน้า หรือกดลูกศร ← / → เพื่อพลิกหน้า',
+            kind: 'book-identity',
+            caption: 'Rounded geometric book logotype paired with the Mitr Thai–Latin typeface.',
+            captionTh: 'โลโก้หน้าปกทรงเรขาคณิตโค้งมนคู่กับฟอนต์ Mitr ที่ออกแบบให้เป็นมิตรและอ่านง่าย',
+          },
+          {
+            kind: 'palette',
+            variant: 'cards',
+            caption: 'Four signature MBTI group colors (calibrated for print CMYK) guiding chapter tabs, character accents, and spread lighting.',
+            captionTh: 'ชุด 4 สีประจำกลุ่ม MBTI ที่ใช้คุมทั้งแท็บคั่นบท เสื้อผ้าตัวละคร และโทนแสงในแต่ละหน้าคู่',
           },
         ],
       },
@@ -902,22 +915,16 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Character design',
         heading: 'Character design — 16 animated MBTI cast',
         paragraphs: [
-          'Every personality type was crafted as a distinct animated character sharing one geometric proportion grid—so silhouettes, props, and looping micro-motions tell each archetype’s story instantly. Filter by group or click any character to explore their MBTI profile and design notes.',
+          'Created for both the printed spreads and the book’s Augmented Reality (AR) companion, all 16 characters share one geometric proportion grid—so silhouettes, props, and looping micro-motions tell each archetype’s story instantly. Filter by group or click any character to explore their MBTI profile and design notes.',
         ],
         paragraphsTh: [
-          'ทุกบุคลิกภาพทั้ง 16 แบบถูกออกแบบเป็นคาแรคเตอร์แอนิเมชันบนโครงสร้างสัดส่วนเรขาคณิตชุดเดียวกัน ให้พร็อพ ท่าทาง และจังหวะการเคลื่อนไหวเล่าตัวตนของแต่ละไทป์ได้ทันที ลองกดกรองตามกลุ่มสี หรือคลิกที่ตัวละครใดก็ได้เพื่ออ่านรายละเอียด MBTI และแนวคิดการออกแบบ',
+          'ออกแบบขึ้นสำหรับทั้งหน้าคู่ในหนังสือและสื่อ Augmented Reality (AR) โดยทั้ง 16 ตัวละครใช้โครงสร้างสัดส่วนเรขาคณิตชุดเดียวกัน ให้พร็อพ ท่าทาง และแอนิเมชันลูปเล่าตัวตนของแต่ละไทป์ได้ทันที ลองกดกรองตามกลุ่มสี หรือคลิกที่ตัวละครเพื่อดูรายละเอียด MBTI และแนวคิดการออกแบบ',
         ],
         blocks: [
           {
             kind: 'personality-cast',
             caption: 'Click any animated character card to view full MBTI traits, suggested careers, and character design notes (use ← / → or Esc).',
             captionTh: 'คลิกที่การ์ดตัวละครเพื่อดูรายละเอียด MBTI จุดเด่น สายอาชีพที่เหมาะ และแนวคิดการออกแบบ (กด ← / → หรือ Esc ได้)',
-          },
-          {
-            kind: 'palette',
-            variant: 'cards',
-            caption: 'Four signature MBTI group colors guiding chapter tabs, character accents, and spread lighting.',
-            captionTh: 'ชุด 4 สีประจำกลุ่ม MBTI ที่ใช้คุมทั้งแท็บคั่นบท เสื้อผ้าตัวละคร และโทนแสงในแต่ละหน้าคู่',
           },
         ],
       },
@@ -946,11 +953,29 @@ export const caseStudies: Record<string, CaseStudy> = {
           },
         ],
       },
+      {
+        id: 'interactive-book',
+        tocLabel: 'Interactive book',
+        heading: 'Explore the 60-page interactive book',
+        paragraphs: [
+          'Flip through the complete 60-page square edition directly below—from cover, preface, and personality quiz to all 16 illustrated character spreads. Click or drag any page edge, use the chapter tabs to jump between the four MBTI color families, or expand fullscreen to read the Thai copy up close.',
+        ],
+        paragraphsTh: [
+          'ลองเปิดพลิกอ่านหนังสือฉบับเต็มทั้ง 60 หน้าขนาด 1:1 ได้จากด้านล่าง ตั้งแต่หน้าปก คำนำ สารบัญ แบบทดสอบบุคลิกภาพ ไปจนถึงหน้าคู่คาแรคเตอร์ครบทั้ง 16 แบบ สามารถคลิกหรือลากมุมหน้ากระดาษ กดข้ามหมวด 4 กลุ่มสี หรือขยายเต็มหน้าจอเพื่ออ่านรายละเอียดได้ทันที',
+        ],
+        blocks: [
+          {
+            kind: 'book-flipbook',
+            caption: 'Interactive 60-page edition — click, drag a page edge, or use arrow keys (← / →) to flip.',
+            captionTh: 'หนังสือแบบ Interactive ครบ 60 หน้า — คลิก ลากมุมหน้า หรือกดลูกศร ← / → เพื่อพลิกหน้า',
+          },
+        ],
+      },
     ],
     outcome:
-      'Completed print-ready editorial layouts, cover design, 16 original illustrated characters, and 16 custom environmental spreads—turning personality psychology into an inviting visual book experience.',
+      'Completed a print-ready 60-page thesis publication paired with 16 AR character animations, custom geometric logotype, and 16 thematic double-page spreads—turning personality psychology into an inviting visual experience for young readers.',
     outcomeTh:
-      'ออกแบบเลย์เอาต์พร้อมส่งพิมพ์ครบทั้งเล่ม ทั้งปกหนังสือ คาแรคเตอร์ทั้ง 16 ตัว และภาพประกอบหน้าคู่ 16 ฉาก เปลี่ยนเนื้อหาจิตวิทยาให้กลายเป็นหนังสือภาพที่อ่านสนุกสำหรับทุกคน',
+      'ส่งมอบโปรเจกต์ธีสิสหนังสือ 60 หน้าพร้อมพิมพ์ ควบคู่กับแอนิเมชันคาแรคเตอร์ AR ทั้ง 16 ตัว โลโก้หน้าปก และภาพประกอบหน้าคู่ 16 ฉาก เปลี่ยนเนื้อหาจิตวิทยาให้กลายเป็นประสบการณ์อ่านที่สนุกและเข้าถึงง่ายสำหรับวัยรุ่น',
   },
 
   'sybil-husky': {
