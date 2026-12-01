@@ -1203,10 +1203,10 @@ export const caseStudies: Record<string, CaseStudy> = {
           {
             kind: 'figure',
             image: '07-sybil-mockup-group',
-            alt: 'Sybil Husky mascot peeking above MacBook mockups showcasing the Day and Night Arctic landing page',
+            alt: 'Dual MacBook mockups showcasing the Sybil Husky Day and Night Arctic landing page',
             transparent: true,
-            caption: 'Character & web UI presentation — Sybil Husky mascot paired with Day/Night MacBook mockups.',
-            captionTh: 'ภาพนำเสนอคาแรคเตอร์คู่กับ Mockup หน้าเว็บไซต์บน MacBook ทั้งโหมดกลางวันและกลางคืน',
+            caption: 'Web UI presentation — Day & Night MacBook mockups showcasing the Sybil Husky landing page.',
+            captionTh: 'ภาพนำเสนอ Mockup หน้าเว็บไซต์บน MacBook ทั้งโหมดกลางวันและกลางคืน',
           },
         ],
       },
