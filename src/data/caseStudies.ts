@@ -40,6 +40,13 @@ export type CaseBlock =
       caption?: string;
       captionTh?: string;
       aspect?: string;
+      transparent?: boolean;
+    }
+  | {
+      kind: 'figure-stack';
+      items: { image: string; alt: string }[];
+      caption?: string;
+      captionTh?: string;
     }
   | {
       kind: 'grid';
@@ -1087,18 +1094,29 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
         blocks: [
           {
-            kind: 'figure',
-            image: '07-sybil-artwork-tiers',
-            alt: 'Sybil Husky character tiers artwork: Husky Apprentice, Husky Sorcerer, and Husky Supreme',
-            caption: 'Core character tiers — Husky Apprentice, Husky Sorcerer, and Husky Supreme.',
-            captionTh: 'ชุดคาแรคเตอร์ระดับหลัก — Husky Apprentice, Husky Sorcerer และ Husky Supreme',
+            kind: 'figure-stack',
+            items: [
+              {
+                image: '07-sybil-artwork-tiers',
+                alt: 'Sybil Husky character tiers artwork: Husky Apprentice, Husky Sorcerer, and Husky Supreme',
+              },
+              {
+                image: '07-sybil-artwork-special',
+                alt: 'Sybil Husky special editions artwork: Special Husky (Detective) and Super Special Husky (Cosmic)',
+              },
+            ],
+            caption:
+              'Core character tiers (Apprentice, Sorcerer, Supreme) & limited collector editions (Special Detective, Super Special Cosmic).',
+            captionTh:
+              'ชุดคาแรคเตอร์ระดับหลัก (Apprentice, Sorcerer, Supreme) และรุ่นพิเศษ (Special Detective, Super Special Cosmic)',
           },
           {
             kind: 'figure',
-            image: '07-sybil-artwork-special',
-            alt: 'Sybil Husky special editions artwork: Special Husky (Detective) and Super Special Husky (Cosmic)',
-            caption: 'Limited collector editions — Special Husky (Detective) and Super Special Husky (Cosmic).',
-            captionTh: 'คาแรคเตอร์รุ่นพิเศษ — Special Husky (นักสืบ) และ Super Special Husky (จักรวาล)',
+            image: '07-sybil-mockup-group',
+            alt: 'Sybil Husky mascot peeking above MacBook mockups showcasing the Day and Night Arctic landing page',
+            transparent: true,
+            caption: 'Character & web UI presentation — Sybil Husky mascot paired with Day/Night MacBook mockups.',
+            captionTh: 'ภาพนำเสนอคาแรคเตอร์คู่กับ Mockup หน้าเว็บไซต์บน MacBook ทั้งโหมดกลางวันและกลางคืน',
           },
         ],
       },

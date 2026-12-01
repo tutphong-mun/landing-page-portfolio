@@ -303,7 +303,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                           const zUrl = posterUrl(block.image);
                           return (
                             <figure class="cs-figure">
-                              <div class="cs-img-box">
+                              <div class:list={['cs-img-box', block.transparent && 'is-transparent']}>
                                 {zUrl ? (
                                   <button
                                     type="button"
@@ -325,6 +325,45 @@ import { assetUrl, posterUrl } from '../lib/media';
                                     sizes="(min-width: 900px) 864px, 92vw"
                                   />
                                 )}
+                              </div>
+                              {block.caption && (
+                                <figcaption>
+                                  <span data-lang-text="en">{block.caption}</span>
+                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        }
+
+                        if (block.kind === 'figure-stack') {
+                          return (
+                            <figure class="cs-figure">
+                              <div class="cs-img-box is-stack">
+                                {block.items.map((item) => {
+                                  const zUrl = posterUrl(item.image);
+                                  return zUrl ? (
+                                    <button
+                                      type="button"
+                                      class="cs-zoom"
+                                      data-zoom={zUrl}
+                                      data-zoom-alt={item.alt}
+                                      aria-label={`View larger: ${item.alt}`}
+                                    >
+                                      <Picture
+                                        name={item.image}
+                                        alt=""
+                                        sizes="(min-width: 900px) 864px, 92vw"
+                                      />
+                                    </button>
+                                  ) : (
+                                    <Picture
+                                      name={item.image}
+                                      alt={item.alt}
+                                      sizes="(min-width: 900px) 864px, 92vw"
+                                    />
+                                  );
+                                })}
                               </div>
                               {block.caption && (
                                 <figcaption>
@@ -2595,6 +2634,21 @@ import { assetUrl, posterUrl } from '../lib/media';
     background: var(--cs-surface);
     border: 1px solid transparent;
     box-shadow: none;
+  }
+  .cs-img-box.is-transparent {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+  .cs-img-box.is-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    line-height: 0;
+  }
+  .cs-img-box.is-stack .cs-zoom {
+    height: auto;
+    line-height: 0;
   }
   .cs-img-box :global(picture),
   .cs-img-box :global(img) {
