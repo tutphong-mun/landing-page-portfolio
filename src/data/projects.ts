@@ -37,7 +37,7 @@ export const projects: Project[] = [
   {
     no: '01',
     slug: 'k2o',
-    spine: { label: 'K2O Songkran', bg: '#FF2A44', ink: '#111111' },
+    spine: { label: 'K2O Festival', bg: '#FF2A44', ink: '#111111' },
     title: 'K2O Songkran Music Festival',
     client: 'S2O Festival',
     description:

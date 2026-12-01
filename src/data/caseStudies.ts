@@ -173,7 +173,7 @@ export interface CaseStudy {
 export const caseStudies: Record<string, CaseStudy> = {
   k2o: {
     slug: 'k2o',
-    sidebarName: 'K2O Songkran',
+    sidebarName: 'K2O Festival',
     subtitle:
       'An underwater neon campaign identity for K2O Songkran Music Festival under S2O Festival—spanning key visuals, artist posters, BTS Plan B OOH motion, wearable merch, 3D logo craft, and an interactive festival map.',
     subtitleTh:
