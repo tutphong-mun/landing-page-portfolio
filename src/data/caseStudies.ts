@@ -824,9 +824,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: '16-personalities',
     sidebarName: '16 Personalities',
     subtitle:
-      'An illustrated book design project reimagining all 16 MBTI personality types in a personal illustration style—combining approachable storytelling with AR (Augmented Reality) technology so characters and page elements come alive when scanned with a smartphone.',
+      'A 60-page illustrated book reimagining all 16 MBTI personality types in an original drawing style—paired with AR so the printed pages come alive.',
     subtitleTh:
-      'โปรเจกต์ออกแบบหนังสือภาพประกอบ ที่นำคอนเซ็ปต์เรื่องบุคลิกภาพ MBTI มาถ่ายทอดใหม่ในสไตล์การวาดของตัวเอง ผ่านการเล่าเรื่องราวของแต่ละบุคลิกภาพในรูปแบบภาพประกอบที่ทั้งเข้าใจง่ายและดึงดูดสายตา ความพิเศษคือหนังสือเล่มนี้ถูกผสานเข้ากับเทคโนโลยี AR (Augmented Reality) ซึ่งเมื่อใช้สมาร์ตโฟนสแกนไปบนหน้าหนังสือ ตัวละครและองค์ประกอบต่าง ๆ จะเคลื่อนไหวได้จริง ทำให้การอ่านเป็นประสบการณ์แบบ interactive และมีชีวิตชีวามากขึ้น',
+      'โปรเจกต์ออกแบบหนังสือภาพประกอบ 60 หน้า ที่นำบุคลิกภาพ MBTI ทั้ง 16 แบบมาถ่ายทอดใหม่ในสไตล์การวาดของตัวเอง ผสานเทคโนโลยี AR ให้หน้าหนังสือโต้ตอบได้จริง',
     meta: [
       { label: 'Category', value: 'Editorial Book & AR' },
       { label: 'Scope', value: 'Book, AR Characters & 16 Spreads' },
@@ -845,12 +845,10 @@ export const caseStudies: Record<string, CaseStudy> = {
     challengeTocLabel: 'Concept',
     challenge: {
       paragraphs: [
-        'Psychology frameworks often feel dense and academic, while illustrating 16 distinct archetypes risks turning a book into disconnected posters if proportions, line weight, and grids drift apart.',
-        'The goal was building one cohesive visual language—uniting a custom geometric logotype, approachable Thai typography, 16 animated AR characters, and four instantly recognizable color families across every chapter.',
+        'Psychology frameworks often feel dense and academic, so each personality is reimagined through approachable, eye-catching illustrations united by a four-family color system across all 60 pages—and paired with AR (Augmented Reality) so scanning the book with a smartphone brings characters and elements to life in an interactive reading experience.',
       ],
       paragraphsTh: [
-        'ทฤษฎีจิตวิทยามักดูเป็นวิชาการและเข้าถึงยาก ในขณะเดียวกันการวาดคาแรคเตอร์และฉากถึง 16 แบบก็เสี่ยงทำให้เล่มดูหลุดโทนหากสัดส่วนตัวละครและกริดหน้ากระดาษไม่เป็นระบบเดียวกัน',
-        'โจทย์หลักจึงเป็นการสร้างภาษาภาพหนึ่งเดียวที่เชื่อมโยงโลโก้ปก ฟอนต์ไทยที่เป็นมิตร คาแรคเตอร์ AR ทั้ง 16 ตัว และระบบ 4 กลุ่มสีให้ต่อเนื่องกันตลอดทั้ง 60 หน้า',
+        'ทฤษฎีจิตวิทยามักดูเป็นวิชาการและเข้าถึงยาก จึงตั้งใจถ่ายทอดแต่ละบุคลิกภาพผ่านภาพประกอบที่เข้าใจง่าย ดึงดูดสายตา และเป็นมิตรต่อผู้อ่าน พร้อมเชื่อมโยงด้วยระบบ 4 กลุ่มสีตลอดทั้งเล่ม และผสานเทคโนโลยี AR (Augmented Reality) เมื่อใช้สมาร์ตโฟนสแกนบนหน้าหนังสือ ตัวละครและองค์ประกอบต่าง ๆ จะเคลื่อนไหวได้จริง ทำให้การอ่านเป็นประสบการณ์แบบ Interactive ที่มีชีวิตชีวามากขึ้น',
       ],
       callouts: [],
     },
