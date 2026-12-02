@@ -776,9 +776,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     sidebarName: 'Infographic',
     galleryOnly: true,
     subtitle:
-      'Eight 4:5 editorial infographics for Enter to Start—turning crypto timelines, EV sales, credit cards, and business lessons into scannable visual guides.',
+      'An editorial infographic collection designed to make finance, investing, and crypto approachable—distilling technical jargon, numbers, and complex mechanics into friendly, readable visual guides even for complete beginners.',
     subtitleTh:
-      'ชุด Infographic ขนาด 4:5 จำนวน 8 ชิ้นสำหรับ Enter to Start เปลี่ยนข้อมูลคริปโต ตลาดรถ EV บัตรเครดิต และบทเรียนธุรกิจให้เป็นคู่มือภาพที่อ่านง่ายในพริบตา',
+      'คอลเลกชันงานอินโฟกราฟิกที่ตั้งใจออกแบบเพื่อให้ความรู้และเล่าเรื่องการเงิน การลงทุน และคริปโตอย่างเข้าใจง่าย ผ่านการย่อยศัพท์เทคนิค ตัวเลข และกลไกที่ซับซ้อน ให้กลายเป็นงานภาพที่เป็นมิตร ชวนอ่าน และเข้าถึงได้แม้สำหรับมือใหม่',
     meta: [
       { label: 'Category', value: 'Information Design' },
       { label: 'Scope', value: '8 Editorial Infographics (4:5)' },

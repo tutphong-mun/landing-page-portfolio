@@ -189,9 +189,9 @@ export const projects: Project[] = [
     title: 'Infographic',
     client: 'Enter to Start',
     description:
-      'A collection of editorial infographics covering cryptocurrency, finance, technology, and business. Combining data visualization, illustration, and structured layouts, each design presents complex information in a clear, engaging, and accessible format.',
+      'An infographic collection designed to make finance, investing, and crypto easy to understand—breaking down technical jargon, numbers, and complex mechanics into friendly, engaging visual guides accessible even for beginners.',
     descriptionTh:
-      'ชุด Infographic เชิงบรรณาธิการครอบคลุมเนื้อหาคริปโต การเงิน เทคโนโลยี และธุรกิจ ผสาน Data Visualization ภาพประกอบ และโครงสร้างเลย์เอาต์ที่อ่านง่ายและชวนติดตาม',
+      'คอลเลกชันงานอินโฟกราฟิกที่ตั้งใจออกแบบเพื่อให้ความรู้และเล่าเรื่องการเงิน การลงทุน และคริปโตอย่างเข้าใจง่าย ผ่านการย่อยศัพท์เทคนิค ตัวเลข และกลไกที่ซับซ้อน ให้กลายเป็นงานภาพที่เป็นมิตร ชวนอ่าน และเข้าถึงได้แม้สำหรับมือใหม่',
     role: [
       'Designed editorial infographics and visual layouts.',
       'Organized information through typography and visual hierarchy.',
