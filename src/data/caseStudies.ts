@@ -191,12 +191,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       bg: '#051026',
       position: 'center center',
     },
-    overviewParagraphs: [
-      "Developed under S2O Festival for Songkran's flagship water music celebration, K2O fuses high-energy K-pop and T-pop performances with an electric underwater visual direction. Every touchpoint—from citywide transit screens to printed fabric wristbands—speaks the same high-contrast language of deep Atlantic blue, neon red glass, and refracted cyan light.",
-    ],
-    overviewParagraphsTh: [
-      'โปรเจกต์ภายใต้เครือ S2O Festival สำหรับเทศกาลดนตรีสงกรานต์ระดับเรือธง K2O ผสมผสานพลังของ K-Pop และ T-Pop เข้ากับทิศทางศิลป์โลกใต้น้ำ ตั้งแต่จอรถไฟฟ้า BTS อโศก ไปจนถึงสายรัดข้อมือผ้าหน้างาน ทุกชิ้นสื่อสารด้วยโทนน้ำเงินลึก Deep Atlantic ตัดกับหลอดไฟแก้วสีแดงนีออนและแสงหักเหสีฟ้าไซแอน',
-    ],
+    overviewParagraphs: [],
+    overviewParagraphsTh: [],
     challengeHeading: 'Concept',
     challengeTocLabel: 'Concept',
     challenge: {
@@ -701,7 +697,7 @@ export const caseStudies: Record<string, CaseStudy> = {
 
   'visual-content': {
     slug: 'visual-content',
-    sidebarName: 'Visual Content',
+    sidebarName: 'Article Visuals',
     galleryOnly: true,
     subtitle:
       'Mixed-media collage & Thai editorial posters for Enter to Start—turning finance, AI, and crypto into scroll-stopping visuals.',
@@ -858,12 +854,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       bg: '#181715',
       maxWidth: 960,
     },
-    overviewParagraphs: [
-      'Designed as an editorial illustration thesis for teen readers (ages 12–18), 16 Personalities Book Design moves beyond the simple Introvert vs. Extrovert label to help readers understand themselves and others. Crafted in a casual, playful, and curious tone, the 60-page square book pairs tactile print spreads with Augmented Reality (AR) character animations.',
-    ],
-    overviewParagraphsTh: [
-      'พัฒนาขึ้นเป็นโปรเจกต์ธีสิสหนังสือภาพประกอบสำหรับวัยรุ่นและวัยเรียน (อายุ 12–18 ปี) เพื่อพาผู้อ่านก้าวข้ามคำจำกัดความแค่ Introvert หรือ Extrovert ไปรู้จักบุคลิกภาพทั้ง 16 แบบและเข้าใจความหลากหลายของผู้คนในสังคม ในโทนที่สบาย ๆ สนุกสนาน น่าค้นหา ผสานหนังสือ 60 หน้าเข้ากับคาแรคเตอร์แอนิเมชันแบบ AR',
-    ],
+    overviewParagraphs: [],
+    overviewParagraphsTh: [],
     challengeHeading: 'Concept',
     challengeTocLabel: 'Concept',
     challenge: {
@@ -1003,12 +995,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       alt: 'Sybil Husky brand mark and wordmark',
       bg: 'linear-gradient(180deg, #bbdefb 0%, #ffffff 100%)',
     },
-    overviewParagraphs: [
-      'In the wintry landscapes of the crypto world, SybilHusky reimagines cryptocurrency airdrop farming through loyal husky companions. Collectors mint tiered SybilHusky NFTs—unlocking higher rune multipliers and greater shares of farming rewards as their pack levels up.',
-    ],
-    overviewParagraphsTh: [
-      'ท่ามกลางดินแดนหิมะของโลกคริปโต SybilHusky ตีความการฟาร์ม Airdrop ขึ้นมาใหม่ผ่านฝูงสุนัขฮัสกี้คู่ใจ นักสะสมสามารถ Mint NFT ประจำระดับเพื่อปลดล็อกตัวคูณ Runes และรับส่วนแบ่งรางวัล Airdrop ที่สูงขึ้นตามเลเวลของฝูง',
-    ],
+    overviewParagraphs: [],
+    overviewParagraphsTh: [],
     challengeHeading: 'Concept',
     challengeTocLabel: 'Concept',
     challenge: {

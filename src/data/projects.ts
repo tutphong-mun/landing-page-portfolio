@@ -140,8 +140,8 @@ export const projects: Project[] = [
   {
     no: '04',
     slug: 'visual-content',
-    spine: { label: 'Visual Content', bg: '#2BD46B', ink: '#111111' },
-    title: 'Visual Content Design',
+    spine: { label: 'Article Visuals', bg: '#2BD46B', ink: '#111111' },
+    title: 'Article Visuals',
     client: 'Enter to Start',
     description:
       'A collection of editorial-style social media visuals for Enter to Start, covering finance, cryptocurrency, and technology topics. Each design combines bold typography, collage-style graphics, and visual storytelling to make complex subjects more approachable and engaging.',
