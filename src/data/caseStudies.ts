@@ -500,9 +500,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     sidebarName: 'Thumbnails & Posters',
     galleryOnly: true,
     subtitle:
-      'YouTube thumbnails and vertical entertainment posters created with MollageBKK for Netflix Thailand and MasterChef The Professionals Thailand.',
+      'Key artwork and YouTube thumbnails crafted with MollageBKK for Netflix Thailand series, films, and variety shows—combining expressive characters, mood, and layered composition to tell the story in a split second.',
     subtitleTh:
-      'งานออกแบบ YouTube Thumbnail และโปสเตอร์รายการบันเทิงแนวตั้งร่วมกับ MollageBKK สำหรับ Netflix Thailand และ MasterChef The Professionals Thailand',
+      'งานออกแบบ Artwork และ Thumbnail ร่วมกับทีม MollageBKK เพื่อโปรโมตคอนเทนต์ซีรีส์ ภาพยนตร์ และวาไรตี้ของ Netflix Thailand ดึงคาแรคเตอร์ อารมณ์ของเรื่อง และจังหวะการจัดวางหน้า-หลัง (Composition) มาประกอบให้เล่าเรื่องจบในเสี้ยววินาทีและชวนกดดูทันที',
     meta: [
       { label: 'Category', value: 'Entertainment & Key Art' },
       { label: 'Scope', value: '16:9 Thumbnails & 9:16 Posters' },

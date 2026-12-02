@@ -119,9 +119,9 @@ export const projects: Project[] = [
     title: 'Thumbnails & Posters',
     client: 'MollageBKK / Netflix Thailand',
     description:
-      'A collection of digital thumbnails and promotional visuals created in collaboration with MollageBKK, including entertainment content for Netflix Thailand. Each design combines photo compositing, retouching, and typography to create engaging, attention-grabbing visuals tailored to different content formats.',
+      'Key artwork and YouTube thumbnails created with MollageBKK for Netflix Thailand series, films, and variety shows—combining character expression, atmospheric mood, and foreground-background composition so every frame tells its story in a split second.',
     descriptionTh:
-      'รวมผลงาน Thumbnail ดิจิทัลและภาพโปรโมตที่ร่วมงานกับ MollageBKK รวมถึงคอนเทนต์บันเทิงให้ Netflix Thailand ผสานการตัดต่อภาพ รีทัช และ Typography เพื่อดึงดูดสายตาตั้งแต่แรกเห็น',
+      'งานออกแบบ Artwork และ Thumbnail ร่วมกับทีม MollageBKK เพื่อโปรโมตคอนเทนต์ซีรีส์ ภาพยนตร์ และวาไรตี้ของ Netflix Thailand ดึงคาแรคเตอร์ อารมณ์ของเรื่อง และจังหวะการจัดวางหน้า-หลัง (Composition) มาประกอบรวมกัน ให้ภาพปกและโปสเตอร์เล่าเรื่องจบได้ภายในเสี้ยววินาทีและชวนกดดูทันที',
     role: ['Visual Concept & Composition', 'Photo Compositing & Retouching', 'Typography & Final Artwork'],
     roleTh: ['คิดคอนเซปต์ภาพและจัดองค์ประกอบ', 'ตัดต่อภาพ (Compositing) และรีทัช', 'ออกแบบ Typography และทำ Final Artwork'],
     tools: ['ps', 'ai'],
