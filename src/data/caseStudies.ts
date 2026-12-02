@@ -854,12 +854,12 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: 'infographic',
     sidebarName: 'Infographic',
     subtitle:
-      'Seven illustrated 4:5 editorial infographics for Enter to Start—transforming multi-year Bitcoin timelines, Ethereum upgrades, EV market sales, and business lessons into structured, scannable visual guides.',
+      'Eight illustrated 4:5 editorial infographics for Enter to Start—transforming multi-year Bitcoin timelines, Ethereum upgrades, EV market sales, credit card comparisons, and business lessons into structured, scannable visual guides.',
     subtitleTh:
-      'ชุด Infographic ขนาด 4:5 จำนวน 7 ชิ้นสำหรับ Enter to Start ที่เปลี่ยนเส้นทางราคาบิตคอยน์ แผนพัฒนา Ethereum ยอดขายรถไฟฟ้า และบทเรียนธุรกิจให้เป็นคู่มือภาพที่อ่านง่ายในพริบตา',
+      'ชุด Infographic ขนาด 4:5 จำนวน 8 ชิ้นสำหรับ Enter to Start ที่เปลี่ยนเส้นทางราคาบิตคอยน์ แผนพัฒนา Ethereum ยอดขายรถไฟฟ้า การเปรียบเทียบบัตรเครดิต และบทเรียนธุรกิจให้เป็นคู่มือภาพที่อ่านง่ายในพริบตา',
     meta: [
       { label: 'Category', value: 'Information Design' },
-      { label: 'Scope', value: '7 Editorial Infographics (4:5)' },
+      { label: 'Scope', value: '8 Editorial Infographics (4:5)' },
       { label: 'Year', value: '2022–2024' },
     ],
     cover: {
@@ -873,10 +873,10 @@ export const caseStudies: Record<string, CaseStudy> = {
       bg: 'radial-gradient(circle at 50% 35%, #182a2e 0%, #111314 76%)',
     },
     overviewParagraphs: [
-      'Great infographics don’t just decorate numbers—they edit complexity down to a clear visual path. Designed for Enter to Start’s digital channels, this seven-piece collection distills market comparisons, blockchain roadmaps, and practical career/investing lessons into save-worthy 4:5 posters.',
+      'Great infographics don’t just decorate numbers—they edit complexity down to a clear visual path. Designed for Enter to Start’s digital channels, this eight-piece collection distills market comparisons, blockchain roadmaps, and practical career/investing lessons into save-worthy 4:5 posters.',
     ],
     overviewParagraphsTh: [
-      'Infographic ที่ดีไม่ใช่แค่การเอาตัวเลขมาตกแต่งสวย ๆ แต่คือการเรียบเรียงข้อมูลซับซ้อนให้กลายเป็นเส้นทางสายตาที่เดินตามได้ง่าย ชุดผลงาน 7 ชิ้นนี้สรุปข้อมูลตลาดรถ EV แผนที่บล็อกเชน และความรู้การลงทุนเป็นภาพสัดส่วน 4:5 ที่คนอ่านนิยมกดเซฟเก็บไว้',
+      'Infographic ที่ดีไม่ใช่แค่การเอาตัวเลขมาตกแต่งสวย ๆ แต่คือการเรียบเรียงข้อมูลซับซ้อนให้กลายเป็นเส้นทางสายตาที่เดินตามได้ง่าย ชุดผลงาน 8 ชิ้นนี้สรุปข้อมูลตลาดรถ EV แผนที่บล็อกเชน การเปรียบเทียบบัตรเครดิต และความรู้การลงทุนเป็นภาพสัดส่วน 4:5 ที่คนอ่านนิยมกดเซฟเก็บไว้',
     ],
     challenge: {
       paragraphs: [
@@ -906,14 +906,14 @@ export const caseStudies: Record<string, CaseStudy> = {
     },
     sections: [
       {
-        id: 'crypto-roadmaps',
-        tocLabel: 'Crypto & timelines',
-        heading: 'Crypto timelines & protocol roadmaps',
+        id: 'infographics',
+        tocLabel: 'All infographics',
+        heading: 'Editorial infographics collection',
         paragraphs: [
-          'Blockchain history and technical roadmaps can quickly lose casual readers. These pieces turn Bitcoin’s 2020–2023 cycle, Ethereum’s five-stage upgrade path (The Merge through The Splurge), and five must-watch crypto documentaries into cohesive illustrated journeys.',
+          'From crypto timelines and protocol roadmaps to EV market comparisons, credit card guides for fresh graduates, and career/investing lessons—all eight 4:5 infographics are designed for fast scanning and high mobile readability.',
         ],
         paragraphsTh: [
-          'ประวัติศาสตร์และแผนพัฒนาเทคโนโลยีบล็อกเชนมักเข้าใจยากสำหรับผู้เริ่มต้น ภาพชุดนี้จึงแปลงเหตุการณ์ Bitcoin ช่วงปี 2020–2023 แผนอัปเกรด 5 ขั้นตอนของ Ethereum (ตั้งแต่ The Merge ถึง The Splurge) และสารคดีคริปโตน่าดู 5 เรื่อง ให้กลายเป็นการเล่าเรื่องด้วยภาพที่ตามต่อได้ไม่สะดุด',
+          'รวมชุดผลงาน Infographic ทั้ง 8 ชิ้น ตั้งแต่ไทม์ไลน์คริปโตและแผนพัฒนา Ethereum ไปจนถึงข้อมูลตลาดรถ EV การเปรียบเทียบบัตรเครดิตสำหรับเด็กจบใหม่ และบทเรียนธุรกิจและการลงทุนที่จัดให้อ่านสบายบนหน้าจอมือถือ',
         ],
         blocks: [
           {
@@ -923,44 +923,23 @@ export const caseStudies: Record<string, CaseStudy> = {
               { image: '05-info-bitcoin-timeline', alt: 'Timeline of major Bitcoin price events from 2020 to 2023', label: 'Bitcoin Timeline (2020–2023)' },
               { image: '05-info-ethereum', alt: 'Five stages of the Ethereum roadmap infographic', label: 'Ethereum 5-Stage Roadmap' },
               { image: '05-info-documentaries', alt: 'Five crypto documentaries worth watching infographic', label: '5 Crypto Documentaries' },
-            ],
-            aspect: '4 / 5',
-            caption: 'High-resolution 4:5 crypto education guides — click any card to view full size.',
-            captionTh: 'คู่มือภาพให้ความรู้สายคริปโตความละเอียดสูง 4:5 — คลิกที่ภาพเพื่อขยายอ่านเต็มขนาด',
-          },
-        ],
-      },
-      {
-        id: 'business-guides',
-        tocLabel: 'Business & EV guides',
-        heading: 'EV market data, business & career guides',
-        paragraphs: [
-          'Beyond Web3, the system extended into broader consumer and business storytelling—comparing electric vehicle pricing and market share in Thailand, breaking down nine creative principles from Pixar, mapping nine in-demand hard and soft skills, and outlining a beginner’s guide to investing.',
-        ],
-        paragraphsTh: [
-          'นอกจากสายคริปโต ระบบการออกแบบนี้ยังถูกนำไปใช้กับเนื้อหาธุรกิจและไลฟ์สไตล์วงกว้าง ทั้งเปรียบเทียบราคาและยอดจดทะเบียนรถยนต์ไฟฟ้าในไทย 9 บทเรียนธุรกิจจาก Pixar 9 ทักษะการทำงานที่องค์กรต้องการ และคู่มือเริ่มต้นลงทุนสำหรับมือใหม่',
-        ],
-        blocks: [
-          {
-            kind: 'grid',
-            cols: 2,
-            items: [
               { image: '05-info-ev-sales', alt: 'Infographic comparing electric car prices and sales in Thailand', label: 'Thailand EV Prices & Sales' },
               { image: '05-info-pixar', alt: 'Infographic: nine business lessons from Pixar', label: '9 Business Lessons from Pixar' },
               { image: '05-info-skills', alt: 'Infographic: nine hard and soft skills companies look for', label: '9 Hard & Soft Skills' },
               { image: '05-info-investing', alt: 'Infographic: a beginner guide to investing', label: "Beginner's Guide to Investing" },
+              { image: '05-info-credit-cards', alt: 'Infographic comparing credit cards for fresh graduates', label: 'Credit Cards for Fresh Graduates' },
             ],
             aspect: '4 / 5',
-            caption: 'Data visualization and editorial listicle posters formatted for high mobile readability.',
-            captionTh: 'งานสรุปข้อมูลสถิติและบทความเชิงรายการที่จัดให้อ่านสบายบนหน้าจอมือถือ',
+            caption: 'High-resolution 4:5 editorial infographics — click any card to view full size.',
+            captionTh: 'ชุด Infographic ความละเอียดสูง 4:5 — คลิกที่ภาพเพื่อขยายอ่านเต็มขนาด',
           },
         ],
       },
     ],
     outcome:
-      'Delivered seven illustrated 4:5 infographics combining clean information architecture, custom vector iconography, and cohesive typographic hierarchy—turning complex research into bookmarkable social content.',
+      'Delivered eight illustrated 4:5 infographics combining clean information architecture, custom vector iconography, and cohesive typographic hierarchy—turning complex research into bookmarkable social content.',
     outcomeTh:
-      'ส่งมอบ Infographic ครบทั้ง 7 ชิ้นที่ผสมผสานสถาปัตยกรรมข้อมูล ภาพประกอบเวกเตอร์ และการจัดลำดับตัวอักษรอย่างลงตัว เปลี่ยนบทวิเคราะห์ซับซ้อนให้กลายเป็นคอนเทนต์ที่คนนิยมกดบันทึกเก็บไว้',
+      'ส่งมอบ Infographic ครบทั้ง 8 ชิ้นที่ผสมผสานสถาปัตยกรรมข้อมูล ภาพประกอบเวกเตอร์ และการจัดลำดับตัวอักษรอย่างลงตัว เปลี่ยนบทวิเคราะห์ซับซ้อนให้กลายเป็นคอนเทนต์ที่คนนิยมกดบันทึกเก็บไว้',
   },
 
   '16-personalities': {

@@ -503,6 +503,14 @@
       1600
     ]
   },
+  "05-info-credit-cards": {
+    "width": 1024,
+    "height": 1280,
+    "sizes": [
+      800,
+      1024
+    ]
+  },
   "05-info-documentaries": {
     "width": 1024,
     "height": 1280,

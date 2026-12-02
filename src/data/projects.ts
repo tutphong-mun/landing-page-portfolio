@@ -205,6 +205,7 @@ export const projects: Project[] = [
       { kind: 'image', name: '05-info-documentaries', alt: 'Infographic: five crypto documentaries worth watching' },
       { kind: 'image', name: '05-info-ethereum', alt: 'Infographic: the five stages of the Ethereum roadmap' },
       { kind: 'image', name: '05-info-investing', alt: 'Infographic: a beginner\'s guide to investing' },
+      { kind: 'image', name: '05-info-credit-cards', alt: 'Infographic: credit cards comparison for fresh graduates' },
     ],
   },
   {
