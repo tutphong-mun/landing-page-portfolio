@@ -204,22 +204,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         'งานเทศกาลดนตรีต้องใช้ระบบอัตลักษณ์ที่ยืดหยุ่นพอจะรองรับศิลปินหลากหลายสไตล์ จอภาพขนาดกว้างพิเศษบนสถานีรถไฟฟ้า สินค้าที่ระลึก ไปจนถึงแผนที่นำทางในพื้นที่จริงโดยไม่สูญเสียเอกลักษณ์',
         'แนวคิดหลักคือการผสานบรรยากาศนีออนใต้น้ำที่ลุ่มลึกเข้ากับการอ่านที่คมชัดในเสี้ยววินาที ไม่ว่าผู้ชมจะมองเห็นป้าย BTS แค่ 3 วินาที หรือกำลังหาเวทีท่ามกลางสายน้ำใน S2O Land',
       ],
-      callouts: [
-        {
-          title: '01 · High-contrast underwater palette',
-          titleTh: '01 · ชุดสีใต้น้ำคอนทราสต์สูง',
-          body: 'Anchored the campaign in Deep Atlantic Blue (#051026) punctuated by Neon Red (#FF0033) and Neon Cyan (#00F2FF) so typography and logos pop across dark venues and bright outdoor screens.',
-          bodyTh:
-            'วางแกนหลักด้วย Deep Atlantic Blue (#051026) ตัดด้วย Neon Red (#FF0033) และ Neon Cyan (#00F2FF) เพื่อให้โลโก้และตัวอักษรเด่นชัดทั้งในงานกลางคืนและจอกลางแจ้ง',
-        },
-        {
-          title: '02 · End-to-end festival ecosystem',
-          titleTh: '02 · ระบบงานครบวงจรทั้ง 2D, 3D และหน้างาน',
-          body: 'Extended a single visual system seamlessly across 2D lineup posters, 3D Blender glass renders, multi-panel OOH animation, apparel graphics, and layered spatial wayfinding.',
-          bodyTh:
-            'เชื่อมโยงอัตลักษณ์เดียวเข้ากับโปสเตอร์ไลน์อัพ 2D โมเดลแก้วเรืองแสง 3D ใน Blender จอ Motion 5 แผงบน BTS เสื้อผ้า Merchandise และแผนที่เทศกาลแบบแยกเลเยอร์',
-        },
-      ],
+      callouts: [],
     },
     sections: [
       {
@@ -867,22 +852,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         'ทฤษฎีจิตวิทยามักดูเป็นวิชาการและเข้าถึงยาก ในขณะเดียวกันการวาดคาแรคเตอร์และฉากถึง 16 แบบก็เสี่ยงทำให้เล่มดูหลุดโทนหากสัดส่วนตัวละครและกริดหน้ากระดาษไม่เป็นระบบเดียวกัน',
         'โจทย์หลักจึงเป็นการสร้างภาษาภาพหนึ่งเดียวที่เชื่อมโยงโลโก้ปก ฟอนต์ไทยที่เป็นมิตร คาแรคเตอร์ AR ทั้ง 16 ตัว และระบบ 4 กลุ่มสีให้ต่อเนื่องกันตลอดทั้ง 60 หน้า',
       ],
-      callouts: [
-        {
-          title: '01 · Four-family color & AR system',
-          titleTh: '01 · ระบบ 4 กลุ่มสีและคาแรคเตอร์ AR',
-          body: 'Color-coded the publication into Analysts (Orchid Purple), Diplomats (Meadow Green), Sentinels (Lagoon Blue), and Explorers (Sunshine Yellow)—each chapter opening with an AR character experience.',
-          bodyTh:
-            'แบ่งหมวดหมู่ด้วย 4 รหัสสีชัดเจน ได้แก่ นักวิเคราะห์ (ม่วง), นักการทูต (เขียว), ผู้พิทักษ์ (ฟ้า) และนักสำรวจ (เหลือง) โดยเปิดแต่ละบทด้วยหน้าสแกน AR คาแรคเตอร์เคลื่อนไหว',
-        },
-        {
-          title: '02 · Character-first double-page grid',
-          titleTh: '02 · กริดหน้าคู่ที่เล่าเรื่องด้วยภาพนำข้อความ',
-          body: 'Anchored each spread with an environmental illustration on the left flowing seamlessly into Thai trait profiles, strengths, and career tags on the right.',
-          bodyTh:
-            'วางภาพประกอบคาแรคเตอร์พร้อมฉากขนาดใหญ่ฝั่งซ้าย แล้วไหลต่อเนื่องเข้าสู่คำอธิบายลักษณะนิสัย จุดเด่น และสายอาชีพที่เหมาะฝั่งขวาอย่างสมดุล',
-        },
-      ],
+      callouts: [],
     },
     sections: [
       {
@@ -1008,22 +978,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         'เครื่องมือ DeFi และแพลตฟอร์ม Airdrop ส่วนใหญ่มักเต็มไปด้วยตารางตัวเลขและหน้าจอดำที่ดูเข้าถึงยากสำหรับมือใหม่ ขณะที่โปรเจกต์ NFT หลายแห่งมีมาสคอตลายเส้นเยอะจนดูไม่ออกเมื่อถูกย่อบน UI ขนาดเล็ก',
         'แนวคิดการออกแบบจึงผสาน 2 ด้านเข้าด้วยกัน คือสร้างโลโก้หัวฮัสกี้แบบมินิมอลที่คมชัดตั้งแต่ขนาด Favicon ยันป้ายแบนเนอร์ใหญ่ และห่อหุ้มฟีเจอร์จริงอย่างการเลือก Mint Tier เครื่องคำนวณ Airdrop 38 เดือน และ FAQ ไว้ในโลกนิทานที่ชวนสำรวจ',
       ],
-      callouts: [
-        {
-          title: '01 · Approachable Web3 utility',
-          titleTh: '01 · เปลี่ยนเครื่องมือ Web3 ซับซ้อนให้ใช้ง่าย',
-          body: 'Replaced abstract APY tables with interactive tier cards, rune counts, and a draggable duration slider showing exact reward projections.',
-          bodyTh:
-            'แทนที่ตาราง APY ชวนปวดหัวด้วยการ์ดเลือก Tier ที่เห็นจำนวน Runes ชัดเจน พร้อมสไลเดอร์ลากปรับระยะเวลาเพื่อคำนวณผลตอบแทนทันที',
-        },
-        {
-          title: '02 · Seamless Day & Night worlds',
-          titleTh: '02 · โลกกลางวันและกลางคืนที่สอดประสานกับ Theme เว็บ',
-          body: 'Designed matching sunrise and aurora landscapes so switching Light/Dark theme transforms the entire Arctic scene, not just text colors.',
-          bodyTh:
-            'วาดฉากปราสาทขั้วโลกคู่กันทั้งแสงอาทิตย์ยามเช้าและแสงเหนือยามค่ำ เมื่อกดสลับ Light/Dark Theme บนเว็บ ฉากหลังทั้งโลกจะเปลี่ยนตามอย่างกลมกลืน',
-        },
-      ],
+      callouts: [],
     },
     sections: [
       {
