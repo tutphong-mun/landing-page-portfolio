@@ -223,9 +223,9 @@ export const projects: Project[] = [
     title: '16 Personalities Book Design',
     indexTitle: '16 Personalities',
     description:
-      'An illustrated editorial book exploring the 16 MBTI personality types through original character designs and visual storytelling. Each personality features a distinct character, color palette, and thematic environment, bringing all 16 personalities to life through playful illustrations and engaging layouts.',
+      'An illustrated book design project reimagining the 16 MBTI personality types through original character illustrations and accessible visual storytelling—paired with AR (Augmented Reality) so scanning the printed pages with a smartphone brings characters and scenes to life.',
     descriptionTh:
-      'หนังสือภาพประกอบที่ถ่ายทอดบุคลิกภาพ MBTI ทั้ง 16 แบบ ผ่านคาแรคเตอร์ที่ออกแบบขึ้นใหม่และฉากประจำตัว แต่ละกลุ่มบุคลิกมีชุดสีและอารมณ์เฉพาะตัว ชวนให้พลิกอ่านทุกหน้า',
+      'โปรเจกต์ออกแบบหนังสือภาพประกอบ ที่นำคอนเซ็ปต์เรื่องบุคลิกภาพ MBTI มาถ่ายทอดใหม่ในสไตล์การวาดของตัวเอง ผ่านการเล่าเรื่องราวของแต่ละบุคลิกภาพในรูปแบบภาพประกอบที่ทั้งเข้าใจง่ายและดึงดูดสายตา ความพิเศษคือหนังสือเล่มนี้ถูกผสานเข้ากับเทคโนโลยี AR (Augmented Reality) ซึ่งเมื่อใช้สมาร์ตโฟนสแกนไปบนหน้าหนังสือ ตัวละครและองค์ประกอบต่าง ๆ จะเคลื่อนไหวได้จริง ทำให้การอ่านเป็นประสบการณ์แบบ interactive และมีชีวิตชีวามากขึ้น',
     role: [
       "Designed the book's editorial layout and visual identity.",
       'Illustrated 16 personality-inspired characters.',

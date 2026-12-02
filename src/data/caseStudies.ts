@@ -824,9 +824,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: '16-personalities',
     sidebarName: '16 Personalities',
     subtitle:
-      'A senior thesis editorial print book and Augmented Reality (AR) companion visualizing all 16 MBTI personality types for young readers—pairing 16 animated characters, custom environmental spreads, and a four-family color system.',
+      'An illustrated book design project reimagining all 16 MBTI personality types in a personal illustration style—combining approachable storytelling with AR (Augmented Reality) technology so characters and page elements come alive when scanned with a smartphone.',
     subtitleTh:
-      'โปรเจกต์ธีสิสหนังสือภาพประกอบและสื่อ Augmented Reality (AR) ที่ถ่ายทอดบุคลิกภาพ MBTI ทั้ง 16 แบบสำหรับวัยรุ่น ผ่านคาแรคเตอร์แอนิเมชัน 16 ตัว ฉากหน้าคู่เฉพาะตัว และระบบแยกหมวดหมู่ 4 กลุ่มสี',
+      'โปรเจกต์ออกแบบหนังสือภาพประกอบ ที่นำคอนเซ็ปต์เรื่องบุคลิกภาพ MBTI มาถ่ายทอดใหม่ในสไตล์การวาดของตัวเอง ผ่านการเล่าเรื่องราวของแต่ละบุคลิกภาพในรูปแบบภาพประกอบที่ทั้งเข้าใจง่ายและดึงดูดสายตา ความพิเศษคือหนังสือเล่มนี้ถูกผสานเข้ากับเทคโนโลยี AR (Augmented Reality) ซึ่งเมื่อใช้สมาร์ตโฟนสแกนไปบนหน้าหนังสือ ตัวละครและองค์ประกอบต่าง ๆ จะเคลื่อนไหวได้จริง ทำให้การอ่านเป็นประสบการณ์แบบ interactive และมีชีวิตชีวามากขึ้น',
     meta: [
       { label: 'Category', value: 'Editorial Book & AR' },
       { label: 'Scope', value: 'Book, AR Characters & 16 Spreads' },
