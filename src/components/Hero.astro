@@ -11,24 +11,54 @@ import FadeContent from './FadeContent.jsx';
 
   <div class="hero-body container">
     <div class="hero-stage">
-      <!-- Single Portrait Card + Editorial Name Plate -->
+      <!-- Portrait Card with Original / Stamp A / Stamp B frame switcher -->
       <FadeContent client:load effect="focus" blur={4} duration={0.75} ease="power2.out" threshold={0.08} once={false} exit={true}>
-        <figure class="hero-card" aria-label={`${profile.fullName} — ${profile.role}`}>
-          <div class="hero-photo">
-            <Picture
-              name="about-portrait"
-              alt={`Portrait of ${profile.nickname} (${profile.fullName})`}
-              sizes="(min-width: 900px) 288px, 68vw"
-              loading="eager"
-            />
+        <div class="hero-card-col">
+          <figure class="hero-card" data-hero-card data-frame="stamp-a" aria-label={`${profile.fullName} — ${profile.role}`}>
+            <div class="hero-stamp-shell">
+              <div class="stamp-meta-top" aria-hidden="true">
+                <span>NO. 01</span>
+                <span>BKK · 2026</span>
+              </div>
+
+              <div class="hero-photo">
+                <Picture
+                  name="about-portrait"
+                  alt={`Portrait of ${profile.nickname} (${profile.fullName})`}
+                  sizes="(min-width: 900px) 288px, 68vw"
+                  loading="eager"
+                />
+              </div>
+
+              <figcaption class="hero-plate">
+                <div class="plate-main">
+                  <span class="plate-name">{profile.fullName}</span>
+                  <span class="plate-role">
+                    “{profile.nickname}” · {profile.role}
+                  </span>
+                </div>
+                <span class="stamp-denom" aria-hidden="true">TH</span>
+              </figcaption>
+
+              <!-- Subtle circular red postmark cancellation overlay (visible in Stamp B) -->
+              <svg class="stamp-postmark" viewBox="0 0 96 96" width="84" height="84" fill="none" aria-hidden="true">
+                <circle cx="48" cy="48" r="42" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"></circle>
+                <circle cx="48" cy="48" r="31" stroke="currentColor" stroke-width="1.2"></circle>
+                <path d="M16 48h64" stroke="currentColor" stroke-width="1.1"></path>
+                <text x="48" y="34" text-anchor="middle" fill="currentColor" font-size="7.5" font-weight="700" letter-spacing="1.6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">BANGKOK</text>
+                <text x="48" y="45.5" text-anchor="middle" fill="currentColor" font-size="6.5" font-weight="600" letter-spacing="1.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">PORTFOLIO</text>
+                <text x="48" y="57.5" text-anchor="middle" fill="currentColor" font-size="7.5" font-weight="700" letter-spacing="1.4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2026</text>
+                <text x="48" y="68" text-anchor="middle" fill="currentColor" font-size="6" font-weight="600" letter-spacing="1.2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">TUTPHONG</text>
+              </svg>
+            </div>
+          </figure>
+
+          <div class="frame-switcher" role="group" aria-label="Switch profile frame style" data-frame-switcher>
+            <button type="button" class="fs-btn" data-set-frame="original" aria-pressed="false">Original</button>
+            <button type="button" class="fs-btn is-active" data-set-frame="stamp-a" aria-pressed="true">Stamp A</button>
+            <button type="button" class="fs-btn" data-set-frame="stamp-b" aria-pressed="false">Stamp B</button>
           </div>
-          <figcaption class="hero-plate">
-            <span class="plate-name">{profile.fullName}</span>
-            <span class="plate-role">
-              “{profile.nickname}” · {profile.role}
-            </span>
-          </figcaption>
-        </figure>
+        </div>
       </FadeContent>
 
       <!-- Concise Editorial Intro (EN / TH) + Direct Contact -->
@@ -87,6 +117,39 @@ import FadeContent from './FadeContent.jsx';
     </span>
   </a>
 </header>
+
+<script>
+  const card = document.querySelector<HTMLElement>('[data-hero-card]');
+  const switcher = document.querySelector<HTMLElement>('[data-frame-switcher]');
+  if (card && switcher) {
+    const valid = new Set(['original', 'stamp-a', 'stamp-b']);
+    const buttons = [...switcher.querySelectorAll<HTMLButtonElement>('[data-set-frame]')];
+
+    const applyFrame = (frame: string) => {
+      const next = valid.has(frame) ? frame : 'stamp-a';
+      card.dataset.frame = next;
+      buttons.forEach((btn) => {
+        const active = btn.dataset.setFrame === next;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    };
+
+    try {
+      const saved = localStorage.getItem('heroFrame');
+      if (saved && valid.has(saved)) applyFrame(saved);
+    } catch {}
+
+    switcher.addEventListener('click', (e) => {
+      const btn = (e.target as Element | null)?.closest<HTMLButtonElement>('[data-set-frame]');
+      if (!btn || !btn.dataset.setFrame) return;
+      applyFrame(btn.dataset.setFrame);
+      try {
+        localStorage.setItem('heroFrame', btn.dataset.setFrame);
+      } catch {}
+    });
+  }
+</script>
 
 <style>
   .hero {
@@ -188,12 +251,30 @@ import FadeContent from './FadeContent.jsx';
     }
   }
 
-  /* Single Portrait Card + Overlaid Editorial Name Plate */
+  .hero-card-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* ================= MODE 1: ORIGINAL PORTRAIT CARD ================= */
   .hero-card {
     position: relative;
     margin: 0;
-    padding-bottom: 24px;
     width: clamp(248px, 25vw, 286px);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.34s ease;
+  }
+  .hero-card[data-frame='original'] {
+    padding-bottom: 10px;
+  }
+  .hero-stamp-shell {
+    position: relative;
+  }
+  .stamp-meta-top,
+  .stamp-denom,
+  .stamp-postmark {
+    display: none;
   }
   .hero-photo {
     width: 100%;
@@ -205,7 +286,7 @@ import FadeContent from './FadeContent.jsx';
     box-shadow: 0 22px 54px -12px var(--c-shadow-soft);
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
   }
-  .hero-card:hover .hero-photo {
+  .hero-card[data-frame='original']:hover .hero-photo {
     transform: translateY(-3px);
     box-shadow: 0 28px 64px -12px var(--c-shadow);
   }
@@ -228,8 +309,15 @@ import FadeContent from './FadeContent.jsx';
     color: #fbf5eb;
     border: 1px solid rgb(255 255 255 / 0.1);
     box-shadow: 0 14px 32px rgb(0 0 0 / 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .plate-main {
     display: grid;
     gap: 2px;
+    min-width: 0;
   }
   .plate-name {
     font-family: var(--f-clash);
@@ -245,6 +333,191 @@ import FadeContent from './FadeContent.jsx';
     font-size: 12.5px;
     line-height: 1.3;
     color: rgb(251 245 235 / 0.72);
+  }
+
+  /* ================= SHARED STAMP PERFORATION BASE (A & B) ================= */
+  .hero-card[data-frame='stamp-a'],
+  .hero-card[data-frame='stamp-b'] {
+    padding-bottom: 0;
+    transform: rotate(-1.35deg);
+    filter: drop-shadow(0 1px 1px rgb(23 21 20 / 0.08)) drop-shadow(0 16px 28px rgb(40 20 10 / 0.16));
+  }
+  :global(:root[data-theme='dark']) .hero-card[data-frame='stamp-a'],
+  :global(:root[data-theme='dark']) .hero-card[data-frame='stamp-b'] {
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.32)) drop-shadow(0 20px 36px rgb(0 0 0 / 0.5));
+  }
+  .hero-card[data-frame='stamp-a']:hover,
+  .hero-card[data-frame='stamp-b']:hover {
+    transform: rotate(0deg) translateY(-3px);
+    filter: drop-shadow(0 2px 2px rgb(23 21 20 / 0.1)) drop-shadow(0 22px 36px rgb(40 20 10 / 0.22));
+  }
+  :global(:root[data-theme='dark']) .hero-card[data-frame='stamp-a']:hover,
+  :global(:root[data-theme='dark']) .hero-card[data-frame='stamp-b']:hover {
+    filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.36)) drop-shadow(0 26px 44px rgb(0 0 0 / 0.6));
+  }
+
+  .hero-card[data-frame='stamp-a'] .hero-stamp-shell,
+  .hero-card[data-frame='stamp-b'] .hero-stamp-shell {
+    --p-r: 4px;
+    --p-step: 14px;
+    padding: 15px 15px 17px;
+    background: #ffffff;
+    color: #171514;
+    -webkit-mask-image:
+      radial-gradient(circle var(--p-r) at 50% 0, #0000 94%, #000 98%),
+      radial-gradient(circle var(--p-r) at 50% 100%, #0000 94%, #000 98%),
+      radial-gradient(circle var(--p-r) at 0 50%, #0000 94%, #000 98%),
+      radial-gradient(circle var(--p-r) at 100% 50%, #0000 94%, #000 98%);
+    -webkit-mask-position: 0 0, 0 0, 0 0, 0 0;
+    -webkit-mask-size: var(--p-step) 100%, var(--p-step) 100%, 100% var(--p-step), 100% var(--p-step);
+    -webkit-mask-repeat: round, round, round, round;
+    -webkit-mask-composite: source-in;
+    mask-image:
+      radial-gradient(circle var(--p-r) at 50% 0, #0000 94%, #000 98%),
+      radial-gradient(circle var(--p-r) at 50% 100%, #0000 94%, #000 98%),
+      radial-gradient(circle var(--p-r) at 0 50%, #0000 94%, #000 98%),
+      radial-gradient(circle var(--p-r) at 100% 50%, #0000 94%, #000 98%);
+    mask-position: 0 0, 0 0, 0 0, 0 0;
+    mask-size: var(--p-step) 100%, var(--p-step) 100%, 100% var(--p-step), 100% var(--p-step);
+    mask-repeat: round, round, round, round;
+    mask-composite: intersect;
+  }
+  :global(:root[data-theme='dark']) .hero-card[data-frame='stamp-a'] .hero-stamp-shell {
+    background: #f5efe4;
+  }
+
+  .hero-card[data-frame='stamp-a'] .hero-photo,
+  .hero-card[data-frame='stamp-b'] .hero-photo {
+    border-radius: 2px;
+    border: 1px solid rgb(23 21 20 / 0.08);
+    box-shadow: none;
+    aspect-ratio: 4 / 4.65;
+  }
+  .hero-card[data-frame='stamp-a'] .hero-plate,
+  .hero-card[data-frame='stamp-b'] .hero-plate {
+    margin: 11px 0 0;
+    padding: 0 2px;
+    border-radius: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #171514;
+  }
+  .hero-card[data-frame='stamp-a'] .plate-name,
+  .hero-card[data-frame='stamp-b'] .plate-name {
+    font-size: 16.5px;
+    letter-spacing: -0.015em;
+    color: #171514;
+  }
+  .hero-card[data-frame='stamp-a'] .plate-role,
+  .hero-card[data-frame='stamp-b'] .plate-role {
+    font-size: 11.5px;
+    color: #6b655e;
+  }
+
+  /* ================= MODE 3: STAMP B (PRINT / GRAPHIC SYSTEM) ================= */
+  .hero-card[data-frame='stamp-b'] .hero-stamp-shell {
+    padding: 13px 15px 16px;
+    background:
+      radial-gradient(rgb(23 21 20 / 0.045) 0.7px, transparent 0.7px) 0 0 / 6px 6px,
+      #faf5eb;
+  }
+  :global(:root[data-theme='dark']) .hero-card[data-frame='stamp-b'] .hero-stamp-shell {
+    background:
+      radial-gradient(rgb(23 21 20 / 0.05) 0.7px, transparent 0.7px) 0 0 / 6px 6px,
+      #f2eadc;
+  }
+  .hero-card[data-frame='stamp-b'] .stamp-meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed rgb(23 21 20 / 0.2);
+    font: 600 9.5px / 1 ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
+    letter-spacing: 0.1em;
+    color: #5c564f;
+    text-transform: uppercase;
+  }
+  .hero-card[data-frame='stamp-b'] .hero-photo {
+    border: 1px solid rgb(23 21 20 / 0.22);
+    aspect-ratio: 4 / 4.4;
+  }
+  .hero-card[data-frame='stamp-b'] .hero-plate {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgb(23 21 20 / 0.14);
+    align-items: flex-end;
+  }
+  .hero-card[data-frame='stamp-b'] .plate-name {
+    font-size: 15.5px;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .hero-card[data-frame='stamp-b'] .plate-role {
+    font-size: 11px;
+  }
+  .hero-card[data-frame='stamp-b'] .stamp-denom {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    padding: 3px 6px;
+    border: 1px solid color-mix(in srgb, var(--c-accent) 70%, transparent);
+    border-radius: 3px;
+    font: 700 10px / 1 ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
+    letter-spacing: 0.08em;
+    color: var(--c-accent);
+  }
+  .hero-card[data-frame='stamp-b'] .stamp-postmark {
+    display: block;
+    position: absolute;
+    top: 16px;
+    right: 6px;
+    z-index: 3;
+    color: var(--c-accent);
+    opacity: 0.42;
+    transform: rotate(-14deg);
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  :global(:root[data-theme='dark']) .hero-card[data-frame='stamp-b'] .stamp-postmark {
+    mix-blend-mode: normal;
+    opacity: 0.55;
+  }
+
+  /* ================= FRAME SWITCHER PILL ================= */
+  .frame-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--c-bg-raised);
+    border: 1px solid var(--c-line);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.04);
+    user-select: none;
+  }
+  .fs-btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 5px 11px;
+    background: transparent;
+    color: var(--c-muted);
+    font: 500 11.5px / 1 var(--f-nav);
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .fs-btn:hover {
+    color: var(--c-fg);
+  }
+  .fs-btn.is-active {
+    background: var(--c-fg);
+    color: var(--c-bg);
+  }
+  .fs-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
   }
 
   /* Right Column: Concise Intro + Contact */
