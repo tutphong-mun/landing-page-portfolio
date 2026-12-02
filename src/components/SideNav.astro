@@ -83,23 +83,20 @@ import ThemeToggle from './ThemeToggle.astro';
 
     <div class="side-foot">
       <a class="ico-btn" href={`mailto:${contact.email}`} aria-label="Send email" title={`Email (${contact.email})`}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
-          <path d="m4 7 8 6 8-6"></path>
+        <svg class="ico-svg ico-mail" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+          <path d="M4 4.5h16a2 2 0 0 1 2 2v.45l-10 6.25L2 6.95V6.5a2 2 0 0 1 2-2Zm18 4.8V17.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.3l9.47 5.92a1 1 0 0 0 1.06 0L22 9.3Z"></path>
         </svg>
       </a>
 
       <a class="ico-btn" href={contact.linkedin.href} rel="noopener" target="_blank" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="3.5"></rect>
-          <path d="M8 11v5M8 8.2v.01M12 16v-5m0 1.8a2.5 2.5 0 0 1 4 2V16"></path>
+        <svg class="ico-svg ico-linkedin" viewBox="0 0 256 256" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <path d="M218.123122,218.127392 L180.191928,218.127392 L180.191928,158.724263 C180.191928,144.559023 179.939053,126.323993 160.463756,126.323993 C140.707926,126.323993 137.685284,141.757585 137.685284,157.692986 L137.685284,218.123441 L99.7540894,218.123441 L99.7540894,95.9665207 L136.168036,95.9665207 L136.168036,112.660562 L136.677736,112.660562 C144.102746,99.9650027 157.908637,92.3824528 172.605689,92.9280076 C211.050535,92.9280076 218.138927,118.216023 218.138927,151.114151 L218.123122,218.127392 Z M56.9550587,79.2685282 C44.7981969,79.2707099 34.9413443,69.4171797 34.9391618,57.260052 C34.93698,45.1029244 44.7902948,35.2458562 56.9471566,35.2436736 C69.1040185,35.2414916 78.9608713,45.0950217 78.963054,57.2521493 C78.9641017,63.090208 76.6459976,68.6895714 72.5186979,72.8184433 C68.3913982,76.9473153 62.7929898,79.26748 56.9550587,79.2685282 M75.9206558,218.127392 L37.94995,218.127392 L37.94995,95.9665207 L75.9206558,95.9665207 L75.9206558,218.127392 Z M237.033403,0.0182577091 L18.8895249,0.0182577091 C8.57959469,-0.0980923971 0.124827038,8.16056231 -0.001,18.4706066 L-0.001,237.524091 C0.120519052,247.839103 8.57460631,256.105934 18.8895249,255.9977 L237.033403,255.9977 C247.368728,256.125818 255.855922,247.859464 255.999,237.524091 L255.999,18.4548016 C255.851624,8.12438979 247.363742,-0.133792868 237.033403,0.000790807055"></path>
         </svg>
       </a>
 
       <a class="ico-btn" href={contact.behance.href} rel="noopener" target="_blank" aria-label="Behance (opens in a new tab)" title="Behance">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3.5 7.5h4.2a2.1 2.1 0 0 1 0 4.2H3.5zm0 4.2h4.6a2.3 2.3 0 0 1 0 4.6H3.5z"></path>
-          <path d="M14.5 9.2h4.2M13.5 14h6.8a3.4 3.4 0 1 0-1.1 2.4"></path>
+        <svg class="ico-svg ico-behance" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+          <path d="M16.969 16.927a2.56 2.56 0 0 0 1.901.677a2.5 2.5 0 0 0 1.531-.475c.362-.235.636-.584.779-.99h2.585a5.1 5.1 0 0 1-1.9 2.896a5.3 5.3 0 0 1-3.091.88a5.8 5.8 0 0 1-2.284-.433a4.9 4.9 0 0 1-1.723-1.211a5.7 5.7 0 0 1-1.08-1.874a7 7 0 0 1-.383-2.393c-.005-.8.129-1.595.396-2.349a5.31 5.31 0 0 1 5.088-3.604a4.9 4.9 0 0 1 2.376.563c.661.362 1.231.87 1.668 1.485a6.2 6.2 0 0 1 .943 2.133c.194.821.263 1.666.205 2.508h-7.699c-.063.79.184 1.574.688 2.187M6.947 4.084a8 8 0 0 1 1.928.198a4.3 4.3 0 0 1 1.49.638c.418.303.748.711.958 1.182c.241.579.357 1.203.341 1.83a3.5 3.5 0 0 1-.506 1.961a3.7 3.7 0 0 1-1.503 1.287a3.6 3.6 0 0 1 2.027 1.437c.464.747.697 1.615.67 2.494a4.6 4.6 0 0 1-.423 2.032a3.95 3.95 0 0 1-1.163 1.413a5.1 5.1 0 0 1-1.683.807a7 7 0 0 1-1.928.259H0V4.084zm-.235 12.9q.464.006.916-.099a2.2 2.2 0 0 0 .766-.332c.228-.158.411-.371.534-.619c.142-.317.208-.663.191-1.009a2.08 2.08 0 0 0-.642-1.715a2.62 2.62 0 0 0-1.696-.505h-3.54v4.279zm13.635-5.967a2.13 2.13 0 0 0-1.654-.619a2.34 2.34 0 0 0-1.163.259a2.5 2.5 0 0 0-.738.62a2.4 2.4 0 0 0-.396.792q-.111.36-.137.734h4.769a3.24 3.24 0 0 0-.679-1.785zm-13.813-.648a2.25 2.25 0 0 0 1.423-.433c.399-.355.607-.88.56-1.413a1.9 1.9 0 0 0-.178-.891a1.3 1.3 0 0 0-.495-.533a1.85 1.85 0 0 0-.711-.274a4 4 0 0 0-.835-.073H3.241v3.631h3.293zM21.62 5.122h-5.976v1.527h5.976z"></path>
         </svg>
       </a>
 
@@ -535,6 +532,7 @@ import ThemeToggle from './ThemeToggle.astro';
     }
     .sn-hook-item.is-active {
       color: var(--c-fg);
+      font-weight: 600;
     }
 
     .side-bottom {
@@ -612,8 +610,8 @@ import ThemeToggle from './ThemeToggle.astro';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding-top: 10px;
+      gap: 8px;
+      padding-top: 12px;
       border-top: 1px solid var(--c-line);
     }
     .ico-btn,
@@ -621,22 +619,37 @@ import ThemeToggle from './ThemeToggle.astro';
       display: inline-grid;
       place-items: center;
       flex: none;
-      width: 36px;
-      height: 36px;
-      min-width: 36px;
-      min-height: 36px;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      min-height: 34px;
       padding: 0;
+      border: 0;
       border-radius: 999px;
       background: color-mix(in srgb, var(--c-fg) 6%, transparent);
-      border: 1px solid color-mix(in srgb, var(--c-fg) 8%, transparent);
       color: var(--c-muted);
       text-decoration: none;
       cursor: pointer;
       transition:
         color 0.18s ease,
         background-color 0.18s ease,
-        border-color 0.18s ease,
         transform 0.16s ease;
+    }
+    .ico-svg {
+      display: block;
+      flex: none;
+    }
+    .ico-mail {
+      width: 17px;
+      height: 17px;
+    }
+    .ico-linkedin {
+      width: 14px;
+      height: 14px;
+    }
+    .ico-behance {
+      width: 17px;
+      height: 17px;
     }
     .side-foot :global(.theme-toggle.is-compact .compact-ico) {
       width: 100%;
@@ -645,11 +658,14 @@ import ThemeToggle from './ThemeToggle.astro';
       background: transparent;
       color: inherit;
     }
+    .side-foot :global(.theme-toggle.is-compact svg) {
+      width: 16px;
+      height: 16px;
+    }
     .ico-btn:hover,
     .side-foot :global(.theme-toggle.is-compact:hover) {
       color: var(--c-fg);
       background: color-mix(in srgb, var(--c-fg) 12%, transparent);
-      border-color: color-mix(in srgb, var(--c-fg) 16%, transparent);
       transform: translateY(-1px);
     }
     .side-foot :global(.theme-toggle.is-compact:hover .compact-ico) {
@@ -673,7 +689,7 @@ import ThemeToggle from './ThemeToggle.astro';
       place-items: center;
       font: 700 11px / 1 ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
       letter-spacing: 0.03em;
-      color: var(--c-fg);
+      color: inherit;
       user-select: none;
     }
     .lc-th {
