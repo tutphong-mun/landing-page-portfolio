@@ -359,9 +359,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: 'startup-standup',
     sidebarName: 'Startup Standup',
     subtitle:
-      'A high-energy event identity and cross-channel promotional campaign for Startup Standup Comedy—fusing startup investment talks with stand-up comedy through bold display type, electric cyan, and motion graphics.',
+      '“Startup Standup Comedy” invites investors and founders to share real stories through stand-up comedy—turning serious investment talk into something fun and approachable. I led the visual direction and main Key Visual before extending it across posters, banners, venue standees, and motion graphics so every touchpoint speaks with the same playful energy.',
     subtitleTh:
-      'อัตลักษณ์อีเวนต์และแคมเปญโปรโมตงาน Startup Standup Comedy ที่จับเรื่องการลงทุนมาเล่าคู่กับเดี่ยวไมโครโฟน ผ่านตัวอักษรขนาดใหญ่ สีฟ้า Electric Cyan และ Motion Graphics สุดจัดจ้าน',
+      '“Startup Standup Comedy” คืองานอีเวนต์ที่ชวนนักลงทุนและคนทำธุรกิจมาเล่าประสบการณ์ตรงในรูปแบบสแตนด์อัปคอเมดี้ เพื่อเปลี่ยนเรื่องการลงทุนที่ดูจริงจังให้สนุกและเข้าถึงได้ง่ายขึ้น ผมรับผิดชอบการวางทิศทางภาพและออกแบบ Key Visual หลักของงาน ก่อนต่อยอดสู่ระบบสื่อประชาสัมพันธ์ครบชุด ทั้งโปสเตอร์ แบนเนอร์ สแตนดี้หน้างาน และโมชั่นกราฟิก เพื่อให้ทุกจุดสัมผัสสื่อสารคาแรกเตอร์ความขี้เล่นและพลังของงานไปในทิศทางเดียวกัน',
     meta: [
       { label: 'Category', value: 'Event Branding' },
       { label: 'Scope', value: 'Key Visual · Logo · OOH · Motion' },

@@ -82,9 +82,9 @@ export const projects: Project[] = [
     title: 'Startup Standup Comedy',
     client: 'Enter to Start',
     description:
-      'A visual identity and promotional campaign for Startup Standup Comedy, an event combining investment insights with stand-up comedy. The design brings both worlds together through bold typography, vibrant colors, and playful visuals.',
+      '“Startup Standup Comedy” invites investors and founders to share real stories through stand-up comedy—turning serious investment talk into something fun and approachable. I led the visual direction and main Key Visual, extending it across posters, banners, venue standees, and motion graphics.',
     descriptionTh:
-      'อัตลักษณ์ภาพและแคมเปญโปรโมตงาน Startup Standup Comedy อีเวนต์ที่ผสานความรู้การลงทุนเข้ากับเดี่ยวไมโครโฟน ผ่านตัวอักษรขนาดใหญ่ สีสันจัดจ้าน และภาพเล่าเรื่องที่สนุกเข้าถึงง่าย',
+      '“Startup Standup Comedy” คืองานอีเวนต์ที่ชวนนักลงทุนและคนทำธุรกิจมาเล่าประสบการณ์ตรงในรูปแบบสแตนด์อัปคอเมดี้ เพื่อเปลี่ยนเรื่องการลงทุนที่ดูจริงจังให้สนุกและเข้าถึงได้ง่ายขึ้น ผมรับผิดชอบการวางทิศทางภาพและออกแบบ Key Visual หลักของงาน ก่อนต่อยอดสู่ระบบสื่อประชาสัมพันธ์ครบชุด ทั้งโปสเตอร์ แบนเนอร์ สแตนดี้หน้างาน และโมชั่นกราฟิก เพื่อให้ทุกจุดสัมผัสสื่อสารคาแรกเตอร์ความขี้เล่นและพลังของงานไปในทิศทางเดียวกัน',
     role: [
       'Developed the key visual and supporting graphics.',
       'Designed promotional materials for print and digital platforms.',
