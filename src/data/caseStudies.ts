@@ -700,11 +700,11 @@ export const caseStudies: Record<string, CaseStudy> = {
     sidebarName: 'Article Visuals',
     galleryOnly: true,
     subtitle:
-      'Mixed-media collage & Thai editorial posters for Enter to Start—turning finance, AI, and crypto into scroll-stopping visuals.',
+      'Article visuals for social media and web—blending real photography with playful collage graphics to turn rigid finance and crypto topics into approachable, scroll-stopping stories.',
     subtitleTh:
-      'ชุดโปสเตอร์คอลลาจและตัวอักษรไทยสำหรับ Enter to Start เปลี่ยนเรื่องการเงิน AI และคริปโตให้สะดุดตาตั้งแต่แรกเห็น',
+      'ภาพประกอบบทความการเงินและคริปโตสำหรับโซเชียลและเว็บไซต์ ใช้สไตล์ Collage ผสานภาพถ่ายจริงเข้ากับกราฟิก เพื่อให้สิ่งที่แตกต่างอยู่ร่วมกันอย่างลงตัว และเปลี่ยนเรื่องที่ดูแข็งให้สนุก น่าติดตามตั้งแต่แรกเห็น',
     meta: [
-      { label: 'Category', value: 'Editorial Social Design' },
+      { label: 'Category', value: 'Social Media Design' },
       { label: 'Scope', value: '19 Editorial Article Posters' },
       { label: 'Year', value: '2022–2024' },
     ],

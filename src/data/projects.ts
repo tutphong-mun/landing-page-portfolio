@@ -144,9 +144,9 @@ export const projects: Project[] = [
     title: 'Article Visuals',
     client: 'Enter to Start',
     description:
-      'A collection of editorial-style social media visuals for Enter to Start, covering finance, cryptocurrency, and technology topics. Each design combines bold typography, collage-style graphics, and visual storytelling to make complex subjects more approachable and engaging.',
+      'Article visuals for Enter to Start across social media and web, focused on finance and cryptocurrency. Built with a playful mixed-media collage style—combining real photography and graphic elements in one frame so complex, rigid topics feel approachable and scroll-stopping.',
     descriptionTh:
-      'ชุดภาพคอนเทนต์โซเชียลมีเดียสไตล์ Editorial สำหรับ Enter to Start ครอบคลุมเรื่องการเงิน คริปโต และเทคโนโลยี ผสมผสานตัวอักษรเด่นกับงานคอลลาจเพื่อย่อยเรื่องยากให้น่าอ่าน',
+      'งานออกแบบภาพประกอบบทความสำหรับโซเชียลมีเดียและเว็บไซต์ของ Enter to Start ในเนื้อหาการเงินและคริปโต เลือกใช้สไตล์คอลลาจ (Collage) ผสานภาพถ่ายจริงเข้ากับกราฟิกในเฟรมเดียว เพื่อเปลี่ยนเรื่องที่ดูแข็งและซับซ้อนให้สนุก น่าสนใจ และเข้าถึงได้ง่ายขึ้น',
     role: [
       'Developed visual concepts for editorial content.',
       'Designed collage-based graphics and compositions.',
