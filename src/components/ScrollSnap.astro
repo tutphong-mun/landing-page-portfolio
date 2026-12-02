@@ -274,7 +274,8 @@
       const hash = a.href.slice(hashIdx);
       if (!hash || hash === '#') return;
 
-      const destEl = document.querySelector<HTMLElement>(hash);
+      const targetId = decodeURIComponent(hash.slice(1));
+      const destEl = targetId ? document.getElementById(targetId) : null;
       if (!destEl || isBlocked() || activePreset === 'off') {
         stopLoop();
         clearIdle();
