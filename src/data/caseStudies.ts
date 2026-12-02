@@ -158,7 +158,7 @@ export interface CaseStudy {
   cover: CaseCover;
   overviewParagraphs: string[];
   overviewParagraphsTh: string[];
-  visualFirst?: boolean;
+  galleryOnly?: boolean;
   challengeHeading?: string;
   challengeTocLabel?: string;
   challenge: {
@@ -197,14 +197,16 @@ export const caseStudies: Record<string, CaseStudy> = {
     overviewParagraphsTh: [
       'โปรเจกต์ภายใต้เครือ S2O Festival สำหรับเทศกาลดนตรีสงกรานต์ระดับเรือธง K2O ผสมผสานพลังของ K-Pop และ T-Pop เข้ากับทิศทางศิลป์โลกใต้น้ำ ตั้งแต่จอรถไฟฟ้า BTS อโศก ไปจนถึงสายรัดข้อมือผ้าหน้างาน ทุกชิ้นสื่อสารด้วยโทนน้ำเงินลึก Deep Atlantic ตัดกับหลอดไฟแก้วสีแดงนีออนและแสงหักเหสีฟ้าไซแอน',
     ],
+    challengeHeading: 'Concept',
+    challengeTocLabel: 'Concept',
     challenge: {
       paragraphs: [
         'Music festivals demand an identity system elastic enough to hold completely different artists, ultra-wide transit screens, physical apparel, and dense venue wayfinding without losing recognition in a crowd.',
-        'The core design challenge was balancing dramatic underwater mood with instant legibility—whether someone is glancing up at a moving BTS Asok LED wall for three seconds or navigating S2O Land in the middle of a water fight.',
+        'The visual concept balances dramatic underwater neon mood with instant legibility—whether someone glances up at a moving BTS Asok LED wall for three seconds or navigates S2O Land in the middle of a water fight.',
       ],
       paragraphsTh: [
         'งานเทศกาลดนตรีต้องใช้ระบบอัตลักษณ์ที่ยืดหยุ่นพอจะรองรับศิลปินหลากหลายสไตล์ จอภาพขนาดกว้างพิเศษบนสถานีรถไฟฟ้า สินค้าที่ระลึก ไปจนถึงแผนที่นำทางในพื้นที่จริงโดยไม่สูญเสียเอกลักษณ์',
-        'ความท้าทายหลักคือการรักษาบรรยากาศใต้น้ำที่ลุ่มลึกควบคู่กับการอ่านที่คมชัดในเสี้ยววินาที ไม่ว่าผู้ชมจะมองเห็นป้าย BTS แค่ 3 วินาที หรือกำลังหาเวทีท่ามกลางสายน้ำใน S2O Land',
+        'แนวคิดหลักคือการผสานบรรยากาศนีออนใต้น้ำที่ลุ่มลึกเข้ากับการอ่านที่คมชัดในเสี้ยววินาที ไม่ว่าผู้ชมจะมองเห็นป้าย BTS แค่ 3 วินาที หรือกำลังหาเวทีท่ามกลางสายน้ำใน S2O Land',
       ],
       callouts: [
         {
@@ -500,10 +502,11 @@ export const caseStudies: Record<string, CaseStudy> = {
   'thumbnails-posters': {
     slug: 'thumbnails-posters',
     sidebarName: 'Thumbnails & Posters',
+    galleryOnly: true,
     subtitle:
-      'High-converting YouTube thumbnails and vertical entertainment posters created in collaboration with MollageBKK—including original social content for Netflix Thailand and MasterChef The Professionals Thailand.',
+      'YouTube thumbnails and vertical entertainment posters created with MollageBKK for Netflix Thailand and MasterChef The Professionals Thailand.',
     subtitleTh:
-      'รวมงานออกแบบ YouTube Thumbnail และโปสเตอร์รายการบันเทิงแนวตั้งร่วมกับ MollageBKK รวมถึงคอนเทนต์ออริจินัลของ Netflix Thailand และ MasterChef The Professionals Thailand',
+      'งานออกแบบ YouTube Thumbnail และโปสเตอร์รายการบันเทิงแนวตั้งร่วมกับ MollageBKK สำหรับ Netflix Thailand และ MasterChef The Professionals Thailand',
     meta: [
       { label: 'Category', value: 'Entertainment & Key Art' },
       { label: 'Scope', value: '16:9 Thumbnails & 9:16 Posters' },
@@ -516,49 +519,20 @@ export const caseStudies: Record<string, CaseStudy> = {
       bg: 'radial-gradient(circle at 50% 35%, #2b1316 0%, #141312 76%)',
       maxWidth: 820,
     },
-    overviewParagraphs: [
-      'In streaming and entertainment feeds, a thumbnail has less than a second to communicate premise, cast chemistry, and emotional stakes. Working alongside MollageBKK, I crafted photo-composited thumbnails and show posters for Netflix Thailand originals, variety episodes, and culinary competitions.',
-    ],
-    overviewParagraphsTh: [
-      'บนฟีดสตรีมมิงและ YouTube ภาพปกคลิปมีเวลาไม่ถึง 1 วินาทีในการเล่าคอนเซปต์ เคมีนักแสดง และความน่าติดตาม ในการร่วมงานกับ MollageBKK ผมรับหน้าที่จัดองค์ประกอบ ตัดต่อภาพ และออกแบบ Typography ให้กับคอนเทนต์ของ Netflix Thailand รายการวาไรตี้ และรายการแข่งขันทำอาหารระดับประเทศ',
-    ],
+    overviewParagraphs: [],
+    overviewParagraphsTh: [],
     challenge: {
-      paragraphs: [
-        'Raw studio stills rarely share matching lighting, camera angles, or energy—especially when assembling eight or more cast members inside a single frame.',
-        'Each piece required seamless multi-subject retouching, unified rim-lighting and atmospheric effects (snow, frost, studio gels), and custom Thai display lettering engineered to stay punchy even at 160px mobile thumbnail width.',
-      ],
-      paragraphsTh: [
-        'ภาพนิ่งที่ได้จากกองถ่ายมักมีทิศทางแสง มุมกล้อง และอารมณ์ไม่เท่ากัน โดยเฉพาะตอนที่ต้องรวบนักแสดง 8 คนขึ้นไปมาไว้ในเฟรมเดียวกันอย่างเป็นธรรมชาติ',
-        'ทุกชิ้นจึงต้องผ่านการไดคัท ปรับสีผิว ไล่แสง Rim Light เพิ่มบรรยากาศอย่างหิมะหรือน้ำแข็ง พร้อมจัดวางฟอนต์หัวข้อภาษาไทยที่ยังคงอ่านขาดแม้โดนย่อเหลือขนาดจิ๋วบนมือถือ',
-      ],
-      callouts: [
-        {
-          title: '01 · 1-second feed readability',
-          titleTh: '01 · ดึงสายตาและอ่านจบใน 1 วินาที',
-          body: 'Structured focal hierarchy around expressive close-ups, high-contrast color separation, and bold Thai headline lockups that survive heavy feed compression.',
-          bodyTh:
-            'จัดจุดโฟกัสจากสีหน้านักแสดงคู่กับการแยกชั้นสีพื้นหลังและพาดหัวไทยหนาแน่น ชัดเจนแม้ดูผ่านจอโทรศัพท์ขนาดเล็ก',
-        },
-        {
-          title: '02 · Seamless multi-cast compositing',
-          titleTh: '02 · รีทัชและจัดแสงรวมทีมนักแสดงให้เป็นเนื้อเดียว',
-          body: 'Matched skin tones, directional lighting, snow particles, and depth-of-field across disparate talent cutouts to build cohesive key art.',
-          bodyTh:
-            'เกลี่ยโทนผิว คุมทิศทางแสงเงา เอฟเฟกต์เกล็ดหิมะ และความชัดลึกให้ตัวละครจากคนละช็อตดูเหมือนถ่ายในฉากเดียวกัน',
-        },
-      ],
+      paragraphs: [],
+      paragraphsTh: [],
+      callouts: [],
     },
     sections: [
       {
         id: 'posters',
         tocLabel: 'Vertical posters',
         heading: 'Vertical key posters (9:16)',
-        paragraphs: [
-          'For social promos, vertical stories, and show announcements, each poster builds a playful narrative scene around the cast—from frozen ice-cube word games and playful jail-bar challenges to commanding judge compositions for MasterChef The Professionals Thailand.',
-        ],
-        paragraphsTh: [
-          'สำหรับโพสต์โปรโมตและสตอรีแนวตั้ง โปสเตอร์แต่ละใบถูกปั้นซีนเล่าเรื่องให้เข้ากับโจทย์รายการ ทั้งแก๊งเล่นเกมทายคำกลางก้อนน้ำแข็ง ภารกิจหลังลูกกรง ไปจนถึงองค์ประกอบทรงพลังของคณะกรรมการ MasterChef The Professionals Thailand',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'grid',
@@ -583,12 +557,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'netflix',
         tocLabel: 'Netflix thumbnails',
         heading: 'Netflix Thailand YouTube thumbnails (16:9)',
-        paragraphs: [
-          'Across recurring Netflix Thailand formats—including Playback, What’s ศัพท์, Backstage specials, and challenge episodes—each thumbnail balances recognizable channel energy with bespoke thematic props, expressive talent framing, and punchy Thai hooks.',
-        ],
-        paragraphsTh: [
-          'ในหลากหลายรายการประจำของ Netflix Thailand ทั้ง Playback, What’s ศัพท์, เทปพิเศษเบื้องหลัง และเทปชาเลนจ์ ภาพปกแต่ละตอนต้องรักษาตัวตนของช่องควบคู่กับพร็อพและคำโปรยที่ชวนกดคลิก',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'grid',
@@ -641,12 +611,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'highlight',
         tocLabel: 'Highlight thumbnails',
         heading: 'Highlight thumbnails — Dicut & Composition (16:9)',
-        paragraphs: [
-          'For Netflix Thailand Highlight clips, each 16:9 thumbnail is built around clean subject dicut (cutout) and multi-layer composition—isolating key characters, pairing split-frame or foreground-background depth, and balancing facial expressions with bold Thai hooks for instant feed clarity.',
-        ],
-        paragraphsTh: [
-          'สำหรับคลิป Highlight ของ Netflix Thailand ภาพปก 16:9 แต่ละชิ้นเน้นงานไดคัท (Dicut) แยกตัวละครและการจัดวาง Composition แบบหลายเลเยอร์ ทั้งการแบ่งเฟรมซ้อนฉาก การวางตัวละครหน้า-หลังเพื่อสร้างมิติความลึก และการจัดวางพาดหัวภาษาไทยให้ดึงดูดสายตาทันทีบนฟีด',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'grid',
@@ -736,7 +702,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   'visual-content': {
     slug: 'visual-content',
     sidebarName: 'Visual Content',
-    visualFirst: true,
+    galleryOnly: true,
     subtitle:
       'Mixed-media collage & Thai editorial posters for Enter to Start—turning finance, AI, and crypto into scroll-stopping visuals.',
     subtitleTh:
@@ -760,28 +726,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     overviewParagraphs: [],
     overviewParagraphsTh: [],
     challenge: {
-      paragraphs: [
-        'Each topic—from Ethereum Layer 2 and token burns to home loans and scam psychology—needed a fresh visual metaphor under tight newsroom timelines while keeping a unified editorial voice.',
-      ],
-      paragraphsTh: [
-        'แต่ละหัวข้อมีโจทย์ต่างกันสุดขั้ว ตั้งแต่ Layer 2, การเผาเหรียญ, เทคนิคผ่อนบ้าน จนถึงจิตวิทยาแก๊งคอลเซ็นเตอร์ ต้องคิดภาพเปรียบเทียบใหม่ภายใต้เวลาจำกัดโดยยังคงเอกลักษณ์สไตล์ Editorial ของเพจไว้ชัดเจน',
-      ],
-      callouts: [
-        {
-          title: '01 · Visual metaphor over stock clichés',
-          titleTh: '01 · ภาพเปรียบเทียบแทนภาพสต็อกเดิม ๆ',
-          body: 'Turned abstract topics into instant visuals—a flaming Bitcoin for token burns, tumbling dice for probability, or torn newsprint for trader stories.',
-          bodyTh:
-            'แปลงเรื่องนามธรรมให้เห็นภาพชัดในช็อตเดียว เช่น บิตคอยน์ติดไฟแทนการ Burn เหรียญ ลูกเต๋าแทนความน่าจะเป็น หรือกระดาษหนังสือพิมพ์ฉีกขาด',
-        },
-        {
-          title: '02 · Magazine-grade social typography',
-          titleTh: '02 · พาดหัวสไตล์ปกนิตยสาร',
-          body: 'Treated every square poster like a miniature magazine cover with bold contrast, focal framing, and scannable Thai headline hierarchy.',
-          bodyTh:
-            'ออกแบบทุกชิ้นเหมือนปกนิตยสารขนาดย่อม จัดน้ำหนักพาดหัวหลัก-รองและช่องไฟให้อ่านคล่องบนฟีด',
-        },
-      ],
+      paragraphs: [],
+      paragraphsTh: [],
+      callouts: [],
     },
     sections: [
       {
@@ -831,10 +778,11 @@ export const caseStudies: Record<string, CaseStudy> = {
   infographic: {
     slug: 'infographic',
     sidebarName: 'Infographic',
+    galleryOnly: true,
     subtitle:
-      'Eight illustrated 4:5 editorial infographics for Enter to Start—transforming multi-year Bitcoin timelines, Ethereum upgrades, EV market sales, credit card comparisons, and business lessons into structured, scannable visual guides.',
+      'Eight 4:5 editorial infographics for Enter to Start—turning crypto timelines, EV sales, credit cards, and business lessons into scannable visual guides.',
     subtitleTh:
-      'ชุด Infographic ขนาด 4:5 จำนวน 8 ชิ้นสำหรับ Enter to Start ที่เปลี่ยนเส้นทางราคาบิตคอยน์ แผนพัฒนา Ethereum ยอดขายรถไฟฟ้า การเปรียบเทียบบัตรเครดิต และบทเรียนธุรกิจให้เป็นคู่มือภาพที่อ่านง่ายในพริบตา',
+      'ชุด Infographic ขนาด 4:5 จำนวน 8 ชิ้นสำหรับ Enter to Start เปลี่ยนข้อมูลคริปโต ตลาดรถ EV บัตรเครดิต และบทเรียนธุรกิจให้เป็นคู่มือภาพที่อ่านง่ายในพริบตา',
     meta: [
       { label: 'Category', value: 'Information Design' },
       { label: 'Scope', value: '8 Editorial Infographics (4:5)' },
@@ -850,49 +798,20 @@ export const caseStudies: Record<string, CaseStudy> = {
       ],
       bg: 'radial-gradient(circle at 50% 35%, #182a2e 0%, #111314 76%)',
     },
-    overviewParagraphs: [
-      'Great infographics don’t just decorate numbers—they edit complexity down to a clear visual path. Designed for Enter to Start’s digital channels, this eight-piece collection distills market comparisons, blockchain roadmaps, and practical career/investing lessons into save-worthy 4:5 posters.',
-    ],
-    overviewParagraphsTh: [
-      'Infographic ที่ดีไม่ใช่แค่การเอาตัวเลขมาตกแต่งสวย ๆ แต่คือการเรียบเรียงข้อมูลซับซ้อนให้กลายเป็นเส้นทางสายตาที่เดินตามได้ง่าย ชุดผลงาน 8 ชิ้นนี้สรุปข้อมูลตลาดรถ EV แผนที่บล็อกเชน การเปรียบเทียบบัตรเครดิต และความรู้การลงทุนเป็นภาพสัดส่วน 4:5 ที่คนอ่านนิยมกดเซฟเก็บไว้',
-    ],
+    overviewParagraphs: [],
+    overviewParagraphsTh: [],
     challenge: {
-      paragraphs: [
-        'Each graphic packed significant research—multi-year price swings, five-phase protocol upgrades, or nine structured takeaways—into a single vertical frame meant to be read comfortably on a phone screen.',
-        'The challenge was establishing clear typographic pacing, custom vector illustrations, and numbered visual anchors so readers never felt overwhelmed by data density.',
-      ],
-      paragraphsTh: [
-        'ข้อมูลในแต่ละชิ้นมีความหนาแน่นสูง ทั้งเหตุการณ์หลายปีซ้อน ขั้นตอนอัปเกรดทางเทคนิค หรือบทเรียน 9 ข้อ ที่ต้องบีบอัดลงในภาพแนวตั้งใบเดียวและยังอ่านบนหน้าจอมือถือได้สบายตา',
-        'หัวใจของการแก้โจทย์คือการจัดจังหวะสายตา วาดภาพประกอบเวกเตอร์เฉพาะเรื่อง และใส่จุดนำสายตาแบบมีลำดับเลขเพื่อไม่ให้ผู้อ่านรู้สึกหนักหรือสับสน',
-      ],
-      callouts: [
-        {
-          title: '01 · Scannable visual pathways',
-          titleTh: '01 · เส้นนำสายตาที่กวาดอ่านง่ายใน 3 วินาที',
-          body: 'Used winding timelines, comparative charts, and numbered modular grids so readers can grasp the big picture in 3 seconds and zoom in for details.',
-          bodyTh:
-            'ใช้เส้นไทม์ไลน์คดเคี้ยว ตารางเปรียบเทียบ และกริดแบ่งหมวดที่มีเลขกำกับ ช่วยให้เห็นภาพรวมใน 3 วินาทีแรกแล้วค่อยซูมเจาะลึกในแต่ละจุด',
-        },
-        {
-          title: '02 · Custom icons & storytelling art',
-          titleTh: '02 · วาดภาพประกอบและไอคอนเฉพาะหัวข้อ',
-          body: 'Illustrated bespoke vehicle silhouettes, Pixar references, skill badges, and roadmap metaphors in Illustrator to give every topic its own visual identity.',
-          bodyTh:
-            'วาดภาพเวกเตอร์เฉพาะชิ้นงานใน Illustrator ทั้งโมเดลรถ EV คาแรคเตอร์อ้างอิง Pixar ไอคอนทักษะ และภาพสัญลักษณ์บล็อกเชนเพื่อให้ทุกแผ่นมีเสน่ห์เฉพาะตัว',
-        },
-      ],
+      paragraphs: [],
+      paragraphsTh: [],
+      callouts: [],
     },
     sections: [
       {
         id: 'infographics',
         tocLabel: 'All infographics',
         heading: 'Editorial infographics collection',
-        paragraphs: [
-          'From crypto timelines and protocol roadmaps to EV market comparisons, credit card guides for fresh graduates, and career/investing lessons—all eight 4:5 infographics are designed for fast scanning and high mobile readability.',
-        ],
-        paragraphsTh: [
-          'รวมชุดผลงาน Infographic ทั้ง 8 ชิ้น ตั้งแต่ไทม์ไลน์คริปโตและแผนพัฒนา Ethereum ไปจนถึงข้อมูลตลาดรถ EV การเปรียบเทียบบัตรเครดิตสำหรับเด็กจบใหม่ และบทเรียนธุรกิจและการลงทุนที่จัดให้อ่านสบายบนหน้าจอมือถือ',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'grid',
@@ -1090,14 +1009,16 @@ export const caseStudies: Record<string, CaseStudy> = {
     overviewParagraphsTh: [
       'ท่ามกลางดินแดนหิมะของโลกคริปโต SybilHusky ตีความการฟาร์ม Airdrop ขึ้นมาใหม่ผ่านฝูงสุนัขฮัสกี้คู่ใจ นักสะสมสามารถ Mint NFT ประจำระดับเพื่อปลดล็อกตัวคูณ Runes และรับส่วนแบ่งรางวัล Airdrop ที่สูงขึ้นตามเลเวลของฝูง',
     ],
+    challengeHeading: 'Concept',
+    challengeTocLabel: 'Concept',
     challenge: {
       paragraphs: [
-        'DeFi and airdrop farming tools often intimidate newcomers with dense spreadsheets and generic dark dashboards. Meanwhile, many NFT projects rely on cluttered mascots that break down at small UI sizes.',
-        'The design challenge was twofold: craft an iconic, minimal husky emblem that scales cleanly from favicon to hero banner, and wrap real utility—Mint Tier selection, 38-month Airdrop Estimator math, and FAQ onboarding—inside an inviting storybook world.',
+        'DeFi and airdrop farming tools often intimidate newcomers with dense spreadsheets and generic dark dashboards, while many NFT projects rely on cluttered mascots that break down at small UI sizes.',
+        'The concept brings both sides together: an iconic, minimal husky emblem that scales cleanly from favicon to hero banner, paired with real utility—Mint Tier selection, 38-month Airdrop Estimator math, and FAQ onboarding—wrapped inside an inviting storybook world.',
       ],
       paragraphsTh: [
         'เครื่องมือ DeFi และแพลตฟอร์ม Airdrop ส่วนใหญ่มักเต็มไปด้วยตารางตัวเลขและหน้าจอดำที่ดูเข้าถึงยากสำหรับมือใหม่ ขณะที่โปรเจกต์ NFT หลายแห่งมีมาสคอตลายเส้นเยอะจนดูไม่ออกเมื่อถูกย่อบน UI ขนาดเล็ก',
-        'โจทย์การออกแบบจึงมี 2 ด้านคู่กัน คือสร้างโลโก้หัวฮัสกี้แบบมินิมอลที่คมชัดตั้งแต่ขนาด Favicon ยันป้ายแบนเนอร์ใหญ่ และห่อหุ้มฟีเจอร์จริงอย่างการเลือก Mint Tier เครื่องคำนวณ Airdrop 38 เดือน และ FAQ ไว้ในโลกนิทานที่ชวนสำรวจ',
+        'แนวคิดการออกแบบจึงผสาน 2 ด้านเข้าด้วยกัน คือสร้างโลโก้หัวฮัสกี้แบบมินิมอลที่คมชัดตั้งแต่ขนาด Favicon ยันป้ายแบนเนอร์ใหญ่ และห่อหุ้มฟีเจอร์จริงอย่างการเลือก Mint Tier เครื่องคำนวณ Airdrop 38 เดือน และ FAQ ไว้ในโลกนิทานที่ชวนสำรวจ',
       ],
       callouts: [
         {
