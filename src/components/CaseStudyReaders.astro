@@ -36,12 +36,19 @@ import { assetUrl, posterUrl } from '../lib/media';
     if (!cs) return null;
     const prevProject = idx > 0 ? projects[idx - 1] : null;
     const nextProject = idx < projects.length - 1 ? projects[idx + 1] : null;
-    const tocItems = [
-      { id: `${p.slug}-overview`, label: 'Overview' },
-      { id: `${p.slug}-challenge`, label: cs.challengeTocLabel ?? 'The challenge' },
-      ...cs.sections.map((s) => ({ id: `${p.slug}-${s.id}`, label: s.tocLabel })),
-      { id: `${p.slug}-outcome`, label: 'Outcome' },
-    ];
+    const tocItems = cs.visualFirst
+      ? [
+          { id: `${p.slug}-overview`, label: 'Overview' },
+          ...cs.sections.map((s) => ({ id: `${p.slug}-${s.id}`, label: s.tocLabel })),
+          { id: `${p.slug}-challenge`, label: cs.challengeTocLabel ?? 'The challenge' },
+          { id: `${p.slug}-outcome`, label: 'Outcome' },
+        ]
+      : [
+          { id: `${p.slug}-overview`, label: 'Overview' },
+          { id: `${p.slug}-challenge`, label: cs.challengeTocLabel ?? 'The challenge' },
+          ...cs.sections.map((s) => ({ id: `${p.slug}-${s.id}`, label: s.tocLabel })),
+          { id: `${p.slug}-outcome`, label: 'Outcome' },
+        ];
 
     const isSplitReader = true;
 
@@ -236,34 +243,36 @@ import { assetUrl, posterUrl } from '../lib/media';
                 </div>
               </section>
 
-              <div class="cs-article">
-                <!-- Section 2: The Challenge / Concept -->
-                <section id={`${p.slug}-challenge`} class="cs-sec" data-cs-section>
-                  <h2 class="cs-h2">{cs.challengeHeading ?? 'The challenge'}</h2>
-                  {cs.challenge.paragraphs.map((para, cIdx) => (
-                    <p class="cs-prose">
-                      <span data-lang-text="en">{para}</span>
-                      <span data-lang-text="th">{cs.challenge.paragraphsTh[cIdx] ?? para}</span>
-                    </p>
-                  ))}
+              <div class:list={['cs-article', cs.visualFirst && 'is-visual-first']}>
+                <!-- Section 2: The Challenge / Concept (top for narrative-first case studies) -->
+                {!cs.visualFirst && (
+                  <section id={`${p.slug}-challenge`} class="cs-sec" data-cs-section>
+                    <h2 class="cs-h2">{cs.challengeHeading ?? 'The challenge'}</h2>
+                    {cs.challenge.paragraphs.map((para, cIdx) => (
+                      <p class="cs-prose">
+                        <span data-lang-text="en">{para}</span>
+                        <span data-lang-text="th">{cs.challenge.paragraphsTh[cIdx] ?? para}</span>
+                      </p>
+                    ))}
 
-                  {cs.challenge.callouts.length > 0 && (
-                    <div class="cs-callout-grid">
-                      {cs.challenge.callouts.map((c) => (
-                        <div class="cs-callout">
-                          <h3>
-                            <span data-lang-text="en">{c.title}</span>
-                            <span data-lang-text="th">{c.titleTh}</span>
-                          </h3>
-                          <p>
-                            <span data-lang-text="en">{c.body}</span>
-                            <span data-lang-text="th">{c.bodyTh}</span>
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
+                    {cs.challenge.callouts.length > 0 && (
+                      <div class="cs-callout-grid">
+                        {cs.challenge.callouts.map((c) => (
+                          <div class="cs-callout">
+                            <h3>
+                              <span data-lang-text="en">{c.title}</span>
+                              <span data-lang-text="th">{c.titleTh}</span>
+                            </h3>
+                            <p>
+                              <span data-lang-text="en">{c.body}</span>
+                              <span data-lang-text="th">{c.bodyTh}</span>
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
 
                 <!-- Project-Specific Editorial Sections -->
                 {cs.sections.map((sec) => {
@@ -909,6 +918,36 @@ import { assetUrl, posterUrl } from '../lib/media';
                     </section>
                   );
                 })}
+
+                {/* The Challenge / Approach (below visuals for visual-first case studies) */}
+                {cs.visualFirst && (
+                  <section id={`${p.slug}-challenge`} class="cs-sec" data-cs-section>
+                    <h2 class="cs-h2">{cs.challengeHeading ?? 'The challenge'}</h2>
+                    {cs.challenge.paragraphs.map((para, cIdx) => (
+                      <p class="cs-prose">
+                        <span data-lang-text="en">{para}</span>
+                        <span data-lang-text="th">{cs.challenge.paragraphsTh[cIdx] ?? para}</span>
+                      </p>
+                    ))}
+
+                    {cs.challenge.callouts.length > 0 && (
+                      <div class="cs-callout-grid">
+                        {cs.challenge.callouts.map((c) => (
+                          <div class="cs-callout">
+                            <h3>
+                              <span data-lang-text="en">{c.title}</span>
+                              <span data-lang-text="th">{c.titleTh}</span>
+                            </h3>
+                            <p>
+                              <span data-lang-text="en">{c.body}</span>
+                              <span data-lang-text="th">{c.bodyTh}</span>
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
 
                 <!-- Final Section: Outcome & Tools -->
                 <section id={`${p.slug}-outcome`} class="cs-sec" data-cs-section>
@@ -2338,6 +2377,9 @@ import { assetUrl, posterUrl } from '../lib/media';
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 72px;
+  }
+  .cs-article.is-visual-first {
+    margin-top: 36px;
   }
 
   .cs-sec {

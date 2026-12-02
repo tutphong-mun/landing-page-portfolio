@@ -158,6 +158,7 @@ export interface CaseStudy {
   cover: CaseCover;
   overviewParagraphs: string[];
   overviewParagraphsTh: string[];
+  visualFirst?: boolean;
   challengeHeading?: string;
   challengeTocLabel?: string;
   challenge: {
@@ -735,10 +736,11 @@ export const caseStudies: Record<string, CaseStudy> = {
   'visual-content': {
     slug: 'visual-content',
     sidebarName: 'Visual Content',
+    visualFirst: true,
     subtitle:
-      'An editorial social media visual series for Enter to Start—using bold mixed-media collage and sharp Thai typography to turn finance, AI, and crypto into scroll-stopping stories.',
+      'Mixed-media collage & Thai editorial posters for Enter to Start—turning finance, AI, and crypto into scroll-stopping visuals.',
     subtitleTh:
-      'ชุดภาพ Editorial Social Media สำหรับ Enter to Start ที่ใช้เทคนิคคอลลาจและตัวอักษรไทยทรงพลัง เปลี่ยนเรื่องการเงิน AI และคริปโตให้เป็นเรื่องน่าติดตามตั้งแต่แรกเห็น',
+      'ชุดโปสเตอร์คอลลาจและตัวอักษรไทยสำหรับ Enter to Start เปลี่ยนเรื่องการเงิน AI และคริปโตให้สะดุดตาตั้งแต่แรกเห็น',
     meta: [
       { label: 'Category', value: 'Editorial Social Design' },
       { label: 'Scope', value: '19 Editorial Article Posters' },
@@ -755,35 +757,29 @@ export const caseStudies: Record<string, CaseStudy> = {
       bg: 'radial-gradient(circle at 50% 35%, #2a241f 0%, #141312 75%)',
       aspect: '1 / 1',
     },
-    overviewParagraphs: [
-      'Finance, cryptocurrency, and macro-tech news can feel intimidating when presented as dry charts or walls of text. For Enter to Start, I designed an ongoing series of editorial social visuals that borrow the tactile grit of print magazines and surreal photo collage to hook everyday readers in the first glance.',
-    ],
-    overviewParagraphsTh: [
-      'ข่าวการเงิน คริปโต และเทคโนโลยีมักดูเข้าถึงยากเมื่อมาในรูปกราฟแห้ง ๆ หรือข้อความยาวเหยียด สำหรับเพจ Enter to Start ผมออกแบบภาพชุดสไตล์นิตยสารและการตัดแปะคอลลาจ (Mixed-Media Collage) เพื่อดึงความสนใจผู้อ่านทั่วไปตั้งแต่จังหวะแรกที่เลื่อนฟีด',
-    ],
+    overviewParagraphs: [],
+    overviewParagraphsTh: [],
     challenge: {
       paragraphs: [
-        'Each topic—from Ethereum Layer 2 architecture and token buyback burns to home-loan payoff strategies and call-center scam psychology—required a fresh visual metaphor produced on tight social newsroom timelines.',
-        'The challenge was maintaining a recognizable editorial personality across wildly different subject matters while keeping Thai headlines clean, scannable, and balanced inside square social frames.',
+        'Each topic—from Ethereum Layer 2 and token burns to home loans and scam psychology—needed a fresh visual metaphor under tight newsroom timelines while keeping a unified editorial voice.',
       ],
       paragraphsTh: [
-        'แต่ละหัวข้อมีโจทย์ต่างกันสุดขั้ว ตั้งแต่สถาปัตยกรรม Layer 2, กลไกการเผาเหรียญ, เทคนิคผ่อนบ้าน จนถึงจิตวิทยาแก๊งคอลเซ็นเตอร์ ซึ่งต้องคิดภาพเปรียบเทียบใหม่แทบทุกวันภายใต้เวลาที่จำกัดของสายข่าวโซเชียล',
-        'ความท้าทายคือการคงบุคลิกภาพสไตล์ Editorial ให้เพจมีเอกลักษณ์เดียวชัดเจน พร้อมวางพาดหัวภาษาไทยให้อ่านคล่องในกรอบสี่เหลี่ยมจัตุรัสสำหรับโซเชียลมีเดีย',
+        'แต่ละหัวข้อมีโจทย์ต่างกันสุดขั้ว ตั้งแต่ Layer 2, การเผาเหรียญ, เทคนิคผ่อนบ้าน จนถึงจิตวิทยาแก๊งคอลเซ็นเตอร์ ต้องคิดภาพเปรียบเทียบใหม่ภายใต้เวลาจำกัดโดยยังคงเอกลักษณ์สไตล์ Editorial ของเพจไว้ชัดเจน',
       ],
       callouts: [
         {
           title: '01 · Visual metaphor over stock clichés',
-          titleTh: '01 · ใช้ภาพเปรียบเทียบแทนภาพสต็อกเดิม ๆ',
-          body: 'Translated abstract mechanics into single unmistakable images—a half-flaming Bitcoin for token burns, tumbling orange dice for probability, or torn newsprint for breaking trader stories.',
+          titleTh: '01 · ภาพเปรียบเทียบแทนภาพสต็อกเดิม ๆ',
+          body: 'Turned abstract topics into instant visuals—a flaming Bitcoin for token burns, tumbling dice for probability, or torn newsprint for trader stories.',
           bodyTh:
-            'แปลงเรื่องนามธรรมให้เห็นภาพชัดในช็อตเดียว เช่น เหรียญบิตคอยน์ติดไฟครึ่งซีกแทนการ Burn เหรียญ ลูกเต๋าสีส้มแทนความน่าจะเป็น หรือกระดาษหนังสือพิมพ์ฉีกขาดสำหรับข่าวเทรดเดอร์',
+            'แปลงเรื่องนามธรรมให้เห็นภาพชัดในช็อตเดียว เช่น บิตคอยน์ติดไฟแทนการ Burn เหรียญ ลูกเต๋าแทนความน่าจะเป็น หรือกระดาษหนังสือพิมพ์ฉีกขาด',
         },
         {
           title: '02 · Magazine-grade social typography',
-          titleTh: '02 · จัดวางพาดหัวแบบปกนิตยสาร',
-          body: 'Treated every square article poster like a miniature editorial cover with deliberate contrast, focal framing, and disciplined headline hierarchy.',
+          titleTh: '02 · พาดหัวสไตล์ปกนิตยสาร',
+          body: 'Treated every square poster like a miniature magazine cover with bold contrast, focal framing, and scannable Thai headline hierarchy.',
           bodyTh:
-            'ปฏิบัติต่อโปสเตอร์บทความทุกชิ้นเหมือนการออกแบบปกนิตยสารขนาดย่อม จัดลำดับน้ำหนักพาดหัวหลัก-รองและจังหวะช่องไฟอย่างแม่นยำ',
+            'ออกแบบทุกชิ้นเหมือนปกนิตยสารขนาดย่อม จัดน้ำหนักพาดหัวหลัก-รองและช่องไฟให้อ่านคล่องบนฟีด',
         },
       ],
     },
@@ -792,12 +788,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'article-posters',
         tocLabel: 'Article posters',
         heading: 'Editorial article posters',
-        paragraphs: [
-          'The complete 19-piece Enter to Start article poster collection—spanning crypto markets, AI tools, personal finance, and global business trends. Each square artwork adapts its color mood, photo-collage treatment, and Thai display typography to match the story.',
-        ],
-        paragraphsTh: [
-          'รวมชุดโปสเตอร์บทความของ Enter to Start ทั้งหมด 19 ชิ้น ครอบคลุมเรื่องคริปโต AI การเงินส่วนบุคคล และเทรนด์ธุรกิจโลก แต่ละชิ้นปรับโทนสี เทคนิคคอลลาจ และการจัดวางตัวอักษรไทยให้เข้ากับอารมณ์ของเรื่องนั้น ๆ',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'grid',
