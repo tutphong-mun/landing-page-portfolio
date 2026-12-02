@@ -736,12 +736,12 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: 'visual-content',
     sidebarName: 'Visual Content',
     subtitle:
-      'An editorial social media visual series for Enter to Start (plus campaign work for Binance TH)—using bold mixed-media collage and sharp Thai typography to turn finance, AI, and crypto into scroll-stopping stories.',
+      'An editorial social media visual series for Enter to Start—using bold mixed-media collage and sharp Thai typography to turn finance, AI, and crypto into scroll-stopping stories.',
     subtitleTh:
-      'ชุดภาพ Editorial Social Media สำหรับ Enter to Start (และงานแคมเปญ Binance TH) ที่ใช้เทคนิคคอลลาจและตัวอักษรไทยทรงพลัง เปลี่ยนเรื่องการเงิน AI และคริปโตให้เป็นเรื่องน่าติดตามตั้งแต่แรกเห็น',
+      'ชุดภาพ Editorial Social Media สำหรับ Enter to Start ที่ใช้เทคนิคคอลลาจและตัวอักษรไทยทรงพลัง เปลี่ยนเรื่องการเงิน AI และคริปโตให้เป็นเรื่องน่าติดตามตั้งแต่แรกเห็น',
     meta: [
       { label: 'Category', value: 'Editorial Social Design' },
-      { label: 'Scope', value: 'Collage Key Art & IG Carousels' },
+      { label: 'Scope', value: '19 Editorial Article Posters' },
       { label: 'Year', value: '2022–2024' },
     ],
     cover: {
@@ -764,11 +764,11 @@ export const caseStudies: Record<string, CaseStudy> = {
     challenge: {
       paragraphs: [
         'Each topic—from Ethereum Layer 2 architecture and token buyback burns to home-loan payoff strategies and call-center scam psychology—required a fresh visual metaphor produced on tight social newsroom timelines.',
-        'The challenge was maintaining a recognizable editorial personality across wildly different subject matters while keeping Thai headlines clean, scannable, and balanced inside square and vertical Instagram frames.',
+        'The challenge was maintaining a recognizable editorial personality across wildly different subject matters while keeping Thai headlines clean, scannable, and balanced inside square social frames.',
       ],
       paragraphsTh: [
         'แต่ละหัวข้อมีโจทย์ต่างกันสุดขั้ว ตั้งแต่สถาปัตยกรรม Layer 2, กลไกการเผาเหรียญ, เทคนิคผ่อนบ้าน จนถึงจิตวิทยาแก๊งคอลเซ็นเตอร์ ซึ่งต้องคิดภาพเปรียบเทียบใหม่แทบทุกวันภายใต้เวลาที่จำกัดของสายข่าวโซเชียล',
-        'ความท้าทายคือการคงบุคลิกภาพสไตล์ Editorial ให้เพจมีเอกลักษณ์เดียวชัดเจน พร้อมวางพาดหัวภาษาไทยให้อ่านคล่องในกรอบสี่เหลี่ยมจัตุรัสและแนวตั้งของ Instagram',
+        'ความท้าทายคือการคงบุคลิกภาพสไตล์ Editorial ให้เพจมีเอกลักษณ์เดียวชัดเจน พร้อมวางพาดหัวภาษาไทยให้อ่านคล่องในกรอบสี่เหลี่ยมจัตุรัสสำหรับโซเชียลมีเดีย',
       ],
       callouts: [
         {
@@ -781,65 +781,51 @@ export const caseStudies: Record<string, CaseStudy> = {
         {
           title: '02 · Magazine-grade social typography',
           titleTh: '02 · จัดวางพาดหัวแบบปกนิตยสาร',
-          body: 'Treated every Instagram square like a miniature editorial cover with deliberate contrast, focal framing, and disciplined headline hierarchy.',
+          body: 'Treated every square article poster like a miniature editorial cover with deliberate contrast, focal framing, and disciplined headline hierarchy.',
           bodyTh:
-            'ปฏิบัติต่อโพสต์โซเชียลทุกชิ้นเหมือนการออกแบบปกนิตยสารขนาดย่อม จัดลำดับน้ำหนักพาดหัวหลัก-รองและจังหวะช่องไฟอย่างแม่นยำ',
+            'ปฏิบัติต่อโปสเตอร์บทความทุกชิ้นเหมือนการออกแบบปกนิตยสารขนาดย่อม จัดลำดับน้ำหนักพาดหัวหลัก-รองและจังหวะช่องไฟอย่างแม่นยำ',
         },
       ],
     },
     sections: [
       {
-        id: 'ig-editorial',
-        tocLabel: 'Instagram editorials',
-        heading: 'Featured Instagram editorial stories',
+        id: 'article-posters',
+        tocLabel: 'Article posters',
+        heading: 'Editorial article posters',
         paragraphs: [
-          'Long-form story carousels open with high-concept editorial covers designed to feel distinct inside a crowded Instagram feed—combining newspaper collage textures, tactile lighting, and bold color contrasts.',
+          'The complete 19-piece Enter to Start article poster collection—spanning crypto markets, AI tools, personal finance, and global business trends. Each square artwork adapts its color mood, photo-collage treatment, and Thai display typography to match the story.',
         ],
         paragraphsTh: [
-          'คอนเทนต์เจาะลึกบน Instagram จะเปิดหัวด้วยปกคอลลาจที่มีพื้นผิวกระดาษ แสงเงาจัดจ้าน และคู่สีเฉพาะตัว เพื่อให้ผู้อ่านหยุดนิ้วและกดอ่านต่อหรือบันทึกเก็บไว้',
-        ],
-        blocks: [
-          {
-            kind: 'grid',
-            cols: 2,
-            items: [
-              { image: '04-content-post-tree-of-alpha', alt: 'Instagram post: newspaper collage about crypto trader Tree of Alpha', label: 'Tree of Alpha · Trader Profile' },
-              { image: '04-content-post-luck', alt: 'Instagram post: orange dice on green, The Mechanism of Luck', label: 'The Mechanism of Luck' },
-            ],
-            fit: 'contain',
-            caption: 'Instagram editorial cover posts crafted for high save and share rates.',
-            captionTh: 'ภาพปกโพสต์ Instagram แนว Editorial ที่ออกแบบมาให้โดดเด่นน่าแชร์บนฟีด',
-          },
-        ],
-      },
-      {
-        id: 'topics',
-        tocLabel: 'Editorial archive',
-        heading: 'Crypto, AI & personal finance archive',
-        paragraphs: [
-          'Across nine distinct topics—from Korean Webtoon soft power and ChatGPT vs. Google Translate to dynamic NFTs, mortgage tactics, first-jobber credit cards, and a Binance TH World Cup game promo—each piece adapts its color mood and collage style to match the narrative tone of the article.',
-        ],
-        paragraphsTh: [
-          'คลังผลงานทั้ง 9 หัวข้อ ตั้งแต่ซอฟต์พาวเวอร์ Webtoon, เทียบ ChatGPT กับ Google Translate, Dynamic NFTs, ทริคปิดหนี้บ้าน, บัตรเครดิตเด็กจบใหม่ จนถึงกิจกรรมฟุตบอลโลกของ Binance TH แต่ละชิ้นปรับโทนสีและเทคนิคตัดแปะให้ตรงกับอารมณ์ของเรื่องนั้น ๆ',
+          'รวมชุดโปสเตอร์บทความของ Enter to Start ทั้งหมด 19 ชิ้น ครอบคลุมเรื่องคริปโต AI การเงินส่วนบุคคล และเทรนด์ธุรกิจโลก แต่ละชิ้นปรับโทนสี เทคนิคคอลลาจ และการจัดวางตัวอักษรไทยให้เข้ากับอารมณ์ของเรื่องนั้น ๆ',
         ],
         blocks: [
           {
             kind: 'grid',
             cols: 3,
             items: [
-              { image: '04-content-webtoon', alt: 'Social post about investing in Webtoon as Korean soft power', label: 'Webtoon Soft Power' },
-              { image: '04-content-chatgpt', alt: 'Social post comparing ChatGPT and Google Translate', label: 'ChatGPT vs Translate' },
-              { image: '04-content-mortgage', alt: 'Social post: three techniques to pay off a home loan faster', label: 'Home Loan Tactics' },
-              { image: '04-content-dnft', alt: 'Social post explaining dynamic NFTs', label: 'Dynamic NFTs' },
-              { image: '04-content-buyback', alt: 'Social post explaining crypto buyback and token burn', label: 'Buyback & Token Burn' },
-              { image: '04-content-layer2', alt: 'Social post on how Layer 2 will change Ethereum', label: 'Ethereum Layer 2' },
-              { image: '04-content-call-center', alt: 'Social post on call-center scam psychology', label: 'Scam Psychology' },
-              { image: '04-content-credit-card', alt: 'Social post: credit cards for first jobbers', label: 'First-Jobber Credit' },
-              { image: '04-content-binance-worldcup', alt: 'Binance TH Strike and Earn FIFA World Cup game post', label: 'Binance TH · World Cup' },
+              { image: '04-content-tree-of-alpha', alt: 'Editorial poster: newspaper collage about crypto trader Tree of Alpha', label: 'Tree of Alpha · Trader Profile' },
+              { image: '04-content-luck', alt: 'Editorial poster: orange dice on green, The Mechanism of Luck', label: 'The Mechanism of Luck' },
+              { image: '04-content-buyback', alt: 'Editorial poster explaining crypto buyback and token burn, half Bitcoin coin in flames', label: 'Buyback & Token Burn' },
+              { image: '04-content-call-center', alt: 'Editorial poster on call-center scam psychology, hooded figure in red', label: 'Scam Psychology' },
+              { image: '04-content-chatgpt', alt: 'Editorial poster comparing ChatGPT and Google Translate', label: 'ChatGPT vs Translate' },
+              { image: '04-content-word-vs-docs', alt: 'Editorial poster: why ChatGPT could help Microsoft Word overtake Google Docs', label: 'Word vs Google Docs' },
+              { image: '04-content-webtoon', alt: 'Editorial poster about investing in Webtoon as Korean soft power', label: 'Webtoon Soft Power' },
+              { image: '04-content-outlook-2023', alt: 'Editorial poster: Outlook 2023 global economy trends across energy, tech, real estate, and crypto', label: 'Outlook 2023' },
+              { image: '04-content-51-attack', alt: 'Editorial poster: Bitcoin 51% Attack explained', label: 'Bitcoin 51% Attack' },
+              { image: '04-content-peter-schiff', alt: 'Editorial poster: Peter Schiff, legendary Bitcoin critic', label: 'Peter Schiff · Bitcoin Critic' },
+              { image: '04-content-bear-market', alt: 'Editorial poster: what investors should do in a bear market', label: 'Bear Market Guide' },
+              { image: '04-content-layer2', alt: 'Editorial poster on how Layer 2 will change the future of Ethereum', label: 'Ethereum Layer 2' },
+              { image: '04-content-dnft', alt: 'Editorial poster explaining dynamic NFTs (dNFT)', label: 'Dynamic NFTs' },
+              { image: '04-content-nft-photojournalism', alt: 'Editorial poster: how NFTs could reshape photojournalism', label: 'NFT Photojournalism' },
+              { image: '04-content-crypto-hacks', alt: 'Editorial poster: top 10 crypto hacks of 2022', label: '2022 Crypto Hacks' },
+              { image: '04-content-money-management', alt: 'Editorial poster: why money management matters for investors', label: 'Money Management' },
+              { image: '04-content-mortgage', alt: 'Editorial poster: three techniques to pay off a home loan faster', label: 'Home Loan Tactics' },
+              { image: '04-content-credit-card-101', alt: 'Editorial poster: Credit Card 101 beginner guide', label: 'Credit Card 101' },
+              { image: '04-content-credit-card', alt: 'Editorial poster: credit cards for first jobbers', label: 'First-Jobber Credit' },
             ],
             aspect: '1 / 1',
-            caption: 'Square editorial poster library — click any artwork to inspect full-resolution detail.',
-            captionTh: 'คลังโปสเตอร์บทความสี่เหลี่ยมจัตุรัส — คลิกที่ภาพใดก็ได้เพื่อซูมดูรายละเอียดเต็มความละเอียด',
+            caption: '19 square editorial article posters for Enter to Start — click any artwork to inspect full-resolution detail.',
+            captionTh: 'ชุดโปสเตอร์บทความสี่เหลี่ยมจัตุรัส 19 ชิ้นสำหรับ Enter to Start — คลิกที่ภาพใดก็ได้เพื่อซูมดูรายละเอียดเต็มความละเอียด',
           },
         ],
       },

@@ -104,8 +104,8 @@ export const layouts: Record<string, SlideLayout[]> = {
     {
       frame: '7',
       items: [
-        { name: '04-content-post-tree-of-alpha', box: [320, 36, 556, 352] },
-        { name: '04-content-post-luck', box: [320, 368, 556, 684] },
+        { name: '04-content-tree-of-alpha', box: [320, 36, 556, 352] },
+        { name: '04-content-luck', box: [320, 368, 556, 684] },
         { name: '04-content-webtoon', box: [578, 36, 786, 244] },
         { name: '04-content-chatgpt', box: [797, 36, 1006, 244] },
         { name: '04-content-mortgage', box: [1017, 36, 1226, 244] },
@@ -114,7 +114,20 @@ export const layouts: Record<string, SlideLayout[]> = {
         { name: '04-content-layer2', box: [1017, 255, 1226, 464] },
         { name: '04-content-call-center', box: [578, 475, 786, 684] },
         { name: '04-content-credit-card', box: [797, 475, 1006, 684] },
-        { name: '04-content-binance-worldcup', box: [1017, 475, 1226, 684] },
+        { name: '04-content-outlook-2023', box: [1017, 475, 1226, 684] },
+      ],
+    },
+    {
+      frame: '7b',
+      items: [
+        { name: '04-content-word-vs-docs', box: [320, 36, 530, 246] },
+        { name: '04-content-51-attack', box: [548, 36, 758, 246] },
+        { name: '04-content-peter-schiff', box: [776, 36, 986, 246] },
+        { name: '04-content-bear-market', box: [1004, 36, 1214, 246] },
+        { name: '04-content-nft-photojournalism', box: [320, 264, 530, 474] },
+        { name: '04-content-crypto-hacks', box: [548, 264, 758, 474] },
+        { name: '04-content-money-management', box: [776, 264, 986, 474] },
+        { name: '04-content-credit-card-101', box: [1004, 264, 1214, 474] },
       ],
     },
   ],

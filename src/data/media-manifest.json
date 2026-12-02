@@ -408,6 +408,22 @@
       1080
     ]
   },
+  "04-content-51-attack": {
+    "width": 2048,
+    "height": 2048,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "04-content-bear-market": {
+    "width": 1280,
+    "height": 1280,
+    "sizes": [
+      800,
+      1280
+    ]
+  },
   "04-content-binance-worldcup": {
     "width": 201,
     "height": 201,
@@ -447,6 +463,22 @@
       1280
     ]
   },
+  "04-content-credit-card-101": {
+    "width": 1280,
+    "height": 1280,
+    "sizes": [
+      800,
+      1280
+    ]
+  },
+  "04-content-crypto-hacks": {
+    "width": 1280,
+    "height": 1280,
+    "sizes": [
+      800,
+      1280
+    ]
+  },
   "04-content-dnft": {
     "width": 1280,
     "height": 1280,
@@ -463,7 +495,47 @@
       1280
     ]
   },
+  "04-content-luck": {
+    "width": 2048,
+    "height": 2048,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "04-content-money-management": {
+    "width": 1280,
+    "height": 1280,
+    "sizes": [
+      800,
+      1280
+    ]
+  },
   "04-content-mortgage": {
+    "width": 1280,
+    "height": 1280,
+    "sizes": [
+      800,
+      1280
+    ]
+  },
+  "04-content-nft-photojournalism": {
+    "width": 1280,
+    "height": 1280,
+    "sizes": [
+      800,
+      1280
+    ]
+  },
+  "04-content-outlook-2023": {
+    "width": 2048,
+    "height": 2048,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "04-content-peter-schiff": {
     "width": 1280,
     "height": 1280,
     "sizes": [
@@ -487,7 +559,23 @@
       1140
     ]
   },
+  "04-content-tree-of-alpha": {
+    "width": 1280,
+    "height": 1280,
+    "sizes": [
+      800,
+      1280
+    ]
+  },
   "04-content-webtoon": {
+    "width": 1280,
+    "height": 1280,
+    "sizes": [
+      800,
+      1280
+    ]
+  },
+  "04-content-word-vs-docs": {
     "width": 1280,
     "height": 1280,
     "sizes": [

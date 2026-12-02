@@ -35,9 +35,9 @@ const worachetCoverOverride: Record<string, { image: string; alt: string; pos: s
     pos: 'center center',
   },
   'visual-content': {
-    image: '04-content-post-tree-of-alpha',
+    image: '04-content-tree-of-alpha',
     alt: 'Editorial newspaper collage visual for Tree of Alpha',
-    pos: 'center 26%',
+    pos: 'center center',
   },
   infographic: {
     image: '05-info-ethereum',
@@ -84,7 +84,7 @@ const curatedGalleryMap: Record<string, { name: string; alt: string }[]> = {
     { name: '03-thumbs-netflix-codex', alt: 'Netflix Thailand six technologies thumbnail' },
   ],
   'visual-content': [
-    { name: '04-content-post-tree-of-alpha', alt: 'Newspaper collage visual for Tree of Alpha' },
+    { name: '04-content-tree-of-alpha', alt: 'Newspaper collage visual for Tree of Alpha' },
     { name: '04-content-buyback', alt: 'Crypto buyback and token burn flaming Bitcoin visual' },
     { name: '04-content-call-center', alt: 'Call-center scam psychology red editorial visual' },
   ],
@@ -123,7 +123,7 @@ const yearVal = cs?.meta.find((m) => m.label.toLowerCase() === 'year')?.value ??
 const toolsVal = p.tools.map((t) => tools[t]?.name ?? t).join(', ');
 
 const clientMap: Record<string, string> = {
-  'visual-content': 'Enter to Start · Binance TH',
+  'visual-content': 'Enter to Start',
   infographic: 'Enter to Start',
   '16-personalities': 'Editorial Book Project',
   'sybil-husky': 'Web3 NFT Brand',
