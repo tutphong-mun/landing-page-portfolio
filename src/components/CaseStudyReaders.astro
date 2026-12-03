@@ -58,6 +58,8 @@ import { assetUrl, posterUrl } from '../lib/media';
         data-content-width="opt2"
         data-media-radius="12"
         data-grid-gap="16"
+        data-sheet-radius="38"
+        data-squircle="on"
         aria-labelledby={`cs-title-${p.slug}`}
       >
         <div class="cs-layout">
@@ -226,6 +228,48 @@ import { assetUrl, posterUrl } from '../lib/media';
                     title="Standard 8px-grid spacing (16px)"
                   >
                     16px
+                  </button>
+                </div>
+                <span class="cs-wt-label cs-wt-label-sub">Sheet Radius</span>
+                <div class="cs-wt-group" role="group" aria-label="Switch right content sheet corner radius">
+                  <button
+                    type="button"
+                    class="cs-wt-btn"
+                    data-sheet-opt="0"
+                    aria-pressed="false"
+                    title="Sharp split-pane (0px)"
+                  >
+                    0px
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-wt-btn"
+                    data-sheet-opt="24"
+                    aria-pressed="false"
+                    title="Balanced sheet corner (24px)"
+                  >
+                    24px
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-wt-btn is-active"
+                    data-sheet-opt="38"
+                    aria-pressed="true"
+                    title="Soft iOS sheet corner (38px)"
+                  >
+                    38px
+                  </button>
+                </div>
+                <div class="cs-wt-row-toggle">
+                  <span class="cs-wt-label">Squircle</span>
+                  <button
+                    type="button"
+                    class="cs-wt-toggle is-active"
+                    data-squircle-toggle
+                    aria-pressed="true"
+                    title="Toggle CSS corner-shape: squircle on all project images, cards & sheet"
+                  >
+                    ON
                   </button>
                 </div>
               </div>
@@ -1728,6 +1772,43 @@ import { assetUrl, posterUrl } from '../lib/media';
               b.setAttribute('aria-pressed', String(active));
             });
           });
+        });
+      });
+    }
+
+    // Sheet corner radius preview switcher (synced across all project dialogs: 0px / 24px / 38px)
+    const sheetBtns = [...dlg.querySelectorAll<HTMLButtonElement>('[data-sheet-opt]')];
+    if (sheetBtns.length) {
+      sheetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.sheetOpt;
+          if (!val) return;
+          dialogs.forEach((otherDlg) => {
+            otherDlg.dataset.sheetRadius = val;
+            otherDlg.querySelectorAll<HTMLButtonElement>('[data-sheet-opt]').forEach((b) => {
+              const active = b.dataset.sheetOpt === val;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
+          });
+        });
+      });
+    }
+
+    // Squircle toggle (synced across all project dialogs: ON / OFF)
+    const squircleBtn = dlg.querySelector<HTMLButtonElement>('[data-squircle-toggle]');
+    if (squircleBtn) {
+      squircleBtn.addEventListener('click', () => {
+        const next = dlg.dataset.squircle === 'on' ? 'off' : 'on';
+        dialogs.forEach((otherDlg) => {
+          otherDlg.dataset.squircle = next;
+          const b = otherDlg.querySelector<HTMLButtonElement>('[data-squircle-toggle]');
+          if (b) {
+            const active = next === 'on';
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+            b.textContent = active ? 'ON' : 'OFF';
+          }
         });
       });
     }
@@ -3956,5 +4037,126 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-reader[data-grid-gap] :global(.palette-cards),
   .cs-reader[data-grid-gap] :global(.pcast-grid) {
     gap: var(--cs-grid-gap);
+  }
+
+  /* ================= Sheet Radius (0px / 24px / 38px) & Squircle Toggle ================= */
+  .cs-wt-row-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--cs-line);
+  }
+  .cs-wt-toggle {
+    appearance: none;
+    border: 1px solid var(--cs-line);
+    border-radius: 999px;
+    padding: 4px 12px;
+    background: transparent;
+    color: var(--cs-muted);
+    font: 600 11px / 1.1 var(--f-nav);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+  .cs-wt-toggle:hover {
+    color: var(--cs-fg);
+    border-color: color-mix(in srgb, var(--cs-fg) 24%, transparent);
+  }
+  .cs-wt-toggle.is-active {
+    background: var(--cs-fg);
+    color: var(--cs-bg);
+    border-color: var(--cs-fg);
+  }
+
+  /* Sheet Radius overrides */
+  .cs-reader.is-split-reader[data-sheet-radius='0'] .cs-pane {
+    border-radius: 0 !important;
+    corner-shape: round !important;
+  }
+  .cs-reader.is-split-reader[data-sheet-radius='0'] .cs-ios-corner,
+  .cs-reader.is-split-reader[data-sheet-radius='24'] .cs-ios-corner,
+  .cs-reader.is-split-reader[data-squircle='off'] .cs-ios-corner {
+    display: none !important;
+  }
+  .cs-reader.is-split-reader[data-sheet-radius='24'] .cs-pane {
+    border-radius: 24px 0 0 24px;
+    corner-shape: round;
+  }
+  .cs-reader.is-split-reader[data-sheet-radius='38'][data-squircle='off'] .cs-pane {
+    border-radius: 38px 0 0 38px;
+    corner-shape: round;
+  }
+  @supports (corner-shape: squircle) {
+    .cs-reader.is-split-reader[data-sheet-radius='24'][data-squircle='on'] .cs-pane {
+      border-radius: 44px 0 0 44px;
+      corner-shape: squircle;
+    }
+    .cs-reader.is-split-reader[data-sheet-radius='38'][data-squircle='on'] .cs-pane {
+      border-radius: 72px 0 0 72px;
+      corner-shape: squircle;
+    }
+
+    /* Squircle applied across ALL project images, cards, palettes, poster decks & UI frames */
+    .cs-reader[data-squircle='on'] .cs-hero-framed-inner :global(img),
+    .cs-reader[data-squircle='on'] .cs-trio-card,
+    .cs-reader[data-squircle='on'] .cs-img-box:not(.is-transparent),
+    .cs-reader[data-squircle='on'] .cs-gallery-card,
+    .cs-reader[data-squircle='on'] .cs-callout,
+    .cs-reader[data-squircle='on'] .cs-logo-showcase,
+    .cs-reader[data-squircle='on'] .cs-sm-card,
+    .cs-reader[data-squircle='on'] .cs-bm-card,
+    .cs-reader[data-squircle='on'] .cs-bm-card.is-cover,
+    .cs-reader[data-squircle='on'] .cs-bi-card,
+    .cs-reader[data-squircle='on'] .cs-world-stage,
+    .cs-reader[data-squircle='on'] .cs-media-frame,
+    .cs-reader[data-squircle='on'] .cs-model-frame,
+    .cs-reader[data-squircle='on'] .cs-map-frame,
+    .cs-reader[data-squircle='on'] .cs-browser-frame,
+    .cs-reader[data-squircle='on'] .cs-char-card,
+    .cs-reader[data-squircle='on'] .cs-char-thumb,
+    .cs-reader[data-squircle='on'] .cs-palette-wrap:not(.is-cards),
+    .cs-reader[data-squircle='on'] :global(.pc-card),
+    .cs-reader[data-squircle='on'] :global(.palette),
+    .cs-reader[data-squircle='on'] :global(.bencho-palette),
+    .cs-reader[data-squircle='on'] :global(.pd-card),
+    .cs-reader[data-squircle='on'] :global(.pd-card-media),
+    .cs-reader[data-squircle='on'] :global(.pcast-card),
+    .cs-reader[data-squircle='on'] :global(.pcast-sheet),
+    .cs-reader[data-squircle='on'] :global(.pcast-m-note),
+    .cs-reader[data-squircle='on'] :global(.cmp) {
+      corner-shape: squircle;
+    }
+
+    .cs-reader[data-squircle='off'] .cs-hero-framed-inner :global(img),
+    .cs-reader[data-squircle='off'] .cs-trio-card,
+    .cs-reader[data-squircle='off'] .cs-img-box:not(.is-transparent),
+    .cs-reader[data-squircle='off'] .cs-gallery-card,
+    .cs-reader[data-squircle='off'] .cs-callout,
+    .cs-reader[data-squircle='off'] .cs-logo-showcase,
+    .cs-reader[data-squircle='off'] .cs-sm-card,
+    .cs-reader[data-squircle='off'] .cs-bm-card,
+    .cs-reader[data-squircle='off'] .cs-bm-card.is-cover,
+    .cs-reader[data-squircle='off'] .cs-bi-card,
+    .cs-reader[data-squircle='off'] .cs-world-stage,
+    .cs-reader[data-squircle='off'] .cs-media-frame,
+    .cs-reader[data-squircle='off'] .cs-model-frame,
+    .cs-reader[data-squircle='off'] .cs-map-frame,
+    .cs-reader[data-squircle='off'] .cs-browser-frame,
+    .cs-reader[data-squircle='off'] .cs-char-card,
+    .cs-reader[data-squircle='off'] .cs-char-thumb,
+    .cs-reader[data-squircle='off'] .cs-palette-wrap:not(.is-cards),
+    .cs-reader[data-squircle='off'] :global(.pc-card),
+    .cs-reader[data-squircle='off'] :global(.palette),
+    .cs-reader[data-squircle='off'] :global(.bencho-palette),
+    .cs-reader[data-squircle='off'] :global(.pd-card),
+    .cs-reader[data-squircle='off'] :global(.pd-card-media),
+    .cs-reader[data-squircle='off'] :global(.pcast-card),
+    .cs-reader[data-squircle='off'] :global(.pcast-sheet),
+    .cs-reader[data-squircle='off'] :global(.pcast-m-note),
+    .cs-reader[data-squircle='off'] :global(.cmp) {
+      corner-shape: round;
+    }
   }
 </style>
