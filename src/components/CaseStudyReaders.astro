@@ -199,7 +199,16 @@ import { assetUrl, posterUrl } from '../lib/media';
                   </button>
                 </div>
                 <span class="cs-wt-label cs-wt-label-sub">Grid Gap</span>
-                <div class="cs-wt-group is-2" role="group" aria-label="Switch project grid gap spacing">
+                <div class="cs-wt-group" role="group" aria-label="Switch project grid gap spacing">
+                  <button
+                    type="button"
+                    class="cs-wt-btn"
+                    data-gap-opt="4"
+                    aria-pressed="false"
+                    title="Ultra-tight spacing (4px)"
+                  >
+                    4px
+                  </button>
                   <button
                     type="button"
                     class="cs-wt-btn"
@@ -3923,10 +3932,13 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-reader[data-media-radius] .cs-char-thumb {
     border-radius: max(2px, calc(var(--cs-media-radius) - 4px));
   }
+  .cs-reader[data-media-radius] :global(.cmp) {
+    border-radius: var(--cs-media-radius) !important;
+  }
 
-  /* ================= Unified Project Grid Gap (8px / 16px) ================= */
-  .cs-wt-group.is-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* ================= Unified Project Grid Gap (4px / 8px / 16px) ================= */
+  .cs-reader[data-grid-gap='4'] {
+    --cs-grid-gap: 4px;
   }
   .cs-reader[data-grid-gap='8'] {
     --cs-grid-gap: 8px;
