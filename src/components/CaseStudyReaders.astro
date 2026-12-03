@@ -55,7 +55,7 @@ import { assetUrl, posterUrl } from '../lib/media';
         class:list={['cs-reader', { 'is-split-reader': isSplitReader }]}
         data-case-dialog={p.slug}
         data-split-reader={isSplitReader ? 'true' : undefined}
-        data-content-width={p.slug === 'k2o' ? 'opt1' : undefined}
+        data-content-width="opt2"
         aria-labelledby={`cs-title-${p.slug}`}
       >
         <div class="cs-layout">
@@ -135,49 +135,38 @@ import { assetUrl, posterUrl } from '../lib/media';
             </div>
 
             <div class="cs-side-foot">
-              {p.slug === 'k2o' && (
-                <div class="cs-width-tuner" data-width-tuner aria-label="Content width options">
-                  <span class="cs-wt-label">Content Width</span>
-                  <div class="cs-wt-group" role="group" aria-label="Switch content width option">
-                    <button
-                      type="button"
-                      class="cs-wt-btn is-active"
-                      data-width-opt="opt1"
-                      aria-pressed="true"
-                      title="Opt 1: Full 864px matching media edges"
-                    >
-                      Opt 1
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-wt-btn"
-                      data-width-opt="opt2"
-                      aria-pressed="false"
-                      title="Opt 2: Flush-left 864px grid with 720px prose measure"
-                    >
-                      Opt 2
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-wt-btn"
-                      data-width-opt="opt3"
-                      aria-pressed="false"
-                      title="Opt 3: Original 720px column with centered paragraphs"
-                    >
-                      Opt 3
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-wt-btn"
-                      data-width-opt="default"
-                      aria-pressed="false"
-                      title="Original: 720px left-aligned text column"
-                    >
-                      Orig
-                    </button>
-                  </div>
+              <div class="cs-width-tuner" data-width-tuner aria-label="Content width options">
+                <span class="cs-wt-label">Content Width</span>
+                <div class="cs-wt-group" role="group" aria-label="Switch content width option">
+                  <button
+                    type="button"
+                    class="cs-wt-btn is-active"
+                    data-width-opt="opt2"
+                    aria-pressed="true"
+                    title="Opt 2: Flush-left 864px grid with 720px prose measure"
+                  >
+                    Opt 2
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-wt-btn"
+                    data-width-opt="opt3"
+                    aria-pressed="false"
+                    title="Opt 3: Original 720px column with centered headings & paragraphs"
+                  >
+                    Opt 3
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-wt-btn"
+                    data-width-opt="default"
+                    aria-pressed="false"
+                    title="Original: 720px left-aligned text column"
+                  >
+                    Orig
+                  </button>
                 </div>
-              )}
+              </div>
               {cs.liveUrl && (
                 <a href={cs.liveUrl.href} rel="noopener" target="_blank" class="cs-live-pill">
                   <span>{cs.liveUrl.label}</span>
@@ -1620,22 +1609,24 @@ import { assetUrl, posterUrl } from '../lib/media';
       dlg.addEventListener('close', stopStudio);
     }
 
-    // Content width preview switcher (K2O Opt 1 / Opt 2 / Orig)
+    // Content width preview switcher (synced across all project dialogs: Opt 2 / Opt 3 / Orig)
     const widthBtns = [...dlg.querySelectorAll<HTMLButtonElement>('[data-width-opt]')];
     if (widthBtns.length) {
       widthBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           const mode = btn.dataset.widthOpt;
           if (!mode) return;
-          if (mode === 'default') {
-            delete dlg.dataset.contentWidth;
-          } else {
-            dlg.dataset.contentWidth = mode;
-          }
-          widthBtns.forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', String(active));
+          dialogs.forEach((otherDlg) => {
+            if (mode === 'default') {
+              delete otherDlg.dataset.contentWidth;
+            } else {
+              otherDlg.dataset.contentWidth = mode;
+            }
+            otherDlg.querySelectorAll<HTMLButtonElement>('[data-width-opt]').forEach((b) => {
+              const active = b.dataset.widthOpt === mode;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
           });
         });
       });
@@ -2604,20 +2595,6 @@ import { assetUrl, posterUrl } from '../lib/media';
     text-align: left;
   }
 
-  /* Opt 1: Full 864px width matching image edges */
-  .cs-reader[data-content-width='opt1'] .cs-h1,
-  .cs-reader[data-content-width='opt1'] .cs-subtitle,
-  .cs-reader[data-content-width='opt1'] .cs-meta-grid,
-  .cs-reader[data-content-width='opt1'] .cs-h2,
-  .cs-reader[data-content-width='opt1'] .cs-prose,
-  .cs-reader[data-content-width='opt1'] .cs-callout-grid,
-  .cs-reader[data-content-width='opt1'] .cs-tools-bar,
-  .cs-reader[data-content-width='opt1'] .cs-foot-nav,
-  .cs-reader[data-content-width='opt1'] .cs-sec-head-row,
-  .cs-reader[data-content-width='opt1'] .cs-figure figcaption {
-    max-width: 100%;
-  }
-
   /* Opt 2: Flush-left 864px grid with comfortable 720px prose measure */
   .cs-reader[data-content-width='opt2'] .cs-h1,
   .cs-reader[data-content-width='opt2'] .cs-meta-grid,
@@ -2645,7 +2622,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     text-align: center;
   }
 
-  /* K2O Sidebar Content Width Switcher */
+  /* Sidebar Content Width Switcher */
   .cs-width-tuner {
     display: grid;
     gap: 8px;
@@ -2663,7 +2640,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
   .cs-wt-group {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
   }
   .cs-wt-btn {
