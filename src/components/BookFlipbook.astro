@@ -139,37 +139,6 @@ const chapters = [
           </svg>
         </button>
       </div>
-
-      <!-- Option B: 60-Page Scrubber + Chapter Jump Pills underneath -->
-      <div class="bf-scrub-wrap">
-        <input
-          type="range"
-          class="bf-scrubber"
-          data-bf-scrubber
-          min="0"
-          max="30"
-          step="1"
-          value="0"
-          style="--scrub-pct: 0%"
-          aria-label="Jump to spread"
-        />
-      </div>
-
-      <div class="bf-chapters" role="tablist" aria-label="Book chapters">
-        {
-          chapters.map((ch, idx) => (
-            <button
-              type="button"
-              class:list={['bf-ch-btn', { 'is-active': idx === 0 }]}
-              data-bf-jump={ch.spread}
-              aria-pressed={idx === 0 ? 'true' : 'false'}
-            >
-              {ch.dot && <span class="bf-ch-dot" style={`background:${ch.dot}`} aria-hidden="true" />}
-              <span>{ch.label}</span>
-            </button>
-          ))
-        }
-      </div>
     </div>
   </div>
 </div>
@@ -245,7 +214,7 @@ const chapters = [
     const nextBtn = root.querySelector<HTMLButtonElement>('[data-bf-next]')!;
     const counterEl = root.querySelector<HTMLElement>('[data-bf-counter]')!;
     const titleEl = root.querySelector<HTMLElement>('[data-bf-title]')!;
-    const scrubber = root.querySelector<HTMLInputElement>('[data-bf-scrubber]')!;
+    const scrubber = root.querySelector<HTMLInputElement>('[data-bf-scrubber]');
     const fsBtn = root.querySelector<HTMLButtonElement>('[data-bf-fs]')!;
     const chBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-bf-jump]')];
 
@@ -353,8 +322,10 @@ const chapters = [
     const updateUI = (sp: number) => {
       counterEl.textContent = formatCounter(sp);
       titleEl.textContent = SPREAD_TITLES[sp] ?? '';
-      scrubber.value = String(sp);
-      scrubber.style.setProperty('--scrub-pct', `${((sp / MAX_SPREAD) * 100).toFixed(2)}%`);
+      if (scrubber) {
+        scrubber.value = String(sp);
+        scrubber.style.setProperty('--scrub-pct', `${((sp / MAX_SPREAD) * 100).toFixed(2)}%`);
+      }
       prevBtn.disabled = sp <= 0;
       nextBtn.disabled = sp >= MAX_SPREAD;
       updateChapterButtons(sp);
@@ -1138,7 +1109,7 @@ const chapters = [
     // Buttons & Scrubber & Chapter Pills
     prevBtn.addEventListener('click', () => flipStep(-1));
     nextBtn.addEventListener('click', () => flipStep(1));
-    scrubber.addEventListener('input', () => jumpToSpread(Number(scrubber.value)));
+    scrubber?.addEventListener('input', () => jumpToSpread(Number(scrubber.value)));
 
     chBtns.forEach((btn) => {
       const target = Number(btn.dataset.bfJump || 0);

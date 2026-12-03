@@ -4132,4 +4132,89 @@ import { assetUrl, posterUrl } from '../lib/media';
       corner-shape: round;
     }
   }
+
+  /* ================= Smooth Floating Hover Lift (Projects 03, 04, 05) ================= */
+  .cs-reader:is(
+    [data-case-dialog='thumbnails-posters'],
+    [data-case-dialog='visual-content'],
+    [data-case-dialog='infographic']
+  ) .cs-gallery-card {
+    position: relative;
+    z-index: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: 0 2px 6px -2px rgb(23 21 20 / 0.04);
+    transition:
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease;
+    will-change: transform;
+  }
+  .cs-reader:is(
+    [data-case-dialog='thumbnails-posters'],
+    [data-case-dialog='visual-content'],
+    [data-case-dialog='infographic']
+  ) .cs-gallery-card .cs-gallery-media :global(img) {
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cs-reader:is(
+      [data-case-dialog='thumbnails-posters'],
+      [data-case-dialog='visual-content'],
+      [data-case-dialog='infographic']
+    ) .cs-gallery-card:hover,
+    .cs-reader:is(
+      [data-case-dialog='thumbnails-posters'],
+      [data-case-dialog='visual-content'],
+      [data-case-dialog='infographic']
+    ) .cs-gallery-card:focus-within {
+      z-index: 2;
+      transform: translate3d(0, -6px, 0) scale(1.012);
+      border-color: color-mix(in srgb, var(--cs-fg) 14%, transparent);
+      box-shadow:
+        0 18px 36px -12px rgb(23 21 20 / 0.16),
+        0 6px 14px -4px rgb(23 21 20 / 0.08);
+    }
+    :global(:root[data-theme='dark']) .cs-reader:is(
+      [data-case-dialog='thumbnails-posters'],
+      [data-case-dialog='visual-content'],
+      [data-case-dialog='infographic']
+    ) .cs-gallery-card:hover,
+    :global(:root[data-theme='dark']) .cs-reader:is(
+      [data-case-dialog='thumbnails-posters'],
+      [data-case-dialog='visual-content'],
+      [data-case-dialog='infographic']
+    ) .cs-gallery-card:focus-within {
+      box-shadow:
+        0 22px 42px -12px rgb(0 0 0 / 0.55),
+        0 8px 18px -6px rgb(0 0 0 / 0.38);
+    }
+    .cs-reader:is(
+      [data-case-dialog='thumbnails-posters'],
+      [data-case-dialog='visual-content'],
+      [data-case-dialog='infographic']
+    ) .cs-gallery-card:hover .cs-gallery-media :global(img),
+    .cs-reader:is(
+      [data-case-dialog='thumbnails-posters'],
+      [data-case-dialog='visual-content'],
+      [data-case-dialog='infographic']
+    ) .cs-gallery-card:focus-within .cs-gallery-media :global(img) {
+      transform: scale(1.03);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-reader:is(
+      [data-case-dialog='thumbnails-posters'],
+      [data-case-dialog='visual-content'],
+      [data-case-dialog='infographic']
+    ) .cs-gallery-card,
+    .cs-reader:is(
+      [data-case-dialog='thumbnails-posters'],
+      [data-case-dialog='visual-content'],
+      [data-case-dialog='infographic']
+    ) .cs-gallery-card .cs-gallery-media :global(img) {
+      transition: none;
+      transform: none;
+    }
+  }
 </style>
