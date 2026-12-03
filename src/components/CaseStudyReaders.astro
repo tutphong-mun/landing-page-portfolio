@@ -2693,37 +2693,6 @@ import { assetUrl, posterUrl } from '../lib/media';
     padding-top: 8px;
     border-top: 1px solid var(--cs-line);
   }
-
-  /* Unified Project Image Border-Radius Tiers (4px / 12px / 20px) */
-  .cs-reader[data-media-radius='4'] {
-    --cs-media-radius: 4px;
-  }
-  .cs-reader[data-media-radius='12'] {
-    --cs-media-radius: 12px;
-  }
-  .cs-reader[data-media-radius='20'] {
-    --cs-media-radius: 20px;
-  }
-  .cs-reader[data-media-radius] .cs-hero-framed-inner :global(img),
-  .cs-reader[data-media-radius] .cs-trio-card,
-  .cs-reader[data-media-radius] .cs-img-box:not(.is-transparent),
-  .cs-reader[data-media-radius][data-case-dialog='startup-standup'] .cs-img-box:not(.is-transparent),
-  .cs-reader[data-media-radius] .cs-gallery-card,
-  .cs-reader[data-media-radius] .cs-sm-card,
-  .cs-reader[data-media-radius] .cs-bm-card,
-  .cs-reader[data-media-radius] .cs-bm-card.is-cover,
-  .cs-reader[data-media-radius] .cs-bi-card,
-  .cs-reader[data-media-radius] .cs-media-frame,
-  .cs-reader[data-media-radius] .cs-model-frame,
-  .cs-reader[data-media-radius] .cs-map-frame,
-  .cs-reader[data-media-radius] .cs-browser-frame,
-  .cs-reader[data-media-radius] .cs-char-card,
-  .cs-reader[data-media-radius] :global(.pd-card-media) {
-    border-radius: var(--cs-media-radius);
-  }
-  .cs-reader[data-media-radius] .cs-char-thumb {
-    border-radius: max(2px, calc(var(--cs-media-radius) - 4px));
-  }
   .cs-wt-group {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2961,24 +2930,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     color: var(--cs-fg-soft);
   }
 
-  /* K2O (#project-k2o) images & cards: crisp 4px radius */
-  .cs-reader[data-case-dialog='k2o'] :is(
-    .cs-callout,
-    .cs-img-box,
-    .cs-gallery-card,
-    .cs-palette-wrap,
-    .cs-media-frame,
-    .cs-model-frame,
-    .cs-map-frame
-  ) {
-    border-radius: 4px;
-  }
-
-  /* K2O & Startup Standup Poster Decks: crisp 4px corners + wider/taller stage to balance left-right with 864px blocks */
-  .cs-reader:is([data-case-dialog='k2o'], [data-case-dialog='startup-standup']) :global(.pd-card),
-  .cs-reader:is([data-case-dialog='k2o'], [data-case-dialog='startup-standup']) :global(.pd-card-media) {
-    border-radius: 4px;
-  }
+  /* K2O & Startup Standup Poster Decks: wider/taller stage to balance left-right with 864px blocks */
   .cs-reader:is([data-case-dialog='k2o'], [data-case-dialog='startup-standup']) :global(.pd-stage) {
     height: clamp(330px, 49vw, 462px);
   }
@@ -3887,5 +3839,47 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-model-frame {
       height: 360px;
     }
+  }
+
+  /* ================= Unified Project Surface & Media Border-Radius (4px / 12px / 20px) ================= */
+  .cs-reader[data-media-radius='4'] {
+    --cs-media-radius: 4px;
+  }
+  .cs-reader[data-media-radius='12'] {
+    --cs-media-radius: 12px;
+  }
+  .cs-reader[data-media-radius='20'] {
+    --cs-media-radius: 20px;
+  }
+  .cs-reader[data-media-radius] .cs-hero-framed-inner :global(img),
+  .cs-reader[data-media-radius] .cs-trio-card,
+  .cs-reader[data-media-radius] .cs-img-box:not(.is-transparent),
+  .cs-reader[data-media-radius][data-case-dialog='startup-standup'] .cs-img-box:not(.is-transparent),
+  .cs-reader[data-media-radius] .cs-gallery-card,
+  .cs-reader[data-media-radius] .cs-callout,
+  .cs-reader[data-media-radius] .cs-logo-showcase,
+  .cs-reader[data-media-radius] .cs-sm-card,
+  .cs-reader[data-media-radius] .cs-bm-card,
+  .cs-reader[data-media-radius] .cs-bm-card.is-cover,
+  .cs-reader[data-media-radius] .cs-bi-card,
+  .cs-reader[data-media-radius] .cs-world-stage,
+  .cs-reader[data-media-radius] .cs-media-frame,
+  .cs-reader[data-media-radius] .cs-model-frame,
+  .cs-reader[data-media-radius] .cs-map-frame,
+  .cs-reader[data-media-radius] .cs-browser-frame,
+  .cs-reader[data-media-radius] .cs-char-card,
+  .cs-reader[data-media-radius] .cs-palette-wrap:not(.is-cards),
+  .cs-reader[data-media-radius] :global(.pc-card),
+  .cs-reader[data-media-radius] :global(.palette),
+  .cs-reader[data-media-radius] :global(.bencho-palette),
+  .cs-reader[data-media-radius] :global(.pd-card),
+  .cs-reader[data-media-radius] :global(.pd-card-media),
+  .cs-reader[data-media-radius] :global(.pcast-card),
+  .cs-reader[data-media-radius] :global(.pcast-sheet),
+  .cs-reader[data-media-radius] :global(.pcast-m-note) {
+    border-radius: var(--cs-media-radius);
+  }
+  .cs-reader[data-media-radius] .cs-char-thumb {
+    border-radius: max(2px, calc(var(--cs-media-radius) - 4px));
   }
 </style>
