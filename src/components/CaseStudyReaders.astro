@@ -57,6 +57,7 @@ import { assetUrl, posterUrl } from '../lib/media';
         data-split-reader={isSplitReader ? 'true' : undefined}
         data-content-width="opt2"
         data-media-radius="12"
+        data-grid-gap="16"
         aria-labelledby={`cs-title-${p.slug}`}
       >
         <div class="cs-layout">
@@ -195,6 +196,27 @@ import { assetUrl, posterUrl } from '../lib/media';
                     title="Soft expressive (20px)"
                   >
                     20px
+                  </button>
+                </div>
+                <span class="cs-wt-label cs-wt-label-sub">Grid Gap</span>
+                <div class="cs-wt-group is-2" role="group" aria-label="Switch project grid gap spacing">
+                  <button
+                    type="button"
+                    class="cs-wt-btn"
+                    data-gap-opt="8"
+                    aria-pressed="false"
+                    title="Tight gallery spacing (8px)"
+                  >
+                    8px
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-wt-btn is-active"
+                    data-gap-opt="16"
+                    aria-pressed="true"
+                    title="Standard 8px-grid spacing (16px)"
+                  >
+                    16px
                   </button>
                 </div>
               </div>
@@ -1674,6 +1696,25 @@ import { assetUrl, posterUrl } from '../lib/media';
             otherDlg.dataset.mediaRadius = val;
             otherDlg.querySelectorAll<HTMLButtonElement>('[data-radius-opt]').forEach((b) => {
               const active = b.dataset.radiusOpt === val;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
+          });
+        });
+      });
+    }
+
+    // Grid gap preview switcher (synced across all project dialogs: 8px / 16px)
+    const gapBtns = [...dlg.querySelectorAll<HTMLButtonElement>('[data-gap-opt]')];
+    if (gapBtns.length) {
+      gapBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.gapOpt;
+          if (!val) return;
+          dialogs.forEach((otherDlg) => {
+            otherDlg.dataset.gridGap = val;
+            otherDlg.querySelectorAll<HTMLButtonElement>('[data-gap-opt]').forEach((b) => {
+              const active = b.dataset.gapOpt === val;
               b.classList.toggle('is-active', active);
               b.setAttribute('aria-pressed', String(active));
             });
@@ -3881,5 +3922,27 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
   .cs-reader[data-media-radius] .cs-char-thumb {
     border-radius: max(2px, calc(var(--cs-media-radius) - 4px));
+  }
+
+  /* ================= Unified Project Grid Gap (8px / 16px) ================= */
+  .cs-wt-group.is-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cs-reader[data-grid-gap='8'] {
+    --cs-grid-gap: 8px;
+  }
+  .cs-reader[data-grid-gap='16'] {
+    --cs-grid-gap: 16px;
+  }
+  .cs-reader[data-grid-gap] .cs-gallery,
+  .cs-reader[data-grid-gap] .cs-standup-mockups,
+  .cs-reader[data-grid-gap] .cs-sm-mid,
+  .cs-reader[data-grid-gap] .cs-book-mockups,
+  .cs-reader[data-grid-gap] .cs-bm-row,
+  .cs-reader[data-grid-gap] .cs-book-identity,
+  .cs-reader[data-grid-gap] .cs-char-grid,
+  .cs-reader[data-grid-gap] :global(.palette-cards),
+  .cs-reader[data-grid-gap] :global(.pcast-grid) {
+    gap: var(--cs-grid-gap);
   }
 </style>
