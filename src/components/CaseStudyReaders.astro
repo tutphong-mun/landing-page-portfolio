@@ -160,9 +160,18 @@ import { assetUrl, posterUrl } from '../lib/media';
                     <button
                       type="button"
                       class="cs-wt-btn"
+                      data-width-opt="opt3"
+                      aria-pressed="false"
+                      title="Opt 3: Original 720px column with centered paragraphs"
+                    >
+                      Opt 3
+                    </button>
+                    <button
+                      type="button"
+                      class="cs-wt-btn"
                       data-width-opt="default"
                       aria-pressed="false"
-                      title="Original: 720px centered text column"
+                      title="Original: 720px left-aligned text column"
                     >
                       Orig
                     </button>
@@ -2627,6 +2636,13 @@ import { assetUrl, posterUrl } from '../lib/media';
     margin-inline: 0 auto;
   }
 
+  /* Opt 3: Original 720px column with all paragraphs center-aligned */
+  .cs-reader[data-content-width='opt3'] .cs-subtitle,
+  .cs-reader[data-content-width='opt3'] .cs-prose,
+  .cs-reader[data-content-width='opt3'] .cs-figure figcaption {
+    text-align: center;
+  }
+
   /* K2O Sidebar Content Width Switcher */
   .cs-width-tuner {
     display: grid;
@@ -2645,7 +2661,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
   .cs-wt-group {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
   .cs-wt-btn {
