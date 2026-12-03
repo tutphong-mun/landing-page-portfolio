@@ -56,6 +56,7 @@ import { assetUrl, posterUrl } from '../lib/media';
         data-case-dialog={p.slug}
         data-split-reader={isSplitReader ? 'true' : undefined}
         data-content-width="opt2"
+        data-media-radius="12"
         aria-labelledby={`cs-title-${p.slug}`}
       >
         <div class="cs-layout">
@@ -164,6 +165,36 @@ import { assetUrl, posterUrl } from '../lib/media';
                     title="Original: 720px left-aligned text column"
                   >
                     Orig
+                  </button>
+                </div>
+                <span class="cs-wt-label cs-wt-label-sub">Image Radius</span>
+                <div class="cs-wt-group" role="group" aria-label="Switch project image border radius">
+                  <button
+                    type="button"
+                    class="cs-wt-btn"
+                    data-radius-opt="4"
+                    aria-pressed="false"
+                    title="Sharp editorial (4px)"
+                  >
+                    4px
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-wt-btn is-active"
+                    data-radius-opt="12"
+                    aria-pressed="true"
+                    title="Balanced studio (12px)"
+                  >
+                    12px
+                  </button>
+                  <button
+                    type="button"
+                    class="cs-wt-btn"
+                    data-radius-opt="20"
+                    aria-pressed="false"
+                    title="Soft expressive (20px)"
+                  >
+                    20px
                   </button>
                 </div>
               </div>
@@ -1632,6 +1663,25 @@ import { assetUrl, posterUrl } from '../lib/media';
       });
     }
 
+    // Image border-radius preview switcher (synced across all project dialogs: 4px / 12px / 20px)
+    const radiusBtns = [...dlg.querySelectorAll<HTMLButtonElement>('[data-radius-opt]')];
+    if (radiusBtns.length) {
+      radiusBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.radiusOpt;
+          if (!val) return;
+          dialogs.forEach((otherDlg) => {
+            otherDlg.dataset.mediaRadius = val;
+            otherDlg.querySelectorAll<HTMLButtonElement>('[data-radius-opt]').forEach((b) => {
+              const active = b.dataset.radiusOpt === val;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
+          });
+        });
+      });
+    }
+
     // TOC smooth scroll inside reader
     tocLinks.forEach((link) => {
       link.addEventListener('click', (e) => {
@@ -2637,6 +2687,42 @@ import { assetUrl, posterUrl } from '../lib/media';
     text-transform: uppercase;
     color: var(--cs-muted);
     padding-inline: 2px;
+  }
+  .cs-wt-label-sub {
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--cs-line);
+  }
+
+  /* Unified Project Image Border-Radius Tiers (4px / 12px / 20px) */
+  .cs-reader[data-media-radius='4'] {
+    --cs-media-radius: 4px;
+  }
+  .cs-reader[data-media-radius='12'] {
+    --cs-media-radius: 12px;
+  }
+  .cs-reader[data-media-radius='20'] {
+    --cs-media-radius: 20px;
+  }
+  .cs-reader[data-media-radius] .cs-hero-framed-inner :global(img),
+  .cs-reader[data-media-radius] .cs-trio-card,
+  .cs-reader[data-media-radius] .cs-img-box:not(.is-transparent),
+  .cs-reader[data-media-radius][data-case-dialog='startup-standup'] .cs-img-box:not(.is-transparent),
+  .cs-reader[data-media-radius] .cs-gallery-card,
+  .cs-reader[data-media-radius] .cs-sm-card,
+  .cs-reader[data-media-radius] .cs-bm-card,
+  .cs-reader[data-media-radius] .cs-bm-card.is-cover,
+  .cs-reader[data-media-radius] .cs-bi-card,
+  .cs-reader[data-media-radius] .cs-media-frame,
+  .cs-reader[data-media-radius] .cs-model-frame,
+  .cs-reader[data-media-radius] .cs-map-frame,
+  .cs-reader[data-media-radius] .cs-browser-frame,
+  .cs-reader[data-media-radius] .cs-char-card,
+  .cs-reader[data-media-radius] :global(.pd-card-media) {
+    border-radius: var(--cs-media-radius);
+  }
+  .cs-reader[data-media-radius] .cs-char-thumb {
+    border-radius: max(2px, calc(var(--cs-media-radius) - 4px));
   }
   .cs-wt-group {
     display: grid;
