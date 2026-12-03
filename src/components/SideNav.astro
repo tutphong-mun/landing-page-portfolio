@@ -79,6 +79,14 @@ import ThemeToggle from './ThemeToggle.astro';
         <button type="button" class="st-btn" data-preset="heavy" title="Heavy editorial inertia (lerp 0.055, weight 0.75)">Heavy</button>
         <button type="button" class="st-btn" data-preset="off" title="Native browser scroll">Off</button>
       </div>
+      <div class="st-row-top st-row-sub">
+        <span class="st-label">Card Radius</span>
+      </div>
+      <div class="st-group is-3" role="group" aria-label="Homepage project card border radius">
+        <button type="button" class="st-btn" data-home-radius="4" aria-pressed="false" title="Opt 1: Outer 16px / Inner 4px">4px</button>
+        <button type="button" class="st-btn is-active" data-home-radius="12" aria-pressed="true" title="Opt 2: Outer 24px / Inner 12px">12px</button>
+        <button type="button" class="st-btn" data-home-radius="20" aria-pressed="false" title="Opt 3: Outer 32px / Inner 20px">20px</button>
+      </div>
     </div>
 
     <div class="side-foot">
@@ -375,6 +383,24 @@ import ThemeToggle from './ThemeToggle.astro';
         document.fonts?.ready.then(syncRails).catch(() => {});
         detectFromScroll();
       }
+    }
+
+    // Homepage project card border-radius preview switcher (Opt 1: 4px / Opt 2: 12px / Opt 3: 20px)
+    const homeRadiusBtns = [...side.querySelectorAll<HTMLButtonElement>('[data-home-radius]')];
+    if (homeRadiusBtns.length) {
+      document.documentElement.dataset.homeRadius = '12';
+      homeRadiusBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.homeRadius;
+          if (!val) return;
+          document.documentElement.dataset.homeRadius = val;
+          homeRadiusBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+        });
+      });
     }
   }
 </script>
@@ -700,6 +726,14 @@ import ThemeToggle from './ThemeToggle.astro';
     }
     :global(:root[data-lang='th']) .lc-th {
       display: inline;
+    }
+    .st-row-sub {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--c-line);
+    }
+    .st-group.is-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

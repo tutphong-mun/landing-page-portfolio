@@ -2459,4 +2459,31 @@ const triptychCards = triptychMap[p.slug] ?? [];
       transition: none;
     }
   }
+
+  /* ================= Homepage Project Card Radius Tiers (Opt 1 / Opt 2 / Opt 3) ================= */
+  :global(:root[data-home-radius='4']) {
+    --home-outer-r: 16px;
+    --home-inner-r: 4px;
+  }
+  :global(:root[data-home-radius='12']) {
+    --home-outer-r: 24px;
+    --home-inner-r: 12px;
+  }
+  :global(:root[data-home-radius='20']) {
+    --home-outer-r: 32px;
+    --home-inner-r: 20px;
+  }
+  :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-wrap {
+    border-radius: var(--home-outer-r) 0 0 var(--home-outer-r);
+  }
+  :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-media {
+    border-radius: var(--home-inner-r) 0 0 var(--home-inner-r);
+  }
+  :global(:root[data-home-radius]) .sp-16p-card,
+  :global(:root[data-home-radius]) .sp-16p-card.is-cover,
+  :global(:root[data-home-radius]) .sp-16p-row .sp-16p-card,
+  :global(:root[data-home-radius]) .vc-card,
+  :global(:root[data-home-radius]) .vc-card.is-center {
+    border-radius: var(--home-inner-r);
+  }
 </style>
