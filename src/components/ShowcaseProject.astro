@@ -2486,4 +2486,26 @@ const triptychCards = triptychMap[p.slug] ?? [];
   :global(:root[data-home-radius]) .vc-card.is-center {
     border-radius: var(--home-inner-r);
   }
+
+  @supports (corner-shape: squircle) {
+    :global(:root[data-home-squircle='on']) .project-showcase.is-worachet.is-card-surface .wr-wrap,
+    :global(:root[data-home-squircle='on']) .project-showcase.is-worachet.is-card-surface .wr-media,
+    :global(:root[data-home-squircle='on']) .sp-16p-card,
+    :global(:root[data-home-squircle='on']) .sp-16p-card.is-cover,
+    :global(:root[data-home-squircle='on']) .sp-16p-row .sp-16p-card,
+    :global(:root[data-home-squircle='on']) .vc-card,
+    :global(:root[data-home-squircle='on']) .vc-card.is-center {
+      corner-shape: squircle;
+    }
+
+    :global(:root[data-home-squircle='off']) .project-showcase.is-worachet.is-card-surface .wr-wrap,
+    :global(:root[data-home-squircle='off']) .project-showcase.is-worachet.is-card-surface .wr-media,
+    :global(:root[data-home-squircle='off']) .sp-16p-card,
+    :global(:root[data-home-squircle='off']) .sp-16p-card.is-cover,
+    :global(:root[data-home-squircle='off']) .sp-16p-row .sp-16p-card,
+    :global(:root[data-home-squircle='off']) .vc-card,
+    :global(:root[data-home-squircle='off']) .vc-card.is-center {
+      corner-shape: round;
+    }
+  }
 </style>

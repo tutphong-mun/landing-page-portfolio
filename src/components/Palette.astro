@@ -480,11 +480,14 @@ const initialJson = JSON.stringify(swatches);
     margin: 0;
     text-align: left;
     background: var(--cs-surface, #ffffff);
-    border: 1px solid var(--cs-border, #e4ddd2);
+    border: 1px solid var(--cs-line, #e4ddd2);
     border-radius: 16px;
     overflow: hidden;
     cursor: pointer;
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  }
+  :global(:root[data-theme='dark']) .pc-card {
+    border-color: transparent;
   }
   .pc-card:hover {
     transform: translateY(-2px);

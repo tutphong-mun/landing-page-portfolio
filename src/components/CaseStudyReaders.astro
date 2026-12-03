@@ -90,51 +90,23 @@ import { assetUrl, posterUrl } from '../lib/media';
             <div class="cs-toc-wrap">
               <p class="cs-proj-name">{cs.sidebarName}</p>
               <nav aria-label="Table of contents">
-                {p.slug === 'k2o' ? (
-                  /* RareUI BounceSidebar (https://www.rareui.com/components/bouncesidebar) */
-                  <ul class="cs-bounce-list" data-bounce-sidebar>
-                    <span class="cs-bounce-dot" data-bounce-dot aria-hidden="true"></span>
-                    {tocItems.map((item, tIdx) => (
-                      <li data-bounce-row>
-                        <a
-                          href={`#${item.id}`}
-                          class:list={['cs-bounce-item', { 'is-active': tIdx === 0 }]}
-                          data-cs-toc={item.id}
-                          data-bounce-item
-                          aria-current={tIdx === 0 ? 'location' : undefined}
-                        >
-                          {item.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div class="cs-hook-list" data-hook-sidebar>
-                    <span class="cs-hook-rail is-hover" data-hook-rail="hover" aria-hidden="true">
-                      <span class="cs-hook-stem" data-hook-stem></span>
-                      <svg width="12" height="7" viewBox="0 0 12 7" fill="none" class="cs-hook-corner" data-hook-corner>
-                        <path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2" />
-                      </svg>
-                    </span>
-                    <span class="cs-hook-rail is-accent" data-hook-rail="active" aria-hidden="true">
-                      <span class="cs-hook-stem" data-hook-stem></span>
-                      <svg width="12" height="7" viewBox="0 0 12 7" fill="none" class="cs-hook-corner" data-hook-corner>
-                        <path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2" />
-                      </svg>
-                    </span>
-                    {tocItems.map((item, tIdx) => (
+                {/* RareUI BounceSidebar (https://www.rareui.com/components/bouncesidebar) */}
+                <ul class="cs-bounce-list" data-bounce-sidebar>
+                  <span class="cs-bounce-dot" data-bounce-dot aria-hidden="true"></span>
+                  {tocItems.map((item, tIdx) => (
+                    <li data-bounce-row>
                       <a
                         href={`#${item.id}`}
-                        class:list={['cs-hook-item', { 'is-active': tIdx === 0 }]}
+                        class:list={['cs-bounce-item', { 'is-active': tIdx === 0 }]}
                         data-cs-toc={item.id}
-                        data-hook-item
+                        data-bounce-item
                         aria-current={tIdx === 0 ? 'location' : undefined}
                       >
                         {item.label}
                       </a>
-                    ))}
-                  </div>
-                )}
+                    </li>
+                  ))}
+                </ul>
               </nav>
             </div>
 
@@ -2642,6 +2614,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
   .cs-bounce-item.is-active {
     color: var(--cs-fg);
+    font-weight: 600;
   }
 
   .cs-side-foot {

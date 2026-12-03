@@ -87,6 +87,12 @@ import ThemeToggle from './ThemeToggle.astro';
         <button type="button" class="st-btn is-active" data-home-radius="12" aria-pressed="true" title="Opt 2: Outer 24px / Inner 12px">12px</button>
         <button type="button" class="st-btn" data-home-radius="20" aria-pressed="false" title="Opt 3: Outer 32px / Inner 20px">20px</button>
       </div>
+      <div class="st-row-top st-row-sub">
+        <span class="st-label">Squircle</span>
+        <button type="button" class="st-snap is-on" data-home-squircle-toggle aria-pressed="true" title="Toggle CSS corner-shape: squircle on homepage project cards">
+          ON
+        </button>
+      </div>
     </div>
 
     <div class="side-foot">
@@ -400,6 +406,20 @@ import ThemeToggle from './ThemeToggle.astro';
             b.setAttribute('aria-pressed', String(active));
           });
         });
+      });
+    }
+
+    // Homepage Squircle toggle (ON / OFF)
+    const homeSquircleBtn = side.querySelector<HTMLButtonElement>('[data-home-squircle-toggle]');
+    if (homeSquircleBtn) {
+      document.documentElement.dataset.homeSquircle = 'on';
+      homeSquircleBtn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.homeSquircle === 'on' ? 'off' : 'on';
+        document.documentElement.dataset.homeSquircle = next;
+        const active = next === 'on';
+        homeSquircleBtn.classList.toggle('is-on', active);
+        homeSquircleBtn.setAttribute('aria-pressed', String(active));
+        homeSquircleBtn.textContent = active ? 'ON' : 'OFF';
       });
     }
   }
