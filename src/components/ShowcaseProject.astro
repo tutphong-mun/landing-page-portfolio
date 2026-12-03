@@ -2473,6 +2473,14 @@ const triptychCards = triptychMap[p.slug] ?? [];
     --home-outer-r: 32px;
     --home-inner-r: 20px;
   }
+  :global(:root[data-home-radius='32']) {
+    --home-outer-r: 44px;
+    --home-inner-r: 32px;
+  }
+  :global(:root[data-home-radius='40']) {
+    --home-outer-r: 52px;
+    --home-inner-r: 40px;
+  }
   :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-wrap {
     border-radius: var(--home-outer-r) 0 0 var(--home-outer-r);
   }

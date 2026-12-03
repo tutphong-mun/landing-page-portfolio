@@ -16,22 +16,9 @@ import ThemeToggle from './ThemeToggle.astro';
   </div>
 
   <nav class="side-scroll" aria-label="Sections & Projects">
-    <div class="sn-hook-list" data-main-hook-sidebar>
-      <!-- Hover preview dashed L-hook -->
-      <span class="sn-hook-rail is-hover" data-hook-rail="hover" aria-hidden="true">
-        <span class="sn-hook-stem" data-hook-stem></span>
-        <svg width="28" height="7" viewBox="0 0 28 7" fill="none" class="sn-hook-corner" data-hook-corner>
-          <path data-hook-path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2" />
-        </svg>
-      </span>
-
-      <!-- Active accent red dashed L-hook -->
-      <span class="sn-hook-rail is-accent" data-hook-rail="active" aria-hidden="true">
-        <span class="sn-hook-stem" data-hook-stem></span>
-        <svg width="28" height="7" viewBox="0 0 28 7" fill="none" class="sn-hook-corner" data-hook-corner>
-          <path data-hook-path d="M0.5 0a6 6 0 0 0 6 6H12" stroke="currentColor" stroke-dasharray="2 2" />
-        </svg>
-      </span>
+    {/* RareUI BounceSidebar (https://www.rareui.com/components/bouncesidebar) */}
+    <div class="sn-hook-list" data-main-bounce-sidebar>
+      <span class="sn-bounce-dot" data-main-bounce-dot aria-hidden="true"></span>
 
       <a class="sn-hook-item is-top" href="#top" data-hook-item data-hook-id="top" data-depth="0">
         Intro
@@ -82,10 +69,12 @@ import ThemeToggle from './ThemeToggle.astro';
       <div class="st-row-top st-row-sub">
         <span class="st-label">Card Radius</span>
       </div>
-      <div class="st-group is-3" role="group" aria-label="Homepage project card border radius">
-        <button type="button" class="st-btn" data-home-radius="4" aria-pressed="false" title="Opt 1: Outer 16px / Inner 4px">4px</button>
-        <button type="button" class="st-btn is-active" data-home-radius="12" aria-pressed="true" title="Opt 2: Outer 24px / Inner 12px">12px</button>
-        <button type="button" class="st-btn" data-home-radius="20" aria-pressed="false" title="Opt 3: Outer 32px / Inner 20px">20px</button>
+      <div class="st-group is-5" role="group" aria-label="Homepage project card border radius">
+        <button type="button" class="st-btn" data-home-radius="4" aria-pressed="false" title="Outer 16px / Inner 4px">4</button>
+        <button type="button" class="st-btn is-active" data-home-radius="12" aria-pressed="true" title="Outer 24px / Inner 12px">12</button>
+        <button type="button" class="st-btn" data-home-radius="20" aria-pressed="false" title="Outer 32px / Inner 20px">20</button>
+        <button type="button" class="st-btn" data-home-radius="32" aria-pressed="false" title="Outer 44px / Inner 32px">32</button>
+        <button type="button" class="st-btn" data-home-radius="40" aria-pressed="false" title="Outer 52px / Inner 40px">40</button>
       </div>
       <div class="st-row-top st-row-sub">
         <span class="st-label">Squircle</span>
@@ -133,6 +122,8 @@ import ThemeToggle from './ThemeToggle.astro';
 </aside>
 
 <script>
+  import { animate, arc } from 'motion';
+
   const side = document.querySelector<HTMLElement>('[data-side-nav]');
   if (side) {
     const hero = document.querySelector('.hero');
@@ -159,22 +150,14 @@ import ThemeToggle from './ThemeToggle.astro';
     desktopMq.addEventListener('change', syncVisibility);
     syncVisibility();
 
-    // RareUI Hook Sidebar spring controller (matching #project-<slug> reader)
-    const hookRoot = side.querySelector<HTMLElement>('[data-main-hook-sidebar]');
-    if (hookRoot) {
-      const hookItems = [...hookRoot.querySelectorAll<HTMLAnchorElement>('[data-hook-item]')];
-      const hoverRail = hookRoot.querySelector<HTMLElement>('[data-hook-rail="hover"]');
-      const activeRail = hookRoot.querySelector<HTMLElement>('[data-hook-rail="active"]');
-      const hStem = hoverRail?.querySelector<HTMLElement>('[data-hook-stem]');
-      const hCorner = hoverRail?.querySelector<SVGElement>('[data-hook-corner]');
-      const hPath = hoverRail?.querySelector<SVGPathElement>('[data-hook-path]');
-      const aStem = activeRail?.querySelector<HTMLElement>('[data-hook-stem]');
-      const aCorner = activeRail?.querySelector<SVGElement>('[data-hook-corner]');
-      const aPath = activeRail?.querySelector<SVGPathElement>('[data-hook-path]');
+    // RareUI BounceSidebar motion controller (https://www.rareui.com/components/bouncesidebar)
+    const bounceRoot = side.querySelector<HTMLElement>('[data-main-bounce-sidebar]');
+    if (bounceRoot) {
+      const bounceDot = bounceRoot.querySelector<HTMLElement>('[data-main-bounce-dot]');
+      const navItems = [...bounceRoot.querySelectorAll<HTMLAnchorElement>('[data-hook-item]')];
 
-      if (hookItems.length && hoverRail && activeRail && hStem && hCorner && hPath && aStem && aCorner && aPath) {
-        const CORNER = 6;
-        const targets = hookItems.map((el) => {
+      if (bounceDot && navItems.length) {
+        const targets = navItems.map((el) => {
           const id = el.dataset.hookId ?? '';
           return id ? document.getElementById(id) : null;
         });
@@ -182,145 +165,72 @@ import ThemeToggle from './ThemeToggle.astro';
         let activeIdx = 0;
         let pinnedIdx: number | null = null;
         let userScrolled = false;
-        let hoverIdx: number | null = null;
-        let pointerInside = false;
-        let focusInside = false;
-        let placed = false;
+        let prevY: number | null = null;
+        let lastActiveIdx = -1;
 
-        const aTop = { val: 0, vel: 0, target: 0 };
-        const aY = { val: 0, vel: 0, target: 0 };
-        const aReach = { val: 12, vel: 0, target: 12 };
-        const hTop = { val: 0, vel: 0, target: 0 };
-        const hY = { val: 0, vel: 0, target: 0 };
-        const hReach = { val: 12, vel: 0, target: 12 };
-        let rafId = 0;
-        let lastTs = 0;
+        const getDotSize = () => {
+          const dpr = window.devicePixelRatio || 1;
+          return Math.round(6 * dpr) / dpr;
+        };
 
-        const stepSpring = (s: { val: number; vel: number; target: number }, dt: number, stiffness: number, damping: number) => {
-          const force = -stiffness * (s.val - s.target) - damping * s.vel;
-          s.vel += force * dt;
-          s.val += s.vel * dt;
-          if (Math.abs(s.val - s.target) < 0.08 && Math.abs(s.vel) < 0.25) {
-            s.val = s.target;
-            s.vel = 0;
-            return false;
+        const measureItemPos = (idx: number) => {
+          const el = navItems[idx];
+          if (!el || el.offsetHeight === 0) return null;
+          const dpr = window.devicePixelRatio || 1;
+          const size = getDotSize();
+          bounceDot.style.width = `${size}px`;
+          bounceDot.style.height = `${size}px`;
+          const y = Math.round((el.offsetTop + el.offsetHeight / 2 - size / 2) * dpr) / dpr;
+          const x = el.dataset.depth === '1' ? 14 : 0;
+          return { x, y };
+        };
+
+        const syncBounce = (forceSnap = false) => {
+          const pos = measureItemPos(activeIdx);
+          if (!pos) return;
+
+          if (forceSnap || prevY === null || reduceMq.matches) {
+            animate(bounceDot, { x: pos.x, y: pos.y }, { duration: 0 });
+            prevY = pos.y;
+            lastActiveIdx = activeIdx;
+            bounceDot.classList.add('is-ready');
+            return;
           }
-          return true;
-        };
 
-        const renderRail = (
-          stem: HTMLElement,
-          corner: SVGElement,
-          pathEl: SVGPathElement,
-          top: number,
-          y: number,
-          reach: number,
-        ) => {
-          const stemH = Math.max(0, y - CORNER - top);
-          stem.style.transform = `translate3d(0, ${top.toFixed(2)}px, 0)`;
-          stem.style.height = `${stemH.toFixed(2)}px`;
-          corner.style.transform = `translate3d(0, ${(y - CORNER).toFixed(2)}px, 0)`;
-          pathEl.setAttribute('d', `M0.5 0a6 6 0 0 0 6 6H${Math.max(8, reach).toFixed(1)}`);
-        };
+          if (activeIdx === lastActiveIdx && pos.y === prevY) return;
 
-        const renderAll = () => {
-          renderRail(aStem, aCorner, aPath, aTop.val, aY.val, aReach.val);
-          renderRail(hStem, hCorner, hPath, hTop.val, hY.val, hReach.val);
-        };
-
-        const tick = (now: number) => {
-          const dt = Math.min(0.032, Math.max(0.004, (now - lastTs) / 1000));
-          lastTs = now;
-          let moving = false;
-          if (reduceMq.matches) {
-            aTop.val = aTop.target;
-            aY.val = aY.target;
-            aReach.val = aReach.target;
-            hTop.val = hTop.target;
-            hY.val = hY.target;
-            hReach.val = hReach.target;
-          } else {
-            moving = stepSpring(aTop, dt, 340, 32) || moving;
-            moving = stepSpring(aY, dt, 340, 32) || moving;
-            moving = stepSpring(aReach, dt, 380, 30) || moving;
-            moving = stepSpring(hTop, dt, 420, 36) || moving;
-            moving = stepSpring(hY, dt, 420, 36) || moving;
-            moving = stepSpring(hReach, dt, 420, 34) || moving;
+          const fromY = prevY;
+          const delta = pos.y - fromY;
+          prevY = pos.y;
+          lastActiveIdx = activeIdx;
+          if (delta === 0) {
+            animate(bounceDot, { x: pos.x, y: pos.y }, { duration: 0.2, ease: 'easeOut' });
+            return;
           }
-          renderAll();
-          if (moving) rafId = requestAnimationFrame(tick);
-          else rafId = 0;
-        };
 
-        const schedule = () => {
-          if (!rafId) {
-            lastTs = performance.now();
-            rafId = requestAnimationFrame(tick);
-          }
-        };
-
-        const reachFor = (idx: number) => (hookItems[idx]?.dataset.depth === '1' ? 24 : 11);
-
-        const syncRails = () => {
-          const rootRect = hookRoot.getBoundingClientRect();
-          if (rootRect.height <= 0) return;
-          const centers = hookItems.map((el) => {
-            const r = el.getBoundingClientRect();
-            return r.top - rootRect.top + r.height / 2;
+          const distance = Math.abs(delta);
+          const path = arc({
+            strength: Math.min(0.8, 14 / distance),
+            direction: delta > 0 ? 'ccw' : 'cw',
           });
 
-          const activeCenter = centers[activeIdx] ?? null;
-          const hoverCenter = hoverIdx !== null ? (centers[hoverIdx] ?? null) : null;
-
-          activeRail.classList.toggle('is-visible', activeCenter !== null);
-          if (activeCenter !== null) {
-            aTop.target = 0;
-            aY.target = activeCenter;
-            aReach.target = reachFor(activeIdx);
-            if (!placed && activeCenter > 0) {
-              placed = true;
-              aTop.val = 0;
-              aY.val = activeCenter;
-              aReach.val = aReach.target;
-            }
-          }
-
-          const showHover =
-            (pointerInside || focusInside) &&
-            hoverIdx !== null &&
-            hoverIdx !== activeIdx &&
-            hoverCenter !== null;
-          hoverRail.classList.toggle('is-visible', showHover);
-          if (hoverCenter !== null && hoverIdx !== null) {
-            const from =
-              activeCenter !== null && hoverCenter <= activeCenter
-                ? Math.max(0, hoverCenter - CORNER)
-                : (activeCenter ?? 0);
-            if (!hoverRail.classList.contains('is-ready')) {
-              hoverRail.classList.add('is-ready');
-              hTop.val = from;
-              hY.val = hoverCenter;
-              hReach.val = reachFor(hoverIdx);
-            }
-            hTop.target = from;
-            hY.target = hoverCenter;
-            hReach.target = reachFor(hoverIdx);
-          }
-
-          renderAll();
-          schedule();
+          animate(
+            bounceDot,
+            { x: pos.x, y: pos.y },
+            { duration: 0.25, ease: 'easeOut', path },
+          );
         };
 
         const setActive = (idx: number) => {
-          const clamped = Math.max(0, Math.min(hookItems.length - 1, idx));
+          const clamped = Math.max(0, Math.min(navItems.length - 1, idx));
           activeIdx = clamped;
-          hookItems.forEach((el, i) => {
+          navItems.forEach((el, i) => {
             const hit = i === activeIdx;
             el.classList.toggle('is-active', hit);
             if (hit) el.setAttribute('aria-current', 'location');
             else el.removeAttribute('aria-current');
           });
-          syncRails();
+          syncBounce(false);
         };
 
         const detectFromScroll = () => {
@@ -331,7 +241,7 @@ import ThemeToggle from './ThemeToggle.astro';
           pinnedIdx = null;
 
           if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
-            setActive(hookItems.length - 1);
+            setActive(navItems.length - 1);
             return;
           }
 
@@ -344,35 +254,16 @@ import ThemeToggle from './ThemeToggle.astro';
           setActive(best);
         };
 
-        hookItems.forEach((item, idx) => {
+        navItems.forEach((item, idx) => {
           item.addEventListener('click', () => {
             pinnedIdx = idx;
             userScrolled = false;
             setActive(idx);
           });
-          item.addEventListener('pointerenter', () => {
-            hoverIdx = idx;
-            pointerInside = true;
-            syncRails();
-          });
-          item.addEventListener('focus', () => {
-            hoverIdx = idx;
-            focusInside = true;
-            syncRails();
-          });
-          item.addEventListener('blur', () => {
-            focusInside = false;
-            syncRails();
-          });
-        });
-
-        hookRoot.addEventListener('pointerleave', () => {
-          pointerInside = false;
-          syncRails();
         });
 
         const onIntent = (e: Event) => {
-          if (e.type === 'pointerdown' && e.target instanceof Element && e.target.closest('[data-main-hook-sidebar]')) {
+          if (e.type === 'pointerdown' && e.target instanceof Element && e.target.closest('[data-main-bounce-sidebar]')) {
             return;
           }
           userScrolled = true;
@@ -383,10 +274,10 @@ import ThemeToggle from './ThemeToggle.astro';
         window.addEventListener('touchstart', onIntent, { passive: true });
         window.addEventListener('pointerdown', onIntent);
         window.addEventListener('keydown', onIntent);
-        window.addEventListener('resize', syncRails);
+        window.addEventListener('resize', () => syncBounce(true));
 
-        new ResizeObserver(syncRails).observe(hookRoot);
-        document.fonts?.ready.then(syncRails).catch(() => {});
+        new ResizeObserver(() => syncBounce(true)).observe(bounceRoot);
+        document.fonts?.ready.then(() => syncBounce(true)).catch(() => {});
         detectFromScroll();
       }
     }
@@ -494,7 +385,7 @@ import ThemeToggle from './ThemeToggle.astro';
       padding-block: 6px;
     }
 
-    /* ================= RAREUI HOOK SIDEBAR (with nested project indent) ================= */
+    /* ================= RAREUI BOUNCE SIDEBAR (with nested project indent) ================= */
     .sn-hook-list {
       position: relative;
       display: flex;
@@ -503,39 +394,21 @@ import ThemeToggle from './ThemeToggle.astro';
       margin: auto 0;
     }
 
-    .sn-hook-rail {
+    .sn-bounce-dot {
       pointer-events: none;
       position: absolute;
-      inset: 0;
+      left: 6px;
+      top: 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: var(--c-accent);
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.15s ease;
+      will-change: transform;
     }
-    .sn-hook-rail.is-visible {
+    .sn-bounce-dot.is-ready {
       opacity: 1;
-    }
-    .sn-hook-rail.is-hover {
-      color: color-mix(in srgb, var(--c-fg) 30%, transparent);
-    }
-    .sn-hook-rail.is-accent {
-      color: var(--c-accent);
-    }
-
-    .sn-hook-stem {
-      position: absolute;
-      left: 2px;
-      top: 0;
-      width: 1px;
-      background-image: repeating-linear-gradient(
-        to top,
-        transparent 0 2px,
-        currentColor 2px 4px
-      );
-    }
-    .sn-hook-corner {
-      position: absolute;
-      left: 2px;
-      top: 0;
-      overflow: visible;
     }
 
     .sn-hook-heading {
@@ -752,8 +625,8 @@ import ThemeToggle from './ThemeToggle.astro';
       padding-top: 6px;
       border-top: 1px solid var(--c-line);
     }
-    .st-group.is-3 {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .st-group.is-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
   }
 
