@@ -1654,9 +1654,13 @@ import { assetUrl, posterUrl } from '../lib/media';
         (e) => {
           if (!dlg.open || reduceMotionMq.matches || !desktopMq.matches) return;
           if (e.ctrlKey || e.metaKey) return;
-          // Preserve native wheel zoom/pan on interactive 3D models & Festival Map
+          // Inline Festival Map does not zoom on wheel (fullscreen-only), so keep smooth scroll active over it.
+          // Only yield wheel to fullscreen map zoom or interactive 3D viewers, stopping inertia so they never fight.
           const hit = e.target as Element | null;
-          if (hit?.closest('model-viewer, [data-festival-map], .fm-stage')) return;
+          if (hit?.closest('model-viewer, [data-fmap].is-full')) {
+            stopStudio();
+            return;
+          }
 
           e.preventDefault();
           const lineH = e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? scroller.clientHeight : 1;

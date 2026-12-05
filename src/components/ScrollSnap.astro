@@ -221,8 +221,9 @@
       const target = e.target;
       if (
         target instanceof Element &&
-        target.closest('[data-model-slot], [data-fmap], [data-ed-viewport], [data-scroll-tuner]')
+        target.closest('[data-model-slot], [data-fmap].is-full, [data-ed-viewport], [data-scroll-tuner]')
       ) {
+        stopLoop();
         return;
       }
 

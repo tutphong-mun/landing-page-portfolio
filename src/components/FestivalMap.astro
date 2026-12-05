@@ -248,9 +248,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
       keys.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.key === locked)));
       show(locked);
     };
+    let scrollingUntil = 0;
+    root.addEventListener(
+      'wheel',
+      () => {
+        if (!root.classList.contains('is-full')) {
+          scrollingUntil = performance.now() + 180;
+        }
+      },
+      { passive: true },
+    );
+
     keys.forEach((k) => {
       const cat = k.dataset.key!;
-      k.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && show(cat));
+      k.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || performance.now() < scrollingUntil) return;
+        show(cat);
+      });
       k.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && show(locked));
       k.addEventListener('focus', () => show(cat));
       k.addEventListener('blur', () => show(locked));
@@ -271,7 +285,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     };
     hits.forEach((h) => {
       h.addEventListener('pointerenter', (e) => {
-        if (e.pointerType !== 'mouse') return;
+        if (e.pointerType !== 'mouse' || performance.now() < scrollingUntil) return;
         placeTip(h);
         show(h.dataset.cat!);
       });
