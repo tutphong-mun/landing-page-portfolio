@@ -917,17 +917,77 @@ import { assetUrl, posterUrl } from '../lib/media';
                             (block.categories ?? []).map((c) => [c.id, c])
                           );
                           const isDarkStage = block.variant === 'dark-stage';
+                          const layout = block.layout ?? 'bento-4';
+                          const aspect = block.aspect ?? '1 / 1';
+                          const renderCard = (
+                            item: (typeof block.items)[number],
+                            idx: number,
+                            forceLarge = false,
+                            forceRight = false
+                          ) => {
+                            const zUrl = posterUrl(item.image);
+                            const catObj = catMap.get(item.category);
+                            const isFeatured = forceLarge || (layout === 'bento-4' && !!item.featured);
+                            const isAlignRight = forceRight || (layout === 'bento-4' && !!item.alignRight);
+                            const sizes =
+                              layout === 'offset-2' || isFeatured
+                                ? '(min-width: 900px) 440px, 92vw'
+                                : '(min-width: 900px) 280px, 46vw';
+                            return (
+                              <div
+                                class:list={[
+                                  'cs-bento-card',
+                                  isFeatured && 'is-featured',
+                                  isAlignRight && 'is-align-right',
+                                  layout === 'offset-2' && idx % 2 === 1 && 'is-offset-even',
+                                ]}
+                                data-bento-item
+                                data-bento-cat={item.category}
+                                data-bento-featured={item.featured ? 'true' : undefined}
+                              >
+                                <div class="cs-bento-media">
+                                  {zUrl ? (
+                                    <button
+                                      type="button"
+                                      class="cs-zoom"
+                                      data-zoom={zUrl}
+                                      data-zoom-alt={item.alt}
+                                      aria-label={`View larger: ${item.alt}`}
+                                    >
+                                      <Picture name={item.image} alt="" sizes={sizes} />
+                                      <span class="cs-bento-overlay" aria-hidden="true">
+                                        <span class="cs-bento-ov-meta">
+                                          {catObj && (
+                                            <span class="cs-bento-ov-cat">
+                                              <span data-lang-text="en">{catObj.label}</span>
+                                              <span data-lang-text="th">{catObj.labelTh ?? catObj.label}</span>
+                                            </span>
+                                          )}
+                                          <span class="cs-bento-ov-title">{item.label}</span>
+                                        </span>
+                                        <span class="cs-bento-ov-ico">↗</span>
+                                      </span>
+                                    </button>
+                                  ) : (
+                                    <Picture name={item.image} alt={item.alt} sizes={sizes} />
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          };
                           return (
                             <figure class="cs-figure">
                               <div
                                 class:list={['cs-bento-stage', isDarkStage && 'is-dark-stage']}
                                 data-bento-gallery
+                                data-bento-layout={layout}
+                                style={`--bento-aspect:${aspect}`}
                               >
                                 {block.categories && block.categories.length > 0 && (
                                   <div
                                     class="cs-bento-filters"
                                     role="tablist"
-                                    aria-label="Filter posters by topic"
+                                    aria-label="Filter items by topic"
                                   >
                                     <button
                                       type="button"
@@ -959,55 +1019,27 @@ import { assetUrl, posterUrl } from '../lib/media';
                                   </div>
                                 )}
 
-                                <div class="cs-bento-grid" data-bento-grid data-filtered="false">
-                                  {block.items.map((item) => {
-                                    const zUrl = posterUrl(item.image);
-                                    const catObj = catMap.get(item.category);
-                                    const sizes = item.featured
-                                      ? '(min-width: 900px) 440px, 92vw'
-                                      : '(min-width: 900px) 220px, 46vw';
-                                    return (
-                                      <div
-                                        class:list={[
-                                          'cs-bento-card',
-                                          item.featured && 'is-featured',
-                                          item.alignRight && 'is-align-right',
-                                        ]}
-                                        data-bento-item
-                                        data-bento-cat={item.category}
-                                        data-bento-featured={item.featured ? 'true' : undefined}
-                                      >
-                                        <div class="cs-bento-media">
-                                          {zUrl ? (
-                                            <button
-                                              type="button"
-                                              class="cs-zoom"
-                                              data-zoom={zUrl}
-                                              data-zoom-alt={item.alt}
-                                              aria-label={`View larger: ${item.alt}`}
-                                            >
-                                              <Picture name={item.image} alt="" sizes={sizes} />
-                                              <span class="cs-bento-overlay" aria-hidden="true">
-                                                <span class="cs-bento-ov-meta">
-                                                  {catObj && (
-                                                    <span class="cs-bento-ov-cat">
-                                                      <span data-lang-text="en">{catObj.label}</span>
-                                                      <span data-lang-text="th">{catObj.labelTh ?? catObj.label}</span>
-                                                    </span>
-                                                  )}
-                                                  <span class="cs-bento-ov-title">{item.label}</span>
-                                                </span>
-                                                <span class="cs-bento-ov-ico">↗</span>
-                                              </span>
-                                            </button>
-                                          ) : (
-                                            <Picture name={item.image} alt={item.alt} sizes={sizes} />
-                                          )}
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
+                                {layout === 'bento-3-duo' ? (
+                                  <div class="cs-bento-3-duo">
+                                    <div class="cs-bento-3-row">
+                                      {block.items.slice(0, 3).map((item, idx) => renderCard(item, idx, idx === 0, false))}
+                                    </div>
+                                    <div class="cs-bento-3-row is-right-hero">
+                                      {block.items.slice(3, 6).map((item, idx) => renderCard(item, idx + 3, idx === 2, idx === 2))}
+                                    </div>
+                                    <div class="cs-bento-duo-row">
+                                      {block.items.slice(6).map((item, idx) => renderCard(item, idx + 6, false, false))}
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div
+                                    class:list={['cs-bento-grid', layout === 'offset-2' && 'is-offset-2']}
+                                    data-bento-grid
+                                    data-filtered="false"
+                                  >
+                                    {block.items.map((item, idx) => renderCard(item, idx))}
+                                  </div>
+                                )}
                               </div>
                               {block.caption && (
                                 <figcaption>
@@ -1768,6 +1800,7 @@ import { assetUrl, posterUrl } from '../lib/media';
       const pills = [...wrap.querySelectorAll<HTMLButtonElement>('[data-bento-filter]')];
       const grid = wrap.querySelector<HTMLElement>('[data-bento-grid]');
       const cards = [...wrap.querySelectorAll<HTMLElement>('[data-bento-item]')];
+      const layout = wrap.dataset.bentoLayout || 'bento-4';
       if (!grid || pills.length === 0) return;
 
       pills.forEach((pill) => {
@@ -1786,9 +1819,17 @@ import { assetUrl, posterUrl } from '../lib/media';
           cards.forEach((card) => {
             const match = isAll || card.dataset.bentoCat === cat;
             card.hidden = !match;
-            card.classList.remove('is-filtered-hero');
+            card.classList.remove('is-filtered-hero', 'is-offset-even');
             if (match) visible.push(card);
           });
+
+          if (layout === 'offset-2') {
+            grid.removeAttribute('data-cols');
+            visible.forEach((card, idx) => {
+              if (idx % 2 === 1) card.classList.add('is-offset-even');
+            });
+            return;
+          }
 
           if (isAll) {
             grid.removeAttribute('data-cols');
@@ -4254,15 +4295,51 @@ import { assetUrl, posterUrl } from '../lib/media';
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Option 1 (Infographic): 2-Column Editorial Staggered Offset */
+  .cs-bento-grid.is-offset-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-bottom: 52px;
+  }
+  .cs-bento-grid.is-offset-2 .cs-bento-card.is-offset-even {
+    --offset-y: 52px;
+  }
+
+  /* Option 2 (Infographic): Asymmetric 3-Col Bento (Left Hero -> Right Hero -> 50/50 Duo) */
+  .cs-bento-3-duo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cs-grid-gap, 4px);
+  }
+  .cs-bento-3-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: var(--cs-grid-gap, 4px);
+  }
+  .cs-bento-3-row .cs-bento-card.is-featured {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .cs-bento-3-row.is-right-hero .cs-bento-card.is-featured {
+    grid-column: 2 / span 2;
+    grid-row: 1 / span 2;
+  }
+  .cs-bento-duo-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cs-grid-gap, 4px);
+  }
+
   .cs-bento-card {
     position: relative;
     z-index: 0;
-    aspect-ratio: 1 / 1;
+    --offset-y: 0px;
+    aspect-ratio: var(--bento-aspect, 1 / 1);
     border-radius: var(--cs-media-radius, 12px);
     overflow: hidden;
     background: var(--cs-surface-2);
     border: 1px solid transparent;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, var(--offset-y, 0px), 0) scale(1);
     transition:
       transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
@@ -4383,7 +4460,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-bento-card:hover,
     .cs-bento-card:focus-within {
       z-index: 2;
-      transform: translate3d(0, -5px, 0) scale(1.012);
+      transform: translate3d(0, calc(var(--offset-y, 0px) - 5px), 0) scale(1.012);
       border-color: color-mix(in srgb, var(--cs-fg) 16%, transparent);
       box-shadow:
         0 18px 36px -12px rgb(23 21 20 / 0.18),
@@ -4432,6 +4509,21 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-bento-grid[data-cols='3'],
     .cs-bento-grid[data-cols='4'] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cs-bento-grid.is-offset-2 {
+      grid-template-columns: minmax(0, 1fr);
+      padding-bottom: 0;
+    }
+    .cs-bento-grid.is-offset-2 .cs-bento-card.is-offset-even {
+      --offset-y: 0px;
+    }
+    .cs-bento-3-row,
+    .cs-bento-duo-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cs-bento-3-row.is-right-hero .cs-bento-card.is-featured {
+      grid-column: span 2;
+      grid-row: auto;
     }
     .cs-bento-grid[data-filtered='false'] .cs-bento-card.is-featured.is-align-right {
       grid-column: span 2;
