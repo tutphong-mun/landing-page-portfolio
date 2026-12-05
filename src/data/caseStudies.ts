@@ -1163,10 +1163,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Character & NFT tiers',
         heading: 'Character & NFT tiers',
         paragraphs: [
-          'Built a progression ladder of four core SybilHusky ranks—from Siberian Apprentice (100 Runes / $100) up to Siberian Supreme (1,820 Runes / $1,400 with +30% bonus)—complemented by Special (Detective) and Super Special (Cosmic) editions plus two Baby Husky community portraits. Each tier translates directly into collectible vector NFT cards that escalate headgear, crystal staff detail, and rarity aura.',
+          'Six collectible husky ranks, from Apprentice up to Supreme alongside limited Detective and Cosmic editions. Each tier steps up in costume, staff detail, and rarity.',
         ],
         paragraphsTh: [
-          'ออกแบบขั้นบันไดระดับตัวละครหลัก 4 แรงก์ ตั้งแต่ Siberian Apprentice (100 Runes / $100) ไต่ระดับไปจนถึง Siberian Supreme (1,820 Runes / $1,400 พร้อมโบนัส +30%) เสริมด้วยรุ่น Special (Detective) และ Super Special (Cosmic) รวมถึง Baby Husky อีก 2 แบบ โดยไล่ระดับดีเทลหมวกเวทมนตร์ คทาคริสตัล และออร่าลงสู่ชุดการ์ดสะสมทั้ง 6 ระดับ',
+          'คาแรคเตอร์ฮัสกี้สะสม 6 ระดับ ตั้งแต่ Apprentice ถึง Supreme รวมถึงรุ่นพิเศษ Detective และ Cosmic แต่ละระดับไล่ดีเทลชุด คทา และความหายากเพิ่มขึ้นตามลำดับ',
         ],
         blocks: [
           {
@@ -1186,14 +1186,6 @@ export const caseStudies: Record<string, CaseStudy> = {
             captionTh:
               'ชุดคาแรคเตอร์ระดับหลัก (Apprentice, Sorcerer, Supreme) และรุ่นพิเศษ (Special Detective, Super Special Cosmic)',
           },
-          {
-            kind: 'figure',
-            image: '07-sybil-mockup-group',
-            alt: 'Dual MacBook mockups showcasing the Sybil Husky Day and Night Arctic landing page',
-            transparent: true,
-            caption: 'Web UI presentation — Day & Night MacBook mockups showcasing the Sybil Husky landing page.',
-            captionTh: 'ภาพนำเสนอ Mockup หน้าเว็บไซต์บน MacBook ทั้งโหมดกลางวันและกลางคืน',
-          },
         ],
       },
       {
@@ -1201,10 +1193,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Live landing page',
         heading: 'Live landing page experience',
         paragraphs: [
-          'Beyond static Figma frames, the entire design was engineered and deployed as a production Next.js 16 + React application at sybil-husky.vercel.app—featuring a live Day/Night switch, Mint NFT tier checkout cards, an interactive 38-month Airdrop Estimator slider, and accordion FAQs. Explore the live website directly below or toggle to the full overview mockup.',
+          'Built and deployed on Next.js with a working Day/Night toggle, Mint tier cards, an airdrop estimator, and FAQ. Scroll and interact with the live site below.',
         ],
         paragraphsTh: [
-          'ไม่ได้หยุดแค่ไฟล์ภาพนิ่งใน Figma แต่งานออกแบบทั้งหมดถูกพัฒนาและปล่อยออนไลน์จริงบน Next.js 16 + React ที่ sybil-husky.vercel.app พร้อมสวิตช์สลับกลางวัน/กลางคืน การ์ดเลือก Mint NFT เครื่องคำนวณ Airdrop 38 เดือนแบบเลื่อนได้ และ FAQ ครบวงจร สามารถลองเล่นหน้าเว็บจริงหรือสลับดูภาพ Mockup ด้านล่างได้เลย',
+          'พัฒนาและขึ้นเว็บจริงด้วย Next.js พร้อมปุ่มสลับธีม Day/Night การ์ด Mint ตัวคำนวณ Airdrop และ FAQ ลองเลื่อนและกดใช้งานบนหน้าจอจำลองด้านล่างได้เลย',
         ],
         blocks: [{ kind: 'sybil-live', liveUrl: 'https://sybil-husky.vercel.app' }],
       },

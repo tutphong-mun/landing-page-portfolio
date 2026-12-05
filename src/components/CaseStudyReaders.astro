@@ -271,33 +271,13 @@ import { assetUrl, posterUrl } from '../lib/media';
 
                 <!-- Project-Specific Editorial Sections -->
                 {cs.sections.map((sec) => {
-                  const hasLiveToggle = sec.blocks.some((b) => b.kind === 'sybil-live');
-
                   return (
                     <section
                       id={`${p.slug}-${sec.id}`}
                       class:list={['cs-sec', sec.divider && 'has-divider']}
                       data-cs-section
                     >
-                      {hasLiveToggle ? (
-                        <div class="cs-sec-head-row">
-                          <h2 class="cs-h2">{sec.heading}</h2>
-                          <div class="cs-seg" role="group" aria-label="Switch landing page preview">
-                            <button
-                              type="button"
-                              class="cs-seg-btn is-active"
-                              data-lp-mode="live"
-                            >
-                              Live Site (Interactive)
-                            </button>
-                            <button type="button" class="cs-seg-btn" data-lp-mode="mockup">
-                              Overview Mockup
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <h2 class="cs-h2">{sec.heading}</h2>
-                      )}
+                      <h2 class="cs-h2">{sec.heading}</h2>
 
                       {sec.paragraphs.map((para, sIdx) => (
                         <p class="cs-prose">
@@ -898,14 +878,6 @@ import { assetUrl, posterUrl } from '../lib/media';
                                     Open ↗
                                   </a>
                                 </div>
-                              </div>
-
-                              <div class="cs-shot-stage" data-shot-stage hidden>
-                                <Picture
-                                  name="07-sybil-landing"
-                                  alt="Sybil Husky landing page UI shown on laptops and as a section overview"
-                                  sizes="(min-width: 900px) 864px, 92vw"
-                                />
                               </div>
                             </div>
                           );
@@ -1889,27 +1861,7 @@ import { assetUrl, posterUrl } from '../lib/media';
       }
     });
 
-    // Sybil Live Site / Mockup Toggle
-    const lpBtns = [...dlg.querySelectorAll<HTMLButtonElement>('[data-lp-mode]')];
     const iframeStage = dlg.querySelector<HTMLElement>('[data-iframe-stage]');
-    const shotStage = dlg.querySelector<HTMLElement>('[data-shot-stage]');
-    lpBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const mode = btn.dataset.lpMode || 'live';
-        lpBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-        if (iframeStage && shotStage) {
-          const isLive = mode === 'live';
-          iframeStage.hidden = !isLive;
-          shotStage.hidden = isLive;
-          if (isLive) {
-            const frame = dlg.querySelector<HTMLIFrameElement>('[data-sybil-iframe]');
-            if (frame && !frame.src && frame.dataset.src) frame.src = frame.dataset.src;
-            requestAnimationFrame(() => scaleDialogIframes(dlg));
-          }
-        }
-      });
-    });
-
     if (iframeStage) {
       new ResizeObserver(() => scaleDialogIframes(dlg)).observe(iframeStage);
       window.addEventListener('resize', () => {
