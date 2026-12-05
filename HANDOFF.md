@@ -64,7 +64,7 @@ Live A/B option tuner panels have been removed from the site UI and the final la
 ## 4. Recent Progress Log (`main`)
 
 - **`2026-12-05`**
-  - Replaced **01 K2O** 3D logo video loop with interactive **96-frame linearized 360° turntable** (`src/components/Turntable360.astro`, `public/media/k2o-turntable/f00.webp`–`f95.webp` — removed frozen/glitch/black end frames, supports drag-to-rotate with inertia + play/pause) and parked the old WebGL `.glb` viewer (`ModelSlot`) in Section 5.
+  - Replaced **01 K2O** 3D logo video loop with interactive **96-frame linearized 360° turntable** (`src/components/Turntable360.astro`, `public/media/k2o-turntable/f00.webp`–`f95.webp` — removed frozen/glitch/black end frames, `createImageBitmap` off-thread pre-decoding, `22fps` sub-frame crossfade during spin/inertia, crisp single-frame snap on pause/drag, plus play/pause & keyboard controls) and parked the old WebGL `.glb` viewer (`ModelSlot`) in Section 5.
   - Updated **01 K2O / S2O** merchandise assets to high-res WebP/AVIF (`public/media/01-k2o-merch-*`) and unified all 5 items into **Bento Option B** (`k2o-merch-bento`, uncropped `object-fit: contain` with padding and hover-only labels).
   - Framed **07 Sybil Husky** live Next.js site inside a notch-free **MacBook Pro 14"** mockup (`public/images/macbook-pro-14-frame.webp`) with an integrated macOS browser toolbar (`16:9` exact viewport fit), removed Overview Mockup toggle + dual-MacBook figure, and tightened EN/TH copy.
   - Matched homepage sidebar **Projects** heading font to other nav items and bolded it while scrolling through any project (`SideNav.astro`).
