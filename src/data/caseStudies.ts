@@ -137,12 +137,28 @@ export type CaseBlock =
       initialIndex?: number;
       caption?: string;
       captionTh?: string;
+    }
+  | {
+      kind: 'bento-gallery';
+      variant?: 'light' | 'dark-stage';
+      categories?: { id: string; label: string; labelTh?: string }[];
+      items: {
+        image: string;
+        alt: string;
+        label: string;
+        category: string;
+        featured?: boolean;
+        alignRight?: boolean;
+      }[];
+      caption?: string;
+      captionTh?: string;
     };
 
 export interface CaseSection {
   id: string;
   tocLabel: string;
   heading: string;
+  divider?: boolean;
   paragraphs: string[];
   paragraphsTh: string[];
   blocks: CaseBlock[];
@@ -170,6 +186,136 @@ export interface CaseStudy {
   outcome: string;
   outcomeTh: string;
 }
+
+const articleVisualCategories = [
+  { id: 'crypto', label: 'Crypto & Web3', labelTh: 'คริปโต & Web3' },
+  { id: 'tech', label: 'Tech & AI', labelTh: 'เทคโนโลยี & AI' },
+  { id: 'finance', label: 'Finance & Money', labelTh: 'การเงิน & ลงทุน' },
+  { id: 'culture', label: 'Culture & Psychology', labelTh: 'วัฒนธรรม & จิตวิทยา' },
+];
+
+// Curated 19-item Bento order (4-col dense grid):
+// 3 featured 2x2 heroes (Left -> Right -> Left) + 16 1x1 tiles = 28 cells = 7 flush rows.
+const articleVisualBentoItems = [
+  {
+    image: '04-content-tree-of-alpha',
+    alt: 'Editorial poster: newspaper collage about crypto trader Tree of Alpha',
+    label: 'Tree of Alpha · Trader Profile',
+    category: 'culture',
+    featured: true,
+  },
+  {
+    image: '04-content-luck',
+    alt: 'Editorial poster: orange dice on green, The Mechanism of Luck',
+    label: 'The Mechanism of Luck',
+    category: 'culture',
+  },
+  {
+    image: '04-content-chatgpt',
+    alt: 'Editorial poster comparing ChatGPT and Google Translate',
+    label: 'ChatGPT vs Translate',
+    category: 'tech',
+  },
+  {
+    image: '04-content-word-vs-docs',
+    alt: 'Editorial poster: why ChatGPT could help Microsoft Word overtake Google Docs',
+    label: 'Word vs Google Docs',
+    category: 'tech',
+  },
+  {
+    image: '04-content-webtoon',
+    alt: 'Editorial poster about investing in Webtoon as Korean soft power',
+    label: 'Webtoon Soft Power',
+    category: 'culture',
+  },
+  {
+    image: '04-content-outlook-2023',
+    alt: 'Editorial poster: Outlook 2023 global economy trends across energy, tech, real estate, and crypto',
+    label: 'Outlook 2023',
+    category: 'finance',
+  },
+  {
+    image: '04-content-51-attack',
+    alt: 'Editorial poster: Bitcoin 51% Attack explained',
+    label: 'Bitcoin 51% Attack',
+    category: 'crypto',
+  },
+  {
+    image: '04-content-buyback',
+    alt: 'Editorial poster explaining crypto buyback and token burn, half Bitcoin coin in flames',
+    label: 'Buyback & Token Burn',
+    category: 'crypto',
+    featured: true,
+    alignRight: true,
+  },
+  {
+    image: '04-content-peter-schiff',
+    alt: 'Editorial poster: Peter Schiff, legendary Bitcoin critic',
+    label: 'Peter Schiff · Bitcoin Critic',
+    category: 'crypto',
+  },
+  {
+    image: '04-content-bear-market',
+    alt: 'Editorial poster: what investors should do in a bear market',
+    label: 'Bear Market Guide',
+    category: 'crypto',
+  },
+  {
+    image: '04-content-layer2',
+    alt: 'Editorial poster on how Layer 2 will change the future of Ethereum',
+    label: 'Ethereum Layer 2',
+    category: 'crypto',
+  },
+  {
+    image: '04-content-dnft',
+    alt: 'Editorial poster explaining dynamic NFTs (dNFT)',
+    label: 'Dynamic NFTs',
+    category: 'crypto',
+  },
+  {
+    image: '04-content-nft-photojournalism',
+    alt: 'Editorial poster: how NFTs could reshape photojournalism',
+    label: 'NFT Photojournalism',
+    category: 'tech',
+  },
+  {
+    image: '04-content-crypto-hacks',
+    alt: 'Editorial poster: top 10 crypto hacks of 2022',
+    label: '2022 Crypto Hacks',
+    category: 'crypto',
+  },
+  {
+    image: '04-content-call-center',
+    alt: 'Editorial poster on call-center scam psychology, hooded figure in red',
+    label: 'Scam Psychology',
+    category: 'culture',
+    featured: true,
+  },
+  {
+    image: '04-content-money-management',
+    alt: 'Editorial poster: why money management matters for investors',
+    label: 'Money Management',
+    category: 'finance',
+  },
+  {
+    image: '04-content-mortgage',
+    alt: 'Editorial poster: three techniques to pay off a home loan faster',
+    label: 'Home Loan Tactics',
+    category: 'finance',
+  },
+  {
+    image: '04-content-credit-card-101',
+    alt: 'Editorial poster: Credit Card 101 beginner guide',
+    label: 'Credit Card 101',
+    category: 'finance',
+  },
+  {
+    image: '04-content-credit-card',
+    alt: 'Editorial poster: credit cards for first jobbers',
+    label: 'First-Jobber Credit',
+    category: 'finance',
+  },
+];
 
 export const caseStudies: Record<string, CaseStudy> = {
   k2o: {
@@ -746,6 +892,42 @@ export const caseStudies: Record<string, CaseStudy> = {
             aspect: '1 / 1',
             caption: '19 square editorial article posters for Enter to Start — click any artwork to inspect full-resolution detail.',
             captionTh: 'ชุดโปสเตอร์บทความสี่เหลี่ยมจัตุรัส 19 ชิ้นสำหรับ Enter to Start — คลิกที่ภาพใดก็ได้เพื่อซูมดูรายละเอียดเต็มความละเอียด',
+          },
+        ],
+      },
+      {
+        id: 'article-posters-opt1',
+        tocLabel: 'Opt 1 · Bento + Filter',
+        heading: 'Option 1 — Editorial Bento + Filter',
+        divider: true,
+        paragraphs: [],
+        paragraphsTh: [],
+        blocks: [
+          {
+            kind: 'bento-gallery',
+            variant: 'light',
+            categories: articleVisualCategories,
+            items: articleVisualBentoItems,
+            caption: 'Option 1: Asymmetric 4-column editorial bento with alternating 2×2 focal posters, hover-only captions, and topic filter pills.',
+            captionTh: 'Option 1: เลย์เอาต์ Bento 4 คอลัมน์แบบใหญ่สลับเล็ก ตัดแถบชื่อใต้รูปเป็น hover พร้อมปุ่มกรองตามหมวดเรื่อง',
+          },
+        ],
+      },
+      {
+        id: 'article-posters-opt2',
+        tocLabel: 'Opt 2 · Dark Stage',
+        heading: 'Option 2 — Dark Stage Bento + Filter',
+        divider: true,
+        paragraphs: [],
+        paragraphsTh: [],
+        blocks: [
+          {
+            kind: 'bento-gallery',
+            variant: 'dark-stage',
+            categories: articleVisualCategories,
+            items: articleVisualBentoItems,
+            caption: 'Option 2: Dark exhibition stage (#141312) framing the same bento grid and category filters so high-contrast collage colors pop.',
+            captionTh: 'Option 2: วาง Bento + Filter ลงบนพื้นหลัง Dark Stage (#141312) เพื่อขับสีและคอนทราสต์ของงานคอลลาจให้เด่นขึ้น',
           },
         ],
       },

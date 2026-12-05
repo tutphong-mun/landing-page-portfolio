@@ -408,7 +408,11 @@ import { assetUrl, posterUrl } from '../lib/media';
                   const hasLiveToggle = sec.blocks.some((b) => b.kind === 'sybil-live');
 
                   return (
-                    <section id={`${p.slug}-${sec.id}`} class="cs-sec" data-cs-section>
+                    <section
+                      id={`${p.slug}-${sec.id}`}
+                      class:list={['cs-sec', sec.divider && 'has-divider']}
+                      data-cs-section
+                    >
                       {hasLiveToggle ? (
                         <div class="cs-sec-head-row">
                           <h2 class="cs-h2">{sec.heading}</h2>
@@ -1032,6 +1036,113 @@ import { assetUrl, posterUrl } from '../lib/media';
                           return (
                             <figure class="cs-figure">
                               <PosterDeck items={block.items} initialIndex={block.initialIndex} />
+                              {block.caption && (
+                                <figcaption>
+                                  <span data-lang-text="en">{block.caption}</span>
+                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        }
+
+                        if (block.kind === 'bento-gallery') {
+                          const catMap = new Map(
+                            (block.categories ?? []).map((c) => [c.id, c])
+                          );
+                          const isDarkStage = block.variant === 'dark-stage';
+                          return (
+                            <figure class="cs-figure">
+                              <div
+                                class:list={['cs-bento-stage', isDarkStage && 'is-dark-stage']}
+                                data-bento-gallery
+                              >
+                                {block.categories && block.categories.length > 0 && (
+                                  <div
+                                    class="cs-bento-filters"
+                                    role="tablist"
+                                    aria-label="Filter posters by topic"
+                                  >
+                                    <button
+                                      type="button"
+                                      class="cs-bento-pill is-active"
+                                      data-bento-filter="all"
+                                      role="tab"
+                                      aria-selected="true"
+                                    >
+                                      <span data-lang-text="en">All</span>
+                                      <span data-lang-text="th">ทั้งหมด</span>
+                                      <span class="cs-bento-count">{block.items.length}</span>
+                                    </button>
+                                    {block.categories.map((cat) => {
+                                      const cnt = block.items.filter((it) => it.category === cat.id).length;
+                                      return (
+                                        <button
+                                          type="button"
+                                          class="cs-bento-pill"
+                                          data-bento-filter={cat.id}
+                                          role="tab"
+                                          aria-selected="false"
+                                        >
+                                          <span data-lang-text="en">{cat.label}</span>
+                                          <span data-lang-text="th">{cat.labelTh ?? cat.label}</span>
+                                          <span class="cs-bento-count">{cnt}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+
+                                <div class="cs-bento-grid" data-bento-grid data-filtered="false">
+                                  {block.items.map((item) => {
+                                    const zUrl = posterUrl(item.image);
+                                    const catObj = catMap.get(item.category);
+                                    const sizes = item.featured
+                                      ? '(min-width: 900px) 440px, 92vw'
+                                      : '(min-width: 900px) 220px, 46vw';
+                                    return (
+                                      <div
+                                        class:list={[
+                                          'cs-bento-card',
+                                          item.featured && 'is-featured',
+                                          item.alignRight && 'is-align-right',
+                                        ]}
+                                        data-bento-item
+                                        data-bento-cat={item.category}
+                                        data-bento-featured={item.featured ? 'true' : undefined}
+                                      >
+                                        <div class="cs-bento-media">
+                                          {zUrl ? (
+                                            <button
+                                              type="button"
+                                              class="cs-zoom"
+                                              data-zoom={zUrl}
+                                              data-zoom-alt={item.alt}
+                                              aria-label={`View larger: ${item.alt}`}
+                                            >
+                                              <Picture name={item.image} alt="" sizes={sizes} />
+                                              <span class="cs-bento-overlay" aria-hidden="true">
+                                                <span class="cs-bento-ov-meta">
+                                                  {catObj && (
+                                                    <span class="cs-bento-ov-cat">
+                                                      <span data-lang-text="en">{catObj.label}</span>
+                                                      <span data-lang-text="th">{catObj.labelTh ?? catObj.label}</span>
+                                                    </span>
+                                                  )}
+                                                  <span class="cs-bento-ov-title">{item.label}</span>
+                                                </span>
+                                                <span class="cs-bento-ov-ico">↗</span>
+                                              </span>
+                                            </button>
+                                          ) : (
+                                            <Picture name={item.image} alt={item.alt} sizes={sizes} />
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
                               {block.caption && (
                                 <figcaption>
                                   <span data-lang-text="en">{block.caption}</span>
@@ -1887,6 +1998,49 @@ import { assetUrl, posterUrl } from '../lib/media';
         if (dlg.open) scaleDialogIframes(dlg);
       });
     }
+
+    // Editorial Bento Gallery category filters (scoped per gallery instance)
+    dlg.querySelectorAll<HTMLElement>('[data-bento-gallery]').forEach((wrap) => {
+      const pills = [...wrap.querySelectorAll<HTMLButtonElement>('[data-bento-filter]')];
+      const grid = wrap.querySelector<HTMLElement>('[data-bento-grid]');
+      const cards = [...wrap.querySelectorAll<HTMLElement>('[data-bento-item]')];
+      if (!grid || pills.length === 0) return;
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const cat = pill.dataset.bentoFilter || 'all';
+          pills.forEach((b) => {
+            const active = b === pill;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+
+          const isAll = cat === 'all';
+          grid.dataset.filtered = isAll ? 'false' : 'true';
+          const visible: HTMLElement[] = [];
+
+          cards.forEach((card) => {
+            const match = isAll || card.dataset.bentoCat === cat;
+            card.hidden = !match;
+            card.classList.remove('is-filtered-hero');
+            if (match) visible.push(card);
+          });
+
+          if (isAll) {
+            grid.removeAttribute('data-cols');
+          } else if (visible.length === 3) {
+            grid.dataset.cols = '3';
+          } else if (visible.length === 4) {
+            grid.dataset.cols = '4';
+          } else if (visible.length >= 5) {
+            grid.dataset.cols = '4';
+            visible[0]?.classList.add('is-filtered-hero');
+          } else {
+            grid.dataset.cols = String(Math.max(1, visible.length));
+          }
+        });
+      });
+    });
   });
 
   // Global click delegation for all [data-open-case] triggers (project titles)
@@ -4226,6 +4380,302 @@ import { assetUrl, posterUrl } from '../lib/media';
       [data-case-dialog='visual-content'],
       [data-case-dialog='infographic']
     ) .cs-gallery-card .cs-gallery-media :global(img) {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  /* ================= Section Hairline Dividers (Comparison Options) ================= */
+  .cs-sec.has-divider {
+    border-top: 1px solid var(--cs-line);
+    padding-top: 44px;
+  }
+  .cs-sec.has-divider:last-of-type {
+    border-bottom: 1px solid var(--cs-line);
+    padding-bottom: 44px;
+  }
+
+  /* ================= Editorial Bento Gallery + Filter Pills + Dark Stage ================= */
+  .cs-bento-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .cs-bento-stage.is-dark-stage {
+    padding: 24px;
+    border-radius: calc(var(--cs-media-radius, 12px) + 8px);
+    background: #141312;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.42);
+  }
+
+  .cs-bento-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .cs-bento-pill {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--cs-line);
+    background: transparent;
+    color: var(--cs-fg-soft);
+    font: 500 13px / 1.2 var(--f-nav);
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      transform 180ms ease;
+  }
+  .cs-bento-pill:hover {
+    color: var(--cs-fg);
+    border-color: color-mix(in srgb, var(--cs-fg) 30%, transparent);
+  }
+  .cs-bento-pill.is-active {
+    background: var(--cs-fg);
+    border-color: var(--cs-fg);
+    color: var(--cs-bg);
+  }
+  .cs-bento-count {
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.62;
+  }
+  .cs-bento-pill.is-active .cs-bento-count {
+    opacity: 0.78;
+  }
+
+  /* Dark Stage filter pills */
+  .cs-bento-stage.is-dark-stage .cs-bento-pill {
+    border-color: rgb(255 255 255 / 0.14);
+    color: rgb(255 255 255 / 0.68);
+    background: rgb(255 255 255 / 0.03);
+  }
+  .cs-bento-stage.is-dark-stage .cs-bento-pill:hover {
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.34);
+    background: rgb(255 255 255 / 0.07);
+  }
+  .cs-bento-stage.is-dark-stage .cs-bento-pill.is-active {
+    background: #f5f2eb;
+    border-color: #f5f2eb;
+    color: #141312;
+  }
+
+  /* 4-column Dense Bento Grid (1:1 & 2:2 true squares — zero cropping) */
+  .cs-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: var(--cs-grid-gap, 12px);
+  }
+  .cs-bento-grid[data-cols='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cs-bento-grid[data-cols='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cs-bento-grid[data-cols='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cs-bento-card {
+    position: relative;
+    z-index: 0;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--cs-media-radius, 12px);
+    overflow: hidden;
+    background: var(--cs-surface-2);
+    border: 1px solid transparent;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease;
+    will-change: transform;
+  }
+  .cs-bento-card[hidden] {
+    display: none;
+  }
+
+  /* Alternating 2x2 heroes in "All" view */
+  .cs-bento-grid[data-filtered='false'] .cs-bento-card.is-featured {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .cs-bento-grid[data-filtered='false'] .cs-bento-card.is-featured.is-align-right {
+    grid-column: 3 / span 2;
+  }
+
+  /* Filtered hero when 5+ items are shown */
+  .cs-bento-grid[data-filtered='true'] .cs-bento-card.is-filtered-hero {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .cs-bento-stage.is-dark-stage .cs-bento-card {
+    background: #1d1b19;
+    border-color: rgb(255 255 255 / 0.08);
+  }
+
+  .cs-bento-media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .cs-bento-media .cs-zoom {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .cs-bento-media :global(picture),
+  .cs-bento-media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  /* Hover-only editorial caption scrim (replaces white bottom bar) */
+  .cs-bento-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+    background: linear-gradient(
+      to top,
+      rgb(12 11 10 / 0.88) 0%,
+      rgb(12 11 10 / 0.36) 46%,
+      rgb(12 11 10 / 0) 76%
+    );
+    color: #fff;
+    opacity: 0;
+    transition: opacity 240ms ease;
+    pointer-events: none;
+    text-align: left;
+  }
+  .cs-bento-card.is-featured .cs-bento-overlay,
+  .cs-bento-card.is-filtered-hero .cs-bento-overlay {
+    padding: 20px;
+  }
+  .cs-bento-ov-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    transform: translateY(6px);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cs-bento-ov-cat {
+    font: 600 10px / 1.2 var(--f-nav);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.72);
+  }
+  .cs-bento-ov-title {
+    font: 600 13px / 1.25 var(--f-nav);
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cs-bento-card.is-featured .cs-bento-ov-title,
+  .cs-bento-card.is-filtered-hero .cs-bento-ov-title {
+    font-size: 16px;
+  }
+  .cs-bento-ov-ico {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.16);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    color: #fff;
+    transform: translateY(6px);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cs-bento-card:hover,
+    .cs-bento-card:focus-within {
+      z-index: 2;
+      transform: translate3d(0, -5px, 0) scale(1.012);
+      border-color: color-mix(in srgb, var(--cs-fg) 16%, transparent);
+      box-shadow:
+        0 18px 36px -12px rgb(23 21 20 / 0.18),
+        0 6px 14px -4px rgb(23 21 20 / 0.08);
+    }
+    .cs-bento-stage.is-dark-stage .cs-bento-card:hover,
+    .cs-bento-stage.is-dark-stage .cs-bento-card:focus-within {
+      border-color: rgb(255 255 255 / 0.24);
+      box-shadow:
+        0 24px 44px -12px rgb(0 0 0 / 0.65),
+        0 8px 18px -6px rgb(0 0 0 / 0.45);
+    }
+    .cs-bento-card:hover .cs-bento-media :global(img),
+    .cs-bento-card:focus-within .cs-bento-media :global(img) {
+      transform: scale(1.04);
+    }
+    .cs-bento-card:hover .cs-bento-overlay,
+    .cs-bento-card:focus-within .cs-bento-overlay {
+      opacity: 1;
+    }
+    .cs-bento-card:hover .cs-bento-ov-meta,
+    .cs-bento-card:focus-within .cs-bento-ov-meta,
+    .cs-bento-card:hover .cs-bento-ov-ico,
+    .cs-bento-card:focus-within .cs-bento-ov-ico {
+      transform: translateY(0);
+    }
+  }
+
+  /* Squircle integration */
+  @supports (corner-shape: squircle) {
+    .cs-reader[data-squircle='on'] .cs-bento-card,
+    .cs-reader[data-squircle='on'] .cs-bento-stage.is-dark-stage {
+      corner-shape: squircle;
+    }
+    .cs-reader[data-squircle='off'] .cs-bento-card,
+    .cs-reader[data-squircle='off'] .cs-bento-stage.is-dark-stage {
+      corner-shape: round;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .cs-bento-stage.is-dark-stage {
+      padding: 14px;
+    }
+    .cs-bento-grid,
+    .cs-bento-grid[data-cols='3'],
+    .cs-bento-grid[data-cols='4'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cs-bento-grid[data-filtered='false'] .cs-bento-card.is-featured.is-align-right {
+      grid-column: span 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cs-bento-card,
+    .cs-bento-media :global(img),
+    .cs-bento-overlay,
+    .cs-bento-ov-meta,
+    .cs-bento-ov-ico {
       transition: none;
       transform: none;
     }
