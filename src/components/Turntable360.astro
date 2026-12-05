@@ -1,0 +1,394 @@
+---
+import { assetUrl } from '../lib/media';
+
+interface Props {
+  baseDir: string;
+  frameCount: number;
+  label: string;
+  fps?: number;
+}
+
+const { baseDir, frameCount, label, fps = 15 } = Astro.props;
+const basePrefix = assetUrl(baseDir.replace(/\/+$/, ''));
+const firstFrameUrl = `${basePrefix}/f00.webp`;
+---
+
+<div
+  class="tt360"
+  data-tt360
+  data-base={basePrefix}
+  data-count={frameCount}
+  data-fps={fps}
+  role="region"
+  aria-label={label}
+  tabindex="0"
+>
+  <canvas class="tt360-canvas" width="960" height="540" data-tt-canvas></canvas>
+  <img
+    class="tt360-poster"
+    src={firstFrameUrl}
+    alt={label}
+    width="960"
+    height="540"
+    loading="lazy"
+    decoding="async"
+    data-tt-poster
+  />
+
+  <div class="tt360-hud">
+    <span class="tt360-hint" data-tt-hint aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"></path>
+        <path d="m9 8-4 4 4 4"></path>
+        <path d="m15 8 4 4-4 4"></path>
+      </svg>
+      <span>Drag to rotate · 360°</span>
+    </span>
+    <button
+      type="button"
+      class="tt360-toggle"
+      data-tt-toggle
+      aria-label="Pause auto-rotation"
+      aria-pressed="false"
+      title="Play / Pause rotation"
+    >
+      <svg class="ico-pause" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+        <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+        <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+      </svg>
+      <svg class="ico-play" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+        <path d="M7 5.5v13l11-6.5-11-6.5Z"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-tt360]').forEach((root) => {
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-tt-canvas]');
+    const poster = root.querySelector<HTMLImageElement>('[data-tt-poster]');
+    const hint = root.querySelector<HTMLElement>('[data-tt-hint]');
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-tt-toggle]');
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+
+    const base = root.dataset.base || '';
+    const count = Math.max(1, Number(root.dataset.count) || 96);
+    const fps = Math.max(1, Number(root.dataset.fps) || 15);
+
+    const images: (HTMLImageElement | null)[] = new Array(count).fill(null);
+    let startedLoading = false;
+    let isVisible = false;
+    let userPaused = reduceMotion;
+    let isDragging = false;
+    let lastX = 0;
+    let lastTime = 0;
+    let frameFloat = 0;
+    let lastDrawnIdx = -1;
+    let velocity = 0; // frames per second during inertia
+    let resumeTimer = 0;
+    let rafId = 0;
+    let prevTick = 0;
+
+    const syncToggleUi = () => {
+      if (!toggleBtn) return;
+      toggleBtn.classList.toggle('is-paused', userPaused);
+      toggleBtn.setAttribute('aria-pressed', String(userPaused));
+      toggleBtn.setAttribute('aria-label', userPaused ? 'Resume auto-rotation' : 'Pause auto-rotation');
+    };
+    syncToggleUi();
+
+    const wrapIdx = (v: number) => ((Math.round(v) % count) + count) % count;
+
+    const findNearestLoaded = (target: number): HTMLImageElement | null => {
+      if (images[target]) return images[target];
+      for (let d = 1; d <= count / 2; d++) {
+        const a = (target + d) % count;
+        if (images[a]) return images[a];
+        const b = (target - d + count) % count;
+        if (images[b]) return images[b];
+      }
+      return null;
+    };
+
+    const draw = (force = false) => {
+      const idx = wrapIdx(frameFloat);
+      if (!force && idx === lastDrawnIdx) return;
+      const img = findNearestLoaded(idx);
+      if (!img) return;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      lastDrawnIdx = idx;
+      if (poster && !poster.hidden) poster.hidden = true;
+    };
+
+    // Progressive strided loader: load frame 0, then every 8th, 4th, 2nd, then remaining
+    const startLoading = () => {
+      if (startedLoading) return;
+      startedLoading = true;
+
+      const order: number[] = [];
+      const seen = new Set<number>();
+      for (const stride of [8, 4, 2, 1]) {
+        for (let i = 0; i < count; i += stride) {
+          if (!seen.has(i)) {
+            seen.add(i);
+            order.push(i);
+          }
+        }
+      }
+
+      let cursor = 0;
+      const CONCURRENCY = 6;
+      const pump = () => {
+        if (cursor >= order.length) return;
+        const i = order[cursor++];
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          images[i] = img;
+          if (i === wrapIdx(frameFloat) || lastDrawnIdx === -1) draw(true);
+          pump();
+        };
+        img.onerror = () => pump();
+        img.src = `${base}/f${String(i).padStart(2, '0')}.webp`;
+      };
+      for (let c = 0; c < CONCURRENCY; c++) pump();
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!isVisible) return;
+
+      const dt = prevTick ? Math.min(0.05, (now - prevTick) / 1000) : 0;
+      prevTick = now;
+
+      let keepRunning = false;
+
+      if (isDragging) {
+        keepRunning = true;
+      } else if (Math.abs(velocity) > 0.15) {
+        frameFloat += velocity * dt;
+        velocity *= Math.pow(0.04, dt); // smooth exponential decay
+        keepRunning = true;
+      } else {
+        velocity = 0;
+        if (!userPaused && !resumeTimer) {
+          frameFloat += fps * dt;
+          keepRunning = true;
+        }
+      }
+
+      // Normalize frameFloat to [0, count)
+      frameFloat = ((frameFloat % count) + count) % count;
+      draw(false);
+
+      if (keepRunning) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        prevTick = 0;
+      }
+    };
+
+    const ensureRunning = () => {
+      if (!rafId && isVisible) {
+        prevTick = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const hideHint = () => {
+      hint?.classList.add('is-hidden');
+    };
+
+    // Pointer drag (mouse + touch)
+    root.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement)?.closest('[data-tt-toggle]')) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      startLoading();
+      hideHint();
+      isDragging = true;
+      velocity = 0;
+      if (resumeTimer) {
+        window.clearTimeout(resumeTimer);
+        resumeTimer = 0;
+      }
+      lastX = e.clientX;
+      lastTime = performance.now();
+      root.classList.add('is-dragging');
+      root.setPointerCapture(e.pointerId);
+      ensureRunning();
+    });
+
+    root.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const now = performance.now();
+      const dx = e.clientX - lastX;
+      const dt = Math.max(0.004, (now - lastTime) / 1000);
+      lastX = e.clientX;
+      lastTime = now;
+
+      // Full container drag (~440px) = full 360° rotation
+      const dragSpan = Math.max(280, Math.min(520, root.clientWidth * 0.55));
+      const dFrames = -(dx / dragSpan) * count;
+      frameFloat = ((frameFloat + dFrames) % count + count) % count;
+      velocity = Math.max(-180, Math.min(180, dFrames / dt));
+      draw(false);
+    });
+
+    const endDrag = (e: PointerEvent) => {
+      if (!isDragging) return;
+      isDragging = false;
+      root.classList.remove('is-dragging');
+      if (root.hasPointerCapture(e.pointerId)) {
+        root.releasePointerCapture(e.pointerId);
+      }
+      if (!userPaused) {
+        resumeTimer = window.setTimeout(() => {
+          resumeTimer = 0;
+          ensureRunning();
+        }, 1600);
+      }
+      ensureRunning();
+    };
+
+    root.addEventListener('pointerup', endDrag);
+    root.addEventListener('pointercancel', endDrag);
+
+    // Keyboard rotation (Left / Right arrows, Space to toggle)
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        startLoading();
+        hideHint();
+        frameFloat = ((frameFloat + (e.key === 'ArrowRight' ? 3 : -3)) % count + count) % count;
+        draw(false);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        toggleBtn?.click();
+      }
+    });
+
+    toggleBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      userPaused = !userPaused;
+      if (resumeTimer) {
+        window.clearTimeout(resumeTimer);
+        resumeTimer = 0;
+      }
+      syncToggleUi();
+      if (!userPaused) {
+        startLoading();
+        ensureRunning();
+      }
+    });
+
+    // Visibility observer: lazy-load & pause when offscreen / dialog closed
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          startLoading();
+          ensureRunning();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+          prevTick = 0;
+        }
+      },
+      { rootMargin: '200px 0px', threshold: 0.01 },
+    );
+    io.observe(root);
+  });
+</script>
+
+<style>
+  .tt360 {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #000000;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+  }
+  .tt360:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--c-accent, #eb3323);
+  }
+  .tt360.is-dragging {
+    cursor: grabbing;
+  }
+  .tt360-canvas,
+  .tt360-poster {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .tt360-poster[hidden] {
+    display: none;
+  }
+
+  .tt360-hud {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tt360-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgb(16 16 18 / 0.72);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font: 500 11.5px / 1 var(--f-nav);
+    color: rgb(255 255 255 / 0.88);
+    pointer-events: none;
+    transition: opacity 280ms ease;
+  }
+  .tt360-hint.is-hidden {
+    opacity: 0;
+  }
+  .tt360-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: rgb(16 16 18 / 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgb(255 255 255 / 0.9);
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  .tt360-toggle:hover {
+    background: rgb(255 255 255 / 0.16);
+    border-color: rgb(255 255 255 / 0.34);
+  }
+  .tt360-toggle .ico-play {
+    display: none;
+  }
+  .tt360-toggle.is-paused .ico-pause {
+    display: none;
+  }
+  .tt360-toggle.is-paused .ico-play {
+    display: block;
+  }
+</style>

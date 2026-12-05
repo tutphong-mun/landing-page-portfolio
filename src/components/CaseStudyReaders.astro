@@ -11,6 +11,7 @@
 import Picture from './Picture.astro';
 import Palette from './Palette.astro';
 import VideoSlot from './VideoSlot.astro';
+import Turntable360 from './Turntable360.astro';
 import ModelSlot from './ModelSlot.astro';
 import FestivalMap from './FestivalMap.astro';
 import BookFlipbook from './BookFlipbook.astro';
@@ -792,6 +793,27 @@ import { assetUrl, posterUrl } from '../lib/media';
                                     </div>
                                   </div>
                                 </div>
+                              </div>
+                              {block.caption && (
+                                <figcaption>
+                                  <span data-lang-text="en">{block.caption}</span>
+                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        }
+
+                        if (block.kind === 'turntable-360') {
+                          return (
+                            <figure class="cs-figure">
+                              <div class="cs-media-frame">
+                                <Turntable360
+                                  baseDir={block.baseDir}
+                                  frameCount={block.frameCount}
+                                  fps={block.fps}
+                                  label={block.label}
+                                />
                               </div>
                               {block.caption && (
                                 <figcaption>

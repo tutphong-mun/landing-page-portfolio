@@ -103,6 +103,15 @@ export type CaseBlock =
       captionTh?: string;
     }
   | {
+      kind: 'turntable-360';
+      baseDir: string;
+      frameCount: number;
+      label: string;
+      fps?: number;
+      caption?: string;
+      captionTh?: string;
+    }
+  | {
       kind: 'video';
       name: string;
       label: string;
@@ -510,12 +519,13 @@ export const caseStudies: Record<string, CaseStudy> = {
             captionTh: 'คอลเลกชัน Merchandise สำหรับงาน K2O และ S2O ครบชุดทั้งเสื้อยืด สายรัดข้อมือผ้า และสายรัดข้อมือกระดาษแยกสี',
           },
           {
-            kind: 'video',
-            name: '01-k2o-logo-loop',
-            label: 'K2O 3D neon glass logo 360-degree turntable loop',
-            poster: '01-k2o-logo-loop-poster',
-            caption: '360° Blender turntable loop showcasing the refractive glass tubing and neon core.',
-            captionTh: 'วิดีโอลูปหมุนรอบ 360° จาก Blender แสดงรายละเอียดหลอดแก้วหักเหแสงและแกนไฟนีออน',
+            kind: 'turntable-360',
+            baseDir: 'media/k2o-turntable',
+            frameCount: 96,
+            fps: 15,
+            label: 'K2O 3D neon glass logo interactive 360-degree turntable',
+            caption: '360° Blender turntable — drag left or right to rotate smoothly across 96 seamless frames.',
+            captionTh: 'โมเดลโลโก้ 3D จาก Blender — ลากซ้ายหรือขวาเพื่อหมุนดูรอบทิศ 360° แบบไร้รอยต่อ',
           },
           {
             kind: 'model',
