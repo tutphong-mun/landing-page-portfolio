@@ -59,7 +59,12 @@ The user is currently A/B testing layout tokens live on the deployed site before
 
 ## 4. Recent Progress Log (`main`)
 
+- **`2026-12-04`**
+  - Removed the 16-spread matrix figure (`06-16p-all-pages`) from `16 Personalities` (`spreads` section) in `caseStudies.ts`.
+  - Temporarily removed **Selected Experiments** (`<SideWorks />`) from `index.astro` and `SideNav.astro` (component file `src/components/SideWorks.astro` is preserved in the repo for future reuse).
 - **`2026-12-03`**
+  - Added smooth floating hover lift on gallery cards for Projects `03`, `04`, `05` (`CaseStudyReaders.astro`) and simplified `16 Personalities` flipbook dock to top pager only (`BookFlipbook.astro`).
+  - Resized homepage `Explore project →` CTA button to `224×61px` (`20px` Space Grotesk).
   - Switched **main homepage SideNav** (`SideNav.astro`) from dashed Hook Sidebar to RareUI `BounceSidebar` (`motion` `arc()`) matching the inner project sidebars.
   - Expanded homepage `Card Radius` switcher to `4 / 12 / 20 / 32 / 40` (`ShowcaseProject.astro`) + added homepage `Squircle: ON / OFF` toggle.
   - Applied RareUI `BounceSidebar` to **all 7 case study sidebars** (`CaseStudyReaders.astro`) with `font-weight: 600` on active TOC item.
@@ -72,7 +77,14 @@ The user is currently A/B testing layout tokens live on the deployed site before
 
 ---
 
-## 5. Workflow Checklist for Every Chat
+## 5. Parked / Archived Features (Ready to Reuse)
+
+- **Selected Experiments (`src/components/SideWorks.astro`)** — 2×2 surface card grid + floating blur detail modal (`#experiments`) for 3D & side experiments (Refractive Glass Emblem, Kinetic Display Motion, Soft Fur & Clay Lettering, Chrome Ribbon WebGL Lab).
+  - **How to restore:** Re-import `SideWorks` and add `<SideWorks />` between `#work` and `<Experience />` in `src/pages/index.astro`, and add the `#experiments` link back into `src/components/SideNav.astro`.
+
+---
+
+## 6. Workflow Checklist for Every Chat
 
 1. Before starting: `git pull --rebase origin main` and read `HANDOFF.md`.
 2. Before pushing: run `npm run build` (and `npm run assets:check` if media changed).
