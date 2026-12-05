@@ -115,19 +115,27 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       return null;
     };
 
-    const draw = (force = false) => {
+    const draw = (force = false, allowBlend = false) => {
       const norm = wrap(frameFloat);
-      const idxA = Math.floor(norm);
-      const idxB = (idxA + 1) % count;
-      const frac = norm - idxA;
+      let idxA: number;
+      let idxB = -1;
+      let frac = 0;
 
-      // Quantize alpha to 1/32 steps to avoid redundant redraws when paused
-      const key = `${idxA}:${Math.round(frac * 32)}`;
+      if (allowBlend) {
+        idxA = Math.floor(norm);
+        idxB = (idxA + 1) % count;
+        frac = norm - idxA;
+      } else {
+        idxA = Math.round(norm) % count;
+      }
+
+      // Quantize alpha to 1/32 steps to avoid redundant redraws
+      const key = allowBlend ? `${idxA}:${Math.round(frac * 32)}` : `${idxA}:0`;
       if (!force && key === lastDrawnKey) return;
 
       const imgA = findNearestLoaded(idxA);
       if (!imgA) return;
-      const imgB = frames[idxB];
+      const imgB = allowBlend && idxB >= 0 ? frames[idxB] : null;
 
       ctx.globalAlpha = 1;
       ctx.drawImage(imgA, 0, 0, canvas.width, canvas.height);
@@ -193,8 +201,8 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
           const decoded = await loadFrame(i);
           if (decoded) {
             frames[i] = decoded;
-            if (lastDrawnKey === '' || i === Math.floor(wrap(frameFloat))) {
-              draw(true);
+            if (lastDrawnKey === '' || i === Math.round(wrap(frameFloat)) % count) {
+              draw(true, false);
             }
           }
         }
@@ -210,23 +218,31 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       prevTick = now;
 
       let keepRunning = false;
+      let allowBlend = false;
 
       if (isDragging) {
         keepRunning = true;
-      } else if (Math.abs(velocity) > 0.15) {
+        allowBlend = false;
+      } else if (Math.abs(velocity) > 0.35) {
         frameFloat += velocity * dt;
         velocity *= Math.pow(0.04, dt); // smooth exponential decay
         keepRunning = true;
+        allowBlend = true;
       } else {
         velocity = 0;
         if (!userPaused && !resumeTimer) {
           frameFloat += fps * dt;
           keepRunning = true;
+          allowBlend = true;
+        } else {
+          // Snap cleanly to a single crisp frame when resting / paused
+          frameFloat = wrap(Math.round(frameFloat));
+          allowBlend = false;
         }
       }
 
       frameFloat = wrap(frameFloat);
-      draw(false);
+      draw(false, allowBlend);
 
       if (keepRunning) {
         rafId = requestAnimationFrame(tick);
@@ -262,6 +278,7 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       lastTime = performance.now();
       root.classList.add('is-dragging');
       root.setPointerCapture(e.pointerId);
+      draw(false, false);
       ensureRunning();
     });
 
@@ -278,7 +295,7 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       const dFrames = -(dx / dragSpan) * count;
       frameFloat = wrap(frameFloat + dFrames);
       velocity = Math.max(-180, Math.min(180, dFrames / dt));
-      draw(false);
+      draw(false, false);
     });
 
     const endDrag = (e: PointerEvent) => {
@@ -287,6 +304,11 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       root.classList.remove('is-dragging');
       if (root.hasPointerCapture(e.pointerId)) {
         root.releasePointerCapture(e.pointerId);
+      }
+      if (Math.abs(velocity) <= 0.35) {
+        velocity = 0;
+        frameFloat = wrap(Math.round(frameFloat));
+        draw(true, false);
       }
       if (!userPaused) {
         resumeTimer = window.setTimeout(() => {
@@ -306,8 +328,8 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
         e.preventDefault();
         startLoading();
         hideHint();
-        frameFloat = wrap(frameFloat + (e.key === 'ArrowRight' ? 3 : -3));
-        draw(false);
+        frameFloat = wrap(Math.round(frameFloat) + (e.key === 'ArrowRight' ? 3 : -3));
+        draw(true, false);
       } else if (e.key === ' ') {
         e.preventDefault();
         toggleBtn?.click();
@@ -322,7 +344,11 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
         resumeTimer = 0;
       }
       syncToggleUi();
-      if (!userPaused) {
+      if (userPaused) {
+        velocity = 0;
+        frameFloat = wrap(Math.round(frameFloat));
+        draw(true, false);
+      } else {
         startLoading();
         ensureRunning();
       }
