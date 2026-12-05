@@ -1720,7 +1720,7 @@ import { assetUrl, posterUrl } from '../lib/media';
       dlg.addEventListener('close', stopStudio);
     }
 
-    // Scroll-triggered slide + fade-in reveal (matches homepage [data-reveal] feel) — 16-personalities preview
+    // Scroll-triggered bidirectional slide + fade-in reveal — 16-personalities preview
     const REVEAL_SLUGS = ['16-personalities'];
     if (scroller && REVEAL_SLUGS.includes(dlg.dataset.caseDialog ?? '') && !reduceMotionMq.matches) {
       const revealEls = [
@@ -1732,57 +1732,87 @@ import { assetUrl, posterUrl } from '../lib/media';
         ),
       ];
 
-      // Subtle stagger for top overview stack (matching homepage 0ms / 60ms / 110ms)
+      // Subtle stagger for top overview stack
       revealEls.forEach((el) => {
         el.setAttribute('data-cs-reveal', '');
-        if (el.classList.contains('cs-subtitle')) el.style.setProperty('--reveal-d', '60ms');
-        else if (el.classList.contains('cs-meta-grid')) el.style.setProperty('--reveal-d', '110ms');
+        if (el.classList.contains('cs-subtitle')) el.style.setProperty('--reveal-d', '80ms');
+        else if (el.classList.contains('cs-meta-grid')) el.style.setProperty('--reveal-d', '150ms');
       });
 
       dlg.setAttribute('data-cs-reveal-ready', '');
 
       let revealIo: IntersectionObserver | null = null;
-      const showReveal = (el: HTMLElement) => el.classList.add('is-in');
 
-      const flushReveal = () => {
+      const syncRevealStates = () => {
         if (!dlg.open) return;
         const scRect = scroller.getBoundingClientRect();
-        const cutoff = scRect.top + scRect.height * 0.96;
+        const enterBottom = scRect.bottom - 24;
+        const enterTop = scRect.top + 24;
+
         for (const el of revealEls) {
-          if (el.classList.contains('is-in')) continue;
           const r = el.getBoundingClientRect();
-          if (r.height > 0 && r.top < cutoff) showReveal(el);
+          if (r.height === 0) continue;
+
+          if (r.bottom <= scRect.top) {
+            // Fully scrolled past above viewport -> prime to glide down when scrolling back up
+            el.classList.remove('is-in');
+            el.dataset.revealFrom = 'top';
+          } else if (r.top >= scRect.bottom) {
+            // Fully below viewport -> prime to glide up when scrolling down
+            el.classList.remove('is-in');
+            el.dataset.revealFrom = 'bottom';
+          } else if (r.top < enterBottom && r.bottom > enterTop) {
+            el.classList.add('is-in');
+          }
         }
       };
 
       const startReveal = () => {
         revealIo?.disconnect();
-        revealEls.forEach((el) => el.classList.remove('is-in'));
+        revealEls.forEach((el) => {
+          el.classList.remove('is-in');
+          el.dataset.revealFrom = 'bottom';
+        });
 
         if ('IntersectionObserver' in window) {
           revealIo = new IntersectionObserver(
             (entries) => {
+              if (!dlg.open) return;
+              const scRect = scroller.getBoundingClientRect();
               for (const entry of entries) {
-                if (!entry.isIntersecting) continue;
-                showReveal(entry.target as HTMLElement);
-                revealIo?.unobserve(entry.target);
+                const el = entry.target as HTMLElement;
+                if (entry.isIntersecting) {
+                  el.classList.add('is-in');
+                } else {
+                  const r = entry.boundingClientRect;
+                  if (r.bottom <= scRect.top + 2) {
+                    el.classList.remove('is-in');
+                    el.dataset.revealFrom = 'top';
+                  } else if (r.top >= scRect.bottom - 2) {
+                    el.classList.remove('is-in');
+                    el.dataset.revealFrom = 'bottom';
+                  }
+                }
               }
             },
-            { root: scroller, threshold: 0.06, rootMargin: '0px 0px -36px 0px' },
+            { root: scroller, threshold: [0, 0.08], rootMargin: '-24px 0px -24px 0px' },
           );
           for (const el of revealEls) revealIo.observe(el);
-          requestAnimationFrame(() => requestAnimationFrame(flushReveal));
+          requestAnimationFrame(() => requestAnimationFrame(syncRevealStates));
         } else {
-          revealEls.forEach(showReveal);
+          revealEls.forEach((el) => el.classList.add('is-in'));
         }
       };
 
-      scroller.addEventListener('scroll', flushReveal, { passive: true });
+      scroller.addEventListener('scroll', syncRevealStates, { passive: true });
       dlg.addEventListener('cs-scroll-reset', startReveal);
       dlg.addEventListener('close', () => {
         revealIo?.disconnect();
         revealIo = null;
-        revealEls.forEach((el) => el.classList.remove('is-in'));
+        revealEls.forEach((el) => {
+          el.classList.remove('is-in');
+          el.dataset.revealFrom = 'bottom';
+        });
       });
     }
 
@@ -4616,17 +4646,24 @@ import { assetUrl, posterUrl } from '../lib/media';
     }
   }
 
-  /* ================= Case Study Scroll Reveal (matches homepage [data-reveal]) ================= */
+  /* ================= Case Study Scroll Reveal (bidirectional editorial glide) ================= */
   .cs-reader[data-cs-reveal-ready] :global([data-cs-reveal]) {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 28px, 0);
     transition:
-      opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-d, 0ms),
-      transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-d, 0ms);
+      opacity 0.22s ease,
+      transform 0.22s ease;
+    will-change: opacity, transform;
+  }
+  .cs-reader[data-cs-reveal-ready] :global([data-cs-reveal][data-reveal-from='top']) {
+    transform: translate3d(0, -24px, 0);
   }
   .cs-reader[data-cs-reveal-ready] :global([data-cs-reveal].is-in) {
     opacity: 1;
     transform: none;
+    transition:
+      opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-d, 0ms),
+      transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-d, 0ms);
   }
 
   /* ================= Full-Bleed Hover Overlay for Thumbnails & Posters ================= */
