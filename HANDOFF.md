@@ -2,7 +2,7 @@
 
 > **For remote agents / other chats:** Always run `git pull --rebase origin main` and read this file before editing. After pushing meaningful changes to `main`, update the **Recent Progress** and **Project Status** sections below so other chats stay in sync.
 
-_Last updated: 2026-12-03 · Branch: `main` · Backup snapshot: `backup/2026-12-02` · Live URL: https://tutphongmun-wq.github.io/landing-page-portfolio/_
+_Last updated: 2026-12-05 · Branch: `main` · Backup snapshot: `backup/2026-12-02` · Live URL: https://tutphongmun-wq.github.io/landing-page-portfolio/_
 
 ---
 
@@ -10,6 +10,7 @@ _Last updated: 2026-12-03 · Branch: `main` · Backup snapshot: `backup/2026-12-
 
 - **Stack:** Astro static site (`npm run build`), deployed via GitHub Pages (`.github/workflows/deploy-pages.yml`).
 - **Asset pipeline:** Optimized `.webp` + `.avif` live in `public/media/` with dimensions indexed in `src/data/media-manifest.json`. `assets-src/` is git-ignored; when adding new images directly, generate `800px` + `min(1600, width)` WebP/AVIF into `public/media/` and merge into `src/data/media-manifest.json` (sorted). Also keep `src/data/projects.ts` and `src/data/layouts.ts` in sync (build validates every project image is placed in `layouts.ts`).
+- **Page Title:** `Tutphong Mungkalakul | Graphic & Visual Designer` (`src/data/site.ts`).
 - **Favicon:** `public/favicon.svg` — exact lowercase `'t'` vector glyph extracted from `Space Grotesk Bold 700` (matching the `tutphong` brand logo) in white `#FFFFFF` on a `#000000` circle.
 - **Navigation Motion (RareUI BounceSidebar):**
   - Both the **main homepage SideNav** (`src/components/SideNav.astro`) and **all 7 case study sidebars** (`src/components/CaseStudyReaders.astro`) use RareUI's `BounceSidebar` powered by `motion`'s `animate()` + `arc({ strength: Math.min(0.8, 14 / distance), direction: delta > 0 ? 'ccw' : 'cw' })` (`duration: 0.25`, `ease: 'easeOut'`).
@@ -27,19 +28,22 @@ _Last updated: 2026-12-03 · Branch: `main` · Backup snapshot: `backup/2026-12-
 
 ---
 
-## 2. Active Live Design Tuners (In-Review Preview Controls)
+## 2. Locked Design Tokens (Finalized 2026-12-05)
 
-The user is currently A/B testing layout tokens live on the deployed site before locking final defaults:
-- **Homepage SideNav (`SideNav.astro` + `ShowcaseProject.astro`):**
-  - `Scroll Weight`: `Light / Studio / Heavy / Off` + `Magnet: ON/OFF`
-  - `Card Radius`: `4 / 12 / 20 / 32 / 40` (concentric `outer = inner + 12px`: `16/4`, `24/12`, `32/20`, `44/32`, `52/40`; default `12`)
-  - `Squircle`: `ON / OFF` (`corner-shape: squircle` on `.wr-wrap`, `.wr-media`, Bento & Triptych cards; default `ON`)
-- **Inside Case Studies (`CaseStudyReaders.astro` — synced across all 7 dialogs):**
-  - `Content Width`: `Opt 2` (default — flush-left `864px` grid with `720px` prose) / `Opt 3` (`720px` centered headings & prose) / `Orig` (`720px` centered left-aligned)
-  - `Image Radius`: `4px / 12px / 20px` (default `12px`) — covers all images, palettes, poster decks, character cards, `ImageCompare` (`.cmp`), videos, 3D, map, and browser frames
-  - `Grid Gap`: `4px / 8px / 16px` (default `16px`) — covers all galleries, mockups, palettes, and character grids
-  - `Sheet Radius`: `0px / 24px / 38px` (default `38px`) — controls `.cs-pane` left corner
-  - `Squircle`: `ON / OFF` (default `ON`) — controls `corner-shape: squircle` across `.cs-pane` and all project media/cards
+Live A/B option tuner panels have been removed from the site UI and the final layout tokens are locked in (all underlying `data-*` CSS hooks remain intact for fast tweaks):
+- **Homepage (`Base.astro` + `ScrollSnap.astro` + `ShowcaseProject.astro`):**
+  - `Scroll Weight`: **`Light`** (`lerp: 0.14`, `wheel: 1.0`)
+  - `Magnet`: **`OFF`** (`magnetEnabled = false`)
+  - `Card Radius`: **`0px`** (`data-home-radius="0"` on `<html>` → `--home-outer-r: 0px`, `--home-inner-r: 0px`)
+  - `Squircle`: **`OFF`** (`data-home-squircle="off"` on `<html>`)
+- **Inside All 7 Case Studies (`CaseStudyReaders.astro`):**
+  - `Scroll Weight`: **`Light`** (`lerp: 0.14`, `wheel: 1.0`) across all 7 projects (`01`–`07`)
+  - `Content Width`: **`Opt 2`** (`data-content-width="opt2"` — flush-left `864px` grid with `720px` prose measure)
+  - `Image Radius`: **`0px`** (`data-media-radius="0"`)
+  - `Grid Gap`: **`4px`** (`data-grid-gap="4"`)
+  - `Sheet Radius`: **`0px`** (`data-sheet-radius="0"`)
+  - `Squircle`: **`OFF`** (`data-squircle="off"`)
+  - `Meta Grid`: Editorial 3-column layout with `11px` uppercase label, per-column hairline underline, and `16px` value text (`gap: 36px`, mobile `20px`).
 
 ---
 
@@ -47,18 +51,23 @@ The user is currently A/B testing layout tokens live on the deployed site before
 
 | # | Slug / URL Hash | Display Name | Group | Status & Latest Notes |
 | :-: | :--- | :--- | :---: | :--- |
-| **01** | `k2o` (`#project-k2o`) | K2O Songkran Music Festival *(sidenav: `K2O Festival`)* | Group 2 | `01-k2o-bg-wide` featured cover; `Concept` heading (no callouts, no duplicate overview); 3D GLB logo, Plan B OOH motion, Merch, Interactive Festival Map. |
+| **01** | `k2o` (`#project-k2o`) | K2O Songkran Music Festival *(sidenav: `K2O Festival`)* | Group 2 | `01-k2o-bg-wide` featured cover; `Concept` heading (no callouts, no duplicate overview); 3D GLB logo, Plan B OOH motion, Merch, Interactive Festival Map (inline wheel scroll stutter fixed). |
 | **02** | `startup-standup` (`#project-startup-standup`) | Startup Standup Comedy | Group 2 | Updated Thai/EN narrative copy (visual direction + Key Visual → posters/banners/standees/motion); `Concept` heading; dark-mode palette white stroke fixed. |
 | **03** | `thumbnails-posters` (`#project-thumbnails-posters`) | Thumbnails & Posters | Group 1 (`galleryOnly`) | Updated Option 2 storytelling & composition copy (MollageBKK / Netflix Thailand); YouTube links on cards & Lightbox. |
 | **04** | `visual-content` (`#project-visual-content`) | **Article Visuals** *(renamed from Visual Content)* | Group 1 (`galleryOnly`) | Unified 3-col 1:1 grid of all **19 Enter to Start article posters** (no IG mockups); updated `Social Media Design` category & "Why Collage" copy. |
 | **05** | `infographic` (`#project-infographic`) | Infographic | Group 1 (`galleryOnly`) | Unified 3-col 4:5 grid of all **8 Enter to Start infographics**; updated beginner-friendly finance/crypto copy. |
-| **06** | `16-personalities` (`#project-16-personalities`) | 16 Personalities Book Design | Group 2 | Tight 2-line subtitle + 1-paragraph AR interactive `Concept` (no callouts); fixed `#16-personalities` SideNav scroll bug (`getElementById`); dark-mode palette stroke fixed. |
+| **06** | `16-personalities` (`#project-16-personalities`) | 16 Personalities Book Design | Group 2 | Tight 2-line subtitle + 1-paragraph AR interactive `Concept` (no callouts); fixed `#16-personalities` SideNav scroll bug (`getElementById`); dark-mode palette stroke fixed; 16-spread matrix removed. |
 | **07** | `sybil-husky` (`#project-sybil-husky`) | Sybil Husky | Group 2 | `Concept` heading (no callouts); `ImageCompare` Day/Night synced with `Image Radius` & `Squircle`; stacked character artworks + `mockup group-2.png`; live Next.js preview toggle. |
 
 ---
 
 ## 4. Recent Progress Log (`main`)
 
+- **`2026-12-05`**
+  - **Locked final layout & scroll tokens and removed all live option tuner UI panels** from `SideNav.astro` and `CaseStudyReaders.astro` (homepage: `Light`, `Magnet: OFF`, `Card Radius: 0`, `Squircle: OFF`; case studies: `Light`, `Opt 2`, `Image Radius: 0px`, `Grid Gap: 4px`, `Sheet Radius: 0px`, `Squircle: OFF`). Archived restore reference in Section 5 below.
+  - Applied editorial per-column hairline `.cs-meta-grid` layout to all 7 case studies (`CaseStudyReaders.astro`).
+  - Fixed K2O inline Festival Map scroll jitter (`CaseStudyReaders.astro`, `ScrollSnap.astro`, `FestivalMap.astro`).
+  - Updated page title to `Tutphong Mungkalakul | Graphic & Visual Designer` (`site.ts`) and removed the red `<TextLoop />` ribbon divider after Hero (`index.astro`).
 - **`2026-12-04`**
   - Removed the 16-spread matrix figure (`06-16p-all-pages`) from `16 Personalities` (`spreads` section) in `caseStudies.ts`.
   - Temporarily removed **Selected Experiments** (`<SideWorks />`) from `index.astro` and `SideNav.astro` (component file `src/components/SideWorks.astro` is preserved in the repo for future reuse).
@@ -79,8 +88,13 @@ The user is currently A/B testing layout tokens live on the deployed site before
 
 ## 5. Parked / Archived Features (Ready to Reuse)
 
+- **Live Design Option Tuners (Homepage `.scroll-tuner` & Case Studies `.cs-width-tuner`)** — Interactive sidebar control panels for A/B testing `Scroll Weight` (`Light / Studio / Heavy / Off` + `Magnet: ON/OFF`), `Card Radius` (`0 / 12 / 20 / 32 / 40`), `Content Width` (`Opt 2 / Opt 3 / Orig`), `Image Radius` (`0px / 12px / 20px`), `Grid Gap` (`4px / 8px / 16px`), `Sheet Radius` (`0px / 24px / 38px`), and `Squircle` (`ON / OFF`).
+  - **Last commit with full live tuner UI intact:** `e1ade1f` (`style(case-study): apply editorial per-column hairline meta grid to all projects`).
+  - **Quick token tweak (no UI needed):** All `data-*` CSS rules are still live — just edit `data-home-radius` / `data-home-squircle` in `src/layouts/Base.astro` or `data-content-width` / `data-media-radius` / `data-grid-gap` / `data-sheet-radius` / `data-squircle` on `<dialog>` in `src/components/CaseStudyReaders.astro`.
+  - **How to restore the interactive panels:** Run `git show e1ade1f:src/components/SideNav.astro`, `git show e1ade1f:src/components/ScrollSnap.astro`, and `git show e1ade1f:src/components/CaseStudyReaders.astro` to copy back the `.scroll-tuner` / `.cs-width-tuner` markup and button listeners.
 - **Selected Experiments (`src/components/SideWorks.astro`)** — 2×2 surface card grid + floating blur detail modal (`#experiments`) for 3D & side experiments (Refractive Glass Emblem, Kinetic Display Motion, Soft Fur & Clay Lettering, Chrome Ribbon WebGL Lab).
   - **How to restore:** Re-import `SideWorks` and add `<SideWorks />` between `#work` and `<Experience />` in `src/pages/index.astro`, and add the `#experiments` link back into `src/components/SideNav.astro`.
+- **Red Wave Intro Ribbon (`src/components/TextLoop.jsx`)** — Animated red wave ribbon divider (`"tutphong ✦ mungkalakul"`) previously placed between `<Hero />` and `<main>` in `src/pages/index.astro` (last present at commit `7e301f1`).
 
 ---
 

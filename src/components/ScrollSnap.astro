@@ -25,52 +25,9 @@
     off: { lerp: 1, wheel: 1 },
   };
 
-  let activePreset: PresetKey = 'studio';
-  let magnetEnabled = true;
-
-  try {
-    const saved = localStorage.getItem('pun_scroll_preset') as PresetKey | null;
-    if (saved && saved in PRESETS) activePreset = saved;
-    const savedMag = localStorage.getItem('pun_scroll_magnet');
-    if (savedMag === '0') magnetEnabled = false;
-  } catch {}
-
-  const tuner = document.querySelector<HTMLElement>('[data-scroll-tuner]');
-  const presetBtns = tuner ? [...tuner.querySelectorAll<HTMLButtonElement>('[data-preset]')] : [];
-  const snapBtn = tuner?.querySelector<HTMLButtonElement>('[data-snap-toggle]');
-
-  function syncTunerUI() {
-    for (const btn of presetBtns) {
-      btn.classList.toggle('is-active', btn.dataset.preset === activePreset);
-    }
-    if (snapBtn) {
-      snapBtn.classList.toggle('is-on', magnetEnabled);
-      snapBtn.textContent = magnetEnabled ? 'Magnet: ON' : 'Magnet: OFF';
-    }
-  }
-  syncTunerUI();
-
-  presetBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const p = btn.dataset.preset as PresetKey;
-      if (!p || !(p in PRESETS)) return;
-      activePreset = p;
-      currentY = window.scrollY;
-      targetY = window.scrollY;
-      try {
-        localStorage.setItem('pun_scroll_preset', p);
-      } catch {}
-      syncTunerUI();
-    });
-  });
-
-  snapBtn?.addEventListener('click', () => {
-    magnetEnabled = !magnetEnabled;
-    try {
-      localStorage.setItem('pun_scroll_magnet', magnetEnabled ? '1' : '0');
-    } catch {}
-    syncTunerUI();
-  });
+  // Locked homepage scroll feel (archived live tuner documented in HANDOFF.md)
+  const activePreset: PresetKey = 'light';
+  const magnetEnabled = false;
 
   const getTargets = (): HTMLElement[] =>
     [...document.querySelectorAll<HTMLElement>(SNAP_SELECTOR)].filter((el) => el.offsetParent !== null);

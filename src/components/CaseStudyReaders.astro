@@ -56,10 +56,10 @@ import { assetUrl, posterUrl } from '../lib/media';
         data-case-dialog={p.slug}
         data-split-reader={isSplitReader ? 'true' : undefined}
         data-content-width="opt2"
-        data-media-radius="12"
-        data-grid-gap="16"
-        data-sheet-radius="38"
-        data-squircle="on"
+        data-media-radius="0"
+        data-grid-gap="4"
+        data-sheet-radius="0"
+        data-squircle="off"
         aria-labelledby={`cs-title-${p.slug}`}
       >
         <div class="cs-layout">
@@ -111,140 +111,6 @@ import { assetUrl, posterUrl } from '../lib/media';
             </div>
 
             <div class="cs-side-foot">
-              <div class="cs-width-tuner" data-width-tuner aria-label="Content width options">
-                <span class="cs-wt-label">Content Width</span>
-                <div class="cs-wt-group" role="group" aria-label="Switch content width option">
-                  <button
-                    type="button"
-                    class="cs-wt-btn is-active"
-                    data-width-opt="opt2"
-                    aria-pressed="true"
-                    title="Opt 2: Flush-left 864px grid with 720px prose measure"
-                  >
-                    Opt 2
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-wt-btn"
-                    data-width-opt="opt3"
-                    aria-pressed="false"
-                    title="Opt 3: Original 720px column with centered headings & paragraphs"
-                  >
-                    Opt 3
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-wt-btn"
-                    data-width-opt="default"
-                    aria-pressed="false"
-                    title="Original: 720px left-aligned text column"
-                  >
-                    Orig
-                  </button>
-                </div>
-                <span class="cs-wt-label cs-wt-label-sub">Image Radius</span>
-                <div class="cs-wt-group" role="group" aria-label="Switch project image border radius">
-                  <button
-                    type="button"
-                    class="cs-wt-btn"
-                    data-radius-opt="0"
-                    aria-pressed="false"
-                    title="Sharp editorial (0px)"
-                  >
-                    0px
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-wt-btn is-active"
-                    data-radius-opt="12"
-                    aria-pressed="true"
-                    title="Balanced studio (12px)"
-                  >
-                    12px
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-wt-btn"
-                    data-radius-opt="20"
-                    aria-pressed="false"
-                    title="Soft expressive (20px)"
-                  >
-                    20px
-                  </button>
-                </div>
-                <span class="cs-wt-label cs-wt-label-sub">Grid Gap</span>
-                <div class="cs-wt-group" role="group" aria-label="Switch project grid gap spacing">
-                  <button
-                    type="button"
-                    class="cs-wt-btn"
-                    data-gap-opt="4"
-                    aria-pressed="false"
-                    title="Ultra-tight spacing (4px)"
-                  >
-                    4px
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-wt-btn"
-                    data-gap-opt="8"
-                    aria-pressed="false"
-                    title="Tight gallery spacing (8px)"
-                  >
-                    8px
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-wt-btn is-active"
-                    data-gap-opt="16"
-                    aria-pressed="true"
-                    title="Standard 8px-grid spacing (16px)"
-                  >
-                    16px
-                  </button>
-                </div>
-                <span class="cs-wt-label cs-wt-label-sub">Sheet Radius</span>
-                <div class="cs-wt-group" role="group" aria-label="Switch right content sheet corner radius">
-                  <button
-                    type="button"
-                    class="cs-wt-btn"
-                    data-sheet-opt="0"
-                    aria-pressed="false"
-                    title="Sharp split-pane (0px)"
-                  >
-                    0px
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-wt-btn"
-                    data-sheet-opt="24"
-                    aria-pressed="false"
-                    title="Balanced sheet corner (24px)"
-                  >
-                    24px
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-wt-btn is-active"
-                    data-sheet-opt="38"
-                    aria-pressed="true"
-                    title="Soft iOS sheet corner (38px)"
-                  >
-                    38px
-                  </button>
-                </div>
-                <div class="cs-wt-row-toggle">
-                  <span class="cs-wt-label">Squircle</span>
-                  <button
-                    type="button"
-                    class="cs-wt-toggle is-active"
-                    data-squircle-toggle
-                    aria-pressed="true"
-                    title="Toggle CSS corner-shape: squircle on all project images, cards & sheet"
-                  >
-                    ON
-                  </button>
-                </div>
-              </div>
               {cs.liveUrl && (
                 <a href={cs.liveUrl.href} rel="noopener" target="_blank" class="cs-live-pill">
                   <span>{cs.liveUrl.label}</span>
@@ -1696,16 +1562,12 @@ import { assetUrl, posterUrl } from '../lib/media';
     scroller?.addEventListener('wheel', clearPin, { passive: true });
     scroller?.addEventListener('touchstart', clearPin, { passive: true });
 
-    // Case study Scroll Weight (matches main-page presets):
-    //   Projects 01–04 → Light  (lerp 0.14,  wheel 1.00)
-    //   Projects 05–07 → Studio (lerp 0.085, wheel 0.85)
-    const LIGHT_SCROLL_SLUGS = ['k2o', 'startup-standup', 'thumbnails-posters', 'visual-content'];
+    // Case study Scroll Weight — locked to Light (lerp 0.14, wheel 1.00) across all 7 projects
     let studioScrollTo: ((dest: number) => void) | null = null;
     if (dlg.dataset.splitReader === 'true' && scroller) {
       const desktopMq = window.matchMedia('(min-width: 1024px)');
-      const isLightScroll = LIGHT_SCROLL_SLUGS.includes(dlg.dataset.caseDialog ?? '');
-      const STUDIO_LERP = isLightScroll ? 0.14 : 0.085;
-      const STUDIO_WHEEL = isLightScroll ? 1.0 : 0.85;
+      const STUDIO_LERP = 0.14;
+      const STUDIO_WHEEL = 1.0;
       let curY = 0;
       let tgtY = 0;
       let rafId = 0;
@@ -1804,104 +1666,6 @@ import { assetUrl, posterUrl } from '../lib/media';
         tgtY = 0;
       });
       dlg.addEventListener('close', stopStudio);
-    }
-
-    // Content width preview switcher (synced across all project dialogs: Opt 2 / Opt 3 / Orig)
-    const widthBtns = [...dlg.querySelectorAll<HTMLButtonElement>('[data-width-opt]')];
-    if (widthBtns.length) {
-      widthBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mode = btn.dataset.widthOpt;
-          if (!mode) return;
-          dialogs.forEach((otherDlg) => {
-            if (mode === 'default') {
-              delete otherDlg.dataset.contentWidth;
-            } else {
-              otherDlg.dataset.contentWidth = mode;
-            }
-            otherDlg.querySelectorAll<HTMLButtonElement>('[data-width-opt]').forEach((b) => {
-              const active = b.dataset.widthOpt === mode;
-              b.classList.toggle('is-active', active);
-              b.setAttribute('aria-pressed', String(active));
-            });
-          });
-        });
-      });
-    }
-
-    // Image border-radius preview switcher (synced across all project dialogs: 4px / 12px / 20px)
-    const radiusBtns = [...dlg.querySelectorAll<HTMLButtonElement>('[data-radius-opt]')];
-    if (radiusBtns.length) {
-      radiusBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset.radiusOpt;
-          if (!val) return;
-          dialogs.forEach((otherDlg) => {
-            otherDlg.dataset.mediaRadius = val;
-            otherDlg.querySelectorAll<HTMLButtonElement>('[data-radius-opt]').forEach((b) => {
-              const active = b.dataset.radiusOpt === val;
-              b.classList.toggle('is-active', active);
-              b.setAttribute('aria-pressed', String(active));
-            });
-          });
-        });
-      });
-    }
-
-    // Grid gap preview switcher (synced across all project dialogs: 8px / 16px)
-    const gapBtns = [...dlg.querySelectorAll<HTMLButtonElement>('[data-gap-opt]')];
-    if (gapBtns.length) {
-      gapBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset.gapOpt;
-          if (!val) return;
-          dialogs.forEach((otherDlg) => {
-            otherDlg.dataset.gridGap = val;
-            otherDlg.querySelectorAll<HTMLButtonElement>('[data-gap-opt]').forEach((b) => {
-              const active = b.dataset.gapOpt === val;
-              b.classList.toggle('is-active', active);
-              b.setAttribute('aria-pressed', String(active));
-            });
-          });
-        });
-      });
-    }
-
-    // Sheet corner radius preview switcher (synced across all project dialogs: 0px / 24px / 38px)
-    const sheetBtns = [...dlg.querySelectorAll<HTMLButtonElement>('[data-sheet-opt]')];
-    if (sheetBtns.length) {
-      sheetBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset.sheetOpt;
-          if (!val) return;
-          dialogs.forEach((otherDlg) => {
-            otherDlg.dataset.sheetRadius = val;
-            otherDlg.querySelectorAll<HTMLButtonElement>('[data-sheet-opt]').forEach((b) => {
-              const active = b.dataset.sheetOpt === val;
-              b.classList.toggle('is-active', active);
-              b.setAttribute('aria-pressed', String(active));
-            });
-          });
-        });
-      });
-    }
-
-    // Squircle toggle (synced across all project dialogs: ON / OFF)
-    const squircleBtn = dlg.querySelector<HTMLButtonElement>('[data-squircle-toggle]');
-    if (squircleBtn) {
-      squircleBtn.addEventListener('click', () => {
-        const next = dlg.dataset.squircle === 'on' ? 'off' : 'on';
-        dialogs.forEach((otherDlg) => {
-          otherDlg.dataset.squircle = next;
-          const b = otherDlg.querySelector<HTMLButtonElement>('[data-squircle-toggle]');
-          if (b) {
-            const active = next === 'on';
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', String(active));
-            b.textContent = active ? 'ON' : 'OFF';
-          }
-        });
-      });
     }
 
     // TOC smooth scroll inside reader

@@ -50,37 +50,6 @@ import ThemeToggle from './ThemeToggle.astro';
   </nav>
 
   <div class="side-bottom">
-    <div class="scroll-tuner" data-scroll-tuner aria-label="Scroll feel presets">
-      <div class="st-row-top">
-        <span class="st-label">Scroll Weight</span>
-        <button type="button" class="st-snap is-on" data-snap-toggle title="Toggle magnetic snap on project heads">
-          Magnet: ON
-        </button>
-      </div>
-      <div class="st-group" role="group" aria-label="Inertia level">
-        <button type="button" class="st-btn" data-preset="light" title="Light inertia (lerp 0.14)">Light</button>
-        <button type="button" class="st-btn is-active" data-preset="studio" title="Studio / Worachet feel (lerp 0.085, weight 0.85)">Studio</button>
-        <button type="button" class="st-btn" data-preset="heavy" title="Heavy editorial inertia (lerp 0.055, weight 0.75)">Heavy</button>
-        <button type="button" class="st-btn" data-preset="off" title="Native browser scroll">Off</button>
-      </div>
-      <div class="st-row-top st-row-sub">
-        <span class="st-label">Card Radius</span>
-      </div>
-      <div class="st-group is-5" role="group" aria-label="Homepage project card border radius">
-        <button type="button" class="st-btn" data-home-radius="0" aria-pressed="false" title="Outer 0px / Inner 0px">0</button>
-        <button type="button" class="st-btn is-active" data-home-radius="12" aria-pressed="true" title="Outer 24px / Inner 12px">12</button>
-        <button type="button" class="st-btn" data-home-radius="20" aria-pressed="false" title="Outer 32px / Inner 20px">20</button>
-        <button type="button" class="st-btn" data-home-radius="32" aria-pressed="false" title="Outer 44px / Inner 32px">32</button>
-        <button type="button" class="st-btn" data-home-radius="40" aria-pressed="false" title="Outer 52px / Inner 40px">40</button>
-      </div>
-      <div class="st-row-top st-row-sub">
-        <span class="st-label">Squircle</span>
-        <button type="button" class="st-snap is-on" data-home-squircle-toggle aria-pressed="true" title="Toggle CSS corner-shape: squircle on homepage project cards">
-          ON
-        </button>
-      </div>
-    </div>
-
     <div class="side-foot">
       <a class="ico-btn" href={`mailto:${contact.email}`} aria-label="Send email" title={`Email (${contact.email})`}>
         <svg class="ico-svg ico-mail" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
@@ -277,38 +246,6 @@ import ThemeToggle from './ThemeToggle.astro';
         document.fonts?.ready.then(() => syncBounce(true)).catch(() => {});
         detectFromScroll();
       }
-    }
-
-    // Homepage project card border-radius preview switcher (Opt 1: 4px / Opt 2: 12px / Opt 3: 20px)
-    const homeRadiusBtns = [...side.querySelectorAll<HTMLButtonElement>('[data-home-radius]')];
-    if (homeRadiusBtns.length) {
-      document.documentElement.dataset.homeRadius = '12';
-      homeRadiusBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset.homeRadius;
-          if (!val) return;
-          document.documentElement.dataset.homeRadius = val;
-          homeRadiusBtns.forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', String(active));
-          });
-        });
-      });
-    }
-
-    // Homepage Squircle toggle (ON / OFF)
-    const homeSquircleBtn = side.querySelector<HTMLButtonElement>('[data-home-squircle-toggle]');
-    if (homeSquircleBtn) {
-      document.documentElement.dataset.homeSquircle = 'on';
-      homeSquircleBtn.addEventListener('click', () => {
-        const next = document.documentElement.dataset.homeSquircle === 'on' ? 'off' : 'on';
-        document.documentElement.dataset.homeSquircle = next;
-        const active = next === 'on';
-        homeSquircleBtn.classList.toggle('is-on', active);
-        homeSquircleBtn.setAttribute('aria-pressed', String(active));
-        homeSquircleBtn.textContent = active ? 'ON' : 'OFF';
-      });
     }
   }
 </script>
