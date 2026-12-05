@@ -1720,9 +1720,8 @@ import { assetUrl, posterUrl } from '../lib/media';
       dlg.addEventListener('close', stopStudio);
     }
 
-    // Scroll-triggered bidirectional slide + fade-in reveal — 16-personalities preview
-    const REVEAL_SLUGS = ['16-personalities'];
-    if (scroller && REVEAL_SLUGS.includes(dlg.dataset.caseDialog ?? '') && !reduceMotionMq.matches) {
+    // Scroll-triggered bidirectional slide + fade-in reveal across all 7 case studies
+    if (scroller && !reduceMotionMq.matches) {
       const revealEls = [
         ...scroller.querySelectorAll<HTMLElement>(
           '.cs-pad > .cs-h1, .cs-pad > .cs-subtitle, .cs-pad > .cs-meta-grid, .cs-pad > .cs-prose, ' +
