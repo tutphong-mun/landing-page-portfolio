@@ -76,9 +76,11 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
 
     const base = root.dataset.base || '';
     const count = Math.max(1, Number(root.dataset.count) || 96);
-    const fps = Math.max(1, Number(root.dataset.fps) || 15);
+    const fps = Math.max(1, Number(root.dataset.fps) || 22);
 
-    const images: (HTMLImageElement | null)[] = new Array(count).fill(null);
+    type FrameSource = ImageBitmap | HTMLImageElement;
+    const frames: (FrameSource | null)[] = new Array(count).fill(null);
+    const canBitmap = typeof createImageBitmap === 'function';
     let startedLoading = false;
     let isVisible = false;
     let userPaused = reduceMotion;
@@ -86,7 +88,7 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
     let lastX = 0;
     let lastTime = 0;
     let frameFloat = 0;
-    let lastDrawnIdx = -1;
+    let lastDrawnKey = '';
     let velocity = 0; // frames per second during inertia
     let resumeTimer = 0;
     let rafId = 0;
@@ -100,30 +102,74 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
     };
     syncToggleUi();
 
-    const wrapIdx = (v: number) => ((Math.round(v) % count) + count) % count;
+    const wrap = (v: number) => ((v % count) + count) % count;
 
-    const findNearestLoaded = (target: number): HTMLImageElement | null => {
-      if (images[target]) return images[target];
+    const findNearestLoaded = (target: number): FrameSource | null => {
+      if (frames[target]) return frames[target];
       for (let d = 1; d <= count / 2; d++) {
         const a = (target + d) % count;
-        if (images[a]) return images[a];
+        if (frames[a]) return frames[a];
         const b = (target - d + count) % count;
-        if (images[b]) return images[b];
+        if (frames[b]) return frames[b];
       }
       return null;
     };
 
     const draw = (force = false) => {
-      const idx = wrapIdx(frameFloat);
-      if (!force && idx === lastDrawnIdx) return;
-      const img = findNearestLoaded(idx);
-      if (!img) return;
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      lastDrawnIdx = idx;
+      const norm = wrap(frameFloat);
+      const idxA = Math.floor(norm);
+      const idxB = (idxA + 1) % count;
+      const frac = norm - idxA;
+
+      // Quantize alpha to 1/32 steps to avoid redundant redraws when paused
+      const key = `${idxA}:${Math.round(frac * 32)}`;
+      if (!force && key === lastDrawnKey) return;
+
+      const imgA = findNearestLoaded(idxA);
+      if (!imgA) return;
+      const imgB = frames[idxB];
+
+      ctx.globalAlpha = 1;
+      ctx.drawImage(imgA, 0, 0, canvas.width, canvas.height);
+
+      if (imgB && imgB !== imgA && frac > 0.015) {
+        ctx.globalAlpha = frac;
+        ctx.drawImage(imgB, 0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 1;
+      }
+
+      lastDrawnKey = key;
       if (poster && !poster.hidden) poster.hidden = true;
     };
 
-    // Progressive strided loader: load frame 0, then every 8th, 4th, 2nd, then remaining
+    const loadFrame = async (i: number): Promise<FrameSource | null> => {
+      const url = `${base}/f${String(i).padStart(2, '0')}.webp`;
+      if (canBitmap) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return null;
+          const blob = await res.blob();
+          return await createImageBitmap(blob);
+        } catch {
+          // Fall back to HTMLImageElement below
+        }
+      }
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (typeof img.decode === 'function') {
+            img.decode().then(() => resolve(img)).catch(() => resolve(img));
+          } else {
+            resolve(img);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    };
+
+    // Progressive strided loader with off-thread pre-decoding
     const startLoading = () => {
       if (startedLoading) return;
       startedLoading = true;
@@ -141,20 +187,19 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
 
       let cursor = 0;
       const CONCURRENCY = 6;
-      const pump = () => {
-        if (cursor >= order.length) return;
-        const i = order[cursor++];
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => {
-          images[i] = img;
-          if (i === wrapIdx(frameFloat) || lastDrawnIdx === -1) draw(true);
-          pump();
-        };
-        img.onerror = () => pump();
-        img.src = `${base}/f${String(i).padStart(2, '0')}.webp`;
+      const pump = async () => {
+        while (cursor < order.length) {
+          const i = order[cursor++];
+          const decoded = await loadFrame(i);
+          if (decoded) {
+            frames[i] = decoded;
+            if (lastDrawnKey === '' || i === Math.floor(wrap(frameFloat))) {
+              draw(true);
+            }
+          }
+        }
       };
-      for (let c = 0; c < CONCURRENCY; c++) pump();
+      for (let c = 0; c < CONCURRENCY; c++) void pump();
     };
 
     const tick = (now: number) => {
@@ -180,8 +225,7 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
         }
       }
 
-      // Normalize frameFloat to [0, count)
-      frameFloat = ((frameFloat % count) + count) % count;
+      frameFloat = wrap(frameFloat);
       draw(false);
 
       if (keepRunning) {
@@ -232,7 +276,7 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       // Full container drag (~440px) = full 360° rotation
       const dragSpan = Math.max(280, Math.min(520, root.clientWidth * 0.55));
       const dFrames = -(dx / dragSpan) * count;
-      frameFloat = ((frameFloat + dFrames) % count + count) % count;
+      frameFloat = wrap(frameFloat + dFrames);
       velocity = Math.max(-180, Math.min(180, dFrames / dt));
       draw(false);
     });
@@ -262,7 +306,7 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
         e.preventDefault();
         startLoading();
         hideHint();
-        frameFloat = ((frameFloat + (e.key === 'ArrowRight' ? 3 : -3)) % count + count) % count;
+        frameFloat = wrap(frameFloat + (e.key === 'ArrowRight' ? 3 : -3));
         draw(false);
       } else if (e.key === ' ') {
         e.preventDefault();
