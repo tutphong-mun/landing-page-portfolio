@@ -498,23 +498,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         blocks: [
           {
             kind: 'k2o-merch-bento',
-            variant: 'a',
-            tag: 'Option A — Balanced 2×2 + Wristband Spine',
-            items: [
-              { image: '01-k2o-merch-tee', alt: 'Light blue K2O festival T-shirt front and back lineup', label: 'K2O Lineup Tee' },
-              { image: '01-k2o-merch-tiedye', alt: 'Tie-dye S2O Wet Me T-shirt', label: 'S2O Tie-Dye Tee' },
-              { image: '01-k2o-merch-black', alt: 'Black S2O Free Water T-shirts front and back', label: 'Free Water Tee' },
-              { image: '01-k2o-merch-wristband', alt: 'K2O and Artist woven fabric festival wristbands', label: 'Fabric Wristbands' },
-              { image: '01-k2o-merch-wristbands', alt: 'Color-coded paper wristbands for Owner Box, Artist, Sponsor, Vendor, Re-entry, and Influencer', label: 'Paper Wristband Tiers' },
-            ],
-            caption: 'Option A: K2O Lineup Tee leads top-left alongside S2O apparel & fabric bands, anchored by the vertical paper wristband spine.',
-            captionTh: 'Option A: จัดบาลานซ์ 2×2 โดยชู K2O Lineup Tee มุมซ้ายบน คู่กับเสื้อ S2O และสายผ้า โดยมีสายรัดข้อมือกระดาษเรียงเต็มแนวตั้งด้านขวา',
-          },
-          {
-            kind: 'k2o-merch-bento',
             variant: 'b',
-            tag: 'Option B — K2O Hero Left + Category Columns',
-            dividerBefore: true,
             items: [
               { image: '01-k2o-merch-tee', alt: 'Light blue K2O festival T-shirt front and back lineup', label: 'K2O Lineup Tee' },
               { image: '01-k2o-merch-tiedye', alt: 'Tie-dye S2O Wet Me T-shirt', label: 'S2O Tie-Dye Tee' },
@@ -522,8 +506,8 @@ export const caseStudies: Record<string, CaseStudy> = {
               { image: '01-k2o-merch-wristband', alt: 'K2O and Artist woven fabric festival wristbands', label: 'Fabric Wristbands' },
               { image: '01-k2o-merch-wristbands', alt: 'Color-coded paper wristbands for Owner Box, Artist, Sponsor, Vendor, Re-entry, and Influencer', label: 'Paper Wristband Tiers' },
             ],
-            caption: 'Option B: K2O Lineup Tee as full-height hero on the left, S2O tees stacked center, and fabric + paper wristbands grouped on the right.',
-            captionTh: 'Option B: ชู K2O Lineup Tee เต็มความสูงด้านซ้ายเป็นพระเอก ตรงกลางรวมเสื้อ S2O และด้านขวารวมสายรัดข้อมือทั้งแบบผ้าและกระดาษ',
+            caption: 'Wearable K2O & S2O festival capsule — apparel tees alongside woven fabric and color-coded paper wristbands.',
+            captionTh: 'คอลเลกชัน Merchandise สำหรับงาน K2O และ S2O ครบชุดทั้งเสื้อยืด สายรัดข้อมือผ้า และสายรัดข้อมือกระดาษแยกสี',
           },
           {
             kind: 'video',
