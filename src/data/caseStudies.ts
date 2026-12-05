@@ -319,12 +319,6 @@ const articleVisualBentoItems = [
   },
 ];
 
-const infographicCategories = [
-  { id: 'crypto', label: 'Crypto', labelTh: 'คริปโต' },
-  { id: 'business', label: 'Business & Career', labelTh: 'ธุรกิจ & ทักษะ' },
-  { id: 'finance', label: 'Personal Finance', labelTh: 'การเงินส่วนบุคคล' },
-];
-
 const infographicItems = [
   {
     image: '05-info-bitcoin-timeline',
@@ -983,60 +977,13 @@ export const caseStudies: Record<string, CaseStudy> = {
         paragraphsTh: [],
         blocks: [
           {
-            kind: 'grid',
-            cols: 3,
-            items: [
-              { image: '05-info-bitcoin-timeline', alt: 'Timeline of major Bitcoin price events from 2020 to 2023', label: 'Bitcoin Timeline (2020–2023)' },
-              { image: '05-info-ethereum', alt: 'Five stages of the Ethereum roadmap infographic', label: 'Ethereum 5-Stage Roadmap' },
-              { image: '05-info-documentaries', alt: 'Five crypto documentaries worth watching infographic', label: '5 Crypto Documentaries' },
-              { image: '05-info-ev-sales', alt: 'Infographic comparing electric car prices and sales in Thailand', label: 'Thailand EV Prices & Sales' },
-              { image: '05-info-pixar', alt: 'Infographic: nine business lessons from Pixar', label: '9 Business Lessons from Pixar' },
-              { image: '05-info-skills', alt: 'Infographic: nine hard and soft skills companies look for', label: '9 Hard & Soft Skills' },
-              { image: '05-info-investing', alt: 'Infographic: a beginner guide to investing', label: "Beginner's Guide to Investing" },
-              { image: '05-info-credit-cards', alt: 'Infographic comparing credit cards for fresh graduates', label: 'Credit Cards for Fresh Graduates' },
-            ],
-            aspect: '4 / 5',
-            caption: 'High-resolution 4:5 editorial infographics — click any card to view full size.',
-            captionTh: 'ชุด Infographic ความละเอียดสูง 4:5 — คลิกที่ภาพเพื่อขยายอ่านเต็มขนาด',
-          },
-        ],
-      },
-      {
-        id: 'infographics-opt1',
-        tocLabel: 'Opt 1 · 2-Col Offset',
-        heading: 'Option 1 — 2-Column Editorial Offset + Filter',
-        divider: true,
-        paragraphs: [],
-        paragraphsTh: [],
-        blocks: [
-          {
-            kind: 'bento-gallery',
-            layout: 'offset-2',
-            aspect: '4 / 5',
-            variant: 'light',
-            categories: infographicCategories,
-            items: infographicItems,
-            caption: 'Option 1: Wide 2-column staggered editorial layout (4 rows, zero gaps) with hover-only captions and topic filter pills so data details stay readable.',
-            captionTh: 'Option 1: เลย์เอาต์ 2 คอลัมน์เยื้องจังหวะ (4 แถวเต็มไม่มีช่องแหว่ง) ภาพใหญ่พออ่านรายละเอียดได้จริง พร้อม hover caption และปุ่มกรองตามหมวด',
-          },
-        ],
-      },
-      {
-        id: 'infographics-opt2',
-        tocLabel: 'Opt 2 · 3-Col Bento',
-        heading: 'Option 2 — Asymmetric 3-Col Bento + Duo',
-        divider: true,
-        paragraphs: [],
-        paragraphsTh: [],
-        blocks: [
-          {
             kind: 'bento-gallery',
             layout: 'bento-3-duo',
             aspect: '4 / 5',
             variant: 'light',
             items: infographicItems,
-            caption: 'Option 2: Asymmetric 3-column bento (2×2 hero left → 2×2 hero right) closed by a balanced 50/50 duo with hover-only captions.',
-            captionTh: 'Option 2: เลย์เอาต์ Bento 3 คอลัมน์ใหญ่สลับเล็ก (ซ้าย → ขวา) ปิดท้ายด้วยคู่ 50/50 เต็มแถวไม่มีช่องแหว่ง พร้อม hover caption',
+            caption: 'High-resolution 4:5 editorial infographics — click any card to inspect full-resolution detail.',
+            captionTh: 'ชุด Infographic ความละเอียดสูง 4:5 — คลิกที่ภาพใดก็ได้เพื่อขยายอ่านเต็มขนาด',
           },
         ],
       },
