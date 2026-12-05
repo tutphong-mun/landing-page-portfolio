@@ -862,35 +862,42 @@ import { assetUrl, posterUrl } from '../lib/media';
 
                         if (block.kind === 'sybil-live') {
                           return (
-                            <div class="cs-browser-frame">
-                              <div class="cs-browser-bar">
-                                <div class="cs-browser-dots" aria-hidden="true">
-                                  <span />
-                                  <span />
-                                  <span />
+                            <div class="cs-sybil-live">
+                              <div class="cs-macbook-stage" data-iframe-stage>
+                                <div class="cs-macbook-device">
+                                  <div class="cs-macbook-screen" data-macbook-screen>
+                                    <iframe
+                                      class="cs-iframe"
+                                      data-sybil-iframe
+                                      data-src={block.liveUrl}
+                                      title="Sybil Husky live website preview"
+                                      loading="lazy"
+                                    />
+                                  </div>
+                                  <img
+                                    class="cs-macbook-bezel"
+                                    src={assetUrl('images/macbook-pro-14-frame.webp')}
+                                    alt=""
+                                    aria-hidden="true"
+                                    width="2432"
+                                    height="1469"
+                                    decoding="async"
+                                  />
                                 </div>
-                                <div class="cs-browser-url">
-                                  <span class="cs-live-badge">LIVE</span>
-                                  <span>sybil-husky.vercel.app</span>
+                                <div class="cs-macbook-bar">
+                                  <div class="cs-browser-url">
+                                    <span class="cs-live-badge">LIVE</span>
+                                    <span>sybil-husky.vercel.app</span>
+                                  </div>
+                                  <a
+                                    href={block.liveUrl}
+                                    rel="noopener"
+                                    target="_blank"
+                                    class="cs-browser-open"
+                                  >
+                                    Open ↗
+                                  </a>
                                 </div>
-                                <a
-                                  href={block.liveUrl}
-                                  rel="noopener"
-                                  target="_blank"
-                                  class="cs-browser-open"
-                                >
-                                  Open ↗
-                                </a>
-                              </div>
-
-                              <div class="cs-iframe-stage" data-iframe-stage>
-                                <iframe
-                                  class="cs-iframe"
-                                  data-sybil-iframe
-                                  data-src={block.liveUrl}
-                                  title="Sybil Husky live website preview"
-                                  loading="lazy"
-                                />
                               </div>
 
                               <div class="cs-shot-stage" data-shot-stage hidden>
@@ -1169,19 +1176,19 @@ import { assetUrl, posterUrl } from '../lib/media';
     cursorTip?.classList.remove('is-visible');
   };
 
-  // Scale Sybil Husky 1920px live iframe inside its container
+  // Scale Sybil Husky 1512px (MacBook Pro 14" logical) live iframe inside the mockup screen
   function scaleDialogIframes(dlg: HTMLDialogElement) {
-    const stage = dlg.querySelector<HTMLElement>('[data-iframe-stage]');
+    const screen = dlg.querySelector<HTMLElement>('[data-macbook-screen]');
     const frame = dlg.querySelector<HTMLIFrameElement>('[data-sybil-iframe]');
-    if (!stage || !frame) return;
-    const w = stage.clientWidth;
-    if (w <= 0) return;
-    const s = w / 1920;
-    const targetH = Math.round(Math.min(540, Math.max(320, w * 0.625)));
-    stage.style.height = `${targetH}px`;
-    frame.style.width = '1920px';
-    frame.style.height = `${Math.round(targetH / s)}px`;
-    frame.style.transform = `scale(${s.toFixed(4)})`;
+    if (!screen || !frame) return;
+    const w = screen.clientWidth;
+    const h = screen.clientHeight;
+    if (w <= 0 || h <= 0) return;
+    const logicalW = 1512;
+    const s = w / logicalW;
+    frame.style.width = `${logicalW}px`;
+    frame.style.height = `${Math.ceil(h / s)}px`;
+    frame.style.transform = `scale(${s.toFixed(5)})`;
   }
 
   function pauseDialogMedia(dlg: HTMLDialogElement) {
@@ -3734,38 +3741,58 @@ import { assetUrl, posterUrl } from '../lib/media';
     color: var(--cs-muted);
   }
 
-  .cs-browser-frame {
+  .cs-sybil-live {
     width: 100%;
-    border-radius: 16px;
-    overflow: hidden;
-    background: var(--cs-surface);
-    border: 1px solid transparent;
-    box-shadow: none;
   }
-  .cs-browser-bar {
+  .cs-macbook-stage {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+  }
+  .cs-macbook-stage[hidden],
+  .cs-shot-stage[hidden] {
+    display: none;
+  }
+  .cs-macbook-device {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2432 / 1469;
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.16));
+  }
+  .cs-macbook-screen {
+    position: absolute;
+    left: 10.2%;
+    top: 2.42%;
+    width: 79.6%;
+    height: 85.58%;
+    z-index: 1;
+    overflow: hidden;
+    background: #0b1020;
+    border-radius: 1.2% 1.2% 0 0;
+  }
+  .cs-macbook-bezel {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+  }
+  .cs-macbook-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
-    background: var(--cs-surface);
-    border-bottom: 1px solid var(--cs-line);
-  }
-  .cs-browser-dots {
-    display: flex;
-    gap: 6px;
-  }
-  .cs-browser-dots span {
-    width: 10px;
-    height: 10px;
-    border-radius: 999px;
-    background: var(--cs-line-strong);
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .cs-browser-url {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 12px;
+    padding: 6px 12px;
     border-radius: 999px;
     background: var(--cs-surface-2);
     border: 1px solid transparent;
@@ -3785,8 +3812,8 @@ import { assetUrl, posterUrl } from '../lib/media';
     font: 500 12.5px / 1 var(--f-nav);
     color: var(--cs-fg);
     text-decoration: none;
-    padding: 6px 10px;
-    border-radius: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
     background: var(--cs-surface-2);
     transition: background-color 0.16s ease, color 0.16s ease;
   }
@@ -3795,19 +3822,12 @@ import { assetUrl, posterUrl } from '../lib/media';
     color: #ffffff;
   }
 
-  .cs-iframe-stage {
-    position: relative;
-    width: 100%;
-    height: 540px;
-    overflow: hidden;
-    background: #141414;
-  }
   .cs-iframe {
     position: absolute;
     top: 0;
     left: 0;
-    width: 1920px;
-    height: 1200px;
+    width: 1512px;
+    height: 982px;
     border: 0;
     transform-origin: top left;
     transform: scale(0.45);
