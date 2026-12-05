@@ -147,11 +147,11 @@ import { assetUrl, posterUrl } from '../lib/media';
                   <button
                     type="button"
                     class="cs-wt-btn"
-                    data-radius-opt="4"
+                    data-radius-opt="0"
                     aria-pressed="false"
-                    title="Sharp editorial (4px)"
+                    title="Sharp editorial (0px)"
                   >
-                    4px
+                    0px
                   </button>
                   <button
                     type="button"
@@ -2781,9 +2781,10 @@ import { assetUrl, posterUrl } from '../lib/media';
     display: grid;
     gap: 8px;
     padding: 10px;
-    border-radius: 12px;
+    border-radius: var(--cs-media-radius, 12px);
     background: color-mix(in srgb, var(--cs-fg) 4%, transparent);
     border: 1px solid var(--cs-line);
+    transition: border-radius 0.2s ease;
   }
   .cs-wt-label {
     font: 500 11px / 1.2 var(--f-nav);
@@ -2805,13 +2806,13 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-wt-btn {
     appearance: none;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: clamp(0px, calc(var(--cs-media-radius, 12px) - 4px), 12px);
     padding: 6px 4px;
     background: transparent;
     color: var(--cs-muted);
     font: 500 12px / 1.1 var(--f-nav);
     cursor: pointer;
-    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, border-radius 0.2s ease;
   }
   .cs-wt-btn:hover {
     color: var(--cs-fg);
@@ -3945,9 +3946,9 @@ import { assetUrl, posterUrl } from '../lib/media';
     }
   }
 
-  /* ================= Unified Project Surface & Media Border-Radius (4px / 12px / 20px) ================= */
-  .cs-reader[data-media-radius='4'] {
-    --cs-media-radius: 4px;
+  /* ================= Unified Project Surface & Media Border-Radius (0px / 12px / 20px) ================= */
+  .cs-reader[data-media-radius='0'] {
+    --cs-media-radius: 0px;
   }
   .cs-reader[data-media-radius='12'] {
     --cs-media-radius: 12px;
@@ -3984,7 +3985,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     border-radius: var(--cs-media-radius);
   }
   .cs-reader[data-media-radius] .cs-char-thumb {
-    border-radius: max(2px, calc(var(--cs-media-radius) - 4px));
+    border-radius: max(0px, calc(var(--cs-media-radius) - 4px));
   }
   .cs-reader[data-media-radius] :global(.cmp) {
     border-radius: var(--cs-media-radius) !important;
@@ -4098,7 +4099,9 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-reader[data-squircle='on'] :global(.pcast-card),
     .cs-reader[data-squircle='on'] :global(.pcast-sheet),
     .cs-reader[data-squircle='on'] :global(.pcast-m-note),
-    .cs-reader[data-squircle='on'] :global(.cmp) {
+    .cs-reader[data-squircle='on'] :global(.cmp),
+    .cs-reader[data-squircle='on'] .cs-width-tuner,
+    .cs-reader[data-squircle='on'] .cs-wt-btn {
       corner-shape: squircle;
     }
 
@@ -4128,7 +4131,9 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-reader[data-squircle='off'] :global(.pcast-card),
     .cs-reader[data-squircle='off'] :global(.pcast-sheet),
     .cs-reader[data-squircle='off'] :global(.pcast-m-note),
-    .cs-reader[data-squircle='off'] :global(.cmp) {
+    .cs-reader[data-squircle='off'] :global(.cmp),
+    .cs-reader[data-squircle='off'] .cs-width-tuner,
+    .cs-reader[data-squircle='off'] .cs-wt-btn {
       corner-shape: round;
     }
   }

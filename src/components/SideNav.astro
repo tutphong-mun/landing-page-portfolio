@@ -67,7 +67,7 @@ import ThemeToggle from './ThemeToggle.astro';
         <span class="st-label">Card Radius</span>
       </div>
       <div class="st-group is-5" role="group" aria-label="Homepage project card border radius">
-        <button type="button" class="st-btn" data-home-radius="4" aria-pressed="false" title="Outer 16px / Inner 4px">4</button>
+        <button type="button" class="st-btn" data-home-radius="0" aria-pressed="false" title="Outer 0px / Inner 0px">0</button>
         <button type="button" class="st-btn is-active" data-home-radius="12" aria-pressed="true" title="Outer 24px / Inner 12px">12</button>
         <button type="button" class="st-btn" data-home-radius="20" aria-pressed="false" title="Outer 32px / Inner 20px">20</button>
         <button type="button" class="st-btn" data-home-radius="32" aria-pressed="false" title="Outer 44px / Inner 32px">32</button>
@@ -459,13 +459,17 @@ import ThemeToggle from './ThemeToggle.astro';
 
     .scroll-tuner {
       display: grid;
-      gap: 6px;
+      gap: 8px;
       width: 100%;
-      padding: 8px;
-      border-radius: 12px;
-      background: color-mix(in srgb, var(--c-fg) 4%, var(--c-bg-raised));
+      padding: 10px;
+      border-radius: var(--home-inner-r, 12px);
+      background: color-mix(in srgb, var(--c-fg) 4%, transparent);
       border: 1px solid var(--c-line);
       user-select: none;
+      transition: border-radius 0.2s ease, padding 0.2s ease;
+    }
+    :global(:root[data-home-radius='40']) .scroll-tuner {
+      padding: 14px 12px;
     }
     :global(html.ve-active) .scroll-tuner {
       display: none;
@@ -479,47 +483,67 @@ import ThemeToggle from './ThemeToggle.astro';
     }
     .st-label {
       color: var(--c-muted);
-      font: 400 10.5px / 1 var(--f-nav);
-      letter-spacing: 0.02em;
+      font: 500 11px / 1.2 var(--f-nav);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
     .st-group {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 2px;
-      padding: 2px;
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--c-fg) 5%, transparent);
+      gap: 4px;
     }
-    .st-btn,
-    .st-snap {
-      border: 0;
-      border-radius: 6px;
-      padding: 5px 2px;
+    .st-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: clamp(0px, calc(var(--home-inner-r, 12px) - 4px), 12px);
+      padding: 6px 2px;
       background: transparent;
       color: var(--c-muted);
-      font: 400 10.5px / 1 var(--f-nav);
+      font: 500 11.5px / 1.1 var(--f-nav);
       text-align: center;
+      white-space: nowrap;
       cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, border-radius 0.2s ease;
     }
-    .st-btn:hover,
-    .st-snap:hover {
+    .st-btn:hover {
       color: var(--c-fg);
+      background: color-mix(in srgb, var(--c-fg) 6%, transparent);
     }
     .st-btn.is-active {
-      background: var(--c-accent);
-      color: #ffffff;
+      background: var(--c-fg);
+      color: var(--c-bg);
     }
     .st-snap {
-      padding: 3px 7px;
+      appearance: none;
+      border: 1px solid var(--c-line);
       border-radius: 999px;
-      font-size: 10px;
-      background: color-mix(in srgb, var(--c-fg) 6%, transparent);
+      padding: 4px 10px;
+      background: transparent;
       color: var(--c-muted);
+      font: 600 10.5px / 1.1 var(--f-nav);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .st-snap:hover {
+      color: var(--c-fg);
+      border-color: color-mix(in srgb, var(--c-fg) 24%, transparent);
     }
     .st-snap.is-on {
       background: var(--c-fg);
       color: var(--c-bg);
+      border-color: var(--c-fg);
+    }
+    @supports (corner-shape: squircle) {
+      :global(:root[data-home-squircle='on']) .scroll-tuner,
+      :global(:root[data-home-squircle='on']) .st-btn {
+        corner-shape: squircle;
+      }
+      :global(:root[data-home-squircle='off']) .scroll-tuner,
+      :global(:root[data-home-squircle='off']) .st-btn {
+        corner-shape: round;
+      }
     }
 
     .side-foot {
@@ -618,8 +642,8 @@ import ThemeToggle from './ThemeToggle.astro';
       display: inline;
     }
     .st-row-sub {
-      margin-top: 6px;
-      padding-top: 6px;
+      margin-top: 4px;
+      padding-top: 8px;
       border-top: 1px solid var(--c-line);
     }
     .st-group.is-5 {

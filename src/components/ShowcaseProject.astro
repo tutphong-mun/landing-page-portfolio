@@ -2470,10 +2470,10 @@ const triptychCards = triptychMap[p.slug] ?? [];
     }
   }
 
-  /* ================= Homepage Project Card Radius Tiers (Opt 1 / Opt 2 / Opt 3) ================= */
-  :global(:root[data-home-radius='4']) {
-    --home-outer-r: 16px;
-    --home-inner-r: 4px;
+  /* ================= Homepage Project Card Radius Tiers (0 / 12 / 20 / 32 / 40) ================= */
+  :global(:root[data-home-radius='0']) {
+    --home-outer-r: 0px;
+    --home-inner-r: 0px;
   }
   :global(:root[data-home-radius='12']) {
     --home-outer-r: 24px;
