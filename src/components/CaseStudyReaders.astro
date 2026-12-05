@@ -1700,6 +1700,72 @@ import { assetUrl, posterUrl } from '../lib/media';
       dlg.addEventListener('close', stopStudio);
     }
 
+    // Scroll-triggered slide + fade-in reveal (matches homepage [data-reveal] feel) — 16-personalities preview
+    const REVEAL_SLUGS = ['16-personalities'];
+    if (scroller && REVEAL_SLUGS.includes(dlg.dataset.caseDialog ?? '') && !reduceMotionMq.matches) {
+      const revealEls = [
+        ...scroller.querySelectorAll<HTMLElement>(
+          '.cs-pad > .cs-h1, .cs-pad > .cs-subtitle, .cs-pad > .cs-meta-grid, .cs-pad > .cs-prose, ' +
+            '.cs-article .cs-sec > .cs-h2, .cs-article .cs-sec > .cs-sec-head-row, .cs-article .cs-sec > .cs-prose, ' +
+            '.cs-article .cs-sec > .cs-callout-grid, .cs-article .cs-sec > .cs-figure, ' +
+            '.cs-article > .cs-tools-sec, .cs-article > .cs-foot-nav',
+        ),
+      ];
+
+      // Subtle stagger for top overview stack (matching homepage 0ms / 60ms / 110ms)
+      revealEls.forEach((el) => {
+        el.setAttribute('data-cs-reveal', '');
+        if (el.classList.contains('cs-subtitle')) el.style.setProperty('--reveal-d', '60ms');
+        else if (el.classList.contains('cs-meta-grid')) el.style.setProperty('--reveal-d', '110ms');
+      });
+
+      dlg.setAttribute('data-cs-reveal-ready', '');
+
+      let revealIo: IntersectionObserver | null = null;
+      const showReveal = (el: HTMLElement) => el.classList.add('is-in');
+
+      const flushReveal = () => {
+        if (!dlg.open) return;
+        const scRect = scroller.getBoundingClientRect();
+        const cutoff = scRect.top + scRect.height * 0.96;
+        for (const el of revealEls) {
+          if (el.classList.contains('is-in')) continue;
+          const r = el.getBoundingClientRect();
+          if (r.height > 0 && r.top < cutoff) showReveal(el);
+        }
+      };
+
+      const startReveal = () => {
+        revealIo?.disconnect();
+        revealEls.forEach((el) => el.classList.remove('is-in'));
+
+        if ('IntersectionObserver' in window) {
+          revealIo = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                showReveal(entry.target as HTMLElement);
+                revealIo?.unobserve(entry.target);
+              }
+            },
+            { root: scroller, threshold: 0.06, rootMargin: '0px 0px -36px 0px' },
+          );
+          for (const el of revealEls) revealIo.observe(el);
+          requestAnimationFrame(() => requestAnimationFrame(flushReveal));
+        } else {
+          revealEls.forEach(showReveal);
+        }
+      };
+
+      scroller.addEventListener('scroll', flushReveal, { passive: true });
+      dlg.addEventListener('cs-scroll-reset', startReveal);
+      dlg.addEventListener('close', () => {
+        revealIo?.disconnect();
+        revealIo = null;
+        revealEls.forEach((el) => el.classList.remove('is-in'));
+      });
+    }
+
     // TOC smooth scroll inside reader
     tocLinks.forEach((link) => {
       link.addEventListener('click', (e) => {
@@ -4530,7 +4596,25 @@ import { assetUrl, posterUrl } from '../lib/media';
     }
   }
 
+  /* ================= Case Study Scroll Reveal (matches homepage [data-reveal]) ================= */
+  .cs-reader[data-cs-reveal-ready] :global([data-cs-reveal]) {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    transition:
+      opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-d, 0ms),
+      transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-d, 0ms);
+  }
+  .cs-reader[data-cs-reveal-ready] :global([data-cs-reveal].is-in) {
+    opacity: 1;
+    transform: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .cs-reader[data-cs-reveal-ready] :global([data-cs-reveal]) {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
     .cs-bento-card,
     .cs-bento-media :global(img),
     .cs-bento-overlay,
