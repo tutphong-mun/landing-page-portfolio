@@ -527,14 +527,6 @@ export const caseStudies: Record<string, CaseStudy> = {
             caption: '360° Blender turntable — drag left or right to rotate smoothly across 96 seamless frames.',
             captionTh: 'โมเดลโลโก้ 3D จาก Blender — ลากซ้ายหรือขวาเพื่อหมุนดูรอบทิศ 360° แบบไร้รอยต่อ',
           },
-          {
-            kind: 'model',
-            name: '01-k2o-logo',
-            label: 'K2O 3D neon glass logo, interactive viewer',
-            poster: '01-k2o-logo-water',
-            caption: 'Interactive 3D Blender emblem — drag to orbit, zoom, or expand full screen.',
-            captionTh: 'โมเดลโลโก้ 3D จาก Blender — ลากเพื่อหมุนดู ซูม หรือเปิดเต็มหน้าจอได้',
-          },
         ],
       },
       {
