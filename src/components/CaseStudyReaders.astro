@@ -1585,12 +1585,16 @@ import { assetUrl, posterUrl } from '../lib/media';
     scroller?.addEventListener('wheel', clearPin, { passive: true });
     scroller?.addEventListener('touchstart', clearPin, { passive: true });
 
-    // Studio Scroll Weight (matches main-page Studio preset: lerp 0.085, wheel 0.85) — K2O only
+    // Case study Scroll Weight (matches main-page presets):
+    //   Projects 01–04 → Light  (lerp 0.14,  wheel 1.00)
+    //   Projects 05–07 → Studio (lerp 0.085, wheel 0.85)
+    const LIGHT_SCROLL_SLUGS = ['k2o', 'startup-standup', 'thumbnails-posters', 'visual-content'];
     let studioScrollTo: ((dest: number) => void) | null = null;
     if (dlg.dataset.splitReader === 'true' && scroller) {
       const desktopMq = window.matchMedia('(min-width: 1024px)');
-      const STUDIO_LERP = 0.085;
-      const STUDIO_WHEEL = 0.85;
+      const isLightScroll = LIGHT_SCROLL_SLUGS.includes(dlg.dataset.caseDialog ?? '');
+      const STUDIO_LERP = isLightScroll ? 0.14 : 0.085;
+      const STUDIO_WHEEL = isLightScroll ? 1.0 : 0.85;
       let curY = 0;
       let tgtY = 0;
       let rafId = 0;
