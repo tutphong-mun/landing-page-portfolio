@@ -845,14 +845,35 @@ import { assetUrl, posterUrl } from '../lib/media';
                             <div class="cs-sybil-live">
                               <div class="cs-macbook-stage" data-iframe-stage>
                                 <div class="cs-macbook-device">
-                                  <div class="cs-macbook-screen" data-macbook-screen>
-                                    <iframe
-                                      class="cs-iframe"
-                                      data-sybil-iframe
-                                      data-src={block.liveUrl}
-                                      title="Sybil Husky live website preview"
-                                      loading="lazy"
-                                    />
+                                  <div class="cs-macbook-screen">
+                                    <div class="cs-macbook-chrome">
+                                      <div class="cs-macbook-dots" aria-hidden="true">
+                                        <span class="is-red" />
+                                        <span class="is-yellow" />
+                                        <span class="is-green" />
+                                      </div>
+                                      <div class="cs-macbook-url">
+                                        <span class="cs-live-badge">LIVE</span>
+                                        <span>sybil-husky.vercel.app</span>
+                                      </div>
+                                      <a
+                                        href={block.liveUrl}
+                                        rel="noopener"
+                                        target="_blank"
+                                        class="cs-macbook-open"
+                                      >
+                                        Open ↗
+                                      </a>
+                                    </div>
+                                    <div class="cs-macbook-viewport" data-macbook-viewport>
+                                      <iframe
+                                        class="cs-iframe"
+                                        data-sybil-iframe
+                                        data-src={block.liveUrl}
+                                        title="Sybil Husky live website preview"
+                                        loading="lazy"
+                                      />
+                                    </div>
                                   </div>
                                   <img
                                     class="cs-macbook-bezel"
@@ -863,20 +884,6 @@ import { assetUrl, posterUrl } from '../lib/media';
                                     height="1469"
                                     decoding="async"
                                   />
-                                </div>
-                                <div class="cs-macbook-bar">
-                                  <div class="cs-browser-url">
-                                    <span class="cs-live-badge">LIVE</span>
-                                    <span>sybil-husky.vercel.app</span>
-                                  </div>
-                                  <a
-                                    href={block.liveUrl}
-                                    rel="noopener"
-                                    target="_blank"
-                                    class="cs-browser-open"
-                                  >
-                                    Open ↗
-                                  </a>
                                 </div>
                               </div>
                             </div>
@@ -1148,18 +1155,18 @@ import { assetUrl, posterUrl } from '../lib/media';
     cursorTip?.classList.remove('is-visible');
   };
 
-  // Scale Sybil Husky 1512px (MacBook Pro 14" logical) live iframe inside the mockup screen
+  // Scale Sybil Husky 1440px (exact 16:9) live iframe inside the MacBook browser viewport
   function scaleDialogIframes(dlg: HTMLDialogElement) {
-    const screen = dlg.querySelector<HTMLElement>('[data-macbook-screen]');
+    const viewport = dlg.querySelector<HTMLElement>('[data-macbook-viewport]');
     const frame = dlg.querySelector<HTMLIFrameElement>('[data-sybil-iframe]');
-    if (!screen || !frame) return;
-    const w = screen.clientWidth;
-    const h = screen.clientHeight;
+    if (!viewport || !frame) return;
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
     if (w <= 0 || h <= 0) return;
-    const logicalW = 1512;
+    const logicalW = 1440;
     const s = w / logicalW;
     frame.style.width = `${logicalW}px`;
-    frame.style.height = `${Math.ceil(h / s)}px`;
+    frame.style.height = `${Math.round(h / s)}px`;
     frame.style.transform = `scale(${s.toFixed(5)})`;
   }
 
@@ -3697,13 +3704,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     width: 100%;
   }
   .cs-macbook-stage {
-    display: grid;
-    gap: 16px;
     width: 100%;
-  }
-  .cs-macbook-stage[hidden],
-  .cs-shot-stage[hidden] {
-    display: none;
   }
   .cs-macbook-device {
     position: relative;
@@ -3718,9 +3719,88 @@ import { assetUrl, posterUrl } from '../lib/media';
     width: 79.6%;
     height: 85.58%;
     z-index: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #1c1d21;
+    border-radius: 1.2% 1.2% 0 0;
+  }
+  .cs-macbook-chrome {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 clamp(10px, 2%, 18px);
+    background: linear-gradient(180deg, #27282d 0%, #1d1e22 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    user-select: none;
+  }
+  .cs-macbook-dots {
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 0.7vw, 7px);
+    flex: none;
+  }
+  .cs-macbook-dots span {
+    width: clamp(7px, 0.9vw, 10px);
+    height: clamp(7px, 0.9vw, 10px);
+    border-radius: 999px;
+    display: block;
+  }
+  .cs-macbook-dots .is-red {
+    background: #ff5f57;
+  }
+  .cs-macbook-dots .is-yellow {
+    background: #febc2e;
+  }
+  .cs-macbook-dots .is-green {
+    background: #28c840;
+  }
+  .cs-macbook-url {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: clamp(3px, 0.5vw, 5px) clamp(8px, 1.4vw, 14px);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    font: 500 clamp(9.5px, 1.1vw, 12px) / 1 var(--f-nav);
+    color: rgba(255, 255, 255, 0.78);
+    white-space: nowrap;
+  }
+  .cs-live-badge {
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: rgba(235, 51, 35, 0.22);
+    color: #ff6b5e;
+    font-weight: 700;
+    font-size: clamp(8px, 0.85vw, 9.5px);
+    letter-spacing: 0.05em;
+  }
+  .cs-macbook-open {
+    flex: none;
+    font: 500 clamp(9.5px, 1.05vw, 11.5px) / 1 var(--f-nav);
+    color: rgba(255, 255, 255, 0.82);
+    text-decoration: none;
+    padding: clamp(3px, 0.5vw, 5px) clamp(7px, 1vw, 10px);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    transition: background-color 0.16s ease, color 0.16s ease;
+    white-space: nowrap;
+  }
+  .cs-macbook-open:hover {
+    background: var(--cs-accent);
+    color: #ffffff;
+  }
+  .cs-macbook-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    flex: none;
     overflow: hidden;
     background: #0b1020;
-    border-radius: 1.2% 1.2% 0 0;
   }
   .cs-macbook-bezel {
     position: absolute;
@@ -3733,53 +3813,13 @@ import { assetUrl, posterUrl } from '../lib/media';
     pointer-events: none;
     user-select: none;
   }
-  .cs-macbook-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .cs-browser-url {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--cs-surface-2);
-    border: 1px solid transparent;
-    font: 500 12px / 1 var(--f-nav);
-    color: var(--cs-fg-soft);
-  }
-  .cs-live-badge {
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: var(--cs-accent-soft);
-    color: var(--cs-accent);
-    font-weight: 700;
-    font-size: 10px;
-    letter-spacing: 0.04em;
-  }
-  .cs-browser-open {
-    font: 500 12.5px / 1 var(--f-nav);
-    color: var(--cs-fg);
-    text-decoration: none;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--cs-surface-2);
-    transition: background-color 0.16s ease, color 0.16s ease;
-  }
-  .cs-browser-open:hover {
-    background: var(--cs-accent);
-    color: #ffffff;
-  }
 
   .cs-iframe {
     position: absolute;
     top: 0;
     left: 0;
-    width: 1512px;
-    height: 982px;
+    width: 1440px;
+    height: 810px;
     border: 0;
     transform-origin: top left;
     transform: scale(0.45);
