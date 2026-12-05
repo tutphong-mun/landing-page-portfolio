@@ -383,12 +383,6 @@ const triptychCards = triptychMap[p.slug] ?? [];
         <!-- Top Header Block (1024px editorial column) -->
         <FadeContent client:load once={false} exit={true} effect="focus" duration={0.85} threshold={0.12}>
           <header class="wr-head">
-            <p class="wr-kicker">
-              <span>{p.no} / 07</span>
-              <span>{categoryVal}</span>
-              {yearVal && <span>{yearVal}</span>}
-            </p>
-
             <h3 id={titleId} class="wr-title">
               <a
                 class="wr-title-link"
