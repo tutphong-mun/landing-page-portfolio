@@ -384,6 +384,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                         }
 
                         if (block.kind === 'grid') {
+                          const isHoverOverlay = p.slug === 'thumbnails-posters';
                           return (
                             <figure class="cs-figure">
                               <div
@@ -391,6 +392,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                                   'cs-gallery',
                                   block.cols === 3 ? 'cols-3' : 'cols-2',
                                   block.fit === 'contain' && 'is-contain',
+                                  isHoverOverlay && 'is-hover-overlay',
                                 ]}
                               >
                                 {block.items.map((item) => {
@@ -400,7 +402,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                                       ? '(min-width: 900px) 280px, 46vw'
                                       : '(min-width: 900px) 424px, 92vw';
                                   return (
-                                    <div class="cs-gallery-card">
+                                    <div class:list={['cs-gallery-card', isHoverOverlay && 'is-hover-card']}>
                                       <div
                                         class="cs-gallery-media"
                                         style={block.aspect ? `aspect-ratio:${block.aspect}` : undefined}
@@ -420,8 +422,26 @@ import { assetUrl, posterUrl } from '../lib/media';
                                         ) : (
                                           <Picture name={item.image} alt={item.alt} sizes={sizes} />
                                         )}
+                                        {isHoverOverlay && (item.label || item.href) && (
+                                          <div class="cs-gallery-overlay">
+                                            {item.label && <span class="cs-gallery-ov-title">{item.label}</span>}
+                                            {item.href ? (
+                                              <a
+                                                class="cs-gallery-ov-link"
+                                                href={item.href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                aria-label={`${item.label ?? 'Video'} — Watch on YouTube (opens in new tab)`}
+                                              >
+                                                {item.linkLabel ?? 'YouTube'} <span aria-hidden="true">↗</span>
+                                              </a>
+                                            ) : (
+                                              <span class="cs-gallery-ov-ico" aria-hidden="true">↗</span>
+                                            )}
+                                          </div>
+                                        )}
                                       </div>
-                                      {(item.label || item.href) && (
+                                      {!isHoverOverlay && (item.label || item.href) && (
                                         <div class="cs-gallery-lbl">
                                           {item.label && <span class="cs-gallery-lbl-txt">{item.label}</span>}
                                           {item.href && (
@@ -4609,6 +4629,103 @@ import { assetUrl, posterUrl } from '../lib/media';
     transform: none;
   }
 
+  /* ================= Full-Bleed Hover Overlay for Thumbnails & Posters ================= */
+  .cs-gallery-card.is-hover-card {
+    background: transparent;
+  }
+  .cs-gallery-card.is-hover-card .cs-gallery-media .cs-zoom {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .cs-gallery-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: linear-gradient(
+      to top,
+      rgb(12 11 10 / 0.88) 0%,
+      rgb(12 11 10 / 0.36) 46%,
+      rgb(12 11 10 / 0) 76%
+    );
+    color: #fff;
+    opacity: 0;
+    transition: opacity 240ms ease;
+    pointer-events: none;
+    text-align: left;
+  }
+  .cs-gallery-ov-title {
+    min-width: 0;
+    font: 600 13px / 1.25 var(--f-nav);
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transform: translateY(6px);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cs-gallery-ov-link {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    background: rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(10px);
+    font: 600 11.5px / 1.2 var(--f-nav);
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+    transform: translateY(6px);
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+  .cs-gallery-ov-link:hover {
+    background: #fff;
+    border-color: #fff;
+    color: #141312;
+  }
+  .cs-gallery-ov-ico {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.16);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    color: #fff;
+    transform: translateY(6px);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cs-gallery-card.is-hover-card:hover .cs-gallery-overlay,
+    .cs-gallery-card.is-hover-card:focus-within .cs-gallery-overlay {
+      opacity: 1;
+    }
+    .cs-gallery-card.is-hover-card:hover .cs-gallery-ov-title,
+    .cs-gallery-card.is-hover-card:focus-within .cs-gallery-ov-title,
+    .cs-gallery-card.is-hover-card:hover .cs-gallery-ov-link,
+    .cs-gallery-card.is-hover-card:focus-within .cs-gallery-ov-link,
+    .cs-gallery-card.is-hover-card:hover .cs-gallery-ov-ico,
+    .cs-gallery-card.is-hover-card:focus-within .cs-gallery-ov-ico {
+      transform: translateY(0);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .cs-reader[data-cs-reveal-ready] :global([data-cs-reveal]) {
       opacity: 1;
@@ -4619,7 +4736,11 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-bento-media :global(img),
     .cs-bento-overlay,
     .cs-bento-ov-meta,
-    .cs-bento-ov-ico {
+    .cs-bento-ov-ico,
+    .cs-gallery-overlay,
+    .cs-gallery-ov-title,
+    .cs-gallery-ov-link,
+    .cs-gallery-ov-ico {
       transition: none;
       transform: none;
     }

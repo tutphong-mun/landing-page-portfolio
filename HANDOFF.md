@@ -53,7 +53,7 @@ Live A/B option tuner panels have been removed from the site UI and the final la
 | :-: | :--- | :--- | :---: | :--- |
 | **01** | `k2o` (`#project-k2o`) | K2O Songkran Music Festival *(sidenav: `K2O Festival`)* | Group 2 | `01-k2o-bg-wide` featured cover; `Concept` heading (no callouts, no duplicate overview); 3D GLB logo, Plan B OOH motion, Merch, Interactive Festival Map (inline wheel scroll stutter fixed). |
 | **02** | `startup-standup` (`#project-startup-standup`) | Startup Standup Comedy | Group 2 | Updated Thai/EN narrative copy (visual direction + Key Visual → posters/banners/standees/motion); `Concept` heading; dark-mode palette white stroke fixed. |
-| **03** | `thumbnails-posters` (`#project-thumbnails-posters`) | Thumbnails & Posters | Group 1 (`galleryOnly`) | Updated Option 2 storytelling & composition copy (MollageBKK / Netflix Thailand); YouTube links on cards & Lightbox. |
+| **03** | `thumbnails-posters` (`#project-thumbnails-posters`) | Thumbnails & Posters | Group 1 (`galleryOnly`) | Full-bleed 9:16 posters & 16:9 Netflix Thailand thumbnails with hover-only title + clickable YouTube pill overlay (matching Projects 04 & 05); YouTube links also inside Lightbox. |
 | **04** | `visual-content` (`#project-visual-content`) | **Article Visuals** *(renamed from Visual Content)* | Group 1 (`galleryOnly`) | **Editorial Bento + Filter** (`kind: 'bento-gallery'`, 4-col asymmetric 2×2/1×1 with alternating heroes, hover-only captions, bilingual topic filter pills) for all **19 Enter to Start article posters**; updated `Social Media Design` category & "Why Collage" copy. |
 | **05** | `infographic` (`#project-infographic`) | Infographic | Group 1 (`galleryOnly`) | **Asymmetric 3-Col Bento + 50/50 Duo** (`kind: 'bento-gallery'`, `layout: 'bento-3-duo'`, `4:5` with hover-only captions) for all **8 Enter to Start infographics**; updated beginner-friendly finance/crypto copy. |
 | **06** | `16-personalities` (`#project-16-personalities`) | 16 Personalities Book Design | Group 2 | Tight 2-line subtitle + 1-paragraph AR interactive `Concept` (no callouts); fixed `#16-personalities` SideNav scroll bug (`getElementById`); dark-mode palette stroke fixed; 16-spread matrix removed. |
@@ -64,6 +64,7 @@ Live A/B option tuner panels have been removed from the site UI and the final la
 ## 4. Recent Progress Log (`main`)
 
 - **`2026-12-05`**
+  - Converted **03 Thumbnails & Posters** gallery cards to full-bleed images with hover-only title & clickable YouTube pill overlay (`CaseStudyReaders.astro`), unifying the visual language across all Group 1 gallery projects (`03`, `04`, `05`).
   - Added reusable `bento-gallery` block (`CaseStudyReaders.astro`, `caseStudies.ts`) supporting `bento-4`, `offset-2`, and `bento-3-duo` layouts with hover-only captions and bilingual topic filter pills.
   - Finalized **04 Article Visuals** to use **Editorial Bento + Filter** (`bento-4` 4-col asymmetric 2×2/1×1) as its primary gallery layout.
   - Finalized **05 Infographic** to use **Asymmetric 3-Col Bento + 50/50 Duo** (`bento-3-duo`, `4:5`, hover-only captions) as its primary gallery layout.
