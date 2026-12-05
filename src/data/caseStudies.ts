@@ -503,8 +503,8 @@ export const caseStudies: Record<string, CaseStudy> = {
             kind: 'grid',
             cols: 2,
             items: [
-              { image: '01-k2o-merch-wristband', alt: 'Single K2O woven fabric festival wristband', label: 'General Admission Band' },
-              { image: '01-k2o-merch-wristbands', alt: 'Color-coded wristbands for Artist, Sponsor, Owner Box, Vendor, Influencer', label: 'All-Access Tier Set' },
+              { image: '01-k2o-merch-wristband', alt: 'K2O and Artist woven fabric festival wristbands', label: 'Fabric Wristbands' },
+              { image: '01-k2o-merch-wristbands', alt: 'Color-coded paper wristbands for Owner Box, Artist, Sponsor, Vendor, Re-entry, and Influencer', label: 'Paper Wristband Tiers' },
             ],
             fit: 'contain',
             caption: 'Color-coded fabric wristband architecture for fast gate verification across attendee tiers.',

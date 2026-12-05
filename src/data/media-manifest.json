@@ -47,38 +47,43 @@
     ]
   },
   "01-k2o-merch-black": {
-    "width": 242,
-    "height": 207,
+    "width": 1009,
+    "height": 900,
     "sizes": [
-      242
+      800,
+      1009
     ]
   },
   "01-k2o-merch-tee": {
-    "width": 242,
-    "height": 527,
+    "width": 1792,
+    "height": 2107,
     "sizes": [
-      242
+      800,
+      1600
     ]
   },
   "01-k2o-merch-tiedye": {
-    "width": 242,
-    "height": 294,
+    "width": 1682,
+    "height": 1812,
     "sizes": [
-      242
+      800,
+      1600
     ]
   },
   "01-k2o-merch-wristband": {
-    "width": 185,
-    "height": 124,
+    "width": 919,
+    "height": 960,
     "sizes": [
-      185
+      800,
+      919
     ]
   },
   "01-k2o-merch-wristbands": {
-    "width": 185,
-    "height": 384,
+    "width": 1268,
+    "height": 4043,
     "sizes": [
-      185
+      800,
+      1268
     ]
   },
   "01-k2o-planb-poster": {
