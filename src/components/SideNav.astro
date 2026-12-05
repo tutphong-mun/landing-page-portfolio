@@ -24,7 +24,7 @@ import ThemeToggle from './ThemeToggle.astro';
         Intro
       </a>
 
-      <span class="sn-hook-heading" aria-hidden="true">Projects</span>
+      <span class="sn-hook-heading" data-projects-heading aria-hidden="true">Projects</span>
 
       {
         projects.map((p) => (
@@ -121,6 +121,7 @@ import ThemeToggle from './ThemeToggle.astro';
     if (bounceRoot) {
       const bounceDot = bounceRoot.querySelector<HTMLElement>('[data-main-bounce-dot]');
       const navItems = [...bounceRoot.querySelectorAll<HTMLAnchorElement>('[data-hook-item]')];
+      const projectsHeading = bounceRoot.querySelector<HTMLElement>('[data-projects-heading]');
 
       if (bounceDot && navItems.length) {
         const targets = navItems.map((el) => {
@@ -196,6 +197,9 @@ import ThemeToggle from './ThemeToggle.astro';
             if (hit) el.setAttribute('aria-current', 'location');
             else el.removeAttribute('aria-current');
           });
+          if (projectsHeading) {
+            projectsHeading.classList.toggle('is-active', navItems[activeIdx]?.dataset.depth === '1');
+          }
           syncBounce(false);
         };
 
@@ -346,17 +350,19 @@ import ThemeToggle from './ThemeToggle.astro';
     }
 
     .sn-hook-heading {
+      display: block;
       margin-top: 10px;
-      margin-bottom: 2px;
+      padding-block: 6px;
       padding-left: 20px;
-      font-family: var(--f-clash);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--c-muted);
-      opacity: 0.7;
+      padding-right: 8px;
+      font: 400 14px / 1.4 var(--f-nav);
+      color: color-mix(in srgb, var(--c-fg) 52%, transparent);
       user-select: none;
+      transition: color 0.2s ease;
+    }
+    .sn-hook-heading.is-active {
+      color: var(--c-fg);
+      font-weight: 600;
     }
 
     .sn-hook-item {
