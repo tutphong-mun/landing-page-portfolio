@@ -186,9 +186,10 @@ const kinds = (p: (typeof projects)[number]) => {
     align-items: center;
   }
   .chip {
-    border: 1px solid var(--c-line);
+    border: 0;
+    background: color-mix(in srgb, var(--c-fg) 6%, transparent);
     border-radius: 999px;
-    padding: 1px 8px;
+    padding: 2px 9px;
   }
   @media (max-width: 900px) {
     .card,

@@ -24,21 +24,32 @@ import ThemeToggle from './ThemeToggle.astro';
         Intro
       </a>
 
-      <span class="sn-hook-heading" data-projects-heading aria-hidden="true">Projects</span>
+      <a
+        class="sn-hook-heading"
+        href={`#${projects[0]?.slug ?? 'work'}`}
+        data-projects-heading
+        aria-expanded="false"
+      >
+        Projects
+      </a>
 
-      {
-        projects.map((p) => (
-          <a
-            class="sn-hook-item is-child"
-            href={`#${p.slug}`}
-            data-hook-item
-            data-hook-id={p.slug}
-            data-depth="1"
-          >
-            {p.spine.label}
-          </a>
-        ))
-      }
+      <div class="sn-projects-wrap" data-projects-wrap>
+        <div class="sn-projects-inner">
+          {
+            projects.map((p) => (
+              <a
+                class="sn-hook-item is-child"
+                href={`#${p.slug}`}
+                data-hook-item
+                data-hook-id={p.slug}
+                data-depth="1"
+              >
+                {p.spine.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
 
       <a class="sn-hook-item is-top is-after-group" href="#experience" data-hook-item data-hook-id="experience" data-depth="0">
         Experience
@@ -121,7 +132,8 @@ import ThemeToggle from './ThemeToggle.astro';
     if (bounceRoot) {
       const bounceDot = bounceRoot.querySelector<HTMLElement>('[data-main-bounce-dot]');
       const navItems = [...bounceRoot.querySelectorAll<HTMLAnchorElement>('[data-hook-item]')];
-      const projectsHeading = bounceRoot.querySelector<HTMLElement>('[data-projects-heading]');
+      const projectsHeading = bounceRoot.querySelector<HTMLAnchorElement>('[data-projects-heading]');
+      const projectsWrap = bounceRoot.querySelector<HTMLElement>('[data-projects-wrap]');
 
       if (bounceDot && navItems.length) {
         const targets = navItems.map((el) => {
@@ -134,6 +146,7 @@ import ThemeToggle from './ThemeToggle.astro';
         let userScrolled = false;
         let prevY: number | null = null;
         let lastActiveIdx = -1;
+        let wasExpanded = false;
 
         const getDotSize = () => {
           const dpr = window.devicePixelRatio || 1;
@@ -142,12 +155,15 @@ import ThemeToggle from './ThemeToggle.astro';
 
         const measureItemPos = (idx: number) => {
           const el = navItems[idx];
-          if (!el || el.offsetHeight === 0) return null;
+          if (!el) return null;
+          const rect = el.getBoundingClientRect();
+          const rootRect = bounceRoot.getBoundingClientRect();
+          if (rect.height <= 0) return null;
           const dpr = window.devicePixelRatio || 1;
           const size = getDotSize();
           bounceDot.style.width = `${size}px`;
           bounceDot.style.height = `${size}px`;
-          const y = Math.round((el.offsetTop + el.offsetHeight / 2 - size / 2) * dpr) / dpr;
+          const y = Math.round((rect.top - rootRect.top + rect.height / 2 - size / 2) * dpr) / dpr;
           const x = el.dataset.depth === '1' ? 14 : 0;
           return { x, y };
         };
@@ -191,6 +207,8 @@ import ThemeToggle from './ThemeToggle.astro';
         const setActive = (idx: number) => {
           const clamped = Math.max(0, Math.min(navItems.length - 1, idx));
           activeIdx = clamped;
+          const inProjects = navItems[activeIdx]?.dataset.depth === '1';
+
           navItems.forEach((el, i) => {
             const hit = i === activeIdx;
             el.classList.toggle('is-active', hit);
@@ -198,9 +216,17 @@ import ThemeToggle from './ThemeToggle.astro';
             else el.removeAttribute('aria-current');
           });
           if (projectsHeading) {
-            projectsHeading.classList.toggle('is-active', navItems[activeIdx]?.dataset.depth === '1');
+            projectsHeading.classList.toggle('is-active', inProjects);
+            projectsHeading.setAttribute('aria-expanded', String(inProjects));
           }
-          syncBounce(false);
+          if (projectsWrap) {
+            projectsWrap.classList.toggle('is-expanded', inProjects);
+            projectsWrap.inert = !inProjects;
+          }
+
+          const toggled = inProjects !== wasExpanded;
+          wasExpanded = inProjects;
+          syncBounce(toggled);
         };
 
         const detectFromScroll = () => {
@@ -230,6 +256,19 @@ import ThemeToggle from './ThemeToggle.astro';
             userScrolled = false;
             setActive(idx);
           });
+        });
+
+        projectsHeading?.addEventListener('click', () => {
+          const firstProjectIdx = navItems.findIndex((el) => el.dataset.depth === '1');
+          if (firstProjectIdx >= 0) {
+            pinnedIdx = firstProjectIdx;
+            userScrolled = false;
+            setActive(firstProjectIdx);
+          }
+        });
+
+        projectsWrap?.addEventListener('transitionend', (e) => {
+          if (e.propertyName === 'grid-template-rows') syncBounce(true);
         });
 
         const onIntent = (e: Event) => {
@@ -351,18 +390,47 @@ import ThemeToggle from './ThemeToggle.astro';
 
     .sn-hook-heading {
       display: block;
-      margin-top: 10px;
       padding-block: 6px;
       padding-left: 20px;
       padding-right: 8px;
+      border-radius: 8px;
+      text-decoration: none;
       font: 400 14px / 1.4 var(--f-nav);
       color: color-mix(in srgb, var(--c-fg) 52%, transparent);
       user-select: none;
       transition: color 0.2s ease;
     }
+    .sn-hook-heading:hover {
+      color: color-mix(in srgb, var(--c-fg) 84%, transparent);
+    }
     .sn-hook-heading.is-active {
       color: var(--c-fg);
       font-weight: 600;
+    }
+
+    .sn-projects-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.24s ease;
+    }
+    .sn-projects-wrap.is-expanded {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sn-projects-inner {
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sn-projects-wrap.is-expanded .sn-projects-inner {
+      padding-bottom: 6px;
     }
 
     .sn-hook-item {
@@ -383,7 +451,7 @@ import ThemeToggle from './ThemeToggle.astro';
       padding-left: 34px;
     }
     .sn-hook-item.is-after-group {
-      margin-top: 10px;
+      margin-top: 0;
     }
 
     .sn-hook-item:hover {
@@ -407,7 +475,7 @@ import ThemeToggle from './ThemeToggle.astro';
       padding: 10px;
       border-radius: var(--home-inner-r, 12px);
       background: color-mix(in srgb, var(--c-fg) 4%, transparent);
-      border: 1px solid var(--c-line);
+      border: 0;
       user-select: none;
       transition: border-radius 0.2s ease, padding 0.2s ease;
     }
@@ -437,7 +505,7 @@ import ThemeToggle from './ThemeToggle.astro';
     }
     .st-btn {
       appearance: none;
-      border: 1px solid transparent;
+      border: 0;
       border-radius: clamp(0px, calc(var(--home-inner-r, 12px) - 4px), 12px);
       padding: 6px 2px;
       background: transparent;
@@ -446,7 +514,7 @@ import ThemeToggle from './ThemeToggle.astro';
       text-align: center;
       white-space: nowrap;
       cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, border-radius 0.2s ease;
+      transition: background-color 0.16s ease, color 0.16s ease, border-radius 0.2s ease;
     }
     .st-btn:hover {
       color: var(--c-fg);
@@ -458,25 +526,24 @@ import ThemeToggle from './ThemeToggle.astro';
     }
     .st-snap {
       appearance: none;
-      border: 1px solid var(--c-line);
+      border: 0;
       border-radius: 999px;
       padding: 4px 10px;
-      background: transparent;
+      background: color-mix(in srgb, var(--c-fg) 6%, transparent);
       color: var(--c-muted);
       font: 600 10.5px / 1.1 var(--f-nav);
       letter-spacing: 0.04em;
       white-space: nowrap;
       cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      transition: background-color 0.16s ease, color 0.16s ease;
     }
     .st-snap:hover {
       color: var(--c-fg);
-      border-color: color-mix(in srgb, var(--c-fg) 24%, transparent);
+      background: color-mix(in srgb, var(--c-fg) 10%, transparent);
     }
     .st-snap.is-on {
       background: var(--c-fg);
       color: var(--c-bg);
-      border-color: var(--c-fg);
     }
     @supports (corner-shape: squircle) {
       :global(:root[data-home-squircle='on']) .scroll-tuner,

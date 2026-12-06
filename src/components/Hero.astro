@@ -14,7 +14,7 @@ import FadeContent from './FadeContent.jsx';
       <!-- Portrait Card with Original / Stamp A / Stamp B frame switcher -->
       <FadeContent client:load effect="focus" blur={4} duration={0.75} ease="power2.out" threshold={0.08} once={false} exit={true}>
         <div class="hero-card-col">
-          <figure class="hero-card" data-hero-card data-frame="stamp-a" aria-label={`${profile.fullName} — ${profile.role}`}>
+          <figure class="hero-card" data-hero-card data-frame="stamp-a" aria-label={`${profile.fullName}, ${profile.role}`}>
             <div class="hero-stamp-shell">
               <div class="stamp-meta-top" aria-hidden="true">
                 <span>NO. 01</span>
@@ -64,22 +64,21 @@ import FadeContent from './FadeContent.jsx';
       <!-- Concise Editorial Intro (EN / TH) + Direct Contact -->
       <FadeContent client:load effect="focus" blur={2} duration={0.75} delay={0.1} ease="power2.out" threshold={0.08} once={false} exit={true}>
         <div class="hero-copy">
-          <p class="hero-lead">
-            <span class="lead-dot" aria-hidden="true"></span>
+          <h1 class="hero-lead">
             <span data-lang-text="en">
-              Designing visuals people stop scrolling for.
+              Crafting visuals that hit different.
             </span>
             <span data-lang-text="th">
-              ออกแบบงานภาพที่หยุดสายตาและเล่าเรื่องได้ในแวบแรก
+              ออกแบบงานภาพให้ต่างและติดตา
             </span>
-          </p>
+          </h1>
 
           <p class="hero-sub">
             <span data-lang-text="en">
-              Blending graphic craft, motion, and web interfaces into cohesive visual stories—from festival campaigns to digital products.
+              Graphic, motion, and web design for festival stages, entertainment, and digital products that refuse to blend in.
             </span>
             <span data-lang-text="th">
-              ผสานงานกราฟิก โมชัน และหน้าเว็บให้เป็นระบบเดียวกัน — ตั้งแต่แคมเปญเทศกาลดนตรี คอนเทนต์บันเทิง ไปจนถึงโปรดักต์ดิจิทัล
+              งานกราฟิก โมชัน และเว็บไซต์ สำหรับเวทีเทศกาล คอนเทนต์บันเทิง และโปรดักต์ดิจิทัลที่ไม่ยอมกลืนไปกับใคร
             </span>
           </p>
 
@@ -282,7 +281,7 @@ import FadeContent from './FadeContent.jsx';
     border-radius: 16px;
     overflow: hidden;
     background: var(--c-ph-a);
-    border: 1px solid var(--c-line);
+    border: 0;
     box-shadow: 0 22px 54px -12px var(--c-shadow-soft);
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
   }
@@ -307,7 +306,7 @@ import FadeContent from './FadeContent.jsx';
     border-radius: 12px;
     background: #141312;
     color: #fbf5eb;
-    border: 1px solid rgb(255 255 255 / 0.1);
+    border: 0;
     box-shadow: 0 14px 32px rgb(0 0 0 / 0.24);
     display: flex;
     align-items: center;
@@ -389,7 +388,7 @@ import FadeContent from './FadeContent.jsx';
   .hero-card[data-frame='stamp-a'] .hero-photo,
   .hero-card[data-frame='stamp-b'] .hero-photo {
     border-radius: 2px;
-    border: 1px solid rgb(23 21 20 / 0.08);
+    border: 0;
     box-shadow: none;
     aspect-ratio: 4 / 4.65;
   }
@@ -440,7 +439,7 @@ import FadeContent from './FadeContent.jsx';
     text-transform: uppercase;
   }
   .hero-card[data-frame='stamp-b'] .hero-photo {
-    border: 1px solid rgb(23 21 20 / 0.22);
+    border: 0;
     aspect-ratio: 4 / 4.4;
   }
   .hero-card[data-frame='stamp-b'] .hero-plate {
@@ -493,8 +492,8 @@ import FadeContent from './FadeContent.jsx';
     padding: 3px;
     border-radius: 999px;
     background: var(--c-bg-raised);
-    border: 1px solid var(--c-line);
-    box-shadow: 0 2px 10px rgb(0 0 0 / 0.04);
+    border: 0;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.06);
     user-select: none;
   }
   .fs-btn {
@@ -523,41 +522,33 @@ import FadeContent from './FadeContent.jsx';
   /* Right Column: Concise Intro + Contact */
   .hero-copy {
     display: grid;
-    gap: 16px;
-    max-width: 540px;
+    gap: 18px;
+    max-width: 560px;
     min-width: 0;
   }
 
   .hero-lead {
-    position: relative;
     margin: 0;
-    padding-left: 20px;
-    font-family: var(--f-nav);
-    font-weight: 500;
-    font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
-    line-height: 1.55;
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(2.125rem, 3.6vw, 3.125rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
     color: var(--c-fg);
+    text-wrap: balance;
   }
-  :global(:root[data-lang='th']) .hero-lead,
-  :global(:root[data-lang='th']) .hero-prev,
-  :global(:root[data-lang='th']) .hero-meta {
+  :global(:root[data-lang='th']) .hero-lead {
     font-family: var(--f-body);
+    line-height: 1.22;
+    letter-spacing: -0.01em;
   }
-
-  .lead-dot {
-    position: absolute;
-    left: 0;
-    top: 0.56em;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--c-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 20%, transparent);
+  :global(:root[data-lang='th']) .hero-sub {
+    font-family: var(--f-body);
   }
 
   .hero-sub {
     margin: 0;
-    padding-left: 20px;
+    max-width: 50ch;
     font-family: var(--f-nav);
     font-weight: 400;
     font-size: clamp(0.95rem, 1.1vw, 1.0625rem);
@@ -570,8 +561,7 @@ import FadeContent from './FadeContent.jsx';
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    padding-left: 20px;
-    margin-top: 8px;
+    margin-top: 6px;
   }
   .hc-pill {
     display: inline-flex;
@@ -579,8 +569,8 @@ import FadeContent from './FadeContent.jsx';
     gap: 6px;
     padding: 8px 14px;
     border-radius: 999px;
-    border: 1px solid var(--c-line);
-    background: var(--c-bg-raised);
+    border: 0;
+    background: color-mix(in srgb, var(--c-fg) 7%, var(--c-bg-raised));
     color: var(--c-fg-soft);
     font-family: var(--f-nav);
     font-weight: 500;
@@ -589,23 +579,20 @@ import FadeContent from './FadeContent.jsx';
     text-decoration: none;
     transition:
       color 0.16s ease,
-      border-color 0.16s ease,
       background-color 0.16s ease,
       transform 0.16s ease;
   }
   .hc-pill:hover {
     color: var(--c-fg);
-    border-color: var(--c-muted);
+    background: color-mix(in srgb, var(--c-fg) 13%, var(--c-bg-raised));
     transform: translateY(-1px);
   }
   .hc-pill.is-primary {
     background: var(--c-fg);
     color: var(--c-bg);
-    border-color: var(--c-fg);
   }
   .hc-pill.is-primary:hover {
     background: var(--c-accent);
-    border-color: var(--c-accent);
     color: #ffffff;
   }
   .hc-pill:focus-visible {
@@ -643,18 +630,16 @@ import FadeContent from './FadeContent.jsx';
     width: 32px;
     height: 32px;
     border-radius: 999px;
-    border: 1px solid var(--c-line);
-    background: color-mix(in srgb, var(--c-fg) 4%, var(--c-bg));
+    border: 0;
+    background: color-mix(in srgb, var(--c-fg) 7%, var(--c-bg));
     color: inherit;
     animation: hsc-bob 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
     transition:
-      border-color 0.18s ease,
       background-color 0.18s ease,
       color 0.18s ease;
   }
   .hero-scroll-cue:hover .hsc-arrow {
-    border-color: var(--c-accent);
-    background: color-mix(in srgb, var(--c-accent) 10%, var(--c-bg));
+    background: color-mix(in srgb, var(--c-accent) 14%, var(--c-bg));
     color: var(--c-accent);
   }
   @keyframes hsc-bob {
@@ -674,14 +659,6 @@ import FadeContent from './FadeContent.jsx';
   @media (max-width: 859px) {
     .hero-copy {
       max-width: 460px;
-    }
-    .hero-lead,
-    .hero-sub,
-    .hero-contact {
-      padding-left: 0;
-    }
-    .hero-lead {
-      padding-left: 18px;
     }
   }
 </style>

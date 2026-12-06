@@ -41,9 +41,9 @@ export const projects: Project[] = [
     title: 'K2O Songkran Music Festival',
     client: 'S2O Festival',
     description:
-      "A visual campaign for K2O Songkran Music Festival, developed under S2O Festival. Inspired by Songkran's water celebrations, the project extends a bold underwater visual direction across key visuals, artist posters, merchandise, and on-site festival materials.",
+      "Visual campaign for K2O Songkran Music Festival under S2O Festival. Built around an underwater neon theme that carries across key visuals, artist posters, merchandise, and venue graphics.",
     descriptionTh:
-      'แคมเปญภาพลักษณ์สำหรับ K2O Songkran Music Festival ภายใต้เครือ S2O Festival ต่อยอดแรงบันดาลใจจากเทศกาลสงกรานต์สู่งานภาพใต้น้ำ ตั้งแต่ Key Visual โปสเตอร์ศิลปิน Merchandise จนถึงสื่อภายในงาน',
+      'แคมเปญภาพลักษณ์สำหรับ K2O Songkran Music Festival ภายใต้เครือ S2O Festival ต่อยอดธีมนีออนใต้น้ำครอบคลุมตั้งแต่ Key Visual โปสเตอร์ศิลปิน Merchandise จนถึงสื่อภายในงาน',
     role: ['Key visual and artist posters', 'K2O and S2O merchandise design', 'Festival map and event artwork'],
     roleTh: ['ออกแบบ Key Visual และโปสเตอร์ศิลปิน', 'ออกแบบสินค้าที่ระลึก K2O และ S2O', 'ออกแบบแผนที่เทศกาลและสื่อหน้างาน'],
     tools: ['ps', 'ai', 'ae', 'pr', 'blender'],
@@ -66,11 +66,11 @@ export const projects: Project[] = [
       { kind: 'image', name: '01-k2o-logo', alt: 'K2O Songkran Music Festival logo, white on black' },
       { kind: 'image', name: '01-k2o-logo-water', alt: 'K2O logo rendered as red neon glass underwater' },
       { kind: 'model', name: '01-k2o-logo', label: 'K2O logo, 3D (Blender)', poster: '01-k2o-logo-water' },
-      { kind: 'video', name: '01-k2o-planb', label: 'K2O Songkran Music Festival — Plan B OOH Screen Animation', poster: '01-k2o-planb-poster' },
+      { kind: 'video', name: '01-k2o-planb', label: 'K2O Songkran Music Festival: Plan B OOH Screen Animation', poster: '01-k2o-planb-poster' },
       { kind: 'image', name: '01-k2o-merch-tee', alt: 'Light blue K2O festival T-shirt, front "Water!" print and back artist line-up' },
       { kind: 'image', name: '01-k2o-merch-tiedye', alt: 'Tie-dye S2O "Wet Me!" T-shirt' },
       { kind: 'image', name: '01-k2o-merch-black', alt: 'Black S2O "Free Water" T-shirts, front and back' },
-      { kind: 'image', name: '01-k2o-merch-wristband', alt: 'Single K2O fabric festival wristband' },
+      { kind: 'image', name: '01-k2o-merch-wristband', alt: 'K2O and Artist woven fabric festival wristbands' },
       { kind: 'image', name: '01-k2o-merch-wristbands', alt: 'Festival wristbands for Owner\'s Box, Artist, Sponsor, Vendor, Re-entry and Influencer' },
       { kind: 'map', name: '01-k2o-map', label: 'K2O festival map, interactive: main stage, wet zone, speed stage, entrance, food zone and facilities' },
     ],
@@ -82,9 +82,9 @@ export const projects: Project[] = [
     title: 'Startup Standup Comedy',
     client: 'Enter to Start',
     description:
-      '“Startup Standup Comedy” invites investors and founders to share real stories through stand-up comedy—turning serious investment talk into something fun and approachable. I led the visual direction and main Key Visual, extending it across posters, banners, venue standees, and motion graphics.',
+      'Startup Standup Comedy brings founders and investors on stage to share real business stories through stand-up. I set the visual direction and designed the main key visual, posters, banners, standees, and stage intro motion.',
     descriptionTh:
-      '“Startup Standup Comedy” คืองานอีเวนต์ที่ชวนนักลงทุนและคนทำธุรกิจมาเล่าประสบการณ์ตรงในรูปแบบสแตนด์อัปคอเมดี้ เพื่อเปลี่ยนเรื่องการลงทุนที่ดูจริงจังให้สนุกและเข้าถึงได้ง่ายขึ้น ผมรับผิดชอบการวางทิศทางภาพและออกแบบ Key Visual หลักของงาน ก่อนต่อยอดสู่ระบบสื่อประชาสัมพันธ์ครบชุด ทั้งโปสเตอร์ แบนเนอร์ สแตนดี้หน้างาน และโมชั่นกราฟิก เพื่อให้ทุกจุดสัมผัสสื่อสารคาแรกเตอร์ความขี้เล่นและพลังของงานไปในทิศทางเดียวกัน',
+      'Startup Standup Comedy คืองานที่ชวนนักลงทุนและคนทำธุรกิจมาเล่าประสบการณ์ตรงในรูปแบบสแตนด์อัปคอเมดี้ ผมวางทิศทางภาพและออกแบบ Key Visual หลัก ก่อนต่อยอดเป็นโปสเตอร์ แบนเนอร์ สแตนดี้หน้างาน และโมชันเปิดเวที',
     role: [
       'Developed the key visual and supporting graphics.',
       'Designed promotional materials for print and digital platforms.',
@@ -119,9 +119,9 @@ export const projects: Project[] = [
     title: 'Thumbnails & Posters',
     client: 'MollageBKK / Netflix Thailand',
     description:
-      'Key artwork and YouTube thumbnails created with MollageBKK for Netflix Thailand series, films, and variety shows—combining character expression, atmospheric mood, and foreground-background composition so every frame tells its story in a split second.',
+      'Key art and YouTube thumbnails designed with MollageBKK for Netflix Thailand series, films, and variety shows. Built around clear character framing, mood, and layered composition so each cover reads fast at thumbnail size.',
     descriptionTh:
-      'งานออกแบบ Artwork และ Thumbnail ร่วมกับทีม MollageBKK เพื่อโปรโมตคอนเทนต์ซีรีส์ ภาพยนตร์ และวาไรตี้ของ Netflix Thailand ดึงคาแรคเตอร์ อารมณ์ของเรื่อง และจังหวะการจัดวางหน้า-หลัง (Composition) มาประกอบรวมกัน ให้ภาพปกและโปสเตอร์เล่าเรื่องจบได้ภายในเสี้ยววินาทีและชวนกดดูทันที',
+      'งานออกแบบ Artwork และ Thumbnail ร่วมกับทีม MollageBKK สำหรับซีรีส์ ภาพยนตร์ และวาไรตี้ของ Netflix Thailand เน้นการจัดวางตัวละคร อารมณ์ของเรื่อง และมิติหน้า-หลังให้อ่านรู้เรื่องทันทีในขนาดปกคลิป',
     role: ['Visual Concept & Composition', 'Photo Compositing & Retouching', 'Typography & Final Artwork'],
     roleTh: ['คิดคอนเซปต์ภาพและจัดองค์ประกอบ', 'ตัดต่อภาพ (Compositing) และรีทัช', 'ออกแบบ Typography และทำ Final Artwork'],
     tools: ['ps', 'ai'],
@@ -144,9 +144,9 @@ export const projects: Project[] = [
     title: 'Article Visuals',
     client: 'Enter to Start',
     description:
-      'Article visuals for Enter to Start across social media and web, focused on finance and cryptocurrency. Built with a playful mixed-media collage style—combining real photography and graphic elements in one frame so complex, rigid topics feel approachable and scroll-stopping.',
+      'Social and web article covers for Enter to Start covering finance, tech, and crypto. Mixed photography with graphic collage so dry topics stand out in the feed and feel easy to read.',
     descriptionTh:
-      'งานออกแบบภาพประกอบบทความสำหรับโซเชียลมีเดียและเว็บไซต์ของ Enter to Start ในเนื้อหาการเงินและคริปโต เลือกใช้สไตล์คอลลาจ (Collage) ผสานภาพถ่ายจริงเข้ากับกราฟิกในเฟรมเดียว เพื่อเปลี่ยนเรื่องที่ดูแข็งและซับซ้อนให้สนุก น่าสนใจ และเข้าถึงได้ง่ายขึ้น',
+      'ภาพประกอบบทความการเงิน เทคโนโลยี และคริปโตสำหรับ Enter to Start ใช้สไตล์คอลลาจผสมภาพถ่ายจริงกับกราฟิกในเฟรมเดียว เพื่อเปลี่ยนเรื่องที่ดูเครียดให้สะดุดตาและน่าอ่านขึ้น',
     role: [
       'Developed visual concepts for editorial content.',
       'Designed collage-based graphics and compositions.',
@@ -189,9 +189,9 @@ export const projects: Project[] = [
     title: 'Infographic',
     client: 'Enter to Start',
     description:
-      'An infographic collection designed to make finance, investing, and crypto easy to understand—breaking down technical jargon, numbers, and complex mechanics into friendly, engaging visual guides accessible even for beginners.',
+      'Infographics breaking down finance, investing, and crypto topics for beginners. Organized jargon, numbers, and timelines into clear visual guides built for social feeds.',
     descriptionTh:
-      'คอลเลกชันงานอินโฟกราฟิกที่ตั้งใจออกแบบเพื่อให้ความรู้และเล่าเรื่องการเงิน การลงทุน และคริปโตอย่างเข้าใจง่าย ผ่านการย่อยศัพท์เทคนิค ตัวเลข และกลไกที่ซับซ้อน ให้กลายเป็นงานภาพที่เป็นมิตร ชวนอ่าน และเข้าถึงได้แม้สำหรับมือใหม่',
+      'ชุดอินโฟกราฟิกที่ย่อยเรื่องการเงิน การลงทุน และคริปโตให้มือใหม่อ่านเข้าใจง่าย จัดระเบียบตัวเลข ศัพท์เทคนิค และไทม์ไลน์ให้อ่านจบได้ในภาพเดียว',
     role: [
       'Designed editorial infographics and visual layouts.',
       'Organized information through typography and visual hierarchy.',
@@ -223,9 +223,9 @@ export const projects: Project[] = [
     title: '16 Personalities Book Design',
     indexTitle: '16 Personalities',
     description:
-      'An illustrated book design project reimagining the 16 MBTI personality types through original character illustrations and accessible visual storytelling—paired with AR (Augmented Reality) so scanning the printed pages with a smartphone brings characters and scenes to life.',
+      'An illustrated 60-page book interpreting all 16 MBTI types through original characters and color-coded spreads. Paired with AR so scanning the printed pages brings each character to life.',
     descriptionTh:
-      'โปรเจกต์ออกแบบหนังสือภาพประกอบ ที่นำคอนเซ็ปต์เรื่องบุคลิกภาพ MBTI มาถ่ายทอดใหม่ในสไตล์การวาดของตัวเอง ผ่านการเล่าเรื่องราวของแต่ละบุคลิกภาพในรูปแบบภาพประกอบที่ทั้งเข้าใจง่ายและดึงดูดสายตา ความพิเศษคือหนังสือเล่มนี้ถูกผสานเข้ากับเทคโนโลยี AR (Augmented Reality) ซึ่งเมื่อใช้สมาร์ตโฟนสแกนไปบนหน้าหนังสือ ตัวละครและองค์ประกอบต่าง ๆ จะเคลื่อนไหวได้จริง ทำให้การอ่านเป็นประสบการณ์แบบ interactive และมีชีวิตชีวามากขึ้น',
+      'โปรเจกต์หนังสือภาพประกอบ 60 หน้า ที่ตีความบุคลิกภาพ MBTI ทั้ง 16 แบบในสไตล์การวาดของตัวเอง พร้อมระบบ AR ให้สแกนหน้าหนังสือแล้วตัวละครเคลื่อนไหวได้จริง',
     role: [
       "Designed the book's editorial layout and visual identity.",
       'Illustrated 16 personality-inspired characters.',

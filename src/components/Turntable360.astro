@@ -394,7 +394,7 @@ const firstFrameUrl = `${basePrefix}/f000.webp`;
     padding: 6px 11px;
     border-radius: 999px;
     background: rgb(16 16 18 / 0.72);
-    border: 1px solid rgb(255 255 255 / 0.14);
+    border: 0;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     font: 500 11.5px / 1 var(--f-nav);
@@ -412,17 +412,16 @@ const firstFrameUrl = `${basePrefix}/f000.webp`;
     height: 30px;
     padding: 0;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.16);
+    border: 0;
     background: rgb(16 16 18 / 0.72);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     color: rgb(255 255 255 / 0.9);
     cursor: pointer;
-    transition: background-color 160ms ease, border-color 160ms ease;
+    transition: background-color 160ms ease;
   }
   .tt360-toggle:hover {
     background: rgb(255 255 255 / 0.16);
-    border-color: rgb(255 255 255 / 0.34);
   }
   .tt360-toggle .ico-play {
     display: none;

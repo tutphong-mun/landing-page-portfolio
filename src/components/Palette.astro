@@ -38,7 +38,7 @@ const initialJson = JSON.stringify(swatches);
                 data-hex={s.hex}
                 data-name={s.name}
                 style={`background:${s.hex};color:${ink(s.hex)}`}
-                title={`${s.name} (${s.hex}) — Click to copy`}
+                title={`${s.name} (${s.hex}), click to copy`}
                 aria-label={`Copy ${s.name} ${s.hex}`}
               >
                 <span class="bp-check" aria-hidden="true">✓</span>
@@ -81,7 +81,7 @@ const initialJson = JSON.stringify(swatches);
           data-pc-swatch
           data-hex={s.hex}
           data-name={s.name}
-          title={`${s.name} (${s.hex}) — Click to copy`}
+          title={`${s.name} (${s.hex}), click to copy`}
           aria-label={`Copy ${s.name} ${s.hex}`}
           role="listitem"
         >
@@ -211,7 +211,7 @@ const initialJson = JSON.stringify(swatches);
         btn.dataset.name = item.name;
         btn.style.background = item.hex;
         btn.style.color = inkFor(item.hex);
-        btn.title = `${item.name} (${item.hex}) — Click to copy`;
+        btn.title = `${item.name} (${item.hex}), click to copy`;
         btn.setAttribute('aria-label', `Copy ${item.name} ${item.hex}`);
       });
       renderChips(nextSet);
@@ -306,7 +306,7 @@ const initialJson = JSON.stringify(swatches);
     place-items: center;
     border-radius: var(--radius);
     background: color-mix(in srgb, var(--c-fg) 4.5%, var(--c-bg-raised));
-    border: 1px solid var(--c-line);
+    border: 0;
     padding: clamp(8px, 4.5cqi, 16px);
     box-sizing: border-box;
     container-type: inline-size;
@@ -335,12 +335,11 @@ const initialJson = JSON.stringify(swatches);
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.06),
       0 8px 20px rgb(0 0 0 / 0.06);
-    border: 1px solid rgb(20 19 18 / 0.07);
+    border: 0;
   }
   :global(:root[data-theme='dark']) .bp-capsule,
   :global(.cs-reader) .bp-capsule {
     background: #1f1d1a;
-    border-color: rgb(239 233 222 / 0.12);
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.25),
       0 10px 24px rgb(0 0 0 / 0.35);
@@ -352,17 +351,13 @@ const initialJson = JSON.stringify(swatches);
     width: clamp(22px, 14cqi, 46px);
     height: clamp(22px, 14cqi, 46px);
     padding: 0;
-    border: 1px solid rgb(0 0 0 / 0.08);
+    border: 0;
     border-radius: clamp(7px, 4.2cqi, 12px);
     cursor: pointer;
     transition:
       background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
       transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.2s ease;
-  }
-  :global(:root[data-theme='dark']) .bp-swatch,
-  :global(.cs-reader) .bp-swatch {
-    border-color: rgb(255 255 255 / 0.14);
   }
   .bp-swatch:hover {
     transform: translateY(-2px) scale(1.06);
@@ -390,7 +385,7 @@ const initialJson = JSON.stringify(swatches);
     height: clamp(30px, 18.5cqi, 58px);
     padding: 0;
     border-radius: 999px;
-    border: 1px solid rgb(20 19 18 / 0.07);
+    border: 0;
     background: #ffffff;
     color: #141312;
     cursor: pointer;
@@ -405,7 +400,6 @@ const initialJson = JSON.stringify(swatches);
   :global(.cs-reader) .bp-shuffle {
     background: #1f1d1a;
     color: #efe9de;
-    border-color: rgb(239 233 222 / 0.12);
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.25),
       0 10px 24px rgb(0 0 0 / 0.35);
@@ -447,7 +441,7 @@ const initialJson = JSON.stringify(swatches);
     width: 5px;
     height: 5px;
     border-radius: 999px;
-    border: 1px solid rgb(128 128 128 / 0.35);
+    border: 0;
     flex: none;
   }
   :global(.bp-status) {
@@ -480,14 +474,11 @@ const initialJson = JSON.stringify(swatches);
     margin: 0;
     text-align: left;
     background: var(--cs-surface, #ffffff);
-    border: 1px solid var(--cs-line, #e4ddd2);
+    border: 0;
     border-radius: 16px;
     overflow: hidden;
     cursor: pointer;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
-  }
-  :global(:root[data-theme='dark']) .pc-card {
-    border-color: transparent;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .pc-card:hover {
     transform: translateY(-2px);

@@ -389,7 +389,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
                 href={`#project-${p.slug}`}
                 data-open-case={p.slug}
                 data-case-trigger
-                aria-label={`Project ${p.no}: ${p.title} — Click to Explore full project`}
+                aria-label={`Project ${p.no}: ${p.title}, explore full project`}
               >
                 <span class="visually-hidden">Project {p.no}: </span>
                 {p.title}
@@ -516,7 +516,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
             href={`#project-${p.slug}`}
             data-open-case={p.slug}
             data-case-trigger
-            aria-label={`Explore ${p.title} — Billboard campaign`}
+            aria-label={`Explore ${p.title}: Billboard campaign`}
           >
             <Picture
               name="02-standup-billboard"
@@ -531,7 +531,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
             href={`#project-${p.slug}`}
             data-open-case={p.slug}
             data-case-trigger
-            aria-label={`Explore ${p.title} — Logo lockup`}
+            aria-label={`Explore ${p.title}: Logo lockup`}
           >
             <Picture
               name="02-standup-logo"
@@ -546,7 +546,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
             href={`#project-${p.slug}`}
             data-open-case={p.slug}
             data-case-trigger
-            aria-label={`Explore ${p.title} — Roll-up banners`}
+            aria-label={`Explore ${p.title}: Roll-up banners`}
           >
             <Picture
               name="02-standup-banners"
@@ -562,7 +562,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
               href={`#project-${p.slug}`}
               data-open-case={p.slug}
               data-case-trigger
-              aria-label={`Explore ${p.title} — Primary key visual`}
+              aria-label={`Explore ${p.title}: Primary key visual`}
             >
               <Picture
                 name="02-standup-kv"
@@ -596,7 +596,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
             href={`#project-${p.slug}`}
             data-open-case={p.slug}
             data-case-trigger
-            aria-label={`Explore ${p.title} — Speaker poster series`}
+            aria-label={`Explore ${p.title}: Speaker poster series`}
           >
             <Picture
               name="02-standup-wall-posters"
@@ -620,7 +620,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
                   href={`#project-${p.slug}`}
                   data-open-case={p.slug}
                   data-case-trigger
-                  aria-label={`Project ${p.no}: ${p.title} — Click to Explore full project`}
+                  aria-label={`Project ${p.no}: ${p.title}, explore full project`}
                 >
                   <span class="visually-hidden">Project {p.no}: </span>
                   {p.title}
@@ -677,7 +677,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
               href={`#project-${p.slug}`}
               data-open-case={p.slug}
               data-case-trigger
-              aria-label={`Project ${p.no}: ${p.title} — Click to Explore full project`}
+              aria-label={`Project ${p.no}: ${p.title}, explore full project`}
             >
               <span class="visually-hidden">Project {p.no}: </span>
               {p.title}
@@ -753,7 +753,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
                   href={`#project-${p.slug}`}
                   data-open-case={p.slug}
                   data-case-trigger
-                  aria-label={`Explore ${p.title} — EV Sales Infographic`}
+                  aria-label={`Explore ${p.title}: EV Sales Infographic`}
                 >
                   <Picture
                     name="05-info-ev-sales"
@@ -769,7 +769,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
                     href={`#project-${p.slug}`}
                     data-open-case={p.slug}
                     data-case-trigger
-                    aria-label={`Explore ${p.title} — Ethereum Roadmap`}
+                    aria-label={`Explore ${p.title}: Ethereum Roadmap`}
                   >
                     <Picture
                       name="05-info-ethereum"
@@ -782,7 +782,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
                     href={`#project-${p.slug}`}
                     data-open-case={p.slug}
                     data-case-trigger
-                    aria-label={`Explore ${p.title} — Bitcoin Timeline`}
+                    aria-label={`Explore ${p.title}: Bitcoin Timeline`}
                   >
                     <Picture
                       name="05-info-bitcoin-timeline"
@@ -798,7 +798,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
                   href={`#project-${p.slug}`}
                   data-open-case={p.slug}
                   data-case-trigger
-                  aria-label={`Explore ${p.title} — Pixar Business Lessons`}
+                  aria-label={`Explore ${p.title}: Pixar Business Lessons`}
                 >
                   <Picture
                     name="05-info-pixar"
@@ -1150,7 +1150,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
     border-radius: clamp(18px, 2.2vw, 28px);
     overflow: hidden;
     background: var(--c-bg-raised);
-    border: 1px solid var(--c-line);
+    border: 0;
     box-shadow: 0 16px 40px var(--c-shadow-soft);
     text-decoration: none;
   }
@@ -1309,7 +1309,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
   .sp-thumb-btn {
     position: relative;
     padding: 0;
-    border: 2px solid transparent;
+    border: 0;
     border-radius: 16px;
     overflow: hidden;
     background: var(--c-bg-raised);
@@ -1317,7 +1317,6 @@ const triptychCards = triptychMap[p.slug] ?? [];
     opacity: 0.68;
     transition:
       opacity 200ms ease,
-      border-color 200ms ease,
       transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 220ms ease;
   }
@@ -1334,7 +1333,6 @@ const triptychCards = triptychMap[p.slug] ?? [];
   }
   .sp-thumb-btn.is-active {
     opacity: 1;
-    border-color: var(--c-accent);
     box-shadow: 0 8px 20px var(--c-shadow-soft);
   }
   .sp-thumb-btn:focus-visible {
@@ -1680,7 +1678,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
     border-radius: 20px;
     overflow: hidden;
     background: var(--c-bg-raised);
-    border: 1px solid var(--c-line);
+    border: 0;
     box-shadow: 0 12px 32px var(--c-shadow-soft);
     text-decoration: none;
   }
@@ -1752,7 +1750,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
     padding: 16px 20px;
     border-radius: 20px;
     background: var(--c-bg-raised);
-    border: 1px solid var(--c-line);
+    border: 0;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -1780,7 +1778,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
     height: 22px;
     border-radius: 50%;
     flex: none;
-    border: 1px solid rgb(0 0 0 / 0.14);
+    border: 0;
   }
   .sp-bento-hex {
     font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;

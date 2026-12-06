@@ -166,7 +166,7 @@ export default function FeaturedFan({
         role="button"
         tabIndex={0}
         aria-expanded={isOpen}
-        aria-label="Selected work folder — hover to fan project cards, click to open folder"
+        aria-label="Selected work folder: hover to fan project cards, click to open folder"
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();

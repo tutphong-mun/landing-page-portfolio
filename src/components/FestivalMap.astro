@@ -698,7 +698,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     width: 40px;
     height: 40px;
     padding: 0;
-    border: 1px solid var(--fm-line);
+    border: 0;
     border-radius: 10px;
     background: rgb(42 0 8 / 0.78);
     backdrop-filter: blur(6px);
@@ -707,7 +707,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     cursor: pointer;
   }
   .fm-btn:hover {
-    border-color: var(--fm-cyan);
     color: var(--fm-cyan);
   }
   .fm-btn:focus-visible,
@@ -780,15 +779,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
     width: 28px;
     height: 28px;
     padding: 0;
-    border: 1px solid var(--fm-line);
+    border: 0;
     border-radius: 50%;
-    background: none;
+    background: rgb(255 255 255 / 0.08);
     color: var(--fm-soft);
     cursor: pointer;
   }
   .fm-replay:hover {
     color: var(--fm-cyan);
-    border-color: var(--fm-cyan);
   }
   input[type='range'] {
     width: 100%;
@@ -836,7 +834,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     width: 100%;
     min-height: 34px;
     padding: 2px 8px 2px 2px;
-    border: 1px solid transparent;
+    border: 0;
     border-radius: 8px;
     background: none;
     color: var(--fm-ink);
@@ -849,7 +847,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     background: rgb(255 255 255 / 0.07);
   }
   .fm-key[aria-pressed='true'] {
-    border-color: var(--fm-cyan);
+    background: rgb(0 242 255 / 0.14);
   }
   .fm-ico {
     flex: none;

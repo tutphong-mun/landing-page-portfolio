@@ -3,10 +3,10 @@
 // not in those sources; mark unknowns with [TODO].
 
 export const site = {
-  url: 'https://example.vercel.app', // [TODO] set once the Vercel domain is decided
+  url: 'https://tutphong.com',
   title: 'Tutphong Mungkalakul | Graphic & Visual Designer',
   description:
-    'Selected creative projects by Tutphong "Pun" Mungkalakul, a Thai Graphic & Visual Designer growing into UI and web design. Key visuals, campaigns, editorial, and character work.',
+    'Selected creative projects by Tutphong "Pun" Mungkalakul, a Thai Graphic & Visual Designer working across key visuals, campaigns, motion, editorial, and web design.',
   lang: 'en',
 };
 
@@ -19,7 +19,7 @@ export const profile = {
   direction: 'growing into UI and web',
   availability: 'Open to work · Visual, Graphic & UI/Web roles',
   heroSummary:
-    'I design key visuals, brand identities, infographics, motion graphics, and web interfaces — crafting campaigns for S2O & K2O, MollageBKK / Netflix Thailand, and Binance TH.',
+    'Graphic, motion, and web design for festival stages, entertainment, and digital products. Past work includes S2O & K2O, MollageBKK / Netflix Thailand, and Binance TH.',
   // About text verbatim from Frame 1
   about: [
     "My name is Tutphong Mungkalakul, but you can call me Pun.",
@@ -48,43 +48,43 @@ export interface Job {
 }
 
 // Frame 2. Enter to Start summary lightly rewritten from first person to
-// match the others (same facts, nothing added) — approved by Pun.
+// match the others (same facts, nothing added), approved by Pun.
 export const experience: Job[] = [
   {
     period: 'Dec 2025 – Sep 2026',
     title: 'Graphic Designer',
     company: 'S2O Festival',
     summary:
-      'Developed key visual concepts, festival branding, and merchandise designs for S2O and K2O Songkran Music Festival campaigns, creating visual assets across digital, print, and event applications.',
+      'Designed key visuals, festival branding, and merchandise for S2O and K2O Songkran Music Festival across digital, print, and venue touchpoints.',
     summaryTh:
-      'ออกแบบและพัฒนาคอนเซปต์ Key Visual ระบบภาพลักษณ์เทศกาล รวมถึงสินค้าที่ระลึก (Merchandise) สำหรับแคมเปญ S2O และ K2O Songkran Music Festival ครอบคลุมทั้งสื่อดิจิทัล สิ่งพิมพ์ และชิ้นงานหน้างานจริง',
+      'ออกแบบ Key Visual ระบบภาพลักษณ์เทศกาล และ Merchandise สำหรับงาน S2O และ K2O Songkran Music Festival ทั้งสื่อดิจิทัล สิ่งพิมพ์ และชิ้นงานหน้างานจริง',
   },
   {
     period: 'Jan – Apr 2025',
     title: 'Freelance Graphic Designer',
     company: 'MollageBKK',
     summary:
-      'Created visual artwork and thumbnails for MollageBKK, a creative media house behind film, ad, and branded content projects with international clients like Netflix Thailand.',
+      'Designed key artwork and YouTube thumbnails for MollageBKK, a production house working on film, ad, and branded content for clients like Netflix Thailand.',
     summaryTh:
-      'สร้างสรรค์ภาพ Artwork และ Thumbnail ให้กับ MollageBKK โปรดักชันเฮาส์เบื้องหลังโปรเจกต์ภาพยนตร์ โฆษณา และ Branded Content สำหรับลูกค้าระดับสากลอย่าง Netflix Thailand',
+      'ออกแบบ Artwork และ YouTube Thumbnail ให้กับ MollageBKK โปรดักชันเฮาส์ที่ทำภาพยนตร์ โฆษณา และคอนเทนต์ให้ลูกค้าอย่าง Netflix Thailand',
   },
   {
     period: 'Mar – Aug 2024',
     title: 'Outsource Graphic Designer',
     company: 'Binance TH',
     summary:
-      "Created campaign visuals and social media assets for Thailand's leading cryptocurrency exchange, collaborating with marketing teams to support promotional campaigns.",
+      "Designed campaign visuals and social assets for Thailand's cryptocurrency exchange, working closely with the marketing team on promo launches.",
     summaryTh:
-      'ออกแบบภาพแคมเปญการตลาดและชิ้นงานโซเชียลมีเดียให้กับกระดานเทรดคริปโตชั้นนำของไทย ร่วมงานใกล้ชิดกับทีมการตลาดเพื่อสนับสนุนแคมเปญโปรโมตต่าง ๆ',
+      'ออกแบบภาพแคมเปญและชิ้นงานโซเชียลมีเดียให้ Binance TH ร่วมงานใกล้ชิดกับทีมการตลาดในแคมเปญโปรโมตต่าง ๆ',
   },
   {
     period: '2022 – 2024',
     title: 'Visual & Graphic Designer',
     company: 'Enter to Start Co., Ltd.',
     summary:
-      'Created artwork for social media posts, events, and video projects, including illustrations, infographics, posters, banners, and motion graphics.',
+      'Designed social posts, event visuals, and video assets, including editorial collages, infographics, posters, banners, and motion graphics.',
     summaryTh:
-      'สร้างสรรค์ชิ้นงานกราฟิกสำหรับโซเชียลมีเดีย อีเวนต์ และโปรเจกต์วิดีโอ ทั้งภาพประกอบ Infographic โปสเตอร์ แบนเนอร์ และ Motion Graphics',
+      'ออกแบบชิ้นงานกราฟิกสำหรับโซเชียลมีเดีย อีเวนต์ และวิดีโอ ทั้งภาพคอลลาจ Infographic โปสเตอร์ แบนเนอร์ และ Motion Graphics',
   },
 ];
 

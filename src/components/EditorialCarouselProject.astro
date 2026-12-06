@@ -32,7 +32,7 @@ const images = p.media.filter((m): m is Extract<Media, { kind: 'image' }> => m.k
             href={`#project-${p.slug}`}
             data-open-case={p.slug}
             data-case-trigger
-            aria-label={`Project ${p.no}: ${p.title} — Click to Explore full project`}
+            aria-label={`Project ${p.no}: ${p.title}, explore full project`}
           >
             <span class="visually-hidden">Project {p.no}: </span>
             {p.title}
@@ -425,7 +425,7 @@ const images = p.media.filter((m): m is Extract<Media, { kind: 'image' }> => m.k
     border-radius: 20px;
     padding: clamp(12px, 1.5vw, 16px);
     background: color-mix(in srgb, var(--c-fg) 6%, var(--c-bg-raised));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-fg) 8%, transparent);
+    box-shadow: none;
     overflow: hidden;
   }
   .ed-viewport {
@@ -511,17 +511,16 @@ const images = p.media.filter((m): m is Extract<Media, { kind: 'image' }> => m.k
     width: 32px;
     height: 32px;
     padding: 0;
-    border: 1px solid color-mix(in srgb, var(--c-fg) 14%, transparent);
+    border: 0;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--c-fg) 5%, transparent);
+    background: color-mix(in srgb, var(--c-fg) 8%, transparent);
     color: var(--c-fg);
     cursor: pointer;
     flex: none;
-    transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    transition: background 0.16s ease, opacity 0.16s ease;
   }
   .ed-nav:hover:not(:disabled) {
     background: var(--c-accent);
-    border-color: var(--c-accent);
     color: #ffffff;
   }
   .ed-nav:disabled {
@@ -566,17 +565,16 @@ const images = p.media.filter((m): m is Extract<Media, { kind: 'image' }> => m.k
     width: 36px;
     height: 36px;
     padding: 0;
-    border: 1px solid rgb(255 255 255 / 0.22);
+    border: 0;
     border-radius: 8px;
     background: rgb(16 16 16 / 0.74);
     backdrop-filter: blur(6px);
     color: #ffffff;
     cursor: pointer;
-    transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+    transition: background 0.18s ease, transform 0.16s ease;
   }
   .ed-expand:hover {
     background: var(--c-accent);
-    border-color: var(--c-accent);
     transform: scale(1.04);
   }
   .ed-expand:focus-visible {
@@ -618,7 +616,8 @@ const images = p.media.filter((m): m is Extract<Media, { kind: 'image' }> => m.k
     place-items: center;
     width: 40px;
     height: 40px;
-    border: 1.5px solid var(--c-fg);
+    border: 0;
+    background: color-mix(in srgb, var(--c-fg) 8%, transparent);
     border-radius: 8px;
     font-weight: 700;
     font-size: 0.95rem;

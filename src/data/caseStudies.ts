@@ -416,9 +416,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: 'k2o',
     sidebarName: 'K2O Festival',
     subtitle:
-      'An underwater neon campaign identity for K2O Songkran Music Festival under S2O Festival—spanning key visuals, artist posters, BTS Plan B OOH motion, wearable merch, 3D logo craft, and an interactive festival map.',
+      'Underwater neon campaign identity for K2O Songkran Music Festival under S2O Festival. Covers key visuals, artist posters, BTS Plan B OOH motion, merchandise, 3D logo work, and an interactive venue map.',
     subtitleTh:
-      'แคมเปญภาพลักษณ์เทศกาลดนตรี K2O Songkran ภายใต้เครือ S2O Festival ที่ผสานโลกนีออนใต้น้ำ ตั้งแต่ Key Visual โปสเตอร์ศิลปิน จอ Plan B BTS สินค้าที่ระลึก โลโก้ 3D จนถึงแผนที่เทศกาลแบบ Interactive',
+      'แคมเปญภาพลักษณ์เทศกาลดนตรี K2O Songkran ภายใต้เครือ S2O Festival ในธีมนีออนใต้น้ำ ครอบคลุมตั้งแต่ Key Visual โปสเตอร์ศิลปิน จอ Plan B บน BTS สินค้าที่ระลึก โลโก้ 3D จนถึงแผนที่เทศกาลแบบ Interactive',
     meta: [
       { label: 'Category', value: 'Festival & Campaign Identity' },
       { label: 'Scope', value: 'Key Visual, OOH, Merch & Map' },
@@ -437,12 +437,12 @@ export const caseStudies: Record<string, CaseStudy> = {
     challengeTocLabel: 'Concept',
     challenge: {
       paragraphs: [
-        'Music festivals demand an identity system elastic enough to hold completely different artists, ultra-wide transit screens, physical apparel, and dense venue wayfinding without losing recognition in a crowd.',
-        'The visual concept balances dramatic underwater neon mood with instant legibility—whether someone glances up at a moving BTS Asok LED wall for three seconds or navigates S2O Land in the middle of a water fight.',
+        'A music festival identity has to flex across very different artists, wide transit screens, apparel, and dense venue maps while still feeling like one event.',
+        'The direction pairs deep underwater neon lighting with quick readability, whether someone catches a BTS Asok LED screen for three seconds or checks the map mid-water fight at S2O Land.',
       ],
       paragraphsTh: [
-        'งานเทศกาลดนตรีต้องใช้ระบบอัตลักษณ์ที่ยืดหยุ่นพอจะรองรับศิลปินหลากหลายสไตล์ จอภาพขนาดกว้างพิเศษบนสถานีรถไฟฟ้า สินค้าที่ระลึก ไปจนถึงแผนที่นำทางในพื้นที่จริงโดยไม่สูญเสียเอกลักษณ์',
-        'แนวคิดหลักคือการผสานบรรยากาศนีออนใต้น้ำที่ลุ่มลึกเข้ากับการอ่านที่คมชัดในเสี้ยววินาที ไม่ว่าผู้ชมจะมองเห็นป้าย BTS แค่ 3 วินาที หรือกำลังหาเวทีท่ามกลางสายน้ำใน S2O Land',
+        'งานเทศกาลดนตรีต้องมีระบบภาพที่ยืดหยุ่นพอจะรับทั้งศิลปินหลากหลายสไตล์ จอกว้างบนรถไฟฟ้า เสื้อผ้า ไปจนถึงแผนที่หน้างาน โดยยังรู้สึกว่าเป็นงานเดียวกัน',
+        'ทิศทางหลักคือจับคู่แสงนีออนใต้น้ำที่เข้มจัดกับความชัดเจนในการอ่าน ไม่ว่าจะเห็นจอบน BTS อโศกแค่ 3 วินาที หรือเปิดแผนที่ดูกลางงานที่ S2O Land',
       ],
       callouts: [],
     },
@@ -452,10 +452,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Identity & lineup',
         heading: 'Visual identity & artist posters',
         paragraphs: [
-          'The key visual submerges a glowing red glass K2O emblem above a Bangkok skyline beneath rippling water caustics. From that anchor piece, the system scales across six headliner posters—adapting lighting tint and framing to each act while preserving consistent grid rhythm and festival branding.',
+          'The main key visual drops a glowing red glass K2O emblem underwater above the Bangkok skyline with rippling water caustics. From there, the system extends to six artist posters, adjusting color tint and framing for each act while keeping the grid and festival branding consistent.',
         ],
         paragraphsTh: [
-          'Key Visual หลักวางสัญลักษณ์แก้ว K2O สีแดงเรืองแสงลอยอยู่เหนือเส้นขอบฟ้ากรุงเทพฯ ใต้ผืนน้ำที่มีคลื่นแสงหักเห ก่อนขยายโครงสร้างนี้ไปยังโปสเตอร์ศิลปินทั้ง 6 วง โดยปรับโทนแสงให้เข้ากับคาแรคเตอร์ศิลปินแต่ยังคงจังหวะกริดเดียวกันทั้งหมด',
+          'Key Visual หลักวางโลโก้แก้ว K2O สีแดงเรืองแสงใต้ผิวน้ำเหนือเส้นขอบฟ้ากรุงเทพฯ แล้วต่อยอดเป็นโปสเตอร์ศิลปินทั้ง 6 วง โดยปรับโทนแสงให้เข้ากับแต่ละวงแต่คุมโครงสร้างกริดเดียวกันทั้งหมด',
         ],
         blocks: [
           {
@@ -467,14 +467,14 @@ export const caseStudies: Record<string, CaseStudy> = {
               { image: '01-k2o-logo-water', alt: 'K2O red neon glass emblem submerged underwater', label: 'Neon Glass Render' },
             ],
             fit: 'contain',
-            caption: 'Main key visual paired with the flat vector mark and refractive underwater glass treatment.',
+            caption: 'Main key visual paired with the flat vector mark and underwater neon glass render.',
             captionTh: 'Key Visual หลักคู่กับโลโก้ Flat Vector และเวอร์ชันเรนเดอร์แก้วนีนอนใต้น้ำ',
           },
           {
             kind: 'palette',
             variant: 'cards',
-            caption: 'Six-color underwater festival system anchored by Neon Red and Deep Atlantic Blue.',
-            captionTh: 'ระบบ 6 สีประจำแคมเปญที่จับคู่ Neon Red กับ Deep Atlantic Blue',
+            caption: 'Six-color campaign palette built around Neon Red and Deep Atlantic Blue.',
+            captionTh: 'ชุด 6 สีประจำแคมเปญที่วางคู่หลักด้วย Neon Red และ Deep Atlantic Blue',
           },
           {
             kind: 'poster-deck',
@@ -487,8 +487,8 @@ export const caseStudies: Record<string, CaseStudy> = {
               { image: '01-k2o-poster-daou', alt: 'K2O artist poster for DAOU with special guest Offroad', label: 'DAOU ft. Offroad' },
               { image: '01-k2o-poster-bus', alt: 'K2O artist poster for BUS', label: 'BUS' },
             ],
-            caption: 'Artist announcement poster series — click any side card, drag, or use arrows to browse.',
-            captionTh: 'เซ็ตโปสเตอร์เปิดตัวศิลปิน 6 วง — คลิกการ์ดด้านข้าง ลาก หรือกดลูกศรเพื่อเลื่อนดูทีละศิลปิน',
+            caption: 'Artist announcement poster series. Click a side card, drag, or use arrow keys to browse.',
+            captionTh: 'เซ็ตโปสเตอร์เปิดตัวศิลปิน 6 วง คลิกการ์ดด้านข้าง ลาก หรือกดลูกศรเพื่อเลื่อนดูได้',
           },
         ],
       },
@@ -497,33 +497,33 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Plan B OOH motion',
         heading: 'Plan B digital OOH takeover',
         paragraphs: [
-          'For Bangkok transit screens across BTS Asok, the static campaign was choreographed into a synchronized panoramic motion loop—sweeping across five connected panels to showcase the glowing K2O mark, artist spotlights, festival dates, and scannable ticket QR calls to action.',
+          'For Plan B screens at BTS Asok, the static campaign was adapted into a synchronized panoramic motion loop across five connected panels, moving through the glowing K2O mark, artist spotlights, festival dates, and ticket QR code.',
         ],
         paragraphsTh: [
-          'สำหรับสื่อจอบนสถานี BTS อโศก งานภาพนิ่งถูกออกแบบจังหวะการเคลื่อนไหวใหม่ให้วิ่งต่อเนื่องข้าม 5 หน้าจอแบบพาโนรามา โชว์โลโก้ K2O สปอตไลต์ศิลปิน วันจัดงาน และ QR Code จองบัตรในลูปเดียว',
+          'สำหรับจอ Plan B บนสถานี BTS อโศก นำภาพนิ่งมาปรับเป็นโมชันแบบพาโนรามาวิ่งต่อเนื่องข้าม 5 หน้าจอ ไล่ตั้งแต่โลโก้ K2O สปอตไลต์ศิลปิน วันจัดงาน ไปจนถึง QR Code จองบัตรในลูปเดียว',
         ],
         blocks: [
           {
             kind: 'video',
             name: '01-k2o-planb',
-            label: 'K2O Songkran Music Festival — Plan B OOH Screen Animation',
+            label: 'K2O Songkran Music Festival: Plan B OOH Screen Animation',
             poster: '01-k2o-planb-poster',
-            caption: 'Multi-screen Plan B Media transit animation engineered for rapid commuter legibility.',
-            captionTh: 'แอนิเมชันจอ Plan B Media ที่ออกแบบให้ผู้โดยสารมองเห็นข้อมูลสำคัญได้ทันทีระหว่างเดินผ่าน',
+            caption: 'Five-panel Plan B Media transit animation timed for quick reading on the move.',
+            captionTh: 'แอนิเมชันจอ Plan B Media 5 จอ ออกแบบจังหวะให้คนเดินผ่านอ่านข้อมูลสำคัญได้ทันที',
           },
         ],
       },
       {
         id: 'merch-3d',
         tocLabel: 'Merch & 3D logo',
-        heading: 'Merchandise & interactive 3D emblem',
+        heading: 'Merchandise & 3D emblem',
         paragraphs: [
-          'Off the screen, the identity translated into a wearable K2O + S2O capsule—including oversized festival tees ("Water!", tie-dye "Wet Me!", and "Free Water" editions) alongside color-coded woven wristbands for Artist, Owner’s Box, Sponsor, Vendor, Influencer, and Re-entry tiers.',
-          'The hero K2O logo was also modeled and shaded in Blender as refractive red neon glass, exported here as an interactive real-time WebGL viewer with procedural water reflection.',
+          'Beyond digital screens, the festival merch line covers both K2O and S2O: oversized tees ("Water!", tie-dye "Wet Me!", and "Free Water") plus woven fabric and color-coded paper wristbands for Artist, Owner’s Box, Sponsor, Vendor, Influencer, and Re-entry tiers.',
+          'The hero K2O emblem was also modeled and lit in Blender as refractive red neon glass, rendered as a 120-frame interactive 360° turntable below.',
         ],
         paragraphsTh: [
-          'นอกจอ อัตลักษณ์ของงานยังถูกพัฒนาต่อเป็นคอลเลกชัน Merchandise ทั้งเสื้อยืดเทศกาล ("Water!", มัดย้อม "Wet Me!", และ "Free Water") รวมถึงสายรัดข้อมือผ้าแยกสีตามสิทธิ์สำหรับ Artist, Owner’s Box, Sponsor, Vendor, Influencer และ Re-entry',
-          'ส่วนโลโก้ K2O ถูกปั้นและจัดแสงใน Blender ให้เป็นหลอดแก้วนีนอนโปร่งแสง แล้วนำมาแสดงผลเป็นโมเดล 3D WebGL บนหน้าเว็บให้หมุนดูได้แบบเรียลไทม์พร้อมเงาสะท้อนผิวน้ำ',
+          'นอกสื่อดิจิทัล ยังออกแบบคอลเลกชัน Merchandise สำหรับทั้ง K2O และ S2O ได้แก่เสื้อยืด 3 แบบ ("Water!", มัดย้อม "Wet Me!", และ "Free Water") พร้อมสายรัดข้อมือผ้าและกระดาษแยกสีสำหรับ Artist, Owner’s Box, Sponsor, Vendor, Influencer และ Re-entry',
+          'ส่วนโลโก้ K2O ปั้นและจัดแสงใน Blender เป็นหลอดแก้วนีนอนสีแดง แล้วเรนเดอร์เป็นชุด 120 เฟรมให้ลากหมุนดูได้รอบทิศ 360° ด้านล่าง',
         ],
         blocks: [
           {
@@ -537,8 +537,8 @@ export const caseStudies: Record<string, CaseStudy> = {
                 viewIndex: 0,
                 views: [
                   { label: 'Mockup', image: '01-k2o-merch-tee', alt: 'Light blue K2O festival T-shirt front and back lineup' },
-                  { label: 'Front Artwork', image: '01-k2o-art-k2o-front', alt: 'K2O T-shirt front graphic — "Body Needs Water!" lettering' },
-                  { label: 'Back Lineup', image: '01-k2o-art-k2o-back', alt: 'K2O T-shirt back graphic — Angel wings & 2026 artist lineup' },
+                  { label: 'Front Artwork', image: '01-k2o-art-k2o-front', alt: 'K2O T-shirt front graphic: "Body Needs Water!" lettering' },
+                  { label: 'Back Lineup', image: '01-k2o-art-k2o-back', alt: 'K2O T-shirt back graphic: Angel wings & 2026 artist lineup' },
                 ],
               },
               {
@@ -548,7 +548,7 @@ export const caseStudies: Record<string, CaseStudy> = {
                 viewIndex: 0,
                 views: [
                   { label: 'Mockup', image: '01-k2o-merch-tiedye', alt: 'Tie-dye S2O Wet Me T-shirt' },
-                  { label: 'Screen Print', image: '01-k2o-art-tiedye-screen', alt: 'S2O Tie-Dye screen print lettering — "WET ME! The World’s Wettest Party"' },
+                  { label: 'Screen Print', image: '01-k2o-art-tiedye-screen', alt: 'S2O Tie-Dye screen print lettering: "WET ME! The World’s Wettest Party"' },
                   { label: 'Tie-Dye Pattern', image: '01-k2o-art-tiedye-pattern', alt: 'Custom blue and yellow spiral tie-dye fabric pattern' },
                 ],
               },
@@ -566,8 +566,8 @@ export const caseStudies: Record<string, CaseStudy> = {
               { image: '01-k2o-merch-wristband', alt: 'K2O and Artist woven fabric festival wristbands', label: 'Fabric Wristbands' },
               { image: '01-k2o-merch-wristbands', alt: 'Color-coded paper wristbands for Owner Box, Artist, Sponsor, Vendor, Re-entry, and Influencer', label: 'Paper Wristband Tiers' },
             ],
-            caption: 'Wearable K2O & S2O festival capsule — click any shirt to switch between Mockup, Front, and Back print artwork.',
-            captionTh: 'คอลเลกชัน Merchandise สำหรับงาน K2O และ S2O — คลิกที่เสื้อแต่ละตัวเพื่อสลับดู Mockup และลายสกรีนหน้า–หลังได้ทันที',
+            caption: 'K2O & S2O merch lineup. Click any shirt to switch between Mockup, Front, and Back print artwork.',
+            captionTh: 'ชุด Merchandise ของ K2O และ S2O คลิกที่เสื้อแต่ละตัวเพื่อสลับดู Mockup และลายสกรีนหน้า-หลังได้ทันที',
           },
           {
             kind: 'turntable-360',
@@ -575,8 +575,8 @@ export const caseStudies: Record<string, CaseStudy> = {
             frameCount: 120,
             fps: 24,
             label: 'K2O 3D neon glass logo interactive 360-degree turntable',
-            caption: '360° Blender turntable — drag left or right to rotate smoothly across 120 seamless frames.',
-            captionTh: 'โมเดลโลโก้ 3D จาก Blender — ลากซ้ายหรือขวาเพื่อหมุนดูรอบทิศ 360° แบบไร้รอยต่อ',
+            caption: '360° Blender turntable (120 frames). Drag left or right to rotate.',
+            captionTh: 'โลโก้ 3D จาก Blender (120 เฟรม) ลากซ้ายหรือขวาเพื่อหมุนดูรอบทิศ 360° ได้',
           },
         ],
       },
@@ -585,37 +585,37 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Festival map',
         heading: 'Interactive layered festival map',
         paragraphs: [
-          'To help thousands of festivalgoers navigate S2O Land intuitively, I illustrated an isometric venue map organizing the Main Stage, Wet Zone, Speed Stage, Food Zone, entrances, medical stations, and emergency exits into distinct visual layers.',
-          'Use the layer slider below to inspect the Illustrator build order step by step, or hover any legend category to spotlight matching pins across the grounds.',
+          'To make S2O Land easy to navigate for thousands of guests, I illustrated an isometric venue map separating the Main Stage, Wet Zone, Speed Stage, Food Zone, entrances, medical stations, and exits into clear layers.',
+          'Slide the layer bar below to see how the Illustrator file builds up step by step, or hover any category to highlight matching spots on the map.',
         ],
         paragraphsTh: [
-          'เพื่อให้ผู้ร่วมงานนับหมื่นคนเดินเที่ยวใน S2O Land ได้ง่ายที่สุด จึงวาดแผนที่แบบ Isometric แยกโครงสร้างแต่ละส่วนเป็นเลเยอร์ชัดเจน ทั้ง Main Stage, Wet Zone, Speed Stage, Food Zone จุดเข้างาน ปฐมพยาบาล และทางออกฉุกเฉิน',
-          'ลองเลื่อนแถบ Layer ด้านล่างเพื่อดูลำดับการวาดจากไฟล์ Illustrator ทีละชั้น หรือชี้ที่หมวดหมู่ทางขวาเพื่อไฮไลต์ตำแหน่งจุดสำคัญบนแผนที่ได้ทันที',
+          'เพื่อให้ผู้ร่วมงานเดินเที่ยวใน S2O Land ได้ง่าย จึงวาดแผนที่แบบ Isometric แยกโครงสร้างเป็นเลเยอร์ชัดเจน ทั้ง Main Stage, Wet Zone, Speed Stage, Food Zone จุดเข้างาน ปฐมพยาบาล และทางออกฉุกเฉิน',
+          'ลองเลื่อนแถบ Layer ด้านล่างเพื่อดูลำดับการวาดจากไฟล์ Illustrator ทีละชั้น หรือชี้ที่หมวดหมู่ทางขวาเพื่อไฮไลต์ตำแหน่งบนแผนที่ได้ทันที',
         ],
         blocks: [
           {
             kind: 'map',
             name: '01-k2o-map',
             label: 'K2O interactive festival map: stages, wet zone, entrances, food zone, and facilities',
-            caption: 'Interactive layered map built directly from production Illustrator artwork.',
+            caption: 'Interactive layered map built directly from the production Illustrator file.',
             captionTh: 'แผนที่ Interactive แยกเลเยอร์ที่ดึงมาจากไฟล์ Production Illustrator จริง',
           },
         ],
       },
     ],
     outcome:
-      'Delivered a complete, production-ready festival visual system spanning key artwork, six artist posters, panoramic BTS OOH motion, wearable merch and tiered wristbands, an interactive 3D emblem, and a full isometric venue map.',
+      'Delivered the full festival visual package ready for rollout: key visual, six artist posters, five-screen BTS OOH motion, K2O & S2O merch and wristbands, a 3D Blender emblem, and an isometric venue map.',
     outcomeTh:
-      'ส่งมอบระบบภาพลักษณ์เทศกาลครบวงจรพร้อมใช้งานจริง ตั้งแต่ Key Visual โปสเตอร์ศิลปิน 6 วง สื่อเคลื่อนไหว BTS OOH ชุดเสื้อผ้าและสายรัดข้อมือ โมเดลโลโก้ 3D จนถึงแผนที่ Isometric ภายในงาน',
+      'ส่งมอบชุดงานภาพลักษณ์เทศกาลครบชุดพร้อมใช้งานจริง ตั้งแต่ Key Visual โปสเตอร์ศิลปิน 6 วง โมชันจอ BTS 5 จอ เสื้อผ้าและสายรัดข้อมือ โมเดลโลโก้ 3D จนถึงแผนที่ Isometric ภายในงาน',
   },
 
   'startup-standup': {
     slug: 'startup-standup',
     sidebarName: 'Startup Standup',
     subtitle:
-      '“Startup Standup Comedy” invites investors and founders to share real stories through stand-up comedy—turning serious investment talk into something fun and approachable. I led the visual direction and main Key Visual before extending it across posters, banners, venue standees, and motion graphics so every touchpoint speaks with the same playful energy.',
+      'Startup Standup Comedy brings investors and founders on stage to tell real stories through stand-up, making business talk fun and approachable. I set the visual direction and designed the key visual, posters, banners, standees, and intro motion.',
     subtitleTh:
-      '“Startup Standup Comedy” คืองานอีเวนต์ที่ชวนนักลงทุนและคนทำธุรกิจมาเล่าประสบการณ์ตรงในรูปแบบสแตนด์อัปคอเมดี้ เพื่อเปลี่ยนเรื่องการลงทุนที่ดูจริงจังให้สนุกและเข้าถึงได้ง่ายขึ้น ผมรับผิดชอบการวางทิศทางภาพและออกแบบ Key Visual หลักของงาน ก่อนต่อยอดสู่ระบบสื่อประชาสัมพันธ์ครบชุด ทั้งโปสเตอร์ แบนเนอร์ สแตนดี้หน้างาน และโมชั่นกราฟิก เพื่อให้ทุกจุดสัมผัสสื่อสารคาแรกเตอร์ความขี้เล่นและพลังของงานไปในทิศทางเดียวกัน',
+      'Startup Standup Comedy คืองานที่ชวนนักลงทุนและคนทำธุรกิจมาเล่าประสบการณ์ตรงในรูปแบบสแตนด์อัปคอเมดี้ เปลี่ยนเรื่องธุรกิจจริงจังให้สนุกและเข้าถึงง่ายขึ้น ผมวางทิศทางภาพและออกแบบ Key Visual หลัก ก่อนต่อยอดเป็นโปสเตอร์ แบนเนอร์ สแตนดี้ และโมชันเปิดเวที',
     meta: [
       { label: 'Category', value: 'Event Branding' },
       { label: 'Scope', value: 'Key Visual · Logo · OOH · Motion' },
@@ -634,10 +634,10 @@ export const caseStudies: Record<string, CaseStudy> = {
     challengeTocLabel: 'Concept',
     challenge: {
       paragraphs: [
-        'Business and investment events usually default to sterile navy grids and stock photography, while comedy flyers often become chaotic and hard to read. The challenge was inventing a typographic voice that immediately signaled both startup ambition and stand-up comedy energy.',
+        'Business conferences usually look stiff and corporate, while comedy flyers often get cluttered fast. The goal was to build a bold typographic look that reads as both startup culture and live stand-up comedy right away.',
       ],
       paragraphsTh: [
-        'งานสัมมนาธุรกิจและการลงทุนส่วนใหญ่มักติดภาพจำกริดสีน้ำเงินเรียบนิ่งและภาพสต็อก ในขณะที่โปสเตอร์สายตลกมักรกตาและอ่านยาก ความท้าทายจึงอยู่ที่การสร้างน้ำเสียงของตัวอักษรที่สื่อสารทั้งความทะเยอทะยานแบบสตาร์ทอัพและพลังของเดี่ยวไมโครโฟนได้ในพริบตา',
+        'งานสัมมนาธุรกิจมักดูเรียบร้อยและเป็นทางการเกินไป ส่วนโปสเตอร์สายตลกก็มักจะรกและอ่านยาก โจทย์คือทำระบบตัวอักษรและภาพที่ดูแล้วรู้ทันทีว่านี่คืองานสตาร์ทอัพที่สนุกแบบเดี่ยวไมโครโฟน',
       ],
       callouts: [],
     },
@@ -664,8 +664,8 @@ export const caseStudies: Record<string, CaseStudy> = {
               { image: '02-standup-speaker-4', alt: 'Startup Standup Comedy speaker poster 4: Khun Nat', label: '04 · คุณแนท' },
               { image: '02-standup-speaker-5', alt: 'Startup Standup Comedy speaker poster 5: Khun Ko', label: '05 · คุณโก' },
             ],
-            caption: 'Speaker announcement poster series (1–5) — click any side card, drag, or use arrows to browse.',
-            captionTh: 'เซ็ตโปสเตอร์เปิดตัววิทยากรทั้ง 5 ท่าน — คลิกการ์ดด้านข้าง ลาก หรือกดลูกศรเพื่อเลื่อนดูทีละคน',
+            caption: 'Speaker announcement poster series (1–5). Click a side card, drag, or use arrow keys to browse.',
+            captionTh: 'เซ็ตโปสเตอร์เปิดตัววิทยากรทั้ง 5 ท่าน คลิกการ์ดด้านข้าง ลาก หรือกดลูกศรเพื่อเลื่อนดูได้',
           },
         ],
       },
@@ -674,10 +674,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Logo & color',
         heading: 'Logo & color system',
         paragraphs: [
-          'At the heart of the campaign sits a stacked wordmark where the shared "UP" links Startup and Standup in Vivid Yellow (#FCD700). Layered over Deep Ocean (#003C58) and Electric Cyan (#06C5F2), the palette delivers electric stage energy.',
+          'The stacked wordmark connects "Startup" and "Standup" through a shared yellow "UP" (#FCD700). Paired with Deep Ocean (#003C58) and Electric Cyan (#06C5F2), the palette brings bright stage contrast across print and screens.',
         ],
         paragraphsTh: [
-          'หัวใจของแคมเปญคือ Wordmark แบบซ้อนสองบรรทัดที่เชื่อมคำว่า Startup และ Standup เข้าด้วยกันด้วยตัว "UP" สีเหลือง Vivid Yellow (#FCD700) ตัดบนพื้น Deep Ocean (#003C58) และ Electric Cyan (#06C5F2) เพื่อถ่ายทอดพลังความสนุกบนเวทีอย่างเต็มที่',
+          'Wordmark สองบรรทัดเชื่อมคำว่า Startup และ Standup เข้าด้วยกันผ่านตัว "UP" สีเหลือง (#FCD700) ตัดบนพื้น Deep Ocean (#003C58) และ Electric Cyan (#06C5F2) ให้ความสดและพลังแบบเวทีจริงทั้งงานพิมพ์และจอภาพ',
         ],
         blocks: [
           {
@@ -711,10 +711,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Stage intro motion',
         heading: 'Event intro motion graphic',
         paragraphs: [
-          'To open the show on stage and promote ticket drops on social feeds, the static typography and brand icons were animated in After Effects into a punchy 5-second bumper—timed to hit with rhythmic kinetic pops before the first speaker walks out.',
+          'For stage openings and social ticket promos, the typography and icons were animated in After Effects into a quick 5-second intro built to hit right before the first speaker walks out.',
         ],
         paragraphsTh: [
-          'เพื่อใช้เปิดตัวบนเวทีและโปรโมตรอบขายบัตรบนโซเชียลมีเดีย ชุดตัวอักษรและไอคอนทั้งหมดถูกนำไปทำแอนิเมชันใน After Effects เป็น Intro ความยาว 5 วินาที จังหวะกระชับพร้อมเข้าโชว์',
+          'นำตัวอักษรและไอคอนมาทำแอนิเมชันใน After Effects เป็น Intro 5 วินาที สำหรับเปิดเวทีก่อนวิทยากรขึ้นพูดและใช้โปรโมตรอบขายบัตรบนโซเชียล',
         ],
         blocks: [
           {
@@ -722,16 +722,16 @@ export const caseStudies: Record<string, CaseStudy> = {
             name: '02-standup-motion',
             label: 'Startup Standup Comedy 5-second intro motion graphic',
             poster: '02-standup-motion-poster',
-            caption: '1280×720 looping stage & social intro animation built in After Effects.',
+            caption: '1280×720 stage and social intro loop built in After Effects.',
             captionTh: 'แอนิเมชันเปิดเวทีและสื่อโซเชียลขนาด 1280×720 จาก After Effects',
           },
         ],
       },
     ],
     outcome:
-      'Delivered a cohesive, high-energy event brand spanning logo guidelines, key visual, billboard and venue roll-ups, speaker poster series, and stage intro motion—giving Enter to Start a distinctive non-corporate event identity.',
+      'Built a complete event identity covering the logo, key visual, billboard, venue roll-ups, five speaker posters, and stage intro motion, giving Enter to Start a playful look far from typical corporate seminars.',
     outcomeTh:
-      'ส่งมอบแบรนด์อีเวนต์ที่สนุกและแตกต่างจากงานธุรกิจทั่วไปอย่างชัดเจน ครอบคลุมตั้งแต่ Logo Guideline, Key Visual, บิลบอร์ด, Roll-Up, โปสเตอร์วิทยากร จนถึงวิดีโอ Intro บนเวที',
+      'ส่งมอบชุดงานอีเวนต์ครบระบบ ตั้งแต่โลโก้ Key Visual บิลบอร์ด Roll-Up โปสเตอร์วิทยากร 5 ท่าน จนถึงวิดีโอ Intro บนเวที ให้ Enter to Start มีภาพจำที่สนุกและต่างจากงานสัมมนาธุรกิจทั่วไป',
   },
 
   'thumbnails-posters': {
@@ -739,9 +739,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     sidebarName: 'Thumbnails & Posters',
     galleryOnly: true,
     subtitle:
-      'Key artwork and YouTube thumbnails crafted with MollageBKK for Netflix Thailand series, films, and variety shows—combining expressive characters, mood, and layered composition to tell the story in a split second.',
+      'Key art and YouTube thumbnails designed with MollageBKK for Netflix Thailand series, films, and variety shows. Focused on expression, mood, and layered composition so each cover reads fast at thumbnail size.',
     subtitleTh:
-      'งานออกแบบ Artwork และ Thumbnail ร่วมกับทีม MollageBKK เพื่อโปรโมตคอนเทนต์ซีรีส์ ภาพยนตร์ และวาไรตี้ของ Netflix Thailand ดึงคาแรคเตอร์ อารมณ์ของเรื่อง และจังหวะการจัดวางหน้า-หลัง (Composition) มาประกอบให้เล่าเรื่องจบในเสี้ยววินาทีและชวนกดดูทันที',
+      'งานออกแบบ Artwork และ Thumbnail ร่วมกับทีม MollageBKK สำหรับซีรีส์ ภาพยนตร์ และวาไรตี้ของ Netflix Thailand เน้นคาแรคเตอร์ อารมณ์ของเรื่อง และการจัดวางหน้า-หลังให้เล่าเรื่องจบในแวบเดียว',
     meta: [
       { label: 'Category', value: 'Entertainment & Key Art' },
       { label: 'Scope', value: '16:9 Thumbnails & 9:16 Posters' },
@@ -783,8 +783,8 @@ export const caseStudies: Record<string, CaseStudy> = {
               { image: '03-thumbs-masterchef', alt: 'MasterChef The Professionals Thailand vertical key poster with four judges', label: 'MasterChef Thailand' },
             ],
             aspect: '9 / 16',
-            caption: 'Vertical 1080×1920 entertainment posters combining custom compositing and stylized Thai typography.',
-            captionTh: 'โปสเตอร์บันเทิงแนวตั้ง 1080×1920 ที่ผสานงาน Photo Compositing เข้ากับ Typography ภาษาไทย',
+            caption: 'Vertical 1080×1920 entertainment posters pairing photo compositing with custom Thai display type.',
+            captionTh: 'โปสเตอร์บันเทิงแนวตั้ง 1080×1920 ที่ผสานงาน Photo Compositing กับ Typography ภาษาไทย',
           },
         ],
       },
@@ -837,15 +837,15 @@ export const caseStudies: Record<string, CaseStudy> = {
               },
             ],
             aspect: '16 / 9',
-            caption: 'Selected 1920×1080 Netflix Thailand thumbnails crafted in collaboration with MollageBKK.',
-            captionTh: 'ตัวอย่างปกคลิป Netflix Thailand ความละเอียด 1920×1080 ที่ร่วมผลิตกับ MollageBKK',
+            caption: 'Selected 1920×1080 Netflix Thailand thumbnails made with MollageBKK.',
+            captionTh: 'ตัวอย่างปกคลิป Netflix Thailand ความละเอียด 1920×1080 ที่ทำร่วมกับ MollageBKK',
           },
         ],
       },
       {
         id: 'highlight',
         tocLabel: 'Highlight thumbnails',
-        heading: 'Highlight thumbnails — Dicut & Composition (16:9)',
+        heading: 'Highlight thumbnails: Dicut & Composition (16:9)',
         paragraphs: [],
         paragraphsTh: [],
         blocks: [
@@ -922,16 +922,16 @@ export const caseStudies: Record<string, CaseStudy> = {
               },
             ],
             aspect: '16 / 9',
-            caption: 'Netflix Thailand Highlight 16:9 thumbnails showcasing character dicutting, split-frame staging, and focal composition.',
-            captionTh: 'ตัวอย่างปก Highlight 16:9 ของ Netflix Thailand ที่เน้นการไดคัทตัวละคร การแบ่งเฟรม และการจัดวาง Composition',
+            caption: 'Netflix Thailand Highlight 16:9 thumbnails focused on character cutouts, split frames, and focal staging.',
+            captionTh: 'ตัวอย่างปก Highlight 16:9 ของ Netflix Thailand เน้นการไดคัทตัวละคร แบ่งเฟรม และจัดวางจุดนำสายตา',
           },
         ],
       },
     ],
     outcome:
-      'Delivered a library of scroll-stopping 16:9 thumbnails and 9:16 key posters for MollageBKK and Netflix Thailand—combining rapid turnaround production with studio-grade compositing and Thai display typography.',
+      'Delivered a series of 16:9 thumbnails and 9:16 key posters for MollageBKK and Netflix Thailand, balancing fast turnaround with clean photo compositing and Thai display type.',
     outcomeTh:
-      'ส่งมอบชุด Thumbnail 16:9 และโปสเตอร์แนวตั้ง 9:16 สำหรับ MollageBKK และ Netflix Thailand ที่รักษามาตรฐานงานตัดต่อระดับสตูดิโอควบคู่ความเร็วของการผลิตคอนเทนต์ออนไลน์',
+      'ส่งมอบชุด Thumbnail 16:9 และโปสเตอร์แนวตั้ง 9:16 สำหรับ MollageBKK และ Netflix Thailand ที่รักษามาตรฐานงานตัดต่อและตัวอักษรภาษาไทยควบคู่ความไวของการผลิตคอนเทนต์',
   },
 
   'visual-content': {
@@ -939,9 +939,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     sidebarName: 'Article Visuals',
     galleryOnly: true,
     subtitle:
-      'Article visuals for social media and web—blending real photography with playful collage graphics to turn rigid finance and crypto topics into approachable, scroll-stopping stories.',
+      'Social and web article covers for Enter to Start. Mixed photography with playful collage graphics so finance, tech, and crypto topics feel light and easy to get into.',
     subtitleTh:
-      'ภาพประกอบบทความการเงินและคริปโตสำหรับโซเชียลและเว็บไซต์ ใช้สไตล์ Collage ผสานภาพถ่ายจริงเข้ากับกราฟิก เพื่อให้สิ่งที่แตกต่างอยู่ร่วมกันอย่างลงตัว และเปลี่ยนเรื่องที่ดูแข็งให้สนุก น่าติดตามตั้งแต่แรกเห็น',
+      'ภาพประกอบบทความการเงิน เทคโนโลยี และคริปโตสำหรับ Enter to Start ใช้สไตล์คอลลาจผสมภาพถ่ายจริงกับกราฟิกในเฟรมเดียว เพื่อให้เรื่องที่ดูเครียดสนุกและน่าอ่านขึ้น',
     meta: [
       { label: 'Category', value: 'Social Media Design' },
       { label: 'Scope', value: '19 Editorial Article Posters' },
@@ -978,16 +978,16 @@ export const caseStudies: Record<string, CaseStudy> = {
             variant: 'light',
             categories: articleVisualCategories,
             items: articleVisualBentoItems,
-            caption: '19 square editorial article posters for Enter to Start — filter by topic or click any artwork to inspect full-resolution detail.',
-            captionTh: 'ชุดโปสเตอร์บทความสี่เหลี่ยมจัตุรัส 19 ชิ้นสำหรับ Enter to Start — เลือกกรองตามหมวดหรือคลิกที่ภาพใดก็ได้เพื่อซูมดูรายละเอียดเต็มความละเอียด',
+            caption: '19 square article posters for Enter to Start. Filter by topic or click any piece to view full size.',
+            captionTh: 'โปสเตอร์บทความ 19 ชิ้นสำหรับ Enter to Start กดกรองตามหมวดหรือคลิกที่ภาพเพื่อขยายดูได้',
           },
         ],
       },
     ],
     outcome:
-      'Built an unmistakable collage-driven visual identity for Enter to Start’s social publishing—making complex crypto, tech, and personal finance stories visually magnetic and easy to share.',
+      'Built a recognizable collage style for Enter to Start’s social feed, making crypto, tech, and personal finance stories easier to spot and share.',
     outcomeTh:
-      'สร้างเอกลักษณ์ภาพคอลลาจที่จดจำได้ทันทีให้กับสื่อโซเชียลของ Enter to Start ช่วยย่อยข่าวคริปโต เทคโนโลยี และการเงินส่วนบุคคลให้ชวนคลิกและชวนแชร์มากยิ่งขึ้น',
+      'สร้างเอกลักษณ์ภาพคอลลาจที่จำได้ทันทีให้กับสื่อโซเชียลของ Enter to Start ช่วยให้เรื่องคริปโต เทคโนโลยี และการเงินชวนคลิกและแชร์ง่ายขึ้น',
   },
 
   infographic: {
@@ -995,9 +995,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     sidebarName: 'Infographic',
     galleryOnly: true,
     subtitle:
-      'An editorial infographic collection designed to make finance, investing, and crypto approachable—distilling technical jargon, numbers, and complex mechanics into friendly, readable visual guides even for complete beginners.',
+      'Editorial infographics built to make finance, investing, and crypto easy to follow. Breaks down jargon, numbers, and timelines into clean visual guides for beginners.',
     subtitleTh:
-      'คอลเลกชันงานอินโฟกราฟิกที่ตั้งใจออกแบบเพื่อให้ความรู้และเล่าเรื่องการเงิน การลงทุน และคริปโตอย่างเข้าใจง่าย ผ่านการย่อยศัพท์เทคนิค ตัวเลข และกลไกที่ซับซ้อน ให้กลายเป็นงานภาพที่เป็นมิตร ชวนอ่าน และเข้าถึงได้แม้สำหรับมือใหม่',
+      'ชุดอินโฟกราฟิกที่ตั้งใจย่อยเรื่องการเงิน การลงทุน และคริปโตให้อ่านง่าย แปลงศัพท์เทคนิค ตัวเลข และไทม์ไลน์ให้เป็นภาพที่เป็นมิตรสำหรับมือใหม่',
     meta: [
       { label: 'Category', value: 'Information Design' },
       { label: 'Scope', value: '8 Editorial Infographics (4:5)' },
@@ -1034,25 +1034,25 @@ export const caseStudies: Record<string, CaseStudy> = {
             aspect: '4 / 5',
             variant: 'light',
             items: infographicItems,
-            caption: 'High-resolution 4:5 editorial infographics — click any card to inspect full-resolution detail.',
-            captionTh: 'ชุด Infographic ความละเอียดสูง 4:5 — คลิกที่ภาพใดก็ได้เพื่อขยายอ่านเต็มขนาด',
+            caption: '4:5 editorial infographics. Click any card to view full resolution.',
+            captionTh: 'ชุด Infographic ขนาด 4:5 คลิกที่ภาพเพื่อขยายอ่านเต็มขนาดได้',
           },
         ],
       },
     ],
     outcome:
-      'Delivered eight illustrated 4:5 infographics combining clean information architecture, custom vector iconography, and cohesive typographic hierarchy—turning complex research into bookmarkable social content.',
+      'Designed eight 4:5 infographics combining clear hierarchy, custom vector icons, and structured layouts to turn long articles into quick visual references.',
     outcomeTh:
-      'ส่งมอบ Infographic ครบทั้ง 8 ชิ้นที่ผสมผสานสถาปัตยกรรมข้อมูล ภาพประกอบเวกเตอร์ และการจัดลำดับตัวอักษรอย่างลงตัว เปลี่ยนบทวิเคราะห์ซับซ้อนให้กลายเป็นคอนเทนต์ที่คนนิยมกดบันทึกเก็บไว้',
+      'ส่งมอบ Infographic 8 ชิ้นที่จัดลำดับข้อมูล ไอคอนเวกเตอร์ และตัวอักษรให้อ่านง่าย เปลี่ยนบทความยาวให้เป็นภาพสรุปที่คนเซฟเก็บไว้ดูได้ทันที',
   },
 
   '16-personalities': {
     slug: '16-personalities',
     sidebarName: '16 Personalities',
     subtitle:
-      'A 60-page illustrated book reimagining all 16 MBTI personality types in an original drawing style—paired with AR so the printed pages come alive.',
+      'A 60-page illustrated book interpreting all 16 MBTI personality types in my own drawing style, paired with AR so the printed pages come alive.',
     subtitleTh:
-      'โปรเจกต์ออกแบบหนังสือภาพประกอบ 60 หน้า ที่นำบุคลิกภาพ MBTI ทั้ง 16 แบบมาถ่ายทอดใหม่ในสไตล์การวาดของตัวเอง ผสานเทคโนโลยี AR ให้หน้าหนังสือโต้ตอบได้จริง',
+      'หนังสือภาพประกอบ 60 หน้า ที่ตีความบุคลิกภาพ MBTI ทั้ง 16 แบบในสไตล์การวาดของตัวเอง พร้อมระบบ AR ให้สแกนหน้าหนังสือแล้วตัวละครเคลื่อนไหวได้จริง',
     meta: [
       { label: 'Category', value: 'Editorial Book & AR' },
       { label: 'Scope', value: 'Book, AR Characters & 16 Spreads' },
@@ -1071,10 +1071,10 @@ export const caseStudies: Record<string, CaseStudy> = {
     challengeTocLabel: 'Concept',
     challenge: {
       paragraphs: [
-        'Psychology frameworks often feel dense and academic, so each personality is reimagined through approachable, eye-catching illustrations united by a four-family color system across all 60 pages—and paired with AR (Augmented Reality) so scanning the book with a smartphone brings characters and elements to life in an interactive reading experience.',
+        'Personality frameworks often read like textbooks, so I illustrated all 16 types as approachable characters organized by four color families across 60 pages. Scanning the printed spreads with a phone triggers AR animations that bring each character and scene to life.',
       ],
       paragraphsTh: [
-        'ทฤษฎีจิตวิทยามักดูเป็นวิชาการและเข้าถึงยาก จึงตั้งใจถ่ายทอดแต่ละบุคลิกภาพผ่านภาพประกอบที่เข้าใจง่าย ดึงดูดสายตา และเป็นมิตรต่อผู้อ่าน พร้อมเชื่อมโยงด้วยระบบ 4 กลุ่มสีตลอดทั้งเล่ม และผสานเทคโนโลยี AR (Augmented Reality) เมื่อใช้สมาร์ตโฟนสแกนบนหน้าหนังสือ ตัวละครและองค์ประกอบต่าง ๆ จะเคลื่อนไหวได้จริง ทำให้การอ่านเป็นประสบการณ์แบบ Interactive ที่มีชีวิตชีวามากขึ้น',
+        'ทฤษฎีจิตวิทยามักดูเป็นวิชาการและอ่านยาก เลยตีความทั้ง 16 บุคลิกภาพใหม่เป็นตัวละครและภาพประกอบที่เข้าถึงง่าย แบ่งเป็น 4 กลุ่มสีตลอดทั้ง 60 หน้า พร้อมใส่ AR ให้สแกนผ่านมือถือแล้วตัวละครขยับได้จริงบนหน้ากระดาษ',
       ],
       callouts: [],
     },
@@ -1084,10 +1084,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Identity & system',
         heading: 'Logo, typography & color system',
         paragraphs: [
-          'The book logotype builds “16 PERSONALITIES” from rounded geometric capsules textured with soft stipple grain and layered in all four group colors. For body and headings, I paired it with Mitr—a Thai word meaning “friend”—whose friendly, rounded terminals stay clean and legible for young readers.',
+          'The cover logotype builds "16 PERSONALITIES" from rounded geometric shapes with soft grain texture across all four group colors. For text, I paired it with Mitr ("friend" in Thai), whose rounded terminals stay warm and easy to read for young audiences.',
         ],
         paragraphsTh: [
-          'โลโก้ปก “16 PERSONALITIES” ออกแบบจากรูปทรงเรขาคณิตโค้งมนผสานเท็กซ์เจอร์เกรนและ 4 สีหลักเพื่อสื่อถึงความหลากหลายของบุคลิกภาพ จับคู่กับฟอนต์ Mitr (มิตร) ที่มีความโค้งมน แปลกใหม่ เป็นมิตร และอ่านสบายตาสำหรับกลุ่มผู้อ่านวัยเรียน',
+          'โลโก้ปก "16 PERSONALITIES" ออกแบบจากรูปทรงเรขาคณิตโค้งมนใส่เกรนบาง ๆ และใช้ครบทั้ง 4 สีหลัก จับคู่กับฟอนต์ Mitr (มิตร) ที่หัวมน เป็นกันเอง และอ่านสบายตาสำหรับกลุ่มผู้อ่านวัยเรียน',
         ],
         blocks: [
           {
@@ -1098,26 +1098,26 @@ export const caseStudies: Record<string, CaseStudy> = {
           {
             kind: 'palette',
             variant: 'cards',
-            caption: 'Four signature MBTI group colors (calibrated for print CMYK) guiding chapter tabs, character accents, and spread lighting.',
-            captionTh: 'ชุด 4 สีประจำกลุ่ม MBTI ที่ใช้คุมทั้งแท็บคั่นบท เสื้อผ้าตัวละคร และโทนแสงในแต่ละหน้าคู่',
+            caption: 'Four MBTI group colors (CMYK calibrated) used across chapter tabs, character accents, and spreads.',
+            captionTh: 'ชุด 4 สีประจำกลุ่ม MBTI ที่ใช้คุมทั้งแท็บคั่นบท เสื้อผ้าตัวละคร และโทนสีในแต่ละหน้าคู่',
           },
         ],
       },
       {
         id: 'character-design',
         tocLabel: 'Character design',
-        heading: 'Character design — 16 animated MBTI cast',
+        heading: 'Character design: 16 animated MBTI cast',
         paragraphs: [
-          'Created for both the printed spreads and the book’s Augmented Reality (AR) companion, all 16 characters share one geometric proportion grid—so silhouettes, props, and looping micro-motions tell each archetype’s story instantly. Filter by group or click any character to explore their MBTI profile and design notes.',
+          'Designed for both the printed spreads and the AR companion, all 16 characters share one geometric proportion grid so silhouettes, props, and short looping motions show each personality at a glance. Filter by group or click any character to read their profile.',
         ],
         paragraphsTh: [
-          'ออกแบบขึ้นสำหรับทั้งหน้าคู่ในหนังสือและสื่อ Augmented Reality (AR) โดยทั้ง 16 ตัวละครใช้โครงสร้างสัดส่วนเรขาคณิตชุดเดียวกัน ให้พร็อพ ท่าทาง และแอนิเมชันลูปเล่าตัวตนของแต่ละไทป์ได้ทันที ลองกดกรองตามกลุ่มสี หรือคลิกที่ตัวละครเพื่อดูรายละเอียด MBTI และแนวคิดการออกแบบ',
+          'ออกแบบสำหรับทั้งหน้าคู่ในหนังสือและสื่อ AR โดยทั้ง 16 ตัวละครใช้โครงสร้างสัดส่วนเรขาคณิตชุดเดียวกัน ให้พร็อพ ท่าทาง และแอนิเมชันสั้น ๆ เล่าตัวตนของแต่ละไทป์ได้ทันที กดกรองตามกลุ่มสีหรือคลิกที่ตัวละครเพื่อดูรายละเอียดได้',
         ],
         blocks: [
           {
             kind: 'personality-cast',
-            caption: 'Click any animated character card to view full MBTI traits, suggested careers, and character design notes (use ← / → or Esc).',
-            captionTh: 'คลิกที่การ์ดตัวละครเพื่อดูรายละเอียด MBTI จุดเด่น สายอาชีพที่เหมาะ และแนวคิดการออกแบบ (กด ← / → หรือ Esc ได้)',
+            caption: 'Click any character card to view MBTI traits, careers, and design notes (use ← / → or Esc).',
+            captionTh: 'คลิกที่การ์ดตัวละครเพื่อดูรายละเอียด MBTI สายอาชีพที่เหมาะ และแนวคิดการออกแบบ (กด ← / → หรือ Esc ได้)',
           },
         ],
       },
@@ -1126,15 +1126,15 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Editorial spreads',
         heading: 'Color-coded double-page spreads',
         paragraphs: [
-          'Each personality group carries its own atmospheric setting—scientific labs and debate stages for Purple Analysts, enchanted forests and castles for Green Diplomats, crisp structured offices and winter scenes for Blue Sentinels, and sunlit deserts and stages for Yellow Explorers.',
+          'Each personality group sits in its own world: labs and debate stages for Purple Analysts, forests and castles for Green Diplomats, structured offices and winter landscapes for Blue Sentinels, and open deserts and stages for Yellow Explorers.',
         ],
         paragraphsTh: [
-          'แต่ละกลุ่มบุคลิกมีบรรยากาศฉากหลังเฉพาะตัว ทั้งห้องทดลองและเวทีโต้วาทีสำหรับกลุ่มสีม่วง ป่าเวทมนตร์และปราสาทสำหรับกลุ่มสีเขียว ห้องทำงานและฉากฤดูหนาวสำหรับกลุ่มสีฟ้า รวมถึงทะเลทรายและเวทีแสงสีสำหรับกลุ่มสีเหลือง',
+          'แต่ละกลุ่มสีมีฉากหลังเฉพาะตัว ทั้งห้องทดลองและเวทีโต้วาทีสำหรับกลุ่มสีม่วง ป่าและปราสาทสำหรับกลุ่มสีเขียว ออฟฟิศและฉากหิมะสำหรับกลุ่มสีฟ้า รวมถึงทะเลทรายและเวทีสำหรับกลุ่มสีเหลือง',
         ],
         blocks: [
           {
             kind: 'book-mockups',
-            caption: 'Printed book cover and color-coded double-page spread mockups across all four MBTI personality families.',
+            caption: 'Printed book cover and color-coded double-page spread mockups across all four MBTI groups.',
             captionTh: 'ม็อกอัพปกหนังสือฉบับพิมพ์และหน้าคู่แยกสีครบทั้ง 4 กลุ่มบุคลิกภาพ MBTI',
           },
         ],
@@ -1144,33 +1144,33 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Interactive book',
         heading: 'Explore the 60-page interactive book',
         paragraphs: [
-          'Flip through the complete 60-page square edition directly below—from cover, preface, and personality quiz to all 16 illustrated character spreads. Click or drag any page edge, use the chapter tabs to jump between the four MBTI color families, or expand fullscreen to read the Thai copy up close.',
+          'Flip through all 60 pages of the square edition below, from cover and personality quiz to all 16 illustrated character spreads. Click or drag a page edge, jump between color tabs, or open fullscreen to read up close.',
         ],
         paragraphsTh: [
-          'ลองเปิดพลิกอ่านหนังสือฉบับเต็มทั้ง 60 หน้าขนาด 1:1 ได้จากด้านล่าง ตั้งแต่หน้าปก คำนำ สารบัญ แบบทดสอบบุคลิกภาพ ไปจนถึงหน้าคู่คาแรคเตอร์ครบทั้ง 16 แบบ สามารถคลิกหรือลากมุมหน้ากระดาษ กดข้ามหมวด 4 กลุ่มสี หรือขยายเต็มหน้าจอเพื่ออ่านรายละเอียดได้ทันที',
+          'ลองเปิดพลิกอ่านหนังสือครบทั้ง 60 หน้าด้านล่าง ตั้งแต่หน้าปก แบบทดสอบบุคลิกภาพ ไปจนถึงหน้าคู่คาแรคเตอร์ทั้ง 16 แบบ คลิกหรือลากมุมกระดาษ กดข้ามหมวด 4 กลุ่มสี หรือเปิดเต็มจอเพื่ออ่านใกล้ ๆ ได้เลย',
         ],
         blocks: [
           {
             kind: 'book-flipbook',
-            caption: 'Interactive 60-page edition — click, drag a page edge, or use arrow keys (← / →) to flip.',
-            captionTh: 'หนังสือแบบ Interactive ครบ 60 หน้า — คลิก ลากมุมหน้า หรือกดลูกศร ← / → เพื่อพลิกหน้า',
+            caption: 'Interactive 60-page edition. Click, drag a page edge, or use arrow keys (← / →) to flip.',
+            captionTh: 'หนังสือแบบ Interactive ครบ 60 หน้า คลิก ลากมุมหน้า หรือกดลูกศร ← / → เพื่อพลิกหน้า',
           },
         ],
       },
     ],
     outcome:
-      'Completed a print-ready 60-page thesis publication paired with 16 AR character animations, custom geometric logotype, and 16 thematic double-page spreads—turning personality psychology into an inviting visual experience for young readers.',
+      'Completed a print-ready 60-page thesis book with 16 AR character loops, custom cover logotype, and 16 illustrated spreads that make MBTI personality types fun to explore.',
     outcomeTh:
-      'ส่งมอบโปรเจกต์ธีสิสหนังสือ 60 หน้าพร้อมพิมพ์ ควบคู่กับแอนิเมชันคาแรคเตอร์ AR ทั้ง 16 ตัว โลโก้หน้าปก และภาพประกอบหน้าคู่ 16 ฉาก เปลี่ยนเนื้อหาจิตวิทยาให้กลายเป็นประสบการณ์อ่านที่สนุกและเข้าถึงง่ายสำหรับวัยรุ่น',
+      'ส่งมอบโปรเจกต์ธีสิสหนังสือ 60 หน้าพร้อมพิมพ์ พร้อมแอนิเมชันคาแรคเตอร์ AR ทั้ง 16 ตัว โลโก้หน้าปก และหน้าคู่ 16 ฉาก ที่ทำให้เรื่องจิตวิทยาบุคลิกภาพสนุกและเข้าถึงง่าย',
   },
 
   'sybil-husky': {
     slug: 'sybil-husky',
     sidebarName: 'Sybil Husky',
     subtitle:
-      'A Web3 NFT collectible brand and airdrop farming platform built around Arctic folklore—spanning vector branding, tiered husky companions, dual Day/Night worlds, and a shipped Next.js website.',
+      'A Web3 NFT collectible brand and airdrop platform set in an Arctic world. Covers vector branding, six husky character tiers, Day/Night illustrations, and a live Next.js site.',
     subtitleTh:
-      'แบรนด์ NFT และแพลตฟอร์มฟาร์ม Airdrop ในโลกแฟนตาซีขั้วโลก ครอบคลุมตั้งแต่การออกแบบโลโก้ คาแรคเตอร์ฮัสกี้ 6 ระดับ ฉาก Day/Night แบบเต็มจอ จนถึงหน้าเว็บไซต์ Next.js ที่ใช้งานได้จริง',
+      'แบรนด์ NFT และแพลตฟอร์ม Airdrop ในโลกแฟนตาซีขั้วโลก ครอบคลุมตั้งแต่โลโก้ คาแรคเตอร์ฮัสกี้ 6 ระดับ ฉาก Day/Night แบบเต็มจอ จนถึงหน้าเว็บไซต์ Next.js ที่ใช้งานได้จริง',
     meta: [
       { label: 'Category', value: 'Brand Identity & Web UI' },
       { label: 'Scope', value: 'Identity, 6 NFT Tiers & Next.js Site' },
@@ -1188,12 +1188,12 @@ export const caseStudies: Record<string, CaseStudy> = {
     challengeTocLabel: 'Concept',
     challenge: {
       paragraphs: [
-        'DeFi and airdrop farming tools often intimidate newcomers with dense spreadsheets and generic dark dashboards, while many NFT projects rely on cluttered mascots that break down at small UI sizes.',
-        'The concept brings both sides together: an iconic, minimal husky emblem that scales cleanly from favicon to hero banner, paired with real utility—Mint Tier selection, 38-month Airdrop Estimator math, and FAQ onboarding—wrapped inside an inviting storybook world.',
+        'DeFi tools often intimidate newcomers with dense tables and dark dashboards, while many NFT projects use busy mascots that fall apart at small UI sizes.',
+        'The design bridges both: a clean husky mark that holds up from favicon to hero banner, paired with real site features like Mint tier cards, a 38-month airdrop estimator, and an FAQ inside a storybook Arctic setting.',
       ],
       paragraphsTh: [
-        'เครื่องมือ DeFi และแพลตฟอร์ม Airdrop ส่วนใหญ่มักเต็มไปด้วยตารางตัวเลขและหน้าจอดำที่ดูเข้าถึงยากสำหรับมือใหม่ ขณะที่โปรเจกต์ NFT หลายแห่งมีมาสคอตลายเส้นเยอะจนดูไม่ออกเมื่อถูกย่อบน UI ขนาดเล็ก',
-        'แนวคิดการออกแบบจึงผสาน 2 ด้านเข้าด้วยกัน คือสร้างโลโก้หัวฮัสกี้แบบมินิมอลที่คมชัดตั้งแต่ขนาด Favicon ยันป้ายแบนเนอร์ใหญ่ และห่อหุ้มฟีเจอร์จริงอย่างการเลือก Mint Tier เครื่องคำนวณ Airdrop 38 เดือน และ FAQ ไว้ในโลกนิทานที่ชวนสำรวจ',
+        'เครื่องมือ DeFi ส่วนใหญ่มักเต็มไปด้วยตารางตัวเลขและหน้าจอดำที่ดูยากสำหรับมือใหม่ ขณะที่โปรเจกต์ NFT หลายแห่งใช้มาสคอตที่ลายเส้นแน่นจนดูไม่ออกเวลาถูกย่อบน UI',
+        'งานนี้เลยรวมทั้งสองฝั่งเข้าด้วยกัน: โลโก้หัวฮัสกี้มินิมอลที่คมชัดตั้งแต่ขนาด Favicon ถึงแบนเนอร์ใหญ่ คู่กับฟีเจอร์ใช้งานจริงอย่างการ์ด Mint ตัวคำนวณ Airdrop 38 เดือน และ FAQ ในฉากโลกขั้วโลกที่ดูเป็นมิตร',
       ],
       callouts: [],
     },
@@ -1203,10 +1203,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'World & environment',
         heading: 'Dual Day & Night Arctic world',
         paragraphs: [
-          'Set at the foot of an Arctic fortress surrounded by frosted pines, the key environment was illustrated in two full 4K (3840×2160) lighting states that power the Theme Toggle on the live site—transitioning between crisp golden alpine sunrise and glowing northern-lights twilight.',
+          'Set below an Arctic fortress surrounded by snow-covered pines, the hero landscape was illustrated in two 4K (3840×2160) lighting states for the live theme toggle, switching between alpine sunrise and northern-lights night.',
         ],
         paragraphsTh: [
-          'ฉากหลังป้อมปราการขั้วโลกที่โอบล้อมด้วยป่าสนหิมะถูกวาดขึ้นในความละเอียด 4K (3840×2160) ถึง 2 เวอร์ชัน เพื่อขับเคลื่อนระบบสลับธีมบนเว็บไซต์จริง เปลี่ยนบรรยากาศได้ทันทีระหว่างแสงอาทิตย์ยามเช้าและแสงออโรรายามค่ำคืน',
+          'ฉากป้อมปราการขั้วโลกท่ามกลางป่าสนหิมะวาดขึ้นในความละเอียด 4K (3840×2160) สองเวอร์ชันสำหรับปุ่มสลับธีมบนเว็บจริง เปลี่ยนบรรยากาศได้ทันทีระหว่างแสงเช้าและคืนแสงเหนือ',
         ],
         blocks: [{ kind: 'sybil-world' }],
       },
@@ -1254,8 +1254,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     ],
     outcome:
-      'Delivered a complete end-to-end visual package and production Next.js 16 front-end—preserving crisp vector logo geometry, dual 4K (3840×2160) environmental artwork, eight character portraits with six collectible card tiers, and interactive calculator/mint controls ready for Web3 launch.',
+      'Shipped the full visual package and Next.js landing page: vector logo, dual 4K Day/Night environments, six character card tiers, and working mint and estimator controls.',
     outcomeTh:
-      'ส่งมอบงานครบตั้งแต่งานอัตลักษณ์ภาพจนถึงหน้าเว็บไซต์จริงบน Next.js 16 คงความคมชัดของโลโก้เวกเตอร์ ฉากหลัง 4K (3840×2160) ทั้งสองโหมด คาแรคเตอร์ทั้ง 8 แบบ การ์ดสะสม 6 ระดับ และหน้าคำนวณ/Mint ที่พร้อมเปิดตัวโปรเจกต์ Web3 ทันที',
+      'ส่งมอบครบทั้งชุดภาพลักษณ์และหน้าเว็บไซต์ Next.js จริง ตั้งแต่โลโก้เวกเตอร์ ฉาก Day/Night 4K การ์ดคาแรคเตอร์ 6 ระดับ จนถึงหน้า Mint และตัวคำนวณที่กดใช้งานได้จริง',
   },
 };

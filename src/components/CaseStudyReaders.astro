@@ -413,7 +413,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                                                 href={item.href}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                aria-label={`${item.label ?? 'Video'} — Watch on YouTube (opens in new tab)`}
+                                                aria-label={`${item.label ?? 'Video'}: Watch on YouTube (opens in new tab)`}
                                               >
                                                 {item.linkLabel ?? 'YouTube'} <span aria-hidden="true">↗</span>
                                               </a>
@@ -432,7 +432,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                                               href={item.href}
                                               target="_blank"
                                               rel="noopener noreferrer"
-                                              aria-label={`${item.label ?? 'Video'} — Watch on YouTube (opens in new tab)`}
+                                              aria-label={`${item.label ?? 'Video'}: Watch on YouTube (opens in new tab)`}
                                             >
                                               {item.linkLabel ?? 'YouTube'} <span aria-hidden="true">↗</span>
                                             </a>
@@ -857,8 +857,8 @@ import { assetUrl, posterUrl } from '../lib/media';
                                   <div class="cs-bi-specimen" aria-label="Mitr font specimen">
                                     <div class="cs-bi-hero-glyphs">Aa กข</div>
                                     <p class="cs-bi-type-sub">
-                                      <span data-lang-text="en">Mitr (“Friend”) — Rounded, approachable &amp; legible</span>
-                                      <span data-lang-text="th">Mitr (“เพื่อน”) — โค้งมน เป็นมิตร และอ่านง่าย</span>
+                                      <span data-lang-text="en">Mitr (“Friend”): Rounded, approachable &amp; legible</span>
+                                      <span data-lang-text="th">Mitr (“เพื่อน”): โค้งมน เป็นมิตร และอ่านง่าย</span>
                                     </p>
                                     <div class="cs-bi-charset">
                                       <p>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</p>
@@ -2188,7 +2188,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     border-radius: 4px 18px 18px 18px;
     background: #141312;
     color: #f3f1ed;
-    border: 1px solid rgb(20 19 18 / 0.14);
+    border: 0;
     box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);
     font-family: var(--f-heading);
     font-size: 13px;
@@ -2207,7 +2207,6 @@ import { assetUrl, posterUrl } from '../lib/media';
   :global(:root[data-theme='dark']) .case-cursor-tip {
     background: #f3f1ed;
     color: #141312;
-    border: 1px solid rgb(255 255 255 / 0.2);
     box-shadow: 0 12px 30px rgb(0 0 0 / 0.5);
   }
   .case-cursor-tip.is-visible {
@@ -2604,13 +2603,12 @@ import { assetUrl, posterUrl } from '../lib/media';
     padding: 0;
     border-radius: 999px;
     background: color-mix(in srgb, var(--cs-fg) 6%, transparent);
-    border: 1px solid color-mix(in srgb, var(--cs-fg) 8%, transparent);
+    border: 0;
     color: var(--cs-muted);
     cursor: pointer;
     transition:
       color 0.18s ease,
       background-color 0.18s ease,
-      border-color 0.18s ease,
       transform 0.16s ease;
   }
   .cs-side-tools :global(.theme-toggle.is-compact .compact-ico) {
@@ -2624,7 +2622,6 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-side-tools :global(.theme-toggle.is-compact:hover) {
     color: var(--cs-fg);
     background: color-mix(in srgb, var(--cs-fg) 12%, transparent);
-    border-color: color-mix(in srgb, var(--cs-fg) 16%, transparent);
     transform: translateY(-1px);
   }
   .cs-side-tools :global(.theme-toggle.is-compact:hover .compact-ico) {
@@ -2976,7 +2973,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     padding: 10px;
     border-radius: var(--cs-media-radius, 12px);
     background: color-mix(in srgb, var(--cs-fg) 4%, transparent);
-    border: 1px solid var(--cs-line);
+    border: 0;
     transition: border-radius 0.2s ease;
   }
   .cs-wt-label {
@@ -2998,14 +2995,14 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
   .cs-wt-btn {
     appearance: none;
-    border: 1px solid transparent;
+    border: 0;
     border-radius: clamp(0px, calc(var(--cs-media-radius, 12px) - 4px), 12px);
     padding: 6px 4px;
     background: transparent;
     color: var(--cs-muted);
     font: 500 12px / 1.1 var(--f-nav);
     cursor: pointer;
-    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, border-radius 0.2s ease;
+    transition: background-color 0.16s ease, color 0.16s ease, border-radius 0.2s ease;
   }
   .cs-wt-btn:hover {
     color: var(--cs-fg);
@@ -3212,7 +3209,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     padding: 20px 24px;
     border-radius: 16px;
     background: var(--cs-surface);
-    border: 1px solid transparent;
+    border: 0;
     box-shadow: none;
     display: grid;
     gap: 8px;
@@ -3255,7 +3252,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     gap: 4px;
     border-radius: 999px;
     background: var(--cs-surface);
-    border: 1px solid transparent;
+    border: 0;
   }
   .cs-seg-btn {
     border: 0;
@@ -3285,7 +3282,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     border-radius: 16px;
     overflow: hidden;
     background: var(--cs-surface);
-    border: 1px solid transparent;
+    border: 0;
     box-shadow: none;
   }
   .cs-img-box.is-transparent {
@@ -3349,7 +3346,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     border-radius: 14px;
     overflow: hidden;
     background: var(--cs-surface);
-    border: 1px solid transparent;
+    border: 0;
     box-shadow: none;
   }
   .cs-gallery-media {
@@ -3401,16 +3398,16 @@ import { assetUrl, posterUrl } from '../lib/media';
     flex-shrink: 0;
     padding: 3px 8px;
     border-radius: 999px;
-    border: 1px solid var(--cs-line, rgb(128 128 128 / 0.28));
+    border: 0;
+    background: color-mix(in srgb, var(--cs-fg) 8%, transparent);
     font: 600 11.5px / 1.2 var(--f-nav);
     color: var(--cs-fg);
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease;
   }
   .cs-gallery-link:hover {
     background: var(--cs-fg);
-    border-color: var(--cs-fg);
     color: var(--cs-bg);
   }
 
@@ -3628,7 +3625,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-palette-wrap {
     border-radius: 14px;
     overflow: hidden;
-    border: 1px solid transparent;
+    border: 0;
   }
   .cs-palette-wrap.is-cards {
     border-radius: 0;
@@ -3825,7 +3822,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     padding: 24px 26px;
     border-radius: 22px;
     background: var(--cs-surface);
-    border: 1px solid var(--cs-line);
+    border: 0;
     box-sizing: border-box;
   }
   .cs-bi-card.is-logo {
@@ -3902,7 +3899,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-reader :global(.bencho-palette),
   :global(:root[data-theme='dark']) .cs-reader :global(.bencho-palette) {
     background: var(--cs-surface);
-    border-color: transparent;
+    border: 0;
   }
   .cs-reader :global(.bp-capsule),
   .cs-reader :global(.bp-shuffle),
@@ -3910,12 +3907,12 @@ import { assetUrl, posterUrl } from '../lib/media';
   :global(:root[data-theme='dark']) .cs-reader :global(.bp-shuffle) {
     background: var(--cs-surface-2);
     color: var(--cs-fg);
-    border-color: transparent;
+    border: 0;
     box-shadow: none;
   }
   .cs-reader :global(.bp-swatch),
   :global(:root[data-theme='dark']) .cs-reader :global(.bp-swatch) {
-    border-color: transparent;
+    border: 0;
   }
   .cs-reader :global(.bp-swatch:hover),
   :global(:root[data-theme='dark']) .cs-reader :global(.bp-swatch:hover) {
@@ -3926,7 +3923,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     border-radius: 16px;
     overflow: hidden;
     background: #141414;
-    border: 1px solid transparent;
+    border: 0;
     box-shadow: none;
   }
   .cs-media-frame.is-turntable {
@@ -3945,7 +3942,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     height: 520px;
     border-radius: 16px;
     overflow: hidden;
-    border: 1px solid transparent;
+    border: 0;
     box-shadow: none;
   }
   .cs-model-frame :global(.model-slot) {
@@ -3959,7 +3956,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     width: 100%;
     border-radius: 16px;
     overflow: hidden;
-    border: 1px solid transparent;
+    border: 0;
     box-shadow: none;
   }
   .cs-map-frame :global(.fmap) {
@@ -3988,7 +3985,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     border-radius: 16px;
     overflow: hidden;
     background: var(--cs-surface);
-    border: 1px solid transparent;
+    border: 0;
     box-shadow: none;
   }
   .cs-world-layer {
@@ -4025,7 +4022,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     padding: 12px;
     border-radius: 14px;
     background: var(--cs-surface);
-    border: 1px solid transparent;
+    border: 0;
   }
   .cs-char-thumb {
     width: 68px;
@@ -4125,7 +4122,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     padding: clamp(3px, 0.5vw, 5px) clamp(8px, 1.4vw, 14px);
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 0;
     font: 500 clamp(9.5px, 1.1vw, 12px) / 1 var(--f-nav);
     color: rgba(255, 255, 255, 0.78);
     white-space: nowrap;
@@ -4225,7 +4222,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     padding: 6px 14px;
     border-radius: 999px;
     background: var(--cs-surface);
-    border: 1px solid var(--cs-line);
+    border: 0;
     font: 400 13px / 1.2 var(--f-body);
     color: var(--cs-muted);
   }
@@ -4482,24 +4479,23 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
   .cs-wt-toggle {
     appearance: none;
-    border: 1px solid var(--cs-line);
+    border: 0;
     border-radius: 999px;
     padding: 4px 12px;
-    background: transparent;
+    background: color-mix(in srgb, var(--cs-fg) 6%, transparent);
     color: var(--cs-muted);
     font: 600 11px / 1.1 var(--f-nav);
     letter-spacing: 0.04em;
     cursor: pointer;
-    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    transition: background-color 0.16s ease, color 0.16s ease;
   }
   .cs-wt-toggle:hover {
     color: var(--cs-fg);
-    border-color: color-mix(in srgb, var(--cs-fg) 24%, transparent);
+    background: color-mix(in srgb, var(--cs-fg) 10%, transparent);
   }
   .cs-wt-toggle.is-active {
     background: var(--cs-fg);
     color: var(--cs-bg);
-    border-color: var(--cs-fg);
   }
 
   /* Sheet Radius overrides */
@@ -4608,8 +4604,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     box-shadow: 0 2px 6px -2px rgb(23 21 20 / 0.04);
     transition:
       transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.25s ease;
+      box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
   }
   .cs-reader:is(
@@ -4633,7 +4628,6 @@ import { assetUrl, posterUrl } from '../lib/media';
     ) .cs-gallery-card:focus-within {
       z-index: 2;
       transform: translate3d(0, -6px, 0) scale(1.012);
-      border-color: color-mix(in srgb, var(--cs-fg) 14%, transparent);
       box-shadow:
         0 18px 36px -12px rgb(23 21 20 / 0.16),
         0 6px 14px -4px rgb(23 21 20 / 0.08);
@@ -4701,7 +4695,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     padding: 24px;
     border-radius: calc(var(--cs-media-radius, 12px) + 8px);
     background: #141312;
-    border: 1px solid rgb(255 255 255 / 0.08);
+    border: 0;
     box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.42);
   }
 
@@ -4718,24 +4712,22 @@ import { assetUrl, posterUrl } from '../lib/media';
     gap: 7px;
     padding: 7px 14px;
     border-radius: 999px;
-    border: 1px solid var(--cs-line);
-    background: transparent;
+    border: 0;
+    background: var(--cs-surface);
     color: var(--cs-fg-soft);
     font: 500 13px / 1.2 var(--f-nav);
     cursor: pointer;
     transition:
       background-color 180ms ease,
-      border-color 180ms ease,
       color 180ms ease,
       transform 180ms ease;
   }
   .cs-bento-pill:hover {
     color: var(--cs-fg);
-    border-color: color-mix(in srgb, var(--cs-fg) 30%, transparent);
+    background: var(--cs-surface-2);
   }
   .cs-bento-pill.is-active {
     background: var(--cs-fg);
-    border-color: var(--cs-fg);
     color: var(--cs-bg);
   }
   .cs-bento-count {
@@ -4750,18 +4742,15 @@ import { assetUrl, posterUrl } from '../lib/media';
 
   /* Dark Stage filter pills */
   .cs-bento-stage.is-dark-stage .cs-bento-pill {
-    border-color: rgb(255 255 255 / 0.14);
     color: rgb(255 255 255 / 0.68);
-    background: rgb(255 255 255 / 0.03);
+    background: rgb(255 255 255 / 0.06);
   }
   .cs-bento-stage.is-dark-stage .cs-bento-pill:hover {
     color: #fff;
-    border-color: rgb(255 255 255 / 0.34);
-    background: rgb(255 255 255 / 0.07);
+    background: rgb(255 255 255 / 0.12);
   }
   .cs-bento-stage.is-dark-stage .cs-bento-pill.is-active {
     background: #f5f2eb;
-    border-color: #f5f2eb;
     color: #141312;
   }
 
@@ -4825,12 +4814,11 @@ import { assetUrl, posterUrl } from '../lib/media';
     border-radius: var(--cs-media-radius, 12px);
     overflow: hidden;
     background: var(--cs-surface-2);
-    border: 1px solid transparent;
+    border: 0;
     transform: translate3d(0, var(--offset-y, 0px), 0) scale(1);
     transition:
       transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.25s ease;
+      box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
   }
   .cs-bento-card[hidden] {
@@ -4854,7 +4842,6 @@ import { assetUrl, posterUrl } from '../lib/media';
 
   .cs-bento-stage.is-dark-stage .cs-bento-card {
     background: #1d1b19;
-    border-color: rgb(255 255 255 / 0.08);
   }
 
   .cs-bento-media {
@@ -4948,14 +4935,12 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-bento-card:focus-within {
       z-index: 2;
       transform: translate3d(0, calc(var(--offset-y, 0px) - 5px), 0) scale(1.012);
-      border-color: color-mix(in srgb, var(--cs-fg) 16%, transparent);
       box-shadow:
         0 18px 36px -12px rgb(23 21 20 / 0.18),
         0 6px 14px -4px rgb(23 21 20 / 0.08);
     }
     .cs-bento-stage.is-dark-stage .cs-bento-card:hover,
     .cs-bento-stage.is-dark-stage .cs-bento-card:focus-within {
-      border-color: rgb(255 255 255 / 0.24);
       box-shadow:
         0 24px 44px -12px rgb(0 0 0 / 0.65),
         0 8px 18px -6px rgb(0 0 0 / 0.45);
@@ -5085,8 +5070,8 @@ import { assetUrl, posterUrl } from '../lib/media';
     flex-shrink: 0;
     padding: 5px 11px;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.28);
-    background: rgb(255 255 255 / 0.14);
+    border: 0;
+    background: rgb(255 255 255 / 0.16);
     backdrop-filter: blur(10px);
     font: 600 11.5px / 1.2 var(--f-nav);
     color: #fff;
@@ -5096,12 +5081,10 @@ import { assetUrl, posterUrl } from '../lib/media';
     transition:
       transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 160ms ease,
-      border-color 160ms ease,
       color 160ms ease;
   }
   .cs-gallery-ov-link:hover {
     background: #fff;
-    border-color: #fff;
     color: #141312;
   }
   .cs-gallery-ov-ico {
