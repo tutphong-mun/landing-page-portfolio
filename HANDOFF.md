@@ -8,7 +8,7 @@ _Last updated: 2026-12-06 · Branch: `main` · Backup snapshot: `backup/2026-12-
 
 ## 1. Architecture & Site Rules (Current Decisions)
 
-- **Stack:** Astro static site (`npm run build`), deployed via GitHub Pages (`.github/workflows/deploy-pages.yml`).
+- **Stack & Hosting:** Astro static site (`npm run build`), hosted on **Cloudflare Workers Static Assets** (`wrangler.jsonc`) with custom domains **`https://tutphong.com`** & **`https://www.tutphong.com`** (production on `main`, automatic preview builds on feature branches), plus GitHub Pages mirror (`.github/workflows/deploy-pages.yml`). GitHub repo: `tutphong-mun/landing-page-portfolio`.
 - **Asset pipeline:** Optimized `.webp` + `.avif` live in `public/media/` with dimensions indexed in `src/data/media-manifest.json`. `assets-src/` is git-ignored; when adding new images directly, generate `800px` + `min(1600, width)` WebP/AVIF into `public/media/` and merge into `src/data/media-manifest.json` (sorted). Also keep `src/data/projects.ts` and `src/data/layouts.ts` in sync (build validates every project image is placed in `layouts.ts`).
 - **Page Title:** `Tutphong Mungkalakul | Graphic & Visual Designer` (`src/data/site.ts`).
 - **Favicon:** `public/favicon.svg` — exact lowercase `'t'` vector glyph extracted from `Space Grotesk Bold 700` (matching the `tutphong` brand logo) in white `#FFFFFF` on a `#000000` circle.
@@ -64,6 +64,8 @@ Live A/B option tuner panels have been removed from the site UI and the final la
 ## 4. Recent Progress Log (`main`)
 
 - **`2026-12-06`**
+  - Registered **`tutphong.com`** via Cloudflare Registrar, added [`wrangler.jsonc`](wrangler.jsonc) for Cloudflare Workers Static Assets, connected **`tutphong.com`** & **`www.tutphong.com`** to Production (`main`) with automatic Preview builds enabled, and set `astro.config.mjs` default `site` to `https://tutphong.com`.
+  - Renamed GitHub account to **`tutphong-mun`** and updated all references (`src/data/site.ts`, `.github/workflows/deploy-pages.yml`, `HANDOFF.md`).
   - Upgraded **01 K2O** 360° turntable to a **120-frame 24fps alpha WebP sequence** (`public/media/k2o-turntable/f000.webp`–`f119.webp`), removed the 1px dark border stroke, and added inverse-smoothstep velocity linearization (`Turntable360.astro`) so rotation loops seamlessly with zero ease pause.
   - Added **Lightbox `Mockup / Front / Back` view tabs** (`Lightbox.astro` `.lb-views`) for all 3 K2O/S2O shirts using rendered `.ai` print artworks (`public/media/01-k2o-art-*`); removed the separate 3×2 print grid so the Merch Bento stays compact.
   - Added live 60fps Three.js **`WristbandStack3D.astro`** in Merch Bento slot 5 using 6 cropped `.ai` wristband textures (`public/media/k2o-wristbands/*`, 124.8 KB total).
