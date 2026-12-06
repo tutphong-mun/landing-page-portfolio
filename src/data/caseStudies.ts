@@ -472,6 +472,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           },
           {
             kind: 'palette',
+            variant: 'cards',
             caption: 'Six-color underwater festival system anchored by Neon Red and Deep Atlantic Blue.',
             captionTh: 'ระบบ 6 สีประจำแคมเปญที่จับคู่ Neon Red กับ Deep Atlantic Blue',
           },
