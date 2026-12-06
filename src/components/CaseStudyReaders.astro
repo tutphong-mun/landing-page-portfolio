@@ -807,7 +807,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                         if (block.kind === 'turntable-360') {
                           return (
                             <figure class="cs-figure">
-                              <div class="cs-media-frame">
+                              <div class="cs-media-frame is-turntable">
                                 <Turntable360
                                   baseDir={block.baseDir}
                                   frameCount={block.frameCount}
@@ -3796,6 +3796,10 @@ import { assetUrl, posterUrl } from '../lib/media';
     background: #141414;
     border: 1px solid transparent;
     box-shadow: none;
+  }
+  .cs-media-frame.is-turntable {
+    background: transparent;
+    border: 0;
   }
   .cs-media-frame :global(video) {
     display: block;

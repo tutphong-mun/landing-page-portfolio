@@ -104,6 +104,15 @@ const firstFrameUrl = `${basePrefix}/f000.webp`;
 
     const wrap = (v: number) => ((v % count) + count) % count;
 
+    // Exact inverse of Blender's default Bezier ease-in/out (3t² - 2t³ = u)
+    // turns an eased 0°->360° render into a constant-velocity seamless 360° loop
+    const toSourceIdx = (uniformFrame: number) => {
+      const u = wrap(uniformFrame) / count;
+      const clamped = Math.max(-1, Math.min(1, 1 - 2 * u));
+      const t = 0.5 - Math.sin(Math.asin(clamped) / 3);
+      return Math.floor(t * count) % count;
+    };
+
     const findNearestLoaded = (target: number): FrameSource | null => {
       if (frames[target]) return frames[target];
       for (let d = 1; d <= count / 2; d++) {
@@ -116,7 +125,7 @@ const firstFrameUrl = `${basePrefix}/f000.webp`;
     };
 
     const draw = (force = false) => {
-      const idx = Math.floor(wrap(frameFloat));
+      const idx = toSourceIdx(frameFloat);
       if (!force && idx === lastDrawnIdx) return;
 
       const img = findNearestLoaded(idx);
