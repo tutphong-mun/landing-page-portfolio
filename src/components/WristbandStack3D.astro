@@ -1,0 +1,277 @@
+---
+import { assetUrl } from '../lib/media';
+
+interface Props {
+  label?: string;
+}
+
+const { label = 'Interactive 3D spinning K2O paper wristband tiers' } = Astro.props;
+const base = assetUrl('media/k2o-wristbands');
+const textures = [
+  `${base}/owners-box.webp`,
+  `${base}/artist.webp`,
+  `${base}/sponsor.webp`,
+  `${base}/vendor.webp`,
+  `${base}/re-entry.webp`,
+  `${base}/influencer.webp`,
+];
+---
+
+<div
+  class="wb3d"
+  data-wb3d
+  data-textures={JSON.stringify(textures)}
+  role="img"
+  aria-label={label}
+>
+  <canvas class="wb3d-canvas" data-wb3d-canvas></canvas>
+</div>
+
+<script>
+  import * as THREE from 'three';
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-wb3d]').forEach((root) => {
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-wb3d-canvas]');
+    if (!canvas) return;
+
+    let urls: string[] = [];
+    try {
+      urls = JSON.parse(root.dataset.textures || '[]');
+    } catch {
+      return;
+    }
+    if (!urls.length) return;
+
+    let initialized = false;
+    let isVisible = false;
+    let rafId = 0;
+    let renderer: THREE.WebGLRenderer | null = null;
+    let scene: THREE.Scene | null = null;
+    let camera: THREE.PerspectiveCamera | null = null;
+    const rings: { pivot: THREE.Group; spin: THREE.Group; baseSpeed: number }[] = [];
+
+    let isHover = false;
+    let isDragging = false;
+    let lastX = 0;
+    let dragVel = 0;
+    let speedFactor = 1;
+    let prevTime = 0;
+
+    const resize = () => {
+      if (!renderer || !camera) return;
+      const w = root.clientWidth;
+      const h = root.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // Fit the 6-ring stack (total height ~5.45 units, width ~2.25 units) comfortably inside any aspect
+      const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+      const halfH = 3.02;
+      const halfW = 1.24;
+      const distForH = halfH / Math.tan(vFovRad / 2);
+      const distForW = halfW / (Math.tan(vFovRad / 2) * camera.aspect);
+      camera.position.z = Math.max(distForH, distForW);
+      camera.updateProjectionMatrix();
+    };
+
+    const init = () => {
+      if (initialized) return;
+      initialized = true;
+
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NoToneMapping;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+      camera.position.set(0, 0, 12);
+
+      // Clean studio lighting: bright soft ambient + gentle directional wrap for subtle cylindrical shading
+      const ambient = new THREE.AmbientLight(0xffffff, 2.35);
+      scene.add(ambient);
+
+      const key = new THREE.DirectionalLight(0xffffff, 0.95);
+      key.position.set(2.5, 4.5, 6);
+      scene.add(key);
+
+      const fill = new THREE.DirectionalLight(0xffffff, 0.45);
+      fill.position.set(-4, -2, 3);
+      scene.add(fill);
+
+      const loader = new THREE.TextureLoader();
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+      // Exact 25 x 1.8 cm real-world paper wristband proportions
+      const radius = 1.0;
+      const bandH = 0.46;
+      const outerGeo = new THREE.CylinderGeometry(radius, radius, bandH, 72, 1, true);
+      const innerGeo = new THREE.CylinderGeometry(radius * 0.996, radius * 0.996, bandH, 72, 1, true);
+
+      const spacing = 0.88;
+      const totalH = (urls.length - 1) * spacing;
+
+      urls.forEach((url, idx) => {
+        const tex = loader.load(url, () => {
+          if (renderer && scene && camera) renderer.render(scene, camera);
+        });
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = maxAniso;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+
+        const outerMat = new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: 0.78,
+          metalness: 0.0,
+          side: THREE.FrontSide,
+        });
+        const innerMat = new THREE.MeshStandardMaterial({
+          map: tex,
+          color: new THREE.Color(0xd8d5d0),
+          roughness: 0.88,
+          metalness: 0.0,
+          side: THREE.BackSide,
+        });
+
+        const pivot = new THREE.Group();
+        pivot.position.y = totalH / 2 - idx * spacing;
+        // Alternating playful tilt matching the editorial stacked mockup
+        const dir = idx % 2 === 0 ? 1 : -1;
+        pivot.rotation.z = dir * 0.24;
+        pivot.rotation.x = 0.23;
+
+        const spin = new THREE.Group();
+        // Start with the bold tier title facing front, slightly staggered per ring
+        spin.rotation.y = (idx - 2.5) * 0.14;
+
+        const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+        const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        spin.add(outerMesh, innerMesh);
+        pivot.add(spin);
+        scene!.add(pivot);
+
+        // Alternating gentle spin directions for kinetic rhythm
+        rings.push({ pivot, spin, baseSpeed: dir * 0.58 });
+      });
+
+      resize();
+      new ResizeObserver(() => resize()).observe(root);
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!isVisible || !renderer || !scene || !camera) return;
+
+      const dt = prevTime ? Math.min(0.05, (now - prevTime) / 1000) : 0;
+      prevTime = now;
+
+      const targetFactor = isDragging ? 0 : isHover ? 0.28 : 1;
+      speedFactor += (targetFactor - speedFactor) * Math.min(1, dt * 8);
+
+      if (!isDragging && Math.abs(dragVel) > 0.002) {
+        rings.forEach((r) => {
+          r.spin.rotation.y += dragVel * dt;
+        });
+        dragVel *= Math.pow(0.05, dt);
+      } else if (!isDragging) {
+        dragVel = 0;
+      }
+
+      if (!reduceMotion) {
+        rings.forEach((r) => {
+          r.spin.rotation.y += r.baseSpeed * speedFactor * dt;
+        });
+      }
+
+      renderer.render(scene, camera);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (!rafId && isVisible) {
+        prevTime = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    root.addEventListener('pointerenter', () => {
+      isHover = true;
+    });
+    root.addEventListener('pointerleave', () => {
+      isHover = false;
+    });
+    root.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isDragging = true;
+      lastX = e.clientX;
+      dragVel = 0;
+      root.classList.add('is-dragging');
+      root.setPointerCapture(e.pointerId);
+    });
+    root.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      const deltaAngle = (dx / Math.max(120, root.clientWidth)) * Math.PI * 2.2;
+      rings.forEach((r) => {
+        r.spin.rotation.y += deltaAngle;
+      });
+      dragVel = Math.max(-10, Math.min(10, deltaAngle * 40));
+    });
+    const endDrag = (e: PointerEvent) => {
+      if (!isDragging) return;
+      isDragging = false;
+      root.classList.remove('is-dragging');
+      if (root.hasPointerCapture(e.pointerId)) {
+        root.releasePointerCapture(e.pointerId);
+      }
+    };
+    root.addEventListener('pointerup', endDrag);
+    root.addEventListener('pointercancel', endDrag);
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          init();
+          resize();
+          startLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+          prevTime = 0;
+        }
+      },
+      { rootMargin: '200px 0px', threshold: 0.01 },
+    );
+    io.observe(root);
+  });
+</script>
+
+<style>
+  .wb3d {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .wb3d.is-dragging {
+    cursor: grabbing;
+  }
+  .wb3d-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>

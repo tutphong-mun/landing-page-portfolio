@@ -12,6 +12,7 @@ import Picture from './Picture.astro';
 import Palette from './Palette.astro';
 import VideoSlot from './VideoSlot.astro';
 import Turntable360 from './Turntable360.astro';
+import WristbandStack3D from './WristbandStack3D.astro';
 import ModelSlot from './ModelSlot.astro';
 import FestivalMap from './FestivalMap.astro';
 import BookFlipbook from './BookFlipbook.astro';
@@ -465,10 +466,13 @@ import { assetUrl, posterUrl } from '../lib/media';
                                           .filter((v) => Boolean(v.src)),
                                       )
                                     : undefined;
+                                  const isWristband3D = item.image === '01-k2o-merch-wristbands';
                                   return (
-                                    <div class:list={['cs-mb-card', `is-slot-${i + 1}`]}>
+                                    <div class:list={['cs-mb-card', `is-slot-${i + 1}`, isWristband3D && 'is-wb3d']}>
                                       <div class="cs-mb-media">
-                                        {zUrl ? (
+                                        {isWristband3D ? (
+                                          <WristbandStack3D label={item.alt} />
+                                        ) : zUrl ? (
                                           <button
                                             type="button"
                                             class="cs-zoom cs-mb-zoom"
@@ -494,7 +498,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                                       </div>
                                       <div class="cs-mb-overlay" aria-hidden="true">
                                         <span class="cs-mb-ov-title">{item.label}</span>
-                                        <span class="cs-mb-ov-ico">↗</span>
+                                        <span class="cs-mb-ov-ico">{isWristband3D ? '↔' : '↗'}</span>
                                       </div>
                                     </div>
                                   );
@@ -3543,6 +3547,9 @@ import { assetUrl, posterUrl } from '../lib/media';
     }
     .cs-mb-grid.is-opt-b .is-slot-5 .cs-mb-media {
       padding: 20px 16px;
+    }
+    .cs-mb-card.is-wb3d .cs-mb-media {
+      padding: 0;
     }
   }
 
