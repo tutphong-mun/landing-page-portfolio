@@ -51,7 +51,7 @@ Live A/B option tuner panels have been removed from the site UI and the final la
 
 | # | Slug / URL Hash | Display Name | Group | Status & Latest Notes |
 | :-: | :--- | :--- | :---: | :--- |
-| **01** | `k2o` (`#project-k2o`) | K2O Songkran Music Festival *(sidenav: `K2O Festival`)* | Group 2 | `01-k2o-bg-wide` featured cover; `Concept` heading; unified Merch Bento (Option B, hover-only labels, high-res WebP/AVIF); interactive 96-frame 360° Blender turntable (`Turntable360.astro`); Plan B OOH motion; Interactive Festival Map (inline wheel scroll stutter fixed). *(Old WebGL `.glb` viewer parked in Section 5.)* |
+| **01** | `k2o` (`#project-k2o`) | K2O Songkran Music Festival *(sidenav: `K2O Festival`)* | Group 2 | `01-k2o-bg-wide` featured cover; `Concept` heading; unified Merch Bento (Option B, hover-only labels, Lightbox `Mockup / Front / Back` print artwork tabs, live 60fps 3D spinning `WristbandStack3D`); 120-frame 24fps alpha 360° Blender turntable (`Turntable360.astro`); Plan B OOH motion; Interactive Festival Map. *(Old WebGL `.glb` viewer parked in Section 5.)* |
 | **02** | `startup-standup` (`#project-startup-standup`) | Startup Standup Comedy | Group 2 | Updated Thai/EN narrative copy (visual direction + Key Visual → posters/banners/standees/motion); `Concept` heading; dark-mode palette white stroke fixed. |
 | **03** | `thumbnails-posters` (`#project-thumbnails-posters`) | Thumbnails & Posters | Group 1 (`galleryOnly`) | Full-bleed 9:16 posters & 16:9 Netflix Thailand thumbnails with hover-only title + clickable YouTube pill overlay (matching Projects 04 & 05); YouTube links also inside Lightbox. |
 | **04** | `visual-content` (`#project-visual-content`) | **Article Visuals** *(renamed from Visual Content)* | Group 1 (`galleryOnly`) | **Editorial Bento + Filter** (`kind: 'bento-gallery'`, 4-col asymmetric 2×2/1×1 with alternating heroes, hover-only captions, bilingual topic filter pills) for all **19 Enter to Start article posters**; updated `Social Media Design` category & "Why Collage" copy. |
@@ -63,6 +63,10 @@ Live A/B option tuner panels have been removed from the site UI and the final la
 
 ## 4. Recent Progress Log (`main`)
 
+- **`2026-12-06`**
+  - Upgraded **01 K2O** 360° turntable to a **120-frame 24fps alpha WebP sequence** (`public/media/k2o-turntable/f000.webp`–`f119.webp`), removed the 1px dark border stroke, and added inverse-smoothstep velocity linearization (`Turntable360.astro`) so rotation loops seamlessly with zero ease pause.
+  - Added **Lightbox `Mockup / Front / Back` view tabs** (`Lightbox.astro` `.lb-views`) for all 3 K2O/S2O shirts using rendered `.ai` print artworks (`public/media/01-k2o-art-*`); removed the separate 3×2 print grid so the Merch Bento stays compact.
+  - Added live 60fps Three.js **`WristbandStack3D.astro`** in Merch Bento slot 5 using 6 cropped `.ai` wristband textures (`public/media/k2o-wristbands/*`, 124.8 KB total).
 - **`2026-12-05`**
   - Replaced **01 K2O** 3D logo video loop with interactive **96-frame linearized 360° turntable** (`src/components/Turntable360.astro`, `public/media/k2o-turntable/f00.webp`–`f95.webp` — removed frozen/glitch/black end frames, `createImageBitmap` off-thread pre-decoding, `22fps` sub-frame crossfade during spin/inertia, crisp single-frame snap on pause/drag, plus play/pause & keyboard controls) and parked the old WebGL `.glb` viewer (`ModelSlot`) in Section 5.
   - Updated **01 K2O / S2O** merchandise assets to high-res WebP/AVIF (`public/media/01-k2o-merch-*`) and unified all 5 items into **Bento Option B** (`k2o-merch-bento`, uncropped `object-fit: contain` with padding and hover-only labels).
