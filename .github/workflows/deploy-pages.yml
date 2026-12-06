@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'tutphongmun-wq/landing-page-portfolio'
+    if: github.repository == 'tutphong-mun/landing-page-portfolio'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

@@ -2,7 +2,7 @@
 
 > **For remote agents / other chats:** Always run `git pull --rebase origin main` and read this file before editing. After pushing meaningful changes to `main`, update the **Recent Progress** and **Project Status** sections below so other chats stay in sync.
 
-_Last updated: 2026-12-05 · Branch: `main` · Backup snapshot: `backup/2026-12-02` · Live URL: https://tutphongmun-wq.github.io/landing-page-portfolio/_
+_Last updated: 2026-12-06 · Branch: `main` · Backup snapshot: `backup/2026-12-02` · Live URL: https://tutphong-mun.github.io/landing-page-portfolio/_
 
 ---
 
