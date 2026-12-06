@@ -521,10 +521,10 @@ export const caseStudies: Record<string, CaseStudy> = {
           {
             kind: 'turntable-360',
             baseDir: 'media/k2o-turntable',
-            frameCount: 96,
-            fps: 22,
+            frameCount: 120,
+            fps: 24,
             label: 'K2O 3D neon glass logo interactive 360-degree turntable',
-            caption: '360° Blender turntable — drag left or right to rotate smoothly across 96 seamless frames.',
+            caption: '360° Blender turntable — drag left or right to rotate smoothly across 120 seamless frames.',
             captionTh: 'โมเดลโลโก้ 3D จาก Blender — ลากซ้ายหรือขวาเพื่อหมุนดูรอบทิศ 360° แบบไร้รอยต่อ',
           },
         ],

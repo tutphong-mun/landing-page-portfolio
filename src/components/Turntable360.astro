@@ -8,9 +8,9 @@ interface Props {
   fps?: number;
 }
 
-const { baseDir, frameCount, label, fps = 15 } = Astro.props;
+const { baseDir, frameCount, label, fps = 24 } = Astro.props;
 const basePrefix = assetUrl(baseDir.replace(/\/+$/, ''));
-const firstFrameUrl = `${basePrefix}/f00.webp`;
+const firstFrameUrl = `${basePrefix}/f000.webp`;
 ---
 
 <div
@@ -75,8 +75,8 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
     if (!canvas || !ctx) return;
 
     const base = root.dataset.base || '';
-    const count = Math.max(1, Number(root.dataset.count) || 96);
-    const fps = Math.max(1, Number(root.dataset.fps) || 22);
+    const count = Math.max(1, Number(root.dataset.count) || 120);
+    const fps = Math.max(1, Number(root.dataset.fps) || 24);
 
     type FrameSource = ImageBitmap | HTMLImageElement;
     const frames: (FrameSource | null)[] = new Array(count).fill(null);
@@ -88,7 +88,7 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
     let lastX = 0;
     let lastTime = 0;
     let frameFloat = 0;
-    let lastDrawnKey = '';
+    let lastDrawnIdx = -1;
     let velocity = 0; // frames per second during inertia
     let resumeTimer = 0;
     let rafId = 0;
@@ -115,43 +115,22 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       return null;
     };
 
-    const draw = (force = false, allowBlend = false) => {
-      const norm = wrap(frameFloat);
-      let idxA: number;
-      let idxB = -1;
-      let frac = 0;
+    const draw = (force = false) => {
+      const idx = Math.floor(wrap(frameFloat));
+      if (!force && idx === lastDrawnIdx) return;
 
-      if (allowBlend) {
-        idxA = Math.floor(norm);
-        idxB = (idxA + 1) % count;
-        frac = norm - idxA;
-      } else {
-        idxA = Math.round(norm) % count;
-      }
+      const img = findNearestLoaded(idx);
+      if (!img) return;
 
-      // Quantize alpha to 1/32 steps to avoid redundant redraws
-      const key = allowBlend ? `${idxA}:${Math.round(frac * 32)}` : `${idxA}:0`;
-      if (!force && key === lastDrawnKey) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      const imgA = findNearestLoaded(idxA);
-      if (!imgA) return;
-      const imgB = allowBlend && idxB >= 0 ? frames[idxB] : null;
-
-      ctx.globalAlpha = 1;
-      ctx.drawImage(imgA, 0, 0, canvas.width, canvas.height);
-
-      if (imgB && imgB !== imgA && frac > 0.015) {
-        ctx.globalAlpha = frac;
-        ctx.drawImage(imgB, 0, 0, canvas.width, canvas.height);
-        ctx.globalAlpha = 1;
-      }
-
-      lastDrawnKey = key;
+      lastDrawnIdx = idx;
       if (poster && !poster.hidden) poster.hidden = true;
     };
 
     const loadFrame = async (i: number): Promise<FrameSource | null> => {
-      const url = `${base}/f${String(i).padStart(2, '0')}.webp`;
+      const url = `${base}/f${String(i).padStart(3, '0')}.webp`;
       if (canBitmap) {
         try {
           const res = await fetch(url);
@@ -201,8 +180,8 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
           const decoded = await loadFrame(i);
           if (decoded) {
             frames[i] = decoded;
-            if (lastDrawnKey === '' || i === Math.round(wrap(frameFloat)) % count) {
-              draw(true, false);
+            if (lastDrawnIdx === -1 || i === Math.floor(wrap(frameFloat))) {
+              draw(true);
             }
           }
         }
@@ -218,31 +197,23 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       prevTick = now;
 
       let keepRunning = false;
-      let allowBlend = false;
 
       if (isDragging) {
         keepRunning = true;
-        allowBlend = false;
       } else if (Math.abs(velocity) > 0.35) {
         frameFloat += velocity * dt;
-        velocity *= Math.pow(0.04, dt); // smooth exponential decay
+        velocity *= Math.pow(0.04, dt);
         keepRunning = true;
-        allowBlend = true;
       } else {
         velocity = 0;
         if (!userPaused && !resumeTimer) {
           frameFloat += fps * dt;
           keepRunning = true;
-          allowBlend = true;
-        } else {
-          // Snap cleanly to a single crisp frame when resting / paused
-          frameFloat = wrap(Math.round(frameFloat));
-          allowBlend = false;
         }
       }
 
       frameFloat = wrap(frameFloat);
-      draw(false, allowBlend);
+      draw(false);
 
       if (keepRunning) {
         rafId = requestAnimationFrame(tick);
@@ -278,7 +249,6 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       lastTime = performance.now();
       root.classList.add('is-dragging');
       root.setPointerCapture(e.pointerId);
-      draw(false, false);
       ensureRunning();
     });
 
@@ -294,8 +264,8 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       const dragSpan = Math.max(280, Math.min(520, root.clientWidth * 0.55));
       const dFrames = -(dx / dragSpan) * count;
       frameFloat = wrap(frameFloat + dFrames);
-      velocity = Math.max(-180, Math.min(180, dFrames / dt));
-      draw(false, false);
+      velocity = Math.max(-220, Math.min(220, dFrames / dt));
+      draw(false);
     });
 
     const endDrag = (e: PointerEvent) => {
@@ -304,11 +274,6 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       root.classList.remove('is-dragging');
       if (root.hasPointerCapture(e.pointerId)) {
         root.releasePointerCapture(e.pointerId);
-      }
-      if (Math.abs(velocity) <= 0.35) {
-        velocity = 0;
-        frameFloat = wrap(Math.round(frameFloat));
-        draw(true, false);
       }
       if (!userPaused) {
         resumeTimer = window.setTimeout(() => {
@@ -328,8 +293,8 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
         e.preventDefault();
         startLoading();
         hideHint();
-        frameFloat = wrap(Math.round(frameFloat) + (e.key === 'ArrowRight' ? 3 : -3));
-        draw(true, false);
+        frameFloat = wrap(Math.floor(frameFloat) + (e.key === 'ArrowRight' ? 3 : -3));
+        draw(true);
       } else if (e.key === ' ') {
         e.preventDefault();
         toggleBtn?.click();
@@ -346,8 +311,6 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
       syncToggleUi();
       if (userPaused) {
         velocity = 0;
-        frameFloat = wrap(Math.round(frameFloat));
-        draw(true, false);
       } else {
         startLoading();
         ensureRunning();
@@ -379,7 +342,7 @@ const firstFrameUrl = `${basePrefix}/f00.webp`;
     width: 100%;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: #000000;
+    background: var(--cs-surface-2, #141414);
     cursor: grab;
     touch-action: pan-y;
     user-select: none;
