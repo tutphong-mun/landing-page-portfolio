@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 
-const site = process.env.ASTRO_SITE || 'https://example.vercel.app'; // [TODO] real domain; keep in sync with src/data/site.ts
+const site = process.env.ASTRO_SITE || 'https://tutphong.com';
 const base = process.env.ASTRO_BASE || '/';
 
 export default defineConfig({
