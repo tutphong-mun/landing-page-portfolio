@@ -62,7 +62,27 @@ export type CaseBlock =
       variant: 'a' | 'b';
       tag?: string;
       dividerBefore?: boolean;
-      items: { image: string; alt: string; label: string }[];
+      items: {
+        image: string;
+        alt: string;
+        label: string;
+        views?: { label: string; image: string; alt: string }[];
+        viewIndex?: number;
+      }[];
+      caption?: string;
+      captionTh?: string;
+    }
+  | {
+      kind: 'k2o-merch-prints';
+      items: {
+        image: string;
+        alt: string;
+        label: string;
+        bg?: string;
+        fit?: 'contain' | 'cover';
+        views?: { label: string; image: string; alt: string }[];
+        viewIndex?: number;
+      }[];
       caption?: string;
       captionTh?: string;
     }
@@ -509,14 +529,123 @@ export const caseStudies: Record<string, CaseStudy> = {
             kind: 'k2o-merch-bento',
             variant: 'b',
             items: [
-              { image: '01-k2o-merch-tee', alt: 'Light blue K2O festival T-shirt front and back lineup', label: 'K2O Lineup Tee' },
-              { image: '01-k2o-merch-tiedye', alt: 'Tie-dye S2O Wet Me T-shirt', label: 'S2O Tie-Dye Tee' },
-              { image: '01-k2o-merch-black', alt: 'Black S2O Free Water T-shirts front and back', label: 'Free Water Tee' },
+              {
+                image: '01-k2o-merch-tee',
+                alt: 'Light blue K2O festival T-shirt front and back lineup',
+                label: 'K2O Lineup Tee',
+                viewIndex: 0,
+                views: [
+                  { label: 'Mockup', image: '01-k2o-merch-tee', alt: 'Light blue K2O festival T-shirt front and back lineup' },
+                  { label: 'Front Artwork', image: '01-k2o-art-k2o-front', alt: 'K2O T-shirt front graphic — "Body Needs Water!" lettering' },
+                  { label: 'Back Lineup', image: '01-k2o-art-k2o-back', alt: 'K2O T-shirt back graphic — Angel wings & 2026 artist lineup' },
+                ],
+              },
+              {
+                image: '01-k2o-merch-tiedye',
+                alt: 'Tie-dye S2O Wet Me T-shirt',
+                label: 'S2O Tie-Dye Tee',
+                viewIndex: 0,
+                views: [
+                  { label: 'Mockup', image: '01-k2o-merch-tiedye', alt: 'Tie-dye S2O Wet Me T-shirt' },
+                  { label: 'Screen Print', image: '01-k2o-art-tiedye-screen', alt: 'S2O Tie-Dye screen print lettering — "WET ME! The World’s Wettest Party"' },
+                  { label: 'Tie-Dye Pattern', image: '01-k2o-art-tiedye-pattern', alt: 'Custom blue and yellow spiral tie-dye fabric pattern' },
+                ],
+              },
+              {
+                image: '01-k2o-merch-black',
+                alt: 'Black S2O Free Water T-shirts front and back',
+                label: 'Free Water Tee',
+                viewIndex: 0,
+                views: [
+                  { label: 'Mockup', image: '01-k2o-merch-black', alt: 'Black S2O Free Water T-shirts front and back' },
+                  { label: 'Front Artwork', image: '01-k2o-art-s2o-front', alt: 'S2O Free Water T-shirt front sci-fi collage artwork' },
+                  { label: 'Back Lineup', image: '01-k2o-art-s2o-back', alt: 'S2O 2026 3-day full lineup back print' },
+                ],
+              },
               { image: '01-k2o-merch-wristband', alt: 'K2O and Artist woven fabric festival wristbands', label: 'Fabric Wristbands' },
               { image: '01-k2o-merch-wristbands', alt: 'Color-coded paper wristbands for Owner Box, Artist, Sponsor, Vendor, Re-entry, and Influencer', label: 'Paper Wristband Tiers' },
             ],
-            caption: 'Wearable K2O & S2O festival capsule — apparel tees alongside woven fabric and color-coded paper wristbands.',
-            captionTh: 'คอลเลกชัน Merchandise สำหรับงาน K2O และ S2O ครบชุดทั้งเสื้อยืด สายรัดข้อมือผ้า และสายรัดข้อมือกระดาษแยกสี',
+            caption: 'Wearable K2O & S2O festival capsule — click any shirt to switch between Mockup, Front, and Back print artwork.',
+            captionTh: 'คอลเลกชัน Merchandise สำหรับงาน K2O และ S2O — คลิกที่เสื้อแต่ละตัวเพื่อสลับดู Mockup และลายสกรีนหน้า–หลังได้ทันที',
+          },
+          {
+            kind: 'k2o-merch-prints',
+            items: [
+              {
+                image: '01-k2o-art-k2o-front',
+                alt: 'K2O T-shirt front graphic — "Body Needs Water!" lettering',
+                label: 'K2O Tee · Front',
+                bg: '#b3e2f4',
+                viewIndex: 1,
+                views: [
+                  { label: 'Mockup', image: '01-k2o-merch-tee', alt: 'Light blue K2O festival T-shirt front and back lineup' },
+                  { label: 'Front Artwork', image: '01-k2o-art-k2o-front', alt: 'K2O T-shirt front graphic — "Body Needs Water!" lettering' },
+                  { label: 'Back Lineup', image: '01-k2o-art-k2o-back', alt: 'K2O T-shirt back graphic — Angel wings & 2026 artist lineup' },
+                ],
+              },
+              {
+                image: '01-k2o-art-k2o-back',
+                alt: 'K2O T-shirt back graphic — Angel wings & 2026 artist lineup',
+                label: 'K2O Tee · Back Lineup',
+                bg: '#b3e2f4',
+                viewIndex: 2,
+                views: [
+                  { label: 'Mockup', image: '01-k2o-merch-tee', alt: 'Light blue K2O festival T-shirt front and back lineup' },
+                  { label: 'Front Artwork', image: '01-k2o-art-k2o-front', alt: 'K2O T-shirt front graphic — "Body Needs Water!" lettering' },
+                  { label: 'Back Lineup', image: '01-k2o-art-k2o-back', alt: 'K2O T-shirt back graphic — Angel wings & 2026 artist lineup' },
+                ],
+              },
+              {
+                image: '01-k2o-art-tiedye-screen',
+                alt: 'S2O Tie-Dye screen print lettering — "WET ME! The World’s Wettest Party"',
+                label: 'S2O Tie-Dye · Screen',
+                bg: '#f7f7f5',
+                viewIndex: 1,
+                views: [
+                  { label: 'Mockup', image: '01-k2o-merch-tiedye', alt: 'Tie-dye S2O Wet Me T-shirt' },
+                  { label: 'Screen Print', image: '01-k2o-art-tiedye-screen', alt: 'S2O Tie-Dye screen print lettering — "WET ME! The World’s Wettest Party"' },
+                  { label: 'Tie-Dye Pattern', image: '01-k2o-art-tiedye-pattern', alt: 'Custom blue and yellow spiral tie-dye fabric pattern' },
+                ],
+              },
+              {
+                image: '01-k2o-art-s2o-front',
+                alt: 'S2O Free Water T-shirt front sci-fi collage artwork',
+                label: 'S2O Free Water · Front',
+                bg: '#000000',
+                viewIndex: 1,
+                views: [
+                  { label: 'Mockup', image: '01-k2o-merch-black', alt: 'Black S2O Free Water T-shirts front and back' },
+                  { label: 'Front Artwork', image: '01-k2o-art-s2o-front', alt: 'S2O Free Water T-shirt front sci-fi collage artwork' },
+                  { label: 'Back Lineup', image: '01-k2o-art-s2o-back', alt: 'S2O 2026 3-day full lineup back print' },
+                ],
+              },
+              {
+                image: '01-k2o-art-s2o-back',
+                alt: 'S2O 2026 3-day full lineup back print',
+                label: 'S2O Free Water · Back Lineup',
+                bg: '#000000',
+                viewIndex: 2,
+                views: [
+                  { label: 'Mockup', image: '01-k2o-merch-black', alt: 'Black S2O Free Water T-shirts front and back' },
+                  { label: 'Front Artwork', image: '01-k2o-art-s2o-front', alt: 'S2O Free Water T-shirt front sci-fi collage artwork' },
+                  { label: 'Back Lineup', image: '01-k2o-art-s2o-back', alt: 'S2O 2026 3-day full lineup back print' },
+                ],
+              },
+              {
+                image: '01-k2o-art-tiedye-pattern',
+                alt: 'Custom blue and yellow spiral tie-dye fabric pattern',
+                label: 'S2O Tie-Dye · Pattern',
+                fit: 'cover',
+                viewIndex: 2,
+                views: [
+                  { label: 'Mockup', image: '01-k2o-merch-tiedye', alt: 'Tie-dye S2O Wet Me T-shirt' },
+                  { label: 'Screen Print', image: '01-k2o-art-tiedye-screen', alt: 'S2O Tie-Dye screen print lettering — "WET ME! The World’s Wettest Party"' },
+                  { label: 'Tie-Dye Pattern', image: '01-k2o-art-tiedye-pattern', alt: 'Custom blue and yellow spiral tie-dye fabric pattern' },
+                ],
+              },
+            ],
+            caption: 'Separated print artwork — custom lettering, sci-fi collage, lineup typography, and tie-dye fabric pattern.',
+            captionTh: 'ลายสกรีนแยกชิ้น — งาน Lettering, คอลลาจ Sci-Fi, จัดวางรายชื่อศิลปิน และลายผ้ามัดย้อม',
           },
           {
             kind: 'turntable-360',

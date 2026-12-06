@@ -1,4 +1,52 @@
 {
+  "01-k2o-art-k2o-back": {
+    "width": 1396,
+    "height": 1487,
+    "sizes": [
+      800,
+      1396
+    ]
+  },
+  "01-k2o-art-k2o-front": {
+    "width": 1337,
+    "height": 966,
+    "sizes": [
+      800,
+      1337
+    ]
+  },
+  "01-k2o-art-s2o-back": {
+    "width": 1401,
+    "height": 1980,
+    "sizes": [
+      800,
+      1401
+    ]
+  },
+  "01-k2o-art-s2o-front": {
+    "width": 1401,
+    "height": 1980,
+    "sizes": [
+      800,
+      1401
+    ]
+  },
+  "01-k2o-art-tiedye-pattern": {
+    "width": 1600,
+    "height": 1600,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "01-k2o-art-tiedye-screen": {
+    "width": 2130,
+    "height": 1188,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
   "01-k2o-bg-wide": {
     "width": 4096,
     "height": 1516,

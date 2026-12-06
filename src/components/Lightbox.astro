@@ -24,6 +24,7 @@
         </div>
       </div>
     </div>
+    <div class="lb-views" data-lb-views hidden role="tablist" aria-label="Switch artwork view"></div>
     <figcaption>
       <span data-lb-caption></span>
       <a class="lb-ext" data-lb-ext hidden target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
@@ -41,6 +42,7 @@
   const holoCard = dlg.querySelector<HTMLElement>('[data-lb-holo-card]')!;
   const holoFx = dlg.querySelector<HTMLElement>('[data-lb-holo-fx]')!;
   const img = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
+  const viewsBar = dlg.querySelector<HTMLElement>('[data-lb-views]')!;
   const caption = dlg.querySelector<HTMLElement>('[data-lb-caption]')!;
   const extLink = dlg.querySelector<HTMLAnchorElement>('[data-lb-ext]')!;
   const count = dlg.querySelector<HTMLElement>('[data-lb-count]')!;
@@ -189,6 +191,54 @@
     }
   };
 
+  const renderViews = (b: HTMLButtonElement) => {
+    const raw = b.dataset.zoomViews;
+    if (!raw) {
+      viewsBar.innerHTML = '';
+      viewsBar.hidden = true;
+      return;
+    }
+    let views: { label: string; src: string; alt?: string }[] = [];
+    try {
+      views = JSON.parse(raw);
+    } catch {
+      viewsBar.innerHTML = '';
+      viewsBar.hidden = true;
+      return;
+    }
+    if (!Array.isArray(views) || views.length < 2) {
+      viewsBar.innerHTML = '';
+      viewsBar.hidden = true;
+      return;
+    }
+    const initIdx = Math.max(0, Math.min(views.length - 1, Number(b.dataset.zoomViewIndex) || 0));
+    viewsBar.innerHTML = '';
+    views.forEach((v, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = idx === initIdx ? 'lb-view-btn is-active' : 'lb-view-btn';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(idx === initIdx));
+      btn.textContent = v.label;
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        viewsBar.querySelectorAll<HTMLButtonElement>('.lb-view-btn').forEach((el, k) => {
+          const hit = k === idx;
+          el.classList.toggle('is-active', hit);
+          el.setAttribute('aria-selected', String(hit));
+        });
+        img.style.removeProperty('aspect-ratio');
+        img.style.removeProperty('background-image');
+        img.src = v.src;
+        const altText = v.alt ?? b.dataset.zoomAlt ?? '';
+        img.alt = altText;
+        caption.textContent = altText;
+      });
+      viewsBar.appendChild(btn);
+    });
+    viewsBar.hidden = false;
+  };
+
   const show = (n: number, fromClick = false) => {
     i = (n + set.length) % set.length;
     const b = set[i];
@@ -199,6 +249,7 @@
     img.src = src;
     img.alt = b.dataset.zoomAlt ?? '';
     caption.textContent = b.dataset.zoomAlt ?? '';
+    renderViews(b);
     const extHref = b.dataset.zoomHref;
     if (extHref) {
       extLink.href = extHref;
@@ -715,6 +766,42 @@
   .single .lb-prev,
   .single .lb-next {
     display: none;
+  }
+  .lb-views {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px auto 0;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .lb-views[hidden] {
+    display: none;
+  }
+  .lb-views :global(.lb-view-btn) {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 6px 14px;
+    background: transparent;
+    color: rgb(255 255 255 / 0.72);
+    font: 500 12.5px / 1 var(--f-nav);
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .lb-views :global(.lb-view-btn:hover) {
+    color: #fff;
+  }
+  .lb-views :global(.lb-view-btn.is-active) {
+    background: #fff;
+    color: #111;
+    font-weight: 600;
   }
   @media (max-width: 640px) {
     .lightbox {
