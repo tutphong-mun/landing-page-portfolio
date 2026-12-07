@@ -1,5 +1,5 @@
 ---
-import { contact, profile } from '../data/site';
+import { profile } from '../data/site';
 import Picture from './Picture.astro';
 import FadeContent from './FadeContent.jsx';
 ---
@@ -82,20 +82,8 @@ import FadeContent from './FadeContent.jsx';
             </span>
           </p>
 
-          <div class="hero-contact" aria-label="Contact links">
-            <a class="hc-pill is-primary" href={`mailto:${contact.email}`}>
-              <span>{contact.email}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a class="hc-pill" href={contact.linkedin.href} rel="noopener" target="_blank">
-              <span>LinkedIn</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a class="hc-pill" href={contact.behance.href} rel="noopener" target="_blank">
-              <span>Behance</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a class="hc-pill" href="#contact">
+          <div class="hero-contact" aria-label="Contact link">
+            <a class="hc-pill is-primary" href="#contact">
               <span>Contact</span>
               <span aria-hidden="true">↓</span>
             </a>
