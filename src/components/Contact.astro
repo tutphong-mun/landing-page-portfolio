@@ -1,15 +1,22 @@
 ---
-import { contact } from '../data/site';
+import { contact, profile } from '../data/site';
 import FadeContent from './FadeContent.jsx';
+import Picture from './Picture.astro';
 const year = new Date().getFullYear();
 ---
 
 <section class="contact" id="contact" aria-labelledby="contact-title">
   <FadeContent client:load effect="focus" blur={2} duration={0.75} threshold={0.08} once={false} exit={true}>
     <div class="contact-inner">
-      <p class="contact-kicker">Contact</p>
+      <div class="contact-avatar">
+        <Picture
+          name="about-portrait"
+          alt={`Portrait of ${profile.nickname} (${profile.fullName})`}
+          sizes="64px"
+        />
+      </div>
       <h2 id="contact-title" class="contact-heading">
-        Let’s talk.
+        Let’s Work<br />Together.
       </h2>
       <p class="contact-lead">
         <span data-lang-text="en">Open to Visual, Graphic, Digital, and UI / Web design roles.</span>
@@ -64,15 +71,22 @@ const year = new Date().getFullYear();
     gap: 20px;
   }
 
-  .contact-kicker {
-    margin: 0;
-    font-family: var(--f-heading);
-    font-weight: 500;
-    font-size: 12px;
-    line-height: 1.2;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--c-accent);
+  .contact-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--c-bg-raised);
+    border: 1px solid var(--c-line);
+    flex: none;
+  }
+  .contact-avatar :global(picture),
+  .contact-avatar :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 15%;
   }
 
   .contact-heading {
@@ -80,7 +94,7 @@ const year = new Date().getFullYear();
     font-family: var(--f-heading);
     font-weight: 700;
     font-size: clamp(2.75rem, 6vw, 5.5rem);
-    line-height: 0.96;
+    line-height: 1.02;
     letter-spacing: -0.03em;
     color: var(--c-fg);
   }
