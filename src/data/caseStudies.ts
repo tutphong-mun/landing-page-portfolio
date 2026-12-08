@@ -97,9 +97,7 @@ export type CaseBlock =
       captionTh?: string;
     }
   | {
-      kind: 'k2o-identity-options';
-      option: 1 | 2 | 3;
-      tag: string;
+      kind: 'k2o-identity-bento';
       caption?: string;
       captionTh?: string;
     }
@@ -476,25 +474,9 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
         blocks: [
           {
-            kind: 'k2o-identity-options',
-            option: 1,
-            tag: 'Option 01 · Asymmetric Hero Bento',
-            caption: 'Key Visual full-height on the left paired with 2D Primary Mark and 3D Neon Glass stacked on the right.',
-            captionTh: 'Option 01: Key Visual ใหญ่เต็มความสูงด้านซ้าย คู่กับโลโก้ 2D และ 3D Neon Glass ซ้อนด้านขวา',
-          },
-          {
-            kind: 'k2o-identity-options',
-            option: 2,
-            tag: 'Option 02 · Hero Key Visual + 2D / 3D Slider',
-            caption: 'Large Hero Key Visual above an interactive 2D Primary Mark to 3D Neon Glass comparison slider.',
-            captionTh: 'Option 02: Key Visual ใบใหญ่ด้านบน คู่กับสไลเดอร์ลากเปรียบเทียบโลโก้ 2D กับ 3D Neon Glass ด้านล่าง',
-          },
-          {
-            kind: 'k2o-identity-options',
-            option: 3,
-            tag: 'Option 03 · Identity Pair + Key Visual & Palette',
-            caption: '50/50 2D & 3D emblem pair on top with Key Visual paired directly beside the 6-color campaign palette.',
-            captionTh: 'Option 03: โลโก้ 2D/3D คู่กัน 50/50 ด้านบน และ Key Visual คู่กับชุดสี 6 สีด้านล่าง',
+            kind: 'k2o-identity-bento',
+            caption: 'Main key visual paired with the flat vector mark and underwater neon glass render.',
+            captionTh: 'Key Visual หลักคู่กับโลโก้ Flat Vector และเวอร์ชันเรนเดอร์แก้วนีนอนใต้น้ำ',
           },
           {
             kind: 'palette',
