@@ -282,7 +282,9 @@ import FadeContent from './FadeContent.jsx';
 
   @media (min-width: 860px) {
     .hero-stage {
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, auto);
+      width: fit-content;
+      max-width: 100%;
       justify-items: start;
     }
   }
@@ -460,14 +462,6 @@ import FadeContent from './FadeContent.jsx';
     font-size: 1.08em;
     letter-spacing: -0.02em;
     font-optical-sizing: auto;
-  }
-  :global(:root[data-lang='th']) .hero-lead {
-    font-family: var(--f-body);
-    line-height: 1.22;
-    letter-spacing: -0.01em;
-  }
-  :global(:root[data-lang='th']) .hero-sub {
-    font-family: var(--f-body);
   }
 
   .hero-sub {

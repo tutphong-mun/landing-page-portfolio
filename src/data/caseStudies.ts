@@ -504,12 +504,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'ooh-motion',
         tocLabel: 'Plan B OOH motion',
         heading: 'Plan B digital OOH takeover',
-        paragraphs: [
-          'For Plan B screens at BTS Asok, the static campaign was adapted into a synchronized panoramic motion loop across five connected panels, moving through the glowing K2O mark, artist spotlights, festival dates, and ticket QR code.',
-        ],
-        paragraphsTh: [
-          'สำหรับจอ Plan B บนสถานี BTS อโศก นำภาพนิ่งมาปรับเป็นโมชันแบบพาโนรามาวิ่งต่อเนื่องข้าม 5 หน้าจอ ไล่ตั้งแต่โลโก้ K2O สปอตไลต์ศิลปิน วันจัดงาน ไปจนถึง QR Code จองบัตรในลูปเดียว',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'video',
@@ -523,16 +519,10 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
       {
         id: 'merch-3d',
-        tocLabel: 'Merch & 3D logo',
-        heading: 'Merchandise & 3D emblem',
-        paragraphs: [
-          'Beyond digital screens, the festival merch line covers both K2O and S2O: oversized tees ("Water!", tie-dye "Wet Me!", and "Free Water") plus woven fabric and color-coded paper wristbands for Artist, Owner’s Box, Sponsor, Vendor, Influencer, and Re-entry tiers.',
-          'The hero K2O emblem was also modeled and lit in Blender as refractive red neon glass, rendered as a 120-frame interactive 360° turntable below.',
-        ],
-        paragraphsTh: [
-          'นอกสื่อดิจิทัล ยังออกแบบคอลเลกชัน Merchandise สำหรับทั้ง K2O และ S2O ได้แก่เสื้อยืด 3 แบบ ("Water!", มัดย้อม "Wet Me!", และ "Free Water") พร้อมสายรัดข้อมือผ้าและกระดาษแยกสีสำหรับ Artist, Owner’s Box, Sponsor, Vendor, Influencer และ Re-entry',
-          'ส่วนโลโก้ K2O ปั้นและจัดแสงใน Blender เป็นหลอดแก้วนีนอนสีแดง แล้วเรนเดอร์เป็นชุด 120 เฟรมให้ลากหมุนดูได้รอบทิศ 360° ด้านล่าง',
-        ],
+        tocLabel: 'Merchandise',
+        heading: 'Merchandise',
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'k2o-merch-bento',
@@ -601,15 +591,9 @@ export const caseStudies: Record<string, CaseStudy> = {
       {
         id: 'festival-map',
         tocLabel: 'Festival map',
-        heading: 'Interactive layered festival map',
-        paragraphs: [
-          'To make S2O Land easy to navigate for thousands of guests, I illustrated an isometric venue map separating the Main Stage, Wet Zone, Speed Stage, Food Zone, entrances, medical stations, and exits into clear layers.',
-          'Slide the layer bar below to see how the Illustrator file builds up step by step, or hover any category to highlight matching spots on the map.',
-        ],
-        paragraphsTh: [
-          'เพื่อให้ผู้ร่วมงานเดินเที่ยวใน S2O Land ได้ง่าย จึงวาดแผนที่แบบ Isometric แยกโครงสร้างเป็นเลเยอร์ชัดเจน ทั้ง Main Stage, Wet Zone, Speed Stage, Food Zone จุดเข้างาน ปฐมพยาบาล และทางออกฉุกเฉิน',
-          'ลองเลื่อนแถบ Layer ด้านล่างเพื่อดูลำดับการวาดจากไฟล์ Illustrator ทีละชั้น หรือชี้ที่หมวดหมู่ทางขวาเพื่อไฮไลต์ตำแหน่งบนแผนที่ได้ทันที',
-        ],
+        heading: 'Interactive Festival Map',
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'map',
