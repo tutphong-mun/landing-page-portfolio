@@ -254,7 +254,21 @@ import { assetUrl, posterUrl } from '../lib/media';
                     {cs.meta.map((m) => (
                       <div>
                         <dt>{m.label}</dt>
-                        <dd>{m.value}</dd>
+                        {m.label.toLowerCase() === 'tags' ? (
+                          <dd class="cs-meta-tags-dd">
+                            <ul class="cs-meta-tags" role="list">
+                              {m.value
+                                .split(',')
+                                .map((tag) => tag.trim())
+                                .filter(Boolean)
+                                .map((tag) => (
+                                  <li class="cs-meta-tag-pill">{tag}</li>
+                                ))}
+                            </ul>
+                          </dd>
+                        ) : (
+                          <dd>{m.value}</dd>
+                        )}
                       </div>
                     ))}
                   </dl>
@@ -3485,8 +3499,8 @@ import { assetUrl, posterUrl } from '../lib/media';
     margin: 16px auto 8px;
     padding-block: 8px 12px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 36px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 0.55fr);
+    gap: 32px;
   }
   .cs-meta-grid dt {
     font: 500 11px / 1.2 var(--f-nav);
@@ -3503,6 +3517,26 @@ import { assetUrl, posterUrl } from '../lib/media';
     font: 400 16px / 1.4 var(--f-body);
     letter-spacing: -0.01em;
     color: var(--cs-fg);
+  }
+  .cs-meta-tags {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cs-meta-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--cs-surface);
+    border: 0;
+    font: 400 13px / 1.25 var(--f-body);
+    letter-spacing: 0;
+    color: var(--cs-fg);
+    white-space: nowrap;
   }
 
   .cs-h2 {

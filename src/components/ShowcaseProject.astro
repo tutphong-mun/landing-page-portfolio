@@ -122,8 +122,12 @@ const galleryItems = (
   .map((item) => ({ ...item, src: posterUrl(item.name) }))
   .filter((item) => Boolean(item.src));
 
-const categoryVal = cs?.meta.find((m) => m.label.toLowerCase() === 'category')?.value ?? 'Design';
-const scopeVal = cs?.meta.find((m) => m.label.toLowerCase() === 'scope')?.value ?? p.role[0] ?? '';
+const roleVal = cs?.meta.find((m) => m.label.toLowerCase() === 'role')?.value ?? p.role[0] ?? 'Designer';
+const tagsVal = cs?.meta.find((m) => m.label.toLowerCase() === 'tags')?.value ?? '';
+const tagsList = tagsVal
+  .split(',')
+  .map((t) => t.trim())
+  .filter(Boolean);
 const yearVal = cs?.meta.find((m) => m.label.toLowerCase() === 'year')?.value ?? '';
 const toolsVal = p.tools.map((t) => tools[t]?.name ?? t).join(', ');
 
@@ -183,8 +187,8 @@ const worachetMetricsMap: Record<string, { value: string; labelEn: string; label
   ],
 };
 const worachetMetrics = worachetMetricsMap[p.slug] ?? [
-  { value: categoryVal, labelEn: 'Category', labelTh: 'ประเภทงาน' },
-  { value: scopeVal, labelEn: 'Scope', labelTh: 'ขอบเขตงาน' },
+  { value: roleVal, labelEn: 'Role', labelTh: 'บทบาท' },
+  { value: tagsVal, labelEn: 'Tags', labelTh: 'แท็ก' },
   { value: yearVal || '2025', labelEn: clientLabel || 'Bangkok', labelTh: clientLabel || 'กรุงเทพฯ' },
 ];
 const worachetRoleMap: Record<string, string> = {
@@ -500,17 +504,23 @@ const triptychCards = triptychMap[p.slug] ?? [];
               </div>
             </div>
 
-            <!-- Right 4 columns (col-start-9): Category / Scope / Year or 3 Stacked Metrics -->
+            <!-- Right 4 columns (col-start-9): Role / Tags / Year or 3 Stacked Metrics -->
             <div class="wr-metrics-col">
               {hasCardSurface ? (
                 <dl class="wr-metrics-list is-meta-list">
                   <div class="wr-metric">
-                    <dt class="wr-metric-lbl is-meta-k">Category</dt>
-                    <dd class="wr-metric-val is-meta-v">{categoryVal}</dd>
+                    <dt class="wr-metric-lbl is-meta-k">Role</dt>
+                    <dd class="wr-metric-val is-meta-v">{roleVal}</dd>
                   </div>
                   <div class="wr-metric">
-                    <dt class="wr-metric-lbl is-meta-k">Scope</dt>
-                    <dd class="wr-metric-val is-meta-v">{scopeVal}</dd>
+                    <dt class="wr-metric-lbl is-meta-k">Tags</dt>
+                    <dd class="wr-metric-val is-meta-v is-tags">
+                      <ul class="wr-tag-list" role="list">
+                        {tagsList.map((tag) => (
+                          <li class="wr-tag-pill">{tag}</li>
+                        ))}
+                      </ul>
+                    </dd>
                   </div>
                   <div class="wr-metric">
                     <dt class="wr-metric-lbl is-meta-k">Year</dt>
@@ -518,19 +528,21 @@ const triptychCards = triptychMap[p.slug] ?? [];
                   </div>
                 </dl>
               ) : (
-                <dl class="wr-metrics-list">
-                  {worachetMetrics.map((m) => (
-                    <div class="wr-metric">
-                      <dt class="wr-metric-val">{m.value}</dt>
-                      <dd class="wr-metric-lbl">
-                        <span data-lang-text="en">{m.labelEn}</span>
-                        <span data-lang-text="th">{m.labelTh}</span>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                <>
+                  <dl class="wr-metrics-list">
+                    {worachetMetrics.map((m) => (
+                      <div class="wr-metric">
+                        <dt class="wr-metric-val">{m.value}</dt>
+                        <dd class="wr-metric-lbl">
+                          <span data-lang-text="en">{m.labelEn}</span>
+                          <span data-lang-text="th">{m.labelTh}</span>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p class="wr-role-line">{worachetRoleLine}</p>
+                </>
               )}
-              <p class="wr-role-line">{worachetRoleLine}</p>
             </div>
           </div>
         </FadeContent>
@@ -672,12 +684,18 @@ const triptychCards = triptychMap[p.slug] ?? [];
 
           <dl class="sp-meta-col is-compact">
             <div class="sp-meta-row">
-              <dt class="sp-meta-label">Category</dt>
-              <dd class="sp-meta-val">{categoryVal}</dd>
+              <dt class="sp-meta-label">Role</dt>
+              <dd class="sp-meta-val">{roleVal}</dd>
             </div>
             <div class="sp-meta-row">
-              <dt class="sp-meta-label">Scope</dt>
-              <dd class="sp-meta-val">{scopeVal}</dd>
+              <dt class="sp-meta-label">Tags</dt>
+              <dd class="sp-meta-val">
+                <ul class="wr-tag-list" role="list">
+                  {tagsList.map((tag) => (
+                    <li class="wr-tag-pill">{tag}</li>
+                  ))}
+                </ul>
+              </dd>
             </div>
             <div class="sp-meta-row">
               <dt class="sp-meta-label">Year</dt>
@@ -749,12 +767,18 @@ const triptychCards = triptychMap[p.slug] ?? [];
 
               <dl class="sp-meta-col is-compact">
                 <div class="sp-meta-row">
-                  <dt class="sp-meta-label">Category</dt>
-                  <dd class="sp-meta-val">{categoryVal}</dd>
+                  <dt class="sp-meta-label">Role</dt>
+                  <dd class="sp-meta-val">{roleVal}</dd>
                 </div>
                 <div class="sp-meta-row">
-                  <dt class="sp-meta-label">Scope</dt>
-                  <dd class="sp-meta-val">{scopeVal}</dd>
+                  <dt class="sp-meta-label">Tags</dt>
+                  <dd class="sp-meta-val">
+                    <ul class="wr-tag-list" role="list">
+                      {tagsList.map((tag) => (
+                        <li class="wr-tag-pill">{tag}</li>
+                      ))}
+                    </ul>
+                  </dd>
                 </div>
                 <div class="sp-meta-row">
                   <dt class="sp-meta-label">Year</dt>
@@ -985,13 +1009,19 @@ const triptychCards = triptychMap[p.slug] ?? [];
 
             <dl class="sp-meta-col">
               <div class="sp-meta-row">
-                <dt class="sp-meta-label">Category</dt>
-                <dd class="sp-meta-val">{categoryVal}</dd>
+                <dt class="sp-meta-label">Role</dt>
+                <dd class="sp-meta-val">{roleVal}</dd>
               </div>
 
               <div class="sp-meta-row">
-                <dt class="sp-meta-label">Scope</dt>
-                <dd class="sp-meta-val">{scopeVal}</dd>
+                <dt class="sp-meta-label">Tags</dt>
+                <dd class="sp-meta-val">
+                  <ul class="wr-tag-list" role="list">
+                    {tagsList.map((tag) => (
+                      <li class="wr-tag-pill">{tag}</li>
+                    ))}
+                  </ul>
+                </dd>
               </div>
 
               <div class="sp-meta-row">
@@ -1959,6 +1989,32 @@ const triptychCards = triptychMap[p.slug] ?? [];
     font-weight: 600;
     line-height: 1.28;
     letter-spacing: -0.015em;
+  }
+  .wr-metric-val.is-meta-v.is-tags {
+    margin-top: 2px;
+  }
+  .wr-tag-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .wr-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--c-fg) 8%, transparent);
+    border: 0;
+    font-family: var(--f-body);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0;
+    color: var(--c-fg);
+    white-space: nowrap;
   }
 
   /* 1. Top Header */

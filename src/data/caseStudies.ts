@@ -435,8 +435,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     subtitleTh:
       'แคมเปญภาพลักษณ์เทศกาลดนตรี K2O Songkran ภายใต้เครือ S2O Festival ในธีมนีออนใต้น้ำ ครอบคลุมตั้งแต่ Key Visual โปสเตอร์ศิลปิน จอ Plan B บน BTS สินค้าที่ระลึก โลโก้ 3D จนถึงแผนที่เทศกาลแบบ Interactive',
     meta: [
-      { label: 'Category', value: 'Festival & Campaign Identity' },
-      { label: 'Scope', value: 'Key Visual, OOH, Merch & Map' },
+      { label: 'Role', value: 'Graphic & Visual Designer' },
+      { label: 'Tags', value: 'Branding, Key Visual, Merch' },
       { label: 'Year', value: '2026' },
     ],
     cover: {
@@ -635,8 +635,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     subtitleTh:
       'Startup Standup Comedy คืองานที่ชวนนักลงทุนและคนทำธุรกิจมาเล่าประสบการณ์ตรงในรูปแบบสแตนด์อัปคอเมดี้ เปลี่ยนเรื่องธุรกิจจริงจังให้สนุกและเข้าถึงง่ายขึ้น ผมวางทิศทางภาพและออกแบบ Key Visual หลัก ก่อนต่อยอดเป็นโปสเตอร์ แบนเนอร์ สแตนดี้ และโมชันเปิดเวที',
     meta: [
-      { label: 'Category', value: 'Event Branding' },
-      { label: 'Scope', value: 'Key Visual · Logo · OOH · Motion' },
+      { label: 'Role', value: 'Graphic & Motion Designer' },
+      { label: 'Tags', value: 'Event Branding, Key Visual, Motion' },
       { label: 'Year', value: '2023' },
     ],
     cover: {
@@ -761,8 +761,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     subtitleTh:
       'งานออกแบบ Artwork และ Thumbnail ร่วมกับทีม MollageBKK สำหรับซีรีส์ ภาพยนตร์ และวาไรตี้ของ Netflix Thailand เน้นคาแรคเตอร์ อารมณ์ของเรื่อง และการจัดวางหน้า-หลังให้เล่าเรื่องจบในแวบเดียว',
     meta: [
-      { label: 'Category', value: 'Entertainment & Key Art' },
-      { label: 'Scope', value: '16:9 Thumbnails & 9:16 Posters' },
+      { label: 'Role', value: 'Freelance Graphic Designer' },
+      { label: 'Tags', value: 'Thumbnails, Posters' },
       { label: 'Year', value: '2025' },
     ],
     cover: {
@@ -975,8 +975,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     subtitleTh:
       'ภาพประกอบบทความการเงิน เทคโนโลยี และคริปโตสำหรับ Enter to Start ใช้สไตล์คอลลาจผสมภาพถ่ายจริงกับกราฟิกในเฟรมเดียว เพื่อให้เรื่องที่ดูเครียดสนุกและน่าอ่านขึ้น',
     meta: [
-      { label: 'Category', value: 'Social Media Design' },
-      { label: 'Scope', value: '19 Editorial Article Posters' },
+      { label: 'Role', value: 'Graphic & Visual Designer' },
+      { label: 'Tags', value: 'Article, Collage, Social Media' },
       { label: 'Year', value: '2022–2024' },
     ],
     cover: {
@@ -1041,8 +1041,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     subtitleTh:
       'ชุดอินโฟกราฟิกที่ตั้งใจย่อยเรื่องการเงิน การลงทุน และคริปโตให้อ่านง่าย แปลงศัพท์เทคนิค ตัวเลข และไทม์ไลน์ให้เป็นภาพที่เป็นมิตรสำหรับมือใหม่',
     meta: [
-      { label: 'Category', value: 'Information Design' },
-      { label: 'Scope', value: '8 Editorial Infographics (4:5)' },
+      { label: 'Role', value: 'Graphic Designer' },
+      { label: 'Tags', value: 'Infographic, Data, Editorial' },
       { label: 'Year', value: '2022–2024' },
     ],
     cover: {
@@ -1107,8 +1107,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     subtitleTh:
       'หนังสือภาพประกอบ 60 หน้า ที่ตีความบุคลิกภาพ MBTI ทั้ง 16 แบบในสไตล์การวาดของตัวเอง พร้อมระบบ AR ให้สแกนหน้าหนังสือแล้วตัวละครเคลื่อนไหวได้จริง',
     meta: [
-      { label: 'Category', value: 'Editorial Book & AR' },
-      { label: 'Scope', value: 'Book, AR Characters & 16 Spreads' },
+      { label: 'Role', value: 'Book Designer & Illustrator' },
+      { label: 'Tags', value: 'Character Design, Book Design' },
       { label: 'Year', value: '2022' },
     ],
     cover: {
@@ -1225,8 +1225,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     subtitleTh:
       'แบรนด์ NFT และแพลตฟอร์ม Airdrop ในโลกแฟนตาซีขั้วโลก ครอบคลุมตั้งแต่โลโก้ คาแรคเตอร์ฮัสกี้ 6 ระดับ ฉาก Day/Night แบบเต็มจอ จนถึงหน้าเว็บไซต์ Next.js ที่ใช้งานได้จริง',
     meta: [
-      { label: 'Category', value: 'Brand Identity & Web UI' },
-      { label: 'Scope', value: 'Identity, 6 NFT Tiers & Next.js Site' },
+      { label: 'Role', value: 'Brand, Character & UI Designer' },
+      { label: 'Tags', value: 'Web Design, Character Design, Brand Identity' },
       { label: 'Year', value: '2024' },
     ],
     cover: {
