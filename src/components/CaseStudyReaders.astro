@@ -47,7 +47,6 @@ import { assetUrl, posterUrl } from '../lib/media';
           { id: `${p.slug}-overview`, label: 'Overview' },
           { id: `${p.slug}-challenge`, label: cs.challengeTocLabel ?? 'Concept' },
           ...cs.sections.map((s) => ({ id: `${p.slug}-${s.id}`, label: s.tocLabel })),
-          { id: `${p.slug}-outcome`, label: 'Outcome' },
         ];
 
     const isSplitReader = true;
@@ -1208,21 +1207,8 @@ import { assetUrl, posterUrl } from '../lib/media';
                   );
                 })}
 
-                <!-- Final Section: Outcome (Full Case Studies) & Tools -->
-                <section
-                  id={!cs.galleryOnly ? `${p.slug}-outcome` : undefined}
-                  class="cs-sec"
-                  data-cs-section={!cs.galleryOnly ? true : undefined}
-                >
-                  {!cs.galleryOnly && (
-                    <>
-                      <h2 class="cs-h2">Outcome</h2>
-                      <p class="cs-prose">
-                        <span data-lang-text="en">{cs.outcome}</span>
-                        <span data-lang-text="th">{cs.outcomeTh}</span>
-                      </p>
-                    </>
-                  )}
+                <!-- Final Section: Tools & Project Navigation -->
+                <section class="cs-sec">
 
                   <div class="cs-tools-bar">
                     <span class="cs-tools-lbl">Tools &amp; Software</span>
