@@ -26,6 +26,15 @@ export type CaseCover =
       aspect?: string;
     }
   | {
+      kind: 'triptych';
+      variant: 'landscape' | 'square' | 'portrait';
+      cards: [
+        { pos: 'is-left'; image: string; alt: string },
+        { pos: 'is-right'; image: string; alt: string },
+        { pos: 'is-center'; image: string; alt: string },
+      ];
+    }
+  | {
       kind: 'logo';
       logoFile: string;
       alt: string;
@@ -748,11 +757,25 @@ export const caseStudies: Record<string, CaseStudy> = {
       { label: 'Year', value: '2025' },
     ],
     cover: {
-      kind: 'framed',
-      image: '03-thumbs-netflix-snow',
-      alt: 'Netflix Thailand snow challenge Sapporo trip YouTube thumbnail',
-      bg: 'radial-gradient(circle at 50% 35%, #2b1316 0%, #141312 76%)',
-      maxWidth: 820,
+      kind: 'triptych',
+      variant: 'landscape',
+      cards: [
+        {
+          pos: 'is-left',
+          image: '03-thumbs-netflix-codex',
+          alt: 'Netflix Thailand The Codex six technologies YouTube thumbnail',
+        },
+        {
+          pos: 'is-right',
+          image: '03-thumbs-netflix-yaya',
+          alt: 'Netflix Thailand Playback Yaya roles YouTube thumbnail',
+        },
+        {
+          pos: 'is-center',
+          image: '03-thumbs-netflix-snow',
+          alt: 'Netflix Thailand snow challenge Sapporo trip YouTube thumbnail',
+        },
+      ],
     },
     overviewParagraphs: [],
     overviewParagraphsTh: [],
@@ -948,15 +971,25 @@ export const caseStudies: Record<string, CaseStudy> = {
       { label: 'Year', value: '2022–2024' },
     ],
     cover: {
-      kind: 'trio',
-      images: ['04-content-chatgpt', '04-content-buyback', '04-content-call-center'],
-      alts: [
-        'ChatGPT vs Google Translate editorial collage',
-        'Crypto buyback and token burn flaming Bitcoin editorial',
-        'Call-center scam psychology red hooded figure editorial',
+      kind: 'triptych',
+      variant: 'square',
+      cards: [
+        {
+          pos: 'is-left',
+          image: '04-content-chatgpt',
+          alt: 'Social post comparing ChatGPT and Google Translate',
+        },
+        {
+          pos: 'is-right',
+          image: '04-content-call-center',
+          alt: 'Social post on call-center scam psychology',
+        },
+        {
+          pos: 'is-center',
+          image: '04-content-buyback',
+          alt: 'Social post explaining crypto buyback and token burn',
+        },
       ],
-      bg: 'radial-gradient(circle at 50% 35%, #2a241f 0%, #141312 75%)',
-      aspect: '1 / 1',
     },
     overviewParagraphs: [],
     overviewParagraphsTh: [],
@@ -1004,14 +1037,25 @@ export const caseStudies: Record<string, CaseStudy> = {
       { label: 'Year', value: '2022–2024' },
     ],
     cover: {
-      kind: 'trio',
-      images: ['05-info-ev-sales', '05-info-bitcoin-timeline', '05-info-ethereum'],
-      alts: [
-        'Thailand EV prices and sales comparison infographic',
-        'Bitcoin price timeline 2020 to 2023 infographic',
-        'Five stages of the Ethereum roadmap infographic',
+      kind: 'triptych',
+      variant: 'portrait',
+      cards: [
+        {
+          pos: 'is-left',
+          image: '05-info-ev-sales',
+          alt: 'Infographic comparing electric car prices and sales in Thailand',
+        },
+        {
+          pos: 'is-right',
+          image: '05-info-pixar',
+          alt: 'Infographic: nine business lessons from Pixar',
+        },
+        {
+          pos: 'is-center',
+          image: '05-info-ethereum',
+          alt: 'Infographic: the five stages of the Ethereum roadmap',
+        },
       ],
-      bg: 'radial-gradient(circle at 50% 35%, #182a2e 0%, #111314 76%)',
     },
     overviewParagraphs: [],
     overviewParagraphsTh: [],
@@ -1177,10 +1221,11 @@ export const caseStudies: Record<string, CaseStudy> = {
       { label: 'Year', value: '2024' },
     ],
     cover: {
-      kind: 'logo',
-      logoFile: 'media/07-sybil-logo-mark.webp',
-      alt: 'Sybil Husky brand mark and wordmark',
-      bg: 'linear-gradient(180deg, #bbdefb 0%, #ffffff 100%)',
+      kind: 'photo',
+      image: '07-sybil-mac-mockup',
+      alt: 'Sybil Husky landing page displayed on a MacBook mockup over an illustrated snowy mountain landscape',
+      bg: '#c7a4e8',
+      position: 'center center',
     },
     overviewParagraphs: [],
     overviewParagraphsTh: [],

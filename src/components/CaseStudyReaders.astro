@@ -214,6 +214,35 @@ import { assetUrl, posterUrl } from '../lib/media';
                   </div>
                 )}
 
+                {cs.cover.kind === 'triptych' && (
+                  <div
+                    class:list={[
+                      'cs-hero-banner',
+                      'is-triptych',
+                      cs.cover.variant === 'landscape' && 'is-landscape',
+                      cs.cover.variant === 'portrait' && 'is-portrait',
+                    ]}
+                  >
+                    <div class="cs-triptych-stage">
+                      {cs.cover.cards.map((card) => (
+                        <div class:list={['cs-triptych-card', card.pos]}>
+                          <Picture
+                            name={card.image}
+                            alt={card.alt}
+                            sizes={
+                              cs.cover.variant === 'landscape'
+                                ? '(min-width: 900px) 620px, 68vw'
+                                : cs.cover.variant === 'portrait'
+                                  ? '(min-width: 900px) 420px, 44vw'
+                                  : '(min-width: 900px) 480px, 50vw'
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div class="cs-pad cs-sec">
                   <h1 id={`cs-title-${p.slug}`} class="cs-h1">{p.title}</h1>
                   <p class="cs-subtitle">
@@ -3126,6 +3155,205 @@ import { assetUrl, posterUrl } from '../lib/media';
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Projects 03–05 — Interactive 3-Card Layered Triptych Hero (matches main-page feature cover) */
+  .cs-hero-banner.is-triptych {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background-color: #f6efe4;
+    background-image:
+      radial-gradient(rgb(17 17 17 / 0.055) 1px, transparent 1px),
+      radial-gradient(circle at 18% 22%, rgb(118 98 255 / 0.22), transparent 52%),
+      radial-gradient(circle at 84% 24%, rgb(255 59 78 / 0.2), transparent 52%),
+      radial-gradient(circle at 50% 88%, rgb(245 166 56 / 0.22), transparent 58%),
+      linear-gradient(135deg, #efe8ff 0%, #f8f1e6 48%, #fde8e6 100%);
+    background-size: 16px 16px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  }
+  :global(:root[data-theme='dark']) .cs-hero-banner.is-triptych {
+    background-color: #1c1b20;
+    background-image:
+      radial-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px),
+      radial-gradient(circle at 18% 22%, rgb(118 98 255 / 0.28), transparent 52%),
+      radial-gradient(circle at 84% 24%, rgb(255 59 78 / 0.24), transparent 52%),
+      radial-gradient(circle at 50% 88%, rgb(20 184 166 / 0.2), transparent 58%),
+      linear-gradient(135deg, #1d1a2c 0%, #1c1c1e 50%, #2a181c 100%);
+    background-size: 16px 16px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  }
+  .cs-hero-banner.is-triptych.is-landscape {
+    background-color: #f4eee6;
+    background-image:
+      radial-gradient(rgb(17 17 17 / 0.055) 1px, transparent 1px),
+      radial-gradient(circle at 18% 24%, rgb(229 9 20 / 0.18), transparent 52%),
+      radial-gradient(circle at 50% 82%, rgb(56 189 248 / 0.24), transparent 58%),
+      radial-gradient(circle at 84% 24%, rgb(245 158 11 / 0.2), transparent 52%),
+      linear-gradient(135deg, #fbe9ea 0%, #eef5fb 50%, #fbf0e3 100%);
+    background-size: 16px 16px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  }
+  :global(:root[data-theme='dark']) .cs-hero-banner.is-triptych.is-landscape {
+    background-color: #191a1f;
+    background-image:
+      radial-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px),
+      radial-gradient(circle at 18% 24%, rgb(229 9 20 / 0.26), transparent 52%),
+      radial-gradient(circle at 50% 82%, rgb(56 189 248 / 0.24), transparent 58%),
+      radial-gradient(circle at 84% 24%, rgb(245 158 11 / 0.2), transparent 52%),
+      linear-gradient(135deg, #28161a 0%, #161d26 50%, #261e17 100%);
+    background-size: 16px 16px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  }
+  .cs-hero-banner.is-triptych.is-portrait {
+    background-color: #eef4f7;
+    background-image:
+      radial-gradient(rgb(17 17 17 / 0.055) 1px, transparent 1px),
+      radial-gradient(circle at 18% 24%, rgb(0 194 207 / 0.22), transparent 52%),
+      radial-gradient(circle at 84% 24%, rgb(37 99 235 / 0.18), transparent 52%),
+      radial-gradient(circle at 50% 88%, rgb(245 183 0 / 0.22), transparent 58%),
+      linear-gradient(135deg, #e5f6f8 0%, #eef3fb 50%, #fbf4e4 100%);
+    background-size: 16px 16px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  }
+  :global(:root[data-theme='dark']) .cs-hero-banner.is-triptych.is-portrait {
+    background-color: #161b22;
+    background-image:
+      radial-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px),
+      radial-gradient(circle at 18% 24%, rgb(0 194 207 / 0.24), transparent 52%),
+      radial-gradient(circle at 84% 24%, rgb(37 99 235 / 0.24), transparent 52%),
+      radial-gradient(circle at 50% 88%, rgb(245 183 0 / 0.18), transparent 58%),
+      linear-gradient(135deg, #132227 0%, #151c28 50%, #242016 100%);
+    background-size: 16px 16px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  }
+  .cs-triptych-stage {
+    position: relative;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    max-width: 100%;
+    margin-inline: auto;
+    overflow: visible;
+  }
+  .cs-triptych-card {
+    position: absolute;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--cs-media-radius, 0px);
+    overflow: hidden;
+    background: var(--cs-surface-2);
+    box-shadow:
+      0 14px 36px rgb(0 0 0 / 0.14),
+      0 2px 8px rgb(0 0 0 / 0.06);
+    transition:
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .cs-triptych-card :global(picture),
+  .cs-triptych-card :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cs-triptych-card.is-left {
+    left: 9%;
+    top: 12%;
+    width: 38%;
+    z-index: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  .cs-triptych-card.is-right {
+    right: 9%;
+    top: 12%;
+    width: 38%;
+    z-index: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  .cs-triptych-card.is-center {
+    left: 50%;
+    top: 22%;
+    width: 44%;
+    z-index: 2;
+    transform: translate3d(-50%, 0, 0) scale(1);
+    box-shadow:
+      0 22px 54px rgb(0 0 0 / 0.22),
+      0 4px 14px rgb(0 0 0 / 0.1);
+  }
+  .cs-hero-banner.is-triptych.is-landscape .cs-triptych-card {
+    aspect-ratio: 16 / 9;
+  }
+  .cs-hero-banner.is-triptych.is-landscape .cs-triptych-card.is-left {
+    left: 4%;
+    top: 13%;
+    width: 52%;
+  }
+  .cs-hero-banner.is-triptych.is-landscape .cs-triptych-card.is-right {
+    right: 4%;
+    top: 13%;
+    width: 52%;
+  }
+  .cs-hero-banner.is-triptych.is-landscape .cs-triptych-card.is-center {
+    top: 34%;
+    width: 64%;
+  }
+  .cs-hero-banner.is-triptych.is-portrait .cs-triptych-card {
+    aspect-ratio: 4 / 5;
+  }
+  .cs-hero-banner.is-triptych.is-portrait .cs-triptych-card.is-left {
+    left: 11%;
+    top: 10%;
+    width: 33%;
+  }
+  .cs-hero-banner.is-triptych.is-portrait .cs-triptych-card.is-right {
+    right: 11%;
+    top: 10%;
+    width: 33%;
+  }
+  .cs-hero-banner.is-triptych.is-portrait .cs-triptych-card.is-center {
+    top: 16%;
+    width: 37.5%;
+  }
+  .cs-hero-banner.is-triptych:hover .cs-triptych-card.is-left {
+    transform: translate3d(-7%, -3.5%, 0) rotate(-3.5deg) scale(1.015);
+    box-shadow:
+      0 20px 44px rgb(0 0 0 / 0.18),
+      0 4px 12px rgb(0 0 0 / 0.08);
+  }
+  .cs-hero-banner.is-triptych:hover .cs-triptych-card.is-right {
+    transform: translate3d(7%, -3.5%, 0) rotate(3.5deg) scale(1.015);
+    box-shadow:
+      0 20px 44px rgb(0 0 0 / 0.18),
+      0 4px 12px rgb(0 0 0 / 0.08);
+  }
+  .cs-hero-banner.is-triptych:hover .cs-triptych-card.is-center {
+    transform: translate3d(-50%, -4.5%, 0) scale(1.035);
+    box-shadow:
+      0 30px 68px rgb(0 0 0 / 0.28),
+      0 8px 20px rgb(0 0 0 / 0.12);
+  }
+  .cs-hero-banner.is-triptych:hover .cs-triptych-card.is-left:hover {
+    transform: translate3d(-9%, -5.5%, 0) rotate(-4.5deg) scale(1.03);
+  }
+  .cs-hero-banner.is-triptych:hover .cs-triptych-card.is-right:hover {
+    transform: translate3d(9%, -5.5%, 0) rotate(4.5deg) scale(1.03);
+  }
+  @media (max-width: 900px) {
+    .cs-hero-banner.is-triptych {
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+    .cs-triptych-stage {
+      width: 100%;
+      height: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-triptych-card {
+      transition: none;
+    }
+    .cs-hero-banner.is-triptych:hover .cs-triptych-card.is-left,
+    .cs-hero-banner.is-triptych:hover .cs-triptych-card.is-right,
+    .cs-hero-banner.is-triptych:hover .cs-triptych-card.is-center {
+      transform: none;
+    }
+    .cs-hero-banner.is-triptych:hover .cs-triptych-card.is-center {
+      transform: translate3d(-50%, 0, 0);
+    }
   }
 
   /* ================= Editorial Typography (Space Grotesk 700 + Plus Jakarta Sans 400/500/700) ================= */
