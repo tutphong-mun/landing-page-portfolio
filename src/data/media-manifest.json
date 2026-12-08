@@ -102,9 +102,41 @@
       1009
     ]
   },
+  "01-k2o-merch-black-back": {
+    "width": 2029,
+    "height": 2088,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "01-k2o-merch-black-front": {
+    "width": 1999,
+    "height": 2011,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
   "01-k2o-merch-tee": {
     "width": 1792,
     "height": 2107,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "01-k2o-merch-tee-back": {
+    "width": 2015,
+    "height": 2069,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "01-k2o-merch-tee-front": {
+    "width": 2050,
+    "height": 1905,
     "sizes": [
       800,
       1600

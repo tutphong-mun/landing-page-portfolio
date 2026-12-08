@@ -482,55 +482,98 @@ import { assetUrl, posterUrl } from '../lib/media';
                         }
 
                         if (block.kind === 'k2o-merch-bento') {
+                          const renderMbCard = (item: (typeof block.items)[number], i: number) => {
+                            const zUrl = posterUrl(item.image);
+                            const zViews = item.views?.length
+                              ? JSON.stringify(
+                                  item.views
+                                    .map((v) => ({ label: v.label, src: posterUrl(v.image), alt: v.alt }))
+                                    .filter((v) => Boolean(v.src)),
+                                )
+                              : undefined;
+                            const isWristband3D = item.image === '01-k2o-merch-wristbands';
+                            const hasLayers = Boolean(item.layers && item.layers.length >= 2);
+                            return (
+                              <div
+                                class:list={[
+                                  'cs-mb-card',
+                                  `is-slot-${i + 1}`,
+                                  isWristband3D && 'is-wb3d',
+                                  hasLayers && 'is-layered',
+                                ]}
+                              >
+                                <div class="cs-mb-media">
+                                  {isWristband3D ? (
+                                    <WristbandStack3D label={item.alt} />
+                                  ) : hasLayers && item.layers ? (
+                                    <div class="cs-mb-layers">
+                                      {item.layers.map((layer) => {
+                                        const lUrl = posterUrl(layer.image);
+                                        return (
+                                          <button
+                                            type="button"
+                                            class:list={['cs-zoom', 'cs-mb-layer', `is-${layer.side}`]}
+                                            data-zoom={lUrl}
+                                            data-zoom-alt={layer.alt}
+                                            aria-label={`View larger: ${layer.alt}`}
+                                          >
+                                            <Picture
+                                              name={layer.image}
+                                              alt=""
+                                              sizes="(min-width: 900px) 380px, 72vw"
+                                            />
+                                            <span class="cs-mb-layer-pill" aria-hidden="true">
+                                              {layer.label} ↗
+                                            </span>
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  ) : zUrl ? (
+                                    <button
+                                      type="button"
+                                      class="cs-zoom cs-mb-zoom"
+                                      data-zoom={zUrl}
+                                      data-zoom-alt={item.alt}
+                                      data-zoom-views={zViews}
+                                      data-zoom-view-index={item.viewIndex ?? 0}
+                                      aria-label={`View larger: ${item.alt}`}
+                                    >
+                                      <Picture
+                                        name={item.image}
+                                        alt=""
+                                        sizes="(min-width: 900px) 420px, 88vw"
+                                      />
+                                    </button>
+                                  ) : (
+                                    <Picture
+                                      name={item.image}
+                                      alt={item.alt}
+                                      sizes="(min-width: 900px) 420px, 88vw"
+                                    />
+                                  )}
+                                </div>
+                                {!hasLayers && (
+                                  <div class="cs-mb-overlay" aria-hidden="true">
+                                    <span class="cs-mb-ov-title">{item.label}</span>
+                                    <span class="cs-mb-ov-ico">{isWristband3D ? '↔' : '↗'}</span>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          };
                           return (
                             <figure class="cs-figure cs-mb-figure">
                               <div class:list={['cs-mb-grid', `is-opt-${block.variant}`]}>
-                                {block.items.map((item, i) => {
-                                  const zUrl = posterUrl(item.image);
-                                  const zViews = item.views?.length
-                                    ? JSON.stringify(
-                                        item.views
-                                          .map((v) => ({ label: v.label, src: posterUrl(v.image), alt: v.alt }))
-                                          .filter((v) => Boolean(v.src)),
-                                      )
-                                    : undefined;
-                                  const isWristband3D = item.image === '01-k2o-merch-wristbands';
-                                  return (
-                                    <div class:list={['cs-mb-card', `is-slot-${i + 1}`, isWristband3D && 'is-wb3d']}>
-                                      <div class="cs-mb-media">
-                                        {isWristband3D ? (
-                                          <WristbandStack3D label={item.alt} />
-                                        ) : zUrl ? (
-                                          <button
-                                            type="button"
-                                            class="cs-zoom cs-mb-zoom"
-                                            data-zoom={zUrl}
-                                            data-zoom-alt={item.alt}
-                                            data-zoom-views={zViews}
-                                            data-zoom-view-index={item.viewIndex ?? 0}
-                                            aria-label={`View larger: ${item.alt}`}
-                                          >
-                                            <Picture
-                                              name={item.image}
-                                              alt=""
-                                              sizes="(min-width: 900px) 420px, 88vw"
-                                            />
-                                          </button>
-                                        ) : (
-                                          <Picture
-                                            name={item.image}
-                                            alt={item.alt}
-                                            sizes="(min-width: 900px) 420px, 88vw"
-                                          />
-                                        )}
-                                      </div>
-                                      <div class="cs-mb-overlay" aria-hidden="true">
-                                        <span class="cs-mb-ov-title">{item.label}</span>
-                                        <span class="cs-mb-ov-ico">{isWristband3D ? '↔' : '↗'}</span>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
+                                {block.items[0] && renderMbCard(block.items[0], 0)}
+                                <div class="cs-mb-col is-col-2">
+                                  {block.items[1] && renderMbCard(block.items[1], 1)}
+                                  {block.items[2] && renderMbCard(block.items[2], 2)}
+                                </div>
+                                <div class="cs-mb-col is-col-3">
+                                  {block.items[3] && renderMbCard(block.items[3], 3)}
+                                  {block.items[4] && renderMbCard(block.items[4], 4)}
+                                </div>
                               </div>
                               {block.caption && (
                                 <figcaption>
@@ -3625,11 +3668,17 @@ import { assetUrl, posterUrl } from '../lib/media';
     color: var(--cs-bg);
   }
 
-  /* ================= 01 K2O Unified Merch Bento (Option B) ================= */
+  /* ================= 01 K2O Unified Merch Bento (Figma Frame 478) ================= */
   .cs-mb-grid {
     display: grid;
     gap: var(--cs-grid-gap, 4px);
     width: 100%;
+  }
+  .cs-mb-col {
+    display: grid;
+    gap: var(--cs-grid-gap, 4px);
+    min-width: 0;
+    min-height: 0;
   }
   .cs-mb-card {
     position: relative;
@@ -3647,7 +3696,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: clamp(20px, 2.8vw, 30px);
+    padding: clamp(10px, 1.4vw, 14px);
     background: var(--cs-surface-2);
     box-sizing: border-box;
   }
@@ -3676,6 +3725,128 @@ import { assetUrl, posterUrl } from '../lib/media';
     object-fit: contain;
     transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+
+  /* Two-layer interactive front/back shirts (K2O & S2O Full Lineup Tees) */
+  .cs-mb-card.is-layered .cs-mb-media {
+    padding: 0;
+  }
+  .cs-mb-layers {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .cs-mb-layer {
+    position: absolute;
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+    transition:
+      transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 280ms ease,
+      filter 340ms ease;
+    will-change: transform, opacity;
+  }
+  .cs-mb-layer:hover {
+    filter: none;
+  }
+  .cs-mb-layer :global(picture),
+  .cs-mb-layer :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+    transition: none;
+    pointer-events: none;
+  }
+  .cs-mb-layer-pill {
+    position: absolute;
+    left: 50%;
+    bottom: 6%;
+    transform: translate(-50%, 6px);
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgb(14 14 14 / 0.84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    font: 600 11.5px / 1.15 var(--f-nav);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 200ms ease,
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.32);
+  }
+
+  /* Slot 1 (K2O Lineup Tee, 706x1336): front upper-left over back lower-right */
+  .cs-mb-card.is-slot-1 .cs-mb-layer.is-front {
+    left: 3%;
+    top: 12%;
+    width: 85%;
+    z-index: 2;
+  }
+  .cs-mb-card.is-slot-1 .cs-mb-layer.is-back {
+    right: 2%;
+    bottom: 6%;
+    width: 84%;
+    z-index: 1;
+  }
+
+  /* Slot 3 (S2O Lineup Tee, 524x796): front upper-left behind back lower-right */
+  .cs-mb-card.is-slot-3 .cs-mb-layer.is-front {
+    left: 2%;
+    top: 9%;
+    width: 75%;
+    z-index: 1;
+  }
+  .cs-mb-card.is-slot-3 .cs-mb-layer.is-back {
+    right: 2%;
+    bottom: 8%;
+    width: 77%;
+    z-index: 2;
+  }
+
+  @media (hover: hover) {
+    .cs-mb-layers:has(.cs-mb-layer:hover) .cs-mb-layer:not(:hover),
+    .cs-mb-layers:has(.cs-mb-layer:focus-visible) .cs-mb-layer:not(:focus-visible) {
+      opacity: 0.38;
+      transform: scale(0.95);
+      filter: saturate(0.8);
+    }
+    .cs-mb-layer:hover,
+    .cs-mb-layer:focus-visible {
+      z-index: 5 !important;
+      opacity: 1;
+      transform: scale(1.06) translateY(-3px);
+      filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.44));
+    }
+    .cs-mb-layer:hover .cs-mb-layer-pill,
+    .cs-mb-layer:focus-visible .cs-mb-layer-pill {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  /* Slot 4 (Fabric Wristbands): fit full width edge-to-edge so shadow is never clipped */
+  .cs-mb-card.is-slot-4 .cs-mb-media {
+    padding: 0;
+  }
+  .cs-mb-card.is-slot-4 .cs-mb-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+  }
+  .cs-mb-card.is-wb3d .cs-mb-media {
+    padding: 0;
+  }
+
   .cs-mb-overlay {
     position: absolute;
     inset: 0;
@@ -3722,45 +3893,22 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-mb-card:focus-within .cs-mb-ov-ico {
       transform: translateY(0);
     }
-    .cs-mb-card:hover .cs-mb-media :global(img) {
-      transform: scale(1.025);
+    .cs-mb-card:not(.is-layered):hover .cs-mb-media :global(img) {
+      transform: scale(1.03);
     }
   }
 
   @media (min-width: 761px) {
-    /* Full-Height K2O Hero Left + S2O Tees Center + Wristbands Right */
+    /* Exact Figma Frame 478: 706 / 524 / 482 cols; Col 2 = 532/796, Col 3 = 440/888 */
     .cs-mb-grid.is-opt-b {
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.92fr);
-      grid-template-rows: repeat(6, 108px);
+      grid-template-columns: minmax(0, 706fr) minmax(0, 524fr) minmax(0, 482fr);
+      aspect-ratio: 1728 / 1336;
     }
-    .cs-mb-grid.is-opt-b .is-slot-1 {
-      grid-column: 1;
-      grid-row: 1 / span 6;
+    .cs-mb-grid.is-opt-b .cs-mb-col.is-col-2 {
+      grid-template-rows: minmax(0, 532fr) minmax(0, 796fr);
     }
-    .cs-mb-grid.is-opt-b .is-slot-2 {
-      grid-column: 2;
-      grid-row: 1 / span 3;
-    }
-    .cs-mb-grid.is-opt-b .is-slot-3 {
-      grid-column: 2;
-      grid-row: 4 / span 3;
-    }
-    .cs-mb-grid.is-opt-b .is-slot-4 {
-      grid-column: 3;
-      grid-row: 1 / span 2;
-    }
-    .cs-mb-grid.is-opt-b .is-slot-5 {
-      grid-column: 3;
-      grid-row: 3 / span 4;
-    }
-    .cs-mb-grid.is-opt-b .is-slot-4 .cs-mb-media {
-      padding: 16px 20px;
-    }
-    .cs-mb-grid.is-opt-b .is-slot-5 .cs-mb-media {
-      padding: 20px 16px;
-    }
-    .cs-mb-card.is-wb3d .cs-mb-media {
-      padding: 0;
+    .cs-mb-grid.is-opt-b .cs-mb-col.is-col-3 {
+      grid-template-rows: minmax(0, 440fr) minmax(0, 888fr);
     }
   }
 
@@ -3768,16 +3916,47 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-mb-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .cs-mb-col {
+      display: contents;
+    }
     .cs-mb-card {
       height: 250px;
     }
     .cs-mb-card.is-slot-1 {
       grid-column: 1 / -1;
-      height: 340px;
+      height: 440px;
+    }
+    .cs-mb-card.is-slot-1 .cs-mb-layer.is-front {
+      left: 6%;
+      top: 6%;
+      width: 58%;
+    }
+    .cs-mb-card.is-slot-1 .cs-mb-layer.is-back {
+      right: 6%;
+      bottom: 6%;
+      width: 58%;
+    }
+    .cs-mb-card.is-slot-3 {
+      grid-column: 1 / -1;
+      height: 360px;
+    }
+    .cs-mb-card.is-slot-3 .cs-mb-layer.is-front {
+      left: 6%;
+      top: 8%;
+      width: 54%;
+    }
+    .cs-mb-card.is-slot-3 .cs-mb-layer.is-back {
+      right: 6%;
+      bottom: 8%;
+      width: 55%;
     }
     .cs-mb-card.is-slot-5 {
       grid-column: 1 / -1;
       height: 360px;
+    }
+    .cs-mb-layer-pill {
+      opacity: 0.92;
+      transform: translate(-50%, 0);
     }
   }
 

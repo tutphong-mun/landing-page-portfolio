@@ -75,6 +75,7 @@ export type CaseBlock =
         image: string;
         alt: string;
         label: string;
+        layers?: { side: 'front' | 'back'; image: string; alt: string; label: string }[];
         views?: { label: string; image: string; alt: string }[];
         viewIndex?: number;
       }[];
@@ -540,43 +541,53 @@ export const caseStudies: Record<string, CaseStudy> = {
             variant: 'b',
             items: [
               {
-                image: '01-k2o-merch-tee',
+                image: '01-k2o-merch-tee-front',
                 alt: 'Light blue K2O festival T-shirt front and back lineup',
                 label: 'K2O Lineup Tee',
-                viewIndex: 0,
-                views: [
-                  { label: 'Mockup', image: '01-k2o-merch-tee', alt: 'Light blue K2O festival T-shirt front and back lineup' },
-                  { label: 'Front Artwork', image: '01-k2o-art-k2o-front', alt: 'K2O T-shirt front graphic: "Body Needs Water!" lettering' },
-                  { label: 'Back Lineup', image: '01-k2o-art-k2o-back', alt: 'K2O T-shirt back graphic: Angel wings & 2026 artist lineup' },
+                layers: [
+                  {
+                    side: 'front',
+                    image: '01-k2o-merch-tee-front',
+                    alt: 'Light blue K2O festival T-shirt — Front ("Body Needs Water!")',
+                    label: 'Front',
+                  },
+                  {
+                    side: 'back',
+                    image: '01-k2o-merch-tee-back',
+                    alt: 'Light blue K2O festival T-shirt — Back (Angel wings & 2026 artist lineup)',
+                    label: 'Back Lineup',
+                  },
                 ],
               },
               {
                 image: '01-k2o-merch-tiedye',
                 alt: 'Tie-dye S2O Wet Me T-shirt',
                 label: 'S2O Tie-Dye Tee',
-                viewIndex: 0,
-                views: [
-                  { label: 'Mockup', image: '01-k2o-merch-tiedye', alt: 'Tie-dye S2O Wet Me T-shirt' },
-                  { label: 'Screen Print', image: '01-k2o-art-tiedye-screen', alt: 'S2O Tie-Dye screen print lettering: "WET ME! The World’s Wettest Party"' },
-                  { label: 'Tie-Dye Pattern', image: '01-k2o-art-tiedye-pattern', alt: 'Custom blue and yellow spiral tie-dye fabric pattern' },
-                ],
               },
               {
-                image: '01-k2o-merch-black',
-                alt: 'Black S2O Free Water T-shirts front and back',
-                label: 'Free Water Tee',
-                viewIndex: 0,
-                views: [
-                  { label: 'Mockup', image: '01-k2o-merch-black', alt: 'Black S2O Free Water T-shirts front and back' },
-                  { label: 'Front Artwork', image: '01-k2o-art-s2o-front', alt: 'S2O Free Water T-shirt front sci-fi collage artwork' },
-                  { label: 'Back Lineup', image: '01-k2o-art-s2o-back', alt: 'S2O 2026 3-day full lineup back print' },
+                image: '01-k2o-merch-black-front',
+                alt: 'Black S2O Free Water T-shirt front and back lineup',
+                label: 'S2O Lineup Tee',
+                layers: [
+                  {
+                    side: 'front',
+                    image: '01-k2o-merch-black-front',
+                    alt: 'Black S2O Free Water T-shirt — Front (Sci-fi collage graphic)',
+                    label: 'Front',
+                  },
+                  {
+                    side: 'back',
+                    image: '01-k2o-merch-black-back',
+                    alt: 'Black S2O Free Water T-shirt — Back (2026 3-day full lineup)',
+                    label: 'Back Lineup',
+                  },
                 ],
               },
               { image: '01-k2o-merch-wristband', alt: 'K2O and Artist woven fabric festival wristbands', label: 'Fabric Wristbands' },
               { image: '01-k2o-merch-wristbands', alt: 'Color-coded paper wristbands for Owner Box, Artist, Sponsor, Vendor, Re-entry, and Influencer', label: 'Paper Wristband Tiers' },
             ],
-            caption: 'K2O & S2O merch lineup. Click any shirt to switch between Mockup, Front, and Back print artwork.',
-            captionTh: 'ชุด Merchandise ของ K2O และ S2O คลิกที่เสื้อแต่ละตัวเพื่อสลับดู Mockup และลายสกรีนหน้า-หลังได้ทันที',
+            caption: 'K2O & S2O merch lineup. Hover or click the front or back of each lineup tee to inspect it full-size.',
+            captionTh: 'ชุด Merchandise ของ K2O และ S2O วางเมาส์หรือคลิกเลือกดูด้านหน้า-ด้านหลังของเสื้อ Full Line-up แบบเต็มจอได้ทันที',
           },
           {
             kind: 'turntable-360',
