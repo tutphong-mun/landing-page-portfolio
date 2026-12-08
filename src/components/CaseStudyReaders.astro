@@ -646,6 +646,168 @@ import { assetUrl, posterUrl } from '../lib/media';
                           );
                         }
 
+                        if (block.kind === 'k2o-identity-options') {
+                          const kvZoom = posterUrl('01-k2o-kv');
+                          const logoZoom = posterUrl('01-k2o-logo');
+                          const waterZoom = posterUrl('01-k2o-logo-water');
+                          return (
+                            <figure class="cs-figure cs-kid-figure">
+                              <span class="cs-kid-tag">{block.tag}</span>
+
+                              {block.option === 1 && (
+                                <div class="cs-kid-opt1">
+                                  <div class="cs-kid-card is-kv">
+                                    <button
+                                      type="button"
+                                      class="cs-zoom cs-kid-zoom"
+                                      data-zoom={kvZoom}
+                                      data-zoom-alt="K2O Songkran Music Festival main underwater key visual"
+                                      aria-label="View larger: K2O Key Visual"
+                                    >
+                                      <Picture name="01-k2o-kv" alt="" sizes="(min-width: 900px) 540px, 92vw" />
+                                    </button>
+                                    <div class="cs-kid-overlay" aria-hidden="true">
+                                      <span class="cs-kid-ov-title">Key Visual</span>
+                                      <span class="cs-kid-ov-ico">↗</span>
+                                    </div>
+                                  </div>
+                                  <div class="cs-kid-stack">
+                                    <div class="cs-kid-card is-sq">
+                                      <button
+                                        type="button"
+                                        class="cs-zoom cs-kid-zoom"
+                                        data-zoom={logoZoom}
+                                        data-zoom-alt="K2O monochrome primary emblem mark"
+                                        aria-label="View larger: Primary Mark"
+                                      >
+                                        <Picture name="01-k2o-logo" alt="" sizes="(min-width: 900px) 340px, 46vw" />
+                                      </button>
+                                      <div class="cs-kid-overlay" aria-hidden="true">
+                                        <span class="cs-kid-ov-title">Primary Mark</span>
+                                        <span class="cs-kid-ov-ico">↗</span>
+                                      </div>
+                                    </div>
+                                    <div class="cs-kid-card is-sq">
+                                      <button
+                                        type="button"
+                                        class="cs-zoom cs-kid-zoom"
+                                        data-zoom={waterZoom}
+                                        data-zoom-alt="K2O red neon glass emblem submerged underwater"
+                                        aria-label="View larger: Neon Glass Render"
+                                      >
+                                        <Picture name="01-k2o-logo-water" alt="" sizes="(min-width: 900px) 340px, 46vw" />
+                                      </button>
+                                      <div class="cs-kid-overlay" aria-hidden="true">
+                                        <span class="cs-kid-ov-title">Neon Glass Render</span>
+                                        <span class="cs-kid-ov-ico">↗</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+
+                              {block.option === 2 && (
+                                <div class="cs-kid-opt2">
+                                  <div class="cs-kid-card is-hero-stage">
+                                    <button
+                                      type="button"
+                                      class="cs-zoom cs-kid-zoom"
+                                      data-zoom={kvZoom}
+                                      data-zoom-alt="K2O Songkran Music Festival main underwater key visual"
+                                      aria-label="View larger: K2O Key Visual"
+                                    >
+                                      <Picture name="01-k2o-kv" alt="" sizes="(min-width: 900px) 620px, 92vw" />
+                                    </button>
+                                    <div class="cs-kid-overlay" aria-hidden="true">
+                                      <span class="cs-kid-ov-title">Key Visual</span>
+                                      <span class="cs-kid-ov-ico">↗</span>
+                                    </div>
+                                  </div>
+                                  <div class="cs-kid-compare">
+                                    <ImageCompare
+                                      client:load
+                                      beforeSrc={logoZoom}
+                                      afterSrc={waterZoom}
+                                      beforeAlt="K2O monochrome primary emblem mark (2D)"
+                                      afterAlt="K2O red neon glass emblem submerged underwater (3D)"
+                                      tags={['2D Primary Mark', '3D Neon Glass']}
+                                      aspect={16 / 11}
+                                      corner={0}
+                                    />
+                                  </div>
+                                </div>
+                              )}
+
+                              {block.option === 3 && (
+                                <div class="cs-kid-opt3">
+                                  <div class="cs-kid-pair">
+                                    <div class="cs-kid-card is-sq">
+                                      <button
+                                        type="button"
+                                        class="cs-zoom cs-kid-zoom"
+                                        data-zoom={logoZoom}
+                                        data-zoom-alt="K2O monochrome primary emblem mark"
+                                        aria-label="View larger: Primary Mark"
+                                      >
+                                        <Picture name="01-k2o-logo" alt="" sizes="(min-width: 900px) 432px, 46vw" />
+                                      </button>
+                                      <div class="cs-kid-overlay" aria-hidden="true">
+                                        <span class="cs-kid-ov-title">Primary Mark</span>
+                                        <span class="cs-kid-ov-ico">↗</span>
+                                      </div>
+                                    </div>
+                                    <div class="cs-kid-card is-sq">
+                                      <button
+                                        type="button"
+                                        class="cs-zoom cs-kid-zoom"
+                                        data-zoom={waterZoom}
+                                        data-zoom-alt="K2O red neon glass emblem submerged underwater"
+                                        aria-label="View larger: Neon Glass Render"
+                                      >
+                                        <Picture name="01-k2o-logo-water" alt="" sizes="(min-width: 900px) 432px, 46vw" />
+                                      </button>
+                                      <div class="cs-kid-overlay" aria-hidden="true">
+                                        <span class="cs-kid-ov-title">Neon Glass Render</span>
+                                        <span class="cs-kid-ov-ico">↗</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="cs-kid-kv-pal">
+                                    <div class="cs-kid-card is-kv">
+                                      <button
+                                        type="button"
+                                        class="cs-zoom cs-kid-zoom"
+                                        data-zoom={kvZoom}
+                                        data-zoom-alt="K2O Songkran Music Festival main underwater key visual"
+                                        aria-label="View larger: K2O Key Visual"
+                                      >
+                                        <Picture name="01-k2o-kv" alt="" sizes="(min-width: 900px) 440px, 92vw" />
+                                      </button>
+                                      <div class="cs-kid-overlay" aria-hidden="true">
+                                        <span class="cs-kid-ov-title">Key Visual</span>
+                                        <span class="cs-kid-ov-ico">↗</span>
+                                      </div>
+                                    </div>
+                                    {p.palette && (
+                                      <div class="cs-kid-pal-panel">
+                                        <span class="cs-kid-pal-head">Color Palette</span>
+                                        <Palette swatches={p.palette} variant="cards" />
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+
+                              {block.caption && (
+                                <figcaption>
+                                  <span data-lang-text="en">{block.caption}</span>
+                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                </figcaption>
+                              )}
+                            </figure>
+                          );
+                        }
+
                         if (block.kind === 'palette' && p.palette) {
                           const palVariant = block.variant ?? (p.slug === 'startup-standup' ? 'bencho' : 'strip');
                           return (
@@ -3666,6 +3828,227 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-gallery-link:hover {
     background: var(--cs-fg);
     color: var(--cs-bg);
+  }
+
+  /* ================= 01 K2O Identity & Key Visual Options (1 / 2 / 3) ================= */
+  .cs-kid-figure {
+    gap: 10px;
+  }
+  .cs-kid-figure + .cs-kid-figure {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--cs-line);
+  }
+  .cs-kid-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cs-fg) 7%, transparent);
+    color: var(--cs-muted);
+    font: 600 11px / 1.2 var(--f-nav);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .cs-kid-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--cs-media-radius, 0px);
+    background: #051026;
+    min-width: 0;
+    min-height: 0;
+  }
+  .cs-kid-card.is-kv {
+    aspect-ratio: 4 / 5;
+  }
+  .cs-kid-card.is-sq {
+    aspect-ratio: 1 / 1;
+  }
+  .cs-kid-zoom {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    background: transparent;
+  }
+  .cs-kid-card :global(picture),
+  .cs-kid-card :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cs-kid-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: linear-gradient(
+      to top,
+      rgb(6 10 18 / 0.8) 0%,
+      rgb(6 10 18 / 0.24) 42%,
+      rgb(6 10 18 / 0) 74%
+    );
+    color: #fff;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    pointer-events: none;
+    text-align: left;
+  }
+  .cs-kid-ov-title {
+    font: 600 13px / 1.25 var(--f-nav);
+    color: #fff;
+    transform: translateY(6px);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cs-kid-ov-ico {
+    font: 500 13px / 1 var(--f-nav);
+    color: rgb(255 255 255 / 0.85);
+    transform: translateY(6px);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cs-kid-card:has(button[data-zoom].is-zoomed-source) .cs-kid-overlay {
+    opacity: 0 !important;
+    transition: none !important;
+  }
+  @media (hover: hover) {
+    .cs-kid-card:hover .cs-kid-overlay,
+    .cs-kid-card:focus-within .cs-kid-overlay {
+      opacity: 1;
+    }
+    .cs-kid-card:hover .cs-kid-ov-title,
+    .cs-kid-card:focus-within .cs-kid-ov-title,
+    .cs-kid-card:hover .cs-kid-ov-ico,
+    .cs-kid-card:focus-within .cs-kid-ov-ico {
+      transform: translateY(0);
+    }
+    .cs-kid-card:hover :global(img) {
+      transform: scale(1.028);
+    }
+  }
+
+  /* Option 1: 8:5 Asymmetric Hero Bento (4:5 KV left + two 1:1 logos right, exact equal height) */
+  .cs-kid-opt1 {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    gap: var(--cs-grid-gap, 4px);
+    width: 100%;
+    align-items: stretch;
+  }
+  .cs-kid-opt1 .cs-kid-card.is-kv {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+  .cs-kid-stack {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: var(--cs-grid-gap, 4px);
+    min-width: 0;
+  }
+
+  /* Option 2: Hero Key Visual Stage + Interactive 2D/3D Comparison Slider */
+  .cs-kid-opt2 {
+    display: grid;
+    gap: var(--cs-grid-gap, 4px);
+    width: 100%;
+  }
+  .cs-kid-card.is-hero-stage {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 35%, #0c2647 0%, #051026 74%);
+    padding: clamp(18px, 3vw, 34px);
+  }
+  .cs-kid-card.is-hero-stage .cs-kid-zoom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cs-kid-card.is-hero-stage :global(picture) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+  }
+  .cs-kid-card.is-hero-stage :global(img) {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 640px;
+    object-fit: contain;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.48);
+  }
+  .cs-kid-compare {
+    width: 100%;
+  }
+
+  /* Option 3: 50/50 Identity Pair Top + Key Visual & Palette Bento Bottom */
+  .cs-kid-opt3 {
+    display: grid;
+    gap: var(--cs-grid-gap, 4px);
+    width: 100%;
+  }
+  .cs-kid-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cs-grid-gap, 4px);
+  }
+  .cs-kid-kv-pal {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    gap: var(--cs-grid-gap, 4px);
+    align-items: stretch;
+  }
+  .cs-kid-pal-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: clamp(16px, 2.2vw, 24px);
+    background: var(--cs-surface-2);
+    border-radius: var(--cs-media-radius, 0px);
+    box-sizing: border-box;
+  }
+  .cs-kid-pal-head {
+    font: 600 11px / 1.2 var(--f-nav);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cs-muted);
+  }
+  .cs-kid-pal-panel :global(.palette-cards.featured) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .cs-kid-pal-panel :global(.palette-cards.featured .pc-card:nth-child(-n + 2)) {
+    grid-column: span 1;
+  }
+  .cs-kid-pal-panel :global(.palette-cards.featured .pc-card:nth-child(-n + 2) .pc-fill) {
+    height: 84px;
+  }
+  .cs-kid-pal-panel :global(.palette-cards.featured .pc-fill) {
+    height: 62px;
+  }
+
+  @media (max-width: 720px) {
+    .cs-kid-opt1,
+    .cs-kid-kv-pal {
+      grid-template-columns: 1fr;
+    }
+    .cs-kid-opt1 .cs-kid-card.is-kv {
+      aspect-ratio: 4 / 5;
+      height: auto;
+    }
+    .cs-kid-stack {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto;
+    }
   }
 
   /* ================= 01 K2O Unified Merch Bento (Figma Frame 478) ================= */
