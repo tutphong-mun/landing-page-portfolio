@@ -692,10 +692,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Logo & color',
         heading: 'Logo & color system',
         paragraphs: [
-          'The stacked wordmark connects "Startup" and "Standup" through a shared yellow "UP" (#FCD700). Paired with Deep Ocean (#003C58) and Electric Cyan (#06C5F2), the palette brings bright stage contrast across print and screens.',
+          'The stacked wordmark connects "Startup" and "Standup" through a shared yellow "UP". Paired with Deep Ocean and Electric Cyan, the palette brings bright stage contrast across print and screens.',
         ],
         paragraphsTh: [
-          'Wordmark สองบรรทัดเชื่อมคำว่า Startup และ Standup เข้าด้วยกันผ่านตัว "UP" สีเหลือง (#FCD700) ตัดบนพื้น Deep Ocean (#003C58) และ Electric Cyan (#06C5F2) ให้ความสดและพลังแบบเวทีจริงทั้งงานพิมพ์และจอภาพ',
+          'Wordmark สองบรรทัดเชื่อมคำว่า Startup และ Standup เข้าด้วยกันผ่านตัว "UP" สีเหลือง ตัดบนพื้น Deep Ocean และ Electric Cyan ให้ความสดและพลังแบบเวทีจริงทั้งงานพิมพ์และจอภาพ',
         ],
         blocks: [
           {
@@ -728,12 +728,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'motion',
         tocLabel: 'Stage intro motion',
         heading: 'Event intro motion graphic',
-        paragraphs: [
-          'For stage openings and social ticket promos, the typography and icons were animated in After Effects into a quick 5-second intro built to hit right before the first speaker walks out.',
-        ],
-        paragraphsTh: [
-          'นำตัวอักษรและไอคอนมาทำแอนิเมชันใน After Effects เป็น Intro 5 วินาที สำหรับเปิดเวทีก่อนวิทยากรขึ้นพูดและใช้โปรโมตรอบขายบัตรบนโซเชียล',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'video',
@@ -797,7 +793,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       {
         id: 'posters',
         tocLabel: 'Vertical posters',
-        heading: 'Vertical key posters (9:16)',
+        heading: 'Vertical key posters',
         paragraphs: [],
         paragraphsTh: [],
         blocks: [
@@ -823,7 +819,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       {
         id: 'netflix',
         tocLabel: 'Netflix thumbnails',
-        heading: 'Netflix Thailand YouTube thumbnails (16:9)',
+        heading: 'Netflix Thailand YouTube thumbnails',
         paragraphs: [],
         paragraphsTh: [],
         blocks: [
@@ -1018,10 +1014,9 @@ export const caseStudies: Record<string, CaseStudy> = {
           {
             kind: 'bento-gallery',
             variant: 'light',
-            categories: articleVisualCategories,
             items: articleVisualBentoItems,
-            caption: '19 square article posters for Enter to Start. Filter by topic or click any piece to view full size.',
-            captionTh: 'โปสเตอร์บทความ 19 ชิ้นสำหรับ Enter to Start กดกรองตามหมวดหรือคลิกที่ภาพเพื่อขยายดูได้',
+            caption: '19 square article posters for Enter to Start. Click any piece to view full size.',
+            captionTh: 'โปสเตอร์บทความ 19 ชิ้นสำหรับ Enter to Start คลิกที่ภาพเพื่อขยายดูได้',
           },
         ],
       },
@@ -1178,12 +1173,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'spreads',
         tocLabel: 'Editorial spreads',
         heading: 'Color-coded double-page spreads',
-        paragraphs: [
-          'Each personality group sits in its own world: labs and debate stages for Purple Analysts, forests and castles for Green Diplomats, structured offices and winter landscapes for Blue Sentinels, and open deserts and stages for Yellow Explorers.',
-        ],
-        paragraphsTh: [
-          'แต่ละกลุ่มสีมีฉากหลังเฉพาะตัว ทั้งห้องทดลองและเวทีโต้วาทีสำหรับกลุ่มสีม่วง ป่าและปราสาทสำหรับกลุ่มสีเขียว ออฟฟิศและฉากหิมะสำหรับกลุ่มสีฟ้า รวมถึงทะเลทรายและเวทีสำหรับกลุ่มสีเหลือง',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'book-mockups',
@@ -1195,13 +1186,9 @@ export const caseStudies: Record<string, CaseStudy> = {
       {
         id: 'interactive-book',
         tocLabel: 'Interactive book',
-        heading: 'Explore the 60-page interactive book',
-        paragraphs: [
-          'Flip through all 60 pages of the square edition below, from cover and personality quiz to all 16 illustrated character spreads. Click or drag a page edge, jump between color tabs, or open fullscreen to read up close.',
-        ],
-        paragraphsTh: [
-          'ลองเปิดพลิกอ่านหนังสือครบทั้ง 60 หน้าด้านล่าง ตั้งแต่หน้าปก แบบทดสอบบุคลิกภาพ ไปจนถึงหน้าคู่คาแรคเตอร์ทั้ง 16 แบบ คลิกหรือลากมุมกระดาษ กดข้ามหมวด 4 กลุ่มสี หรือเปิดเต็มจอเพื่ออ่านใกล้ ๆ ได้เลย',
-        ],
+        heading: 'Explore the interactive book',
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'book-flipbook',
@@ -1256,24 +1243,16 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'world',
         tocLabel: 'World & environment',
         heading: 'Dual Day & Night Arctic world',
-        paragraphs: [
-          'Set below an Arctic fortress surrounded by snow-covered pines, the hero landscape was illustrated in two 4K (3840×2160) lighting states for the live theme toggle, switching between alpine sunrise and northern-lights night.',
-        ],
-        paragraphsTh: [
-          'ฉากป้อมปราการขั้วโลกท่ามกลางป่าสนหิมะวาดขึ้นในความละเอียด 4K (3840×2160) สองเวอร์ชันสำหรับปุ่มสลับธีมบนเว็บจริง เปลี่ยนบรรยากาศได้ทันทีระหว่างแสงเช้าและคืนแสงเหนือ',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [{ kind: 'sybil-world' }],
       },
       {
         id: 'tiers',
         tocLabel: 'Character & NFT tiers',
         heading: 'Character & NFT tiers',
-        paragraphs: [
-          'Six collectible husky ranks, from Apprentice up to Supreme alongside limited Detective and Cosmic editions. Each tier steps up in costume, staff detail, and rarity.',
-        ],
-        paragraphsTh: [
-          'คาแรคเตอร์ฮัสกี้สะสม 6 ระดับ ตั้งแต่ Apprentice ถึง Supreme รวมถึงรุ่นพิเศษ Detective และ Cosmic แต่ละระดับไล่ดีเทลชุด คทา และความหายากเพิ่มขึ้นตามลำดับ',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'figure-stack',
@@ -1298,12 +1277,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'landing',
         tocLabel: 'Live landing page',
         heading: 'Live landing page experience',
-        paragraphs: [
-          'Built and deployed on Next.js with a working Day/Night toggle, Mint tier cards, an airdrop estimator, and FAQ. Scroll and interact with the live site below.',
-        ],
-        paragraphsTh: [
-          'พัฒนาและขึ้นเว็บจริงด้วย Next.js พร้อมปุ่มสลับธีม Day/Night การ์ด Mint ตัวคำนวณ Airdrop และ FAQ ลองเลื่อนและกดใช้งานบนหน้าจอจำลองด้านล่างได้เลย',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [{ kind: 'sybil-live', liveUrl: 'https://sybil-husky.vercel.app' }],
       },
     ],
