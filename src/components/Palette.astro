@@ -73,7 +73,7 @@ const initialJson = JSON.stringify(swatches);
       </div>
     </div>
   ) : variant === 'cards' ? (
-    <div class="palette-cards" data-palette-cards role="list" aria-label="Brand color palette">
+    <div class:list={['palette-cards', { featured }]} data-palette-cards role="list" aria-label="Brand color palette">
       {swatches.map((s) => (
         <button
           type="button"
@@ -524,10 +524,23 @@ const initialJson = JSON.stringify(swatches);
     font: 400 12px / 1.3 var(--f-body, system-ui);
     color: var(--cs-muted, #6b655e);
   }
+  /* 6-swatch featured layout (K2O): 2 wide hero cards on Row 1, 4 supporting cards on Row 2 */
+  .palette-cards.featured .pc-card:nth-child(-n + 2) {
+    grid-column: span 2;
+  }
+  .palette-cards.featured .pc-card:nth-child(-n + 2) .pc-fill {
+    height: 112px;
+  }
   @media (max-width: 640px) {
     .palette-cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+    }
+    .palette-cards.featured .pc-card:nth-child(-n + 2) {
+      grid-column: span 1;
+    }
+    .palette-cards.featured .pc-card:nth-child(-n + 2) .pc-fill {
+      height: 92px;
     }
   }
 </style>
