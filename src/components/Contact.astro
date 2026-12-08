@@ -8,19 +8,21 @@ const year = new Date().getFullYear();
 <section class="contact" id="contact" aria-labelledby="contact-title">
   <FadeContent client:load effect="focus" blur={2} duration={0.75} threshold={0.08} once={false} exit={true}>
     <div class="contact-inner">
-      <div class="contact-avatar">
-        <Picture
-          name="about-portrait"
-          alt={`Portrait of ${profile.nickname} (${profile.fullName})`}
-          sizes="64px"
-        />
+      <div class="contact-hero">
+        <div class="contact-avatar">
+          <Picture
+            name="about-portrait"
+            alt={`Portrait of ${profile.nickname} (${profile.fullName})`}
+            sizes="256px"
+          />
+        </div>
+        <h2 id="contact-title" class="contact-heading">
+          Let’s Work<br />Together.
+        </h2>
       </div>
-      <h2 id="contact-title" class="contact-heading">
-        Let’s Work<br />Together.
-      </h2>
       <p class="contact-lead">
-        <span data-lang-text="en">Open to Visual, Graphic, Digital, and UI / Web design roles.</span>
-        <span data-lang-text="th">เปิดรับโอกาสงานสาย Visual, Graphic, Digital และ UI / Web Design</span>
+        <span data-lang-text="en">Open to full-time design roles and select collaborations. Based in Bangkok.</span>
+        <span data-lang-text="th">เปิดรับงานประจำสายออกแบบ และโปรเจกต์ร่วมงานที่คัดสรร ประจำอยู่กรุงเทพฯ</span>
       </p>
 
       <a class="contact-email" href={`mailto:${contact.email}`}>
@@ -68,17 +70,27 @@ const year = new Date().getFullYear();
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 20px;
+    gap: 24px;
+  }
+
+  .contact-hero {
+    display: flex;
+    align-items: center;
+    gap: clamp(22px, 3.2vw, 44px);
+    margin-bottom: 4px;
   }
 
   .contact-avatar {
-    width: 64px;
-    height: 64px;
+    width: 128px;
+    height: 128px;
     border-radius: 50%;
     overflow: hidden;
-    background: var(--c-bg-raised);
-    border: 1px solid var(--c-line);
+    background: #dcdde0;
+    border: 0;
     flex: none;
+  }
+  :global(:root[data-theme='dark']) .contact-avatar {
+    background: #2b2c30;
   }
   .contact-avatar :global(picture),
   .contact-avatar :global(img) {
@@ -86,7 +98,11 @@ const year = new Date().getFullYear();
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 15%;
+    object-position: center top;
+  }
+  .contact-avatar :global(img) {
+    transform-origin: center top;
+    transform: translateY(4%) scale(1.7);
   }
 
   .contact-heading {
@@ -106,7 +122,19 @@ const year = new Date().getFullYear();
     font-size: clamp(1.0625rem, 1.35vw, 1.3125rem);
     line-height: 1.55;
     color: var(--c-muted);
-    max-width: 44ch;
+    max-width: 62ch;
+  }
+
+  @media (max-width: 560px) {
+    .contact-hero {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .contact-avatar {
+      width: 104px;
+      height: 104px;
+    }
   }
 
   .contact-email {
