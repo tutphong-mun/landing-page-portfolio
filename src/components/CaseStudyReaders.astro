@@ -120,6 +120,36 @@ import { assetUrl, posterUrl } from '../lib/media';
               </div>
 
               <div class="cs-side-foot">
+                <div class="cs-width-tuner" data-width-tuner aria-label="Spacing and border radius options">
+                  <span class="cs-wt-label">Content Width</span>
+                  <div class="cs-wt-group" role="group" aria-label="Switch content width option">
+                    <button type="button" class="cs-wt-btn is-active" data-width-opt="opt2" aria-pressed="true" title="Opt 2: Flush-left 864px grid with 720px prose measure">Opt 2</button>
+                    <button type="button" class="cs-wt-btn" data-width-opt="opt3" aria-pressed="false" title="Opt 3: Centered 720px headings & paragraphs">Opt 3</button>
+                    <button type="button" class="cs-wt-btn" data-width-opt="default" aria-pressed="false" title="Original: 720px left-aligned text column">Orig</button>
+                  </div>
+                  <span class="cs-wt-label cs-wt-label-sub">Image Radius</span>
+                  <div class="cs-wt-group" role="group" aria-label="Switch project image border radius">
+                    <button type="button" class="cs-wt-btn is-active" data-radius-opt="0" aria-pressed="true" title="Sharp editorial (0px)">0px</button>
+                    <button type="button" class="cs-wt-btn" data-radius-opt="12" aria-pressed="false" title="Balanced studio (12px)">12px</button>
+                    <button type="button" class="cs-wt-btn" data-radius-opt="20" aria-pressed="false" title="Soft expressive (20px)">20px</button>
+                  </div>
+                  <span class="cs-wt-label cs-wt-label-sub">Grid Gap</span>
+                  <div class="cs-wt-group" role="group" aria-label="Switch project grid gap spacing">
+                    <button type="button" class="cs-wt-btn is-active" data-gap-opt="4" aria-pressed="true" title="Ultra-tight spacing (4px)">4px</button>
+                    <button type="button" class="cs-wt-btn" data-gap-opt="8" aria-pressed="false" title="Tight gallery spacing (8px)">8px</button>
+                    <button type="button" class="cs-wt-btn" data-gap-opt="16" aria-pressed="false" title="Standard 8px-grid spacing (16px)">16px</button>
+                  </div>
+                  <span class="cs-wt-label cs-wt-label-sub">Sheet Radius</span>
+                  <div class="cs-wt-group" role="group" aria-label="Switch right content sheet corner radius">
+                    <button type="button" class="cs-wt-btn is-active" data-sheet-opt="0" aria-pressed="true" title="Sharp split-pane (0px)">0px</button>
+                    <button type="button" class="cs-wt-btn" data-sheet-opt="24" aria-pressed="false" title="Balanced sheet corner (24px)">24px</button>
+                    <button type="button" class="cs-wt-btn" data-sheet-opt="38" aria-pressed="false" title="Soft iOS sheet corner (38px)">38px</button>
+                  </div>
+                  <div class="cs-wt-row-toggle">
+                    <span class="cs-wt-label">Squircle</span>
+                    <button type="button" class="cs-wt-toggle" data-squircle-toggle aria-pressed="false" title="Toggle CSS corner-shape: squircle on project media">OFF</button>
+                  </div>
+                </div>
                 {cs.liveUrl && (
                   <a href={cs.liveUrl.href} rel="noopener" target="_blank" class="cs-live-pill">
                     <span>{cs.liveUrl.label}</span>
@@ -151,6 +181,48 @@ import { assetUrl, posterUrl } from '../lib/media';
                   <span>All projects</span>
                 </button>
                 <div class="cs-side-tools">
+                  <div class="cs-tuner-pop-wrap" data-tuner-pop-wrap>
+                    <button
+                      type="button"
+                      class="cs-ico-btn cs-tuner-pop-btn"
+                      data-tuner-pop-toggle
+                      aria-expanded="false"
+                      aria-label="Spacing and border radius controls"
+                      title="Spacing & Border Radius"
+                    >
+                      <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h14M3 14h14" />
+                        <circle cx="7" cy="6" r="2" fill="var(--cs-bg)" />
+                        <circle cx="13" cy="14" r="2" fill="var(--cs-bg)" />
+                      </svg>
+                    </button>
+                    <div class="cs-topbar-tuner" data-tuner-pop hidden>
+                      <div class="cs-width-tuner" data-width-tuner aria-label="Spacing and border radius options">
+                        <span class="cs-wt-label">Content Width</span>
+                        <div class="cs-wt-group" role="group" aria-label="Switch content width option">
+                          <button type="button" class="cs-wt-btn is-active" data-width-opt="opt2" aria-pressed="true">Opt 2</button>
+                          <button type="button" class="cs-wt-btn" data-width-opt="opt3" aria-pressed="false">Opt 3</button>
+                          <button type="button" class="cs-wt-btn" data-width-opt="default" aria-pressed="false">Orig</button>
+                        </div>
+                        <span class="cs-wt-label cs-wt-label-sub">Image Radius</span>
+                        <div class="cs-wt-group" role="group" aria-label="Switch project image border radius">
+                          <button type="button" class="cs-wt-btn is-active" data-radius-opt="0" aria-pressed="true">0px</button>
+                          <button type="button" class="cs-wt-btn" data-radius-opt="12" aria-pressed="false">12px</button>
+                          <button type="button" class="cs-wt-btn" data-radius-opt="20" aria-pressed="false">20px</button>
+                        </div>
+                        <span class="cs-wt-label cs-wt-label-sub">Grid Gap</span>
+                        <div class="cs-wt-group" role="group" aria-label="Switch project grid gap spacing">
+                          <button type="button" class="cs-wt-btn is-active" data-gap-opt="4" aria-pressed="true">4px</button>
+                          <button type="button" class="cs-wt-btn" data-gap-opt="8" aria-pressed="false">8px</button>
+                          <button type="button" class="cs-wt-btn" data-gap-opt="16" aria-pressed="false">16px</button>
+                        </div>
+                        <div class="cs-wt-row-toggle">
+                          <span class="cs-wt-label">Squircle</span>
+                          <button type="button" class="cs-wt-toggle" data-squircle-toggle aria-pressed="false">OFF</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                   <button
                     type="button"
                     class="cs-ico-btn cs-lang-btn"
@@ -2148,6 +2220,112 @@ import { assetUrl, posterUrl } from '../lib/media';
       });
     }
 
+    // Live Spacing & Border Radius Tuner (synced across all case-study dialogs, sidebar + No-TOC topbar popover)
+    const widthButtons = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-width-opt]'));
+    widthButtons.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const opt = btn.dataset.widthOpt || 'opt2';
+        dialogs.forEach((otherDlg) => {
+          otherDlg.dataset.contentWidth = opt;
+          otherDlg.querySelectorAll<HTMLButtonElement>('[data-width-opt]').forEach((b) => {
+            const active = b.dataset.widthOpt === opt;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        });
+      });
+    });
+
+    const radiusButtons = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-radius-opt]'));
+    radiusButtons.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const radius = btn.dataset.radiusOpt || '0';
+        dialogs.forEach((otherDlg) => {
+          otherDlg.dataset.mediaRadius = radius;
+          otherDlg.querySelectorAll<HTMLButtonElement>('[data-radius-opt]').forEach((b) => {
+            const active = b.dataset.radiusOpt === radius;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        });
+      });
+    });
+
+    const gapButtons = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-gap-opt]'));
+    gapButtons.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const gap = btn.dataset.gapOpt || '4';
+        dialogs.forEach((otherDlg) => {
+          otherDlg.dataset.gridGap = gap;
+          otherDlg.querySelectorAll<HTMLButtonElement>('[data-gap-opt]').forEach((b) => {
+            const active = b.dataset.gapOpt === gap;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        });
+      });
+    });
+
+    const sheetButtons = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-sheet-opt]'));
+    sheetButtons.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sheet = btn.dataset.sheetOpt || '0';
+        dialogs.forEach((otherDlg) => {
+          otherDlg.dataset.sheetRadius = sheet;
+          otherDlg.querySelectorAll<HTMLButtonElement>('[data-sheet-opt]').forEach((b) => {
+            const active = b.dataset.sheetOpt === sheet;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        });
+      });
+    });
+
+    const squircleBtns = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-squircle-toggle]'));
+    squircleBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextOn = dlg.dataset.squircle !== 'on';
+        dialogs.forEach((otherDlg) => {
+          otherDlg.dataset.squircle = nextOn ? 'on' : 'off';
+          otherDlg.querySelectorAll<HTMLButtonElement>('[data-squircle-toggle]').forEach((b) => {
+            b.classList.toggle('is-active', nextOn);
+            b.setAttribute('aria-pressed', nextOn ? 'true' : 'false');
+            b.textContent = nextOn ? 'ON' : 'OFF';
+          });
+        });
+      });
+    });
+
+    // Topbar tuner popover toggle (No-TOC case studies)
+    const tunerPopWrap = dlg.querySelector<HTMLElement>('[data-tuner-pop-wrap]');
+    const tunerPopBtn = dlg.querySelector<HTMLButtonElement>('[data-tuner-pop-toggle]');
+    const tunerPop = dlg.querySelector<HTMLElement>('[data-tuner-pop]');
+    if (tunerPopWrap && tunerPopBtn && tunerPop) {
+      const setPopOpen = (open: boolean) => {
+        tunerPop.hidden = !open;
+        tunerPopBtn.classList.toggle('is-open', open);
+        tunerPopBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      tunerPopBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPopOpen(tunerPop.hidden);
+      });
+      tunerPop.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+      dlg.addEventListener('click', (e) => {
+        if (!tunerPop.hidden && !tunerPopWrap.contains(e.target as Node)) {
+          setPopOpen(false);
+        }
+      });
+      dlg.addEventListener('close', () => setPopOpen(false));
+    }
+
     // TOC smooth scroll inside reader
     tocLinks.forEach((link) => {
       link.addEventListener('click', (e) => {
@@ -2799,6 +2977,34 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-topbar .cs-back {
     align-self: center;
   }
+  .cs-tuner-pop-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .cs-tuner-pop-btn.is-open {
+    color: var(--cs-fg);
+    background: color-mix(in srgb, var(--cs-fg) 8%, transparent);
+    border-color: color-mix(in srgb, var(--cs-fg) 24%, transparent);
+  }
+  .cs-topbar-tuner {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 228px;
+    z-index: 30;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--cs-side-bg);
+    border: 1px solid var(--cs-line);
+    box-shadow: 0 18px 42px -12px rgb(0 0 0 / 0.28);
+  }
+  .cs-topbar-tuner[hidden] {
+    display: none;
+  }
+  .cs-topbar-tuner .cs-width-tuner {
+    background: transparent;
+  }
   @media (max-width: 720px) {
     .cs-topbar {
       padding: 0 20px;
@@ -3154,18 +3360,24 @@ import { assetUrl, posterUrl } from '../lib/media';
     margin-top: 32px;
   }
   .cs-article.is-gallery-b {
-    margin-top: 36px;
-    gap: 48px;
+    margin-top: 52px;
+    gap: 56px;
   }
   .cs-article.is-gallery-b .cs-sec {
-    gap: 44px;
+    gap: 48px;
+  }
+  .cs-reader.is-meta-first .cs-sec-overview .cs-pad.cs-sec {
+    gap: 32px;
+  }
+  .cs-reader.is-meta-first .cs-h1 {
+    margin-top: 20px;
   }
   .cs-reader.is-meta-first .cs-meta-grid {
-    margin: 4px auto 4px;
-    padding-block: 4px 8px;
+    margin-block: 8px 8px;
+    padding-block: 8px 12px;
   }
   .cs-subtitle.is-after-meta {
-    margin-top: 6px;
+    margin-top: 4px;
     color: var(--cs-fg);
     font: 400 clamp(16px, 1.25vw, 18px) / 1.65 var(--f-body);
   }
@@ -3753,7 +3965,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-figure {
     margin: 8px 0 0;
     display: grid;
-    gap: 12px;
+    gap: 18px;
   }
   .cs-img-box {
     border-radius: 16px;
@@ -3788,8 +4000,8 @@ import { assetUrl, posterUrl } from '../lib/media';
     color: var(--cs-muted);
   }
   .cs-figure figcaption .cs-cap-title {
-    font-weight: 600;
-    color: var(--cs-fg);
+    font-weight: 400;
+    color: inherit;
   }
 
   .cs-zoom {

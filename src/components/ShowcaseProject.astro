@@ -2644,4 +2644,17 @@ const triptychCards = triptychMap[p.slug] ?? [];
       corner-shape: round;
     }
   }
+  /* Homepage Spacing preview presets (controlled by SideNav tuner) */
+  :global(:root[data-home-gap='tight']) .project-showcase.is-worachet {
+    padding-block: clamp(44px, 5vw, 72px);
+  }
+  :global(:root[data-home-gap='tight']) .project-showcase.is-worachet.is-card-surface {
+    --card-pad: clamp(18px, 2.8vw, 36px);
+  }
+  :global(:root[data-home-gap='airy']) .project-showcase.is-worachet {
+    padding-block: clamp(120px, 13vw, 188px);
+  }
+  :global(:root[data-home-gap='airy']) .project-showcase.is-worachet.is-card-surface {
+    --card-pad: clamp(32px, 5vw, 72px);
+  }
 </style>
