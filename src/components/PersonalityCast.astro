@@ -331,7 +331,7 @@ const initialChar = castPayload[0];
     data-pcs-shell
     style={`--pc-bg:${initialChar.bg};--pc-bg-dark:${initialChar.bgDark};--pc-accent:${initialChar.accent}`}
   >
-    <!-- Left Spotlight Stage (fixed height, 12px squircle corners, full-body uncropped character) -->
+    <!-- Left Spotlight Stage (fixed height, 32px squircle corners, +20% full-body character + floor reflection) -->
     <div class="pcs-stage" data-pcs-stage>
       <div class="pcs-stage-top">
         <span class="pcs-badge" data-pcs-badge>
@@ -342,6 +342,23 @@ const initialChar = castPayload[0];
       </div>
 
       <div class="pcs-hero-frame">
+        <div class="pcs-floor-glow" aria-hidden="true"></div>
+        <div class="pcs-floor-shadow" aria-hidden="true"></div>
+        <video
+          class="pcs-hero-reflect"
+          data-pcs-reflect
+          autoplay
+          loop
+          muted
+          playsinline
+          poster={initialChar.poster}
+          width="420"
+          height="525"
+          aria-hidden="true"
+        >
+          <source src={initialChar.webm} type="video/webm" />
+          <source src={initialChar.mp4} type="video/mp4" />
+        </video>
         <video
           class="pcs-hero-vid"
           data-pcs-vid
@@ -367,7 +384,7 @@ const initialChar = castPayload[0];
       </div>
     </div>
 
-    <!-- Right 4x4 Animated Circular Close-up Avatar Grid (hover zooms circle, click updates spotlight) -->
+    <!-- Right 4x4 Static Circular Close-up Avatar Grid (hover zooms circle, click updates spotlight) -->
     <div class="pcs-roster" role="listbox" aria-label="Select an MBTI character">
       {castPayload.map((c, idx) => (
         <button
@@ -380,22 +397,15 @@ const initialChar = castPayload[0];
           aria-label={`Select ${c.code} ${c.roleEn}`}
         >
           <span class="pcs-avatar">
-            <video
+            <img
               class="pcs-thumb"
-              data-pcs-avatar-vid
-              autoplay
-              loop
-              muted
-              playsinline
-              preload="metadata"
-              poster={c.poster}
+              src={c.poster}
+              alt={`${c.code} ${c.roleEn}`}
               width="420"
               height="525"
-              aria-hidden="true"
-            >
-              <source src={c.webm} type="video/webm" />
-              <source src={c.mp4} type="video/mp4" />
-            </video>
+              loading="eager"
+              decoding="async"
+            />
           </span>
           <span class="pcs-tile-code">{c.code}</span>
         </button>
@@ -434,23 +444,23 @@ const initialChar = castPayload[0];
     const pcsBadge = root.querySelector<HTMLElement>('[data-pcs-badge]');
     const pcsNum = root.querySelector<HTMLElement>('[data-pcs-num]');
     const pcsVid = root.querySelector<HTMLVideoElement>('[data-pcs-vid]');
+    const pcsReflect = root.querySelector<HTMLVideoElement>('[data-pcs-reflect]');
     const pcsCode = root.querySelector<HTMLElement>('[data-pcs-code]');
     const pcsRole = root.querySelector<HTMLElement>('[data-pcs-role]');
     const pcsTagline = root.querySelector<HTMLElement>('[data-pcs-tagline]');
     const pcsTiles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pcs-tile]'));
-    const avatarVids = Array.from(root.querySelectorAll<HTMLVideoElement>('[data-pcs-avatar-vid]'));
 
     let spotlightIdx = 0;
 
-    const allVids = [pcsVid, ...avatarVids].filter((v): v is HTMLVideoElement => Boolean(v));
-    if (allVids.length) {
+    const stageVids = [pcsVid, pcsReflect].filter((v): v is HTMLVideoElement => Boolean(v));
+    if (stageVids.length) {
       const io = new IntersectionObserver(
         (entries) => {
           const visible = entries.some((e) => e.isIntersecting);
           if (visible && !reduceMq.matches) {
-            allVids.forEach((v) => v.play().catch(() => {}));
+            stageVids.forEach((v) => v.play().catch(() => {}));
           } else {
-            allVids.forEach((v) => {
+            stageVids.forEach((v) => {
               if (!v.paused) v.pause();
             });
           }
@@ -484,14 +494,17 @@ const initialChar = castPayload[0];
 
       if (pcsVid && reloadVideo) {
         if (pcsVid.dataset.currentCode !== c.code) {
-          pcsVid.dataset.currentCode = c.code;
-          pcsVid.classList.remove('is-pop');
-          void pcsVid.offsetWidth;
-          pcsVid.poster = c.poster;
-          pcsVid.innerHTML = `<source src="${c.webm}" type="video/webm" /><source src="${c.mp4}" type="video/mp4" />`;
-          pcsVid.load();
-          if (!reduceMq.matches) pcsVid.play().catch(() => {});
-          pcsVid.classList.add('is-pop');
+          const sourcesHtml = `<source src="${c.webm}" type="video/webm" /><source src="${c.mp4}" type="video/mp4" />`;
+          stageVids.forEach((v) => {
+            v.dataset.currentCode = c.code;
+            v.classList.remove('is-pop');
+            void v.offsetWidth;
+            v.poster = c.poster;
+            v.innerHTML = sourcesHtml;
+            v.load();
+            if (!reduceMq.matches) v.play().catch(() => {});
+            v.classList.add('is-pop');
+          });
         }
       }
     }
@@ -521,7 +534,7 @@ const initialChar = castPayload[0];
   }
 
   /* ====================================================================== */
-  /* CHARACTER SELECT STAGE (Fixed-Height Spotlight + 4x4 Animated Avatars) */
+  /* CHARACTER SELECT STAGE (Fixed-Height Spotlight + 4x4 Static Avatars)   */
   /* ====================================================================== */
   .pcs-shell {
     display: grid;
@@ -530,14 +543,14 @@ const initialChar = castPayload[0];
     align-items: center;
   }
 
-  /* Left Spotlight Card: locked height, 12px squircle corners, full-body character */
+  /* Left Spotlight Card: locked height, 32px squircle corners, full-body character + floor reflection */
   .pcs-stage {
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 20px 22px 22px;
-    border-radius: var(--cs-media-radius, 12px);
+    padding: 22px 24px 22px;
+    border-radius: 32px;
     background: var(--pc-bg);
     transition: background-color 0.28s ease;
     height: 556px;
@@ -559,7 +572,7 @@ const initialChar = castPayload[0];
     gap: 10px;
     flex: none;
     position: relative;
-    z-index: 2;
+    z-index: 3;
   }
   .pcs-badge {
     display: inline-flex;
@@ -587,36 +600,126 @@ const initialChar = castPayload[0];
   }
 
   .pcs-hero-frame {
+    position: relative;
     display: grid;
     place-items: center;
     width: 100%;
     flex: 1 1 auto;
     min-height: 0;
-    padding-block: 6px;
     overflow: hidden;
     margin: 0 auto;
     box-sizing: border-box;
   }
-  .pcs-hero-vid {
+  /* Subtle studio floor plane + soft contact shadow beneath character shoes */
+  .pcs-floor-glow {
+    position: absolute;
+    left: 50%;
+    bottom: 6%;
+    width: 78%;
+    height: 24%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at center,
+      rgb(255 255 255 / 0.42) 0%,
+      rgb(255 255 255 / 0.14) 46%,
+      transparent 74%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+  :global(:root[data-theme='dark']) .pcs-floor-glow {
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--pc-accent) 18%, rgb(255 255 255 / 0.08)) 0%,
+      transparent 72%
+    );
+  }
+  .pcs-floor-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 18%;
+    width: 132px;
+    height: 16px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--pc-accent) 28%, rgb(20 18 16 / 0.22)) 0%,
+      color-mix(in srgb, var(--pc-accent) 12%, rgb(20 18 16 / 0.08)) 48%,
+      transparent 76%
+    );
+    filter: blur(4px);
+    pointer-events: none;
+    z-index: 1;
+  }
+  :global(:root[data-theme='dark']) .pcs-floor-shadow {
+    background: radial-gradient(
+      ellipse at center,
+      rgb(0 0 0 / 0.52) 0%,
+      rgb(0 0 0 / 0.18) 52%,
+      transparent 76%
+    );
+  }
+  .pcs-hero-vid,
+  .pcs-hero-reflect {
+    grid-area: 1 / 1;
     display: block;
     width: auto;
     max-width: 100%;
     height: 100%;
-    max-height: 386px;
+    max-height: 390px;
     object-fit: contain;
-    transform: none;
+  }
+  .pcs-hero-vid {
+    position: relative;
+    z-index: 2;
+    transform: scale(1.2) translateY(-5%);
+  }
+  .pcs-hero-reflect {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    transform: translateY(58%) scale(1.2, -0.78);
+    opacity: 0.24;
+    filter: blur(1.4px);
+    -webkit-mask-image: linear-gradient(
+      to top,
+      rgb(0 0 0 / 0.85) 0%,
+      rgb(0 0 0 / 0.35) 28%,
+      transparent 58%
+    );
+    mask-image: linear-gradient(
+      to top,
+      rgb(0 0 0 / 0.85) 0%,
+      rgb(0 0 0 / 0.35) 28%,
+      transparent 58%
+    );
   }
   .pcs-hero-vid.is-pop {
     animation: pcsPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .pcs-hero-reflect.is-pop {
+    animation: pcsReflectPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
   @keyframes pcsPop {
     0% {
       opacity: 0.45;
-      transform: scale(0.95) translateY(8px);
+      transform: scale(1.13) translateY(-2%);
     }
     100% {
       opacity: 1;
-      transform: scale(1) translateY(0);
+      transform: scale(1.2) translateY(-5%);
+    }
+  }
+  @keyframes pcsReflectPop {
+    0% {
+      opacity: 0;
+      transform: translateY(55%) scale(1.13, -0.74);
+    }
+    100% {
+      opacity: 0.24;
+      transform: translateY(58%) scale(1.2, -0.78);
     }
   }
 
