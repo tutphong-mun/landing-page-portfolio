@@ -273,6 +273,7 @@ export interface CaseStudy {
   hideToc?: boolean;
   hideCover?: boolean;
   containedCover?: boolean;
+  wideColumn?: boolean;
   challengeHeading?: string;
   challengeTocLabel?: string;
   challenge: {
@@ -660,6 +661,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     metaFirst: true,
     hideSectionHeadings: true,
     hideToc: true,
+    wideColumn: true,
     subtitle:
       'Startup Standup Comedy puts founders and investors on stage to share real business stories through stand-up. Replacing stiff corporate seminar templates with bold stage typography, playful icons, and high-contrast color across the key visual, speaker posters, venue collaterals, and intro motion.',
     subtitleTh:

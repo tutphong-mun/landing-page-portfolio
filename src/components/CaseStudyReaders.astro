@@ -43,6 +43,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     const hideSectionHeadings = Boolean(cs.hideSectionHeadings);
     const hideCover = Boolean(cs.hideCover);
     const isContainedCover = Boolean(cs.containedCover);
+    const isWideCol = Boolean(cs.wideColumn);
     const showChallengeSection = !cs.galleryOnly && !isMetaFirst && (cs.challenge.paragraphs.length > 0 || cs.challenge.callouts.length > 0);
     const tocItems = !showChallengeSection
       ? [
@@ -61,7 +62,14 @@ import { assetUrl, posterUrl } from '../lib/media';
       <dialog
         class:list={[
           'cs-reader',
-          { 'is-split-reader': isSplitReader, 'is-no-toc': isNoToc, 'is-meta-first': isMetaFirst, 'is-no-cover': hideCover, 'is-contained-cover': isContainedCover },
+          {
+            'is-split-reader': isSplitReader,
+            'is-no-toc': isNoToc,
+            'is-meta-first': isMetaFirst,
+            'is-no-cover': hideCover,
+            'is-contained-cover': isContainedCover,
+            'is-wide-col': isWideCol,
+          },
         ]}
         data-case-dialog={p.slug}
         data-split-reader={isSplitReader ? 'true' : undefined}
@@ -3447,6 +3455,30 @@ import { assetUrl, posterUrl } from '../lib/media';
     max-width: 720px;
     margin-inline: auto;
     text-align: center;
+  }
+
+  /* Wide 1024px gallery column (Dribbble-inspired 1024px media + 752px prose) */
+  .cs-reader.is-wide-col .cs-pad,
+  .cs-reader.is-wide-col .cs-article {
+    max-width: calc(1024px + 120px);
+  }
+  .cs-reader.is-wide-col.is-contained-cover .cs-hero-banner {
+    max-width: 1024px;
+  }
+  .cs-reader.is-wide-col .cs-subtitle,
+  .cs-reader.is-wide-col .cs-prose,
+  .cs-reader.is-wide-col .cs-figure figcaption,
+  .cs-reader.is-wide-col[data-content-width='opt2'] .cs-subtitle,
+  .cs-reader.is-wide-col[data-content-width='opt2'] .cs-prose,
+  .cs-reader.is-wide-col[data-content-width='opt2'] .cs-article.is-gallery-b .cs-figure figcaption {
+    max-width: 752px;
+  }
+  .cs-reader.is-wide-col .cs-article.is-gallery-b {
+    margin-top: 64px;
+    gap: 64px;
+  }
+  .cs-reader.is-wide-col .cs-article.is-gallery-b .cs-sec {
+    gap: 56px;
   }
 
   /* Opt 3: Original 720px column with headings and paragraphs center-aligned */
