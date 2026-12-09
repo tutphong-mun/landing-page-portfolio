@@ -797,6 +797,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     hideSectionHeadings: true,
     hideToc: true,
     hideCover: true,
+    wideColumn: true,
     subtitle:
       'Key art and YouTube thumbnails designed with MollageBKK for Netflix Thailand series, films, and variety shows. Focused on expression, mood, and layered composition so each cover reads fast at thumbnail size.',
     subtitleTh:
@@ -1014,7 +1015,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     metaFirst: true,
     hideSectionHeadings: true,
     hideToc: true,
-    containedCover: true,
+    hideCover: true,
+    wideColumn: true,
     subtitle:
       'Social and web article covers for Enter to Start. Mixed photography with playful collage graphics so finance, tech, and crypto topics feel light and easy to get into.',
     subtitleTh:
@@ -1080,6 +1082,11 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: 'infographic',
     sidebarName: 'Infographic',
     galleryOnly: true,
+    metaFirst: true,
+    hideSectionHeadings: true,
+    hideToc: true,
+    hideCover: true,
+    wideColumn: true,
     subtitle:
       'Editorial infographics built to make finance, investing, and crypto easy to follow. Breaks down jargon, numbers, and timelines into clean visual guides for beginners.',
     subtitleTh:
@@ -1146,6 +1153,10 @@ export const caseStudies: Record<string, CaseStudy> = {
   '16-personalities': {
     slug: '16-personalities',
     sidebarName: '16 Personalities',
+    metaFirst: true,
+    hideSectionHeadings: true,
+    hideToc: true,
+    wideColumn: true,
     subtitle:
       'A 60-page illustrated book interpreting all 16 MBTI personality types in my own drawing style, paired with AR so the printed pages come alive.',
     subtitleTh:
@@ -1180,12 +1191,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'identity',
         tocLabel: 'Identity & system',
         heading: 'Logo, typography & color system',
-        paragraphs: [
-          'The cover logotype builds "16 PERSONALITIES" from rounded geometric shapes with soft grain texture across all four group colors. For text, I paired it with Mitr ("friend" in Thai), whose rounded terminals stay warm and easy to read for young audiences.',
-        ],
-        paragraphsTh: [
-          'โลโก้ปก "16 PERSONALITIES" ออกแบบจากรูปทรงเรขาคณิตโค้งมนใส่เกรนบาง ๆ และใช้ครบทั้ง 4 สีหลัก จับคู่กับฟอนต์ Mitr (มิตร) ที่หัวมน เป็นกันเอง และอ่านสบายตาสำหรับกลุ่มผู้อ่านวัยเรียน',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'book-identity',
@@ -1204,12 +1211,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'character-design',
         tocLabel: 'Character design',
         heading: 'Character design: 16 animated MBTI cast',
-        paragraphs: [
-          'Designed for both the printed spreads and the AR companion, all 16 characters share one geometric proportion grid so silhouettes, props, and short looping motions show each personality at a glance.',
-        ],
-        paragraphsTh: [
-          'ออกแบบสำหรับทั้งหน้าคู่ในหนังสือและสื่อ AR โดยทั้ง 16 ตัวละครใช้โครงสร้างสัดส่วนเรขาคณิตชุดเดียวกัน ให้พร็อพ ท่าทาง และแอนิเมชันสั้นๆ เล่าตัวตนของแต่ละไทป์ได้ทันที',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'personality-cast',
@@ -1256,6 +1259,10 @@ export const caseStudies: Record<string, CaseStudy> = {
   'sybil-husky': {
     slug: 'sybil-husky',
     sidebarName: 'Sybil Husky',
+    metaFirst: true,
+    hideSectionHeadings: true,
+    hideToc: true,
+    wideColumn: true,
     subtitle:
       'A Web3 NFT collectible brand and airdrop platform set in an Arctic world. Covers vector branding, six husky character tiers, Day/Night illustrations, and a live Next.js site.',
     subtitleTh:
