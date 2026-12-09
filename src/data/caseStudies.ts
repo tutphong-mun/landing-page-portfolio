@@ -476,6 +476,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     sidebarName: 'K2O Festival',
     metaFirst: true,
     hideSectionHeadings: true,
+    // NOTE: TOC sidebar previously enabled for K2O; remove `hideToc: true` to restore the left TOC sidebar anytime.
+    hideToc: true,
     wideColumn: true,
     subtitle:
       'Underwater neon campaign identity for K2O Songkran Music Festival under S2O Festival. Covers key visuals, artist posters, BTS Plan B OOH motion, merchandise, 3D logo work, and an interactive venue map.',
