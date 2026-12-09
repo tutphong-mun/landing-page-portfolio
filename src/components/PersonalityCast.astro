@@ -538,19 +538,24 @@ const initialChar = castPayload[0];
     align-items: center;
   }
 
-  /* Left Spotlight Card: locked height, 0px corners, +50% larger character */
+  /* Left Spotlight Card: locked height, 12px squircle corners, +50% larger character */
   .pcs-stage {
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     padding: 20px 22px 22px;
-    border-radius: 0;
+    border-radius: var(--cs-media-radius, 12px);
     background: var(--pc-bg);
     transition: background-color 0.28s ease;
     height: 556px;
     box-sizing: border-box;
     overflow: hidden;
+  }
+  @supports (corner-shape: squircle) {
+    .pcs-stage {
+      corner-shape: squircle;
+    }
   }
   :global(:root[data-theme='dark']) .pcs-stage {
     background: var(--pc-bg-dark);

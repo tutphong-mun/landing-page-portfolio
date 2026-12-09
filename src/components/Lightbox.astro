@@ -838,12 +838,18 @@
     height: auto;
     aspect-ratio: var(--lb-ar, auto);
     object-fit: contain;
-    border-radius: 0;
+    border-radius: 12px;
     user-select: none;
     -webkit-user-drag: none;
   }
   .lightbox.is-flip img {
-    border-radius: 0;
+    border-radius: 12px;
+  }
+  @supports (corner-shape: squircle) {
+    img,
+    .lightbox.is-flip img {
+      corner-shape: squircle;
+    }
   }
   .lightbox.is-holo img {
     width: min(82vw, 480px, calc(min(74dvh, 660px) * var(--lb-ar, 0.7)));
