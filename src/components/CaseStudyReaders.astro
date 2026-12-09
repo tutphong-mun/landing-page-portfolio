@@ -2158,6 +2158,37 @@ import { assetUrl, posterUrl } from '../lib/media';
       });
     }
 
+    // Cover banner scroll parallax (Projects 01, 02, 06, 07)
+    const heroBanner = dlg.querySelector<HTMLElement>('.cs-hero-banner.is-photo, .cs-hero-banner.is-framed');
+    if (scroller && heroBanner) {
+      const parallaxFactor = heroBanner.classList.contains('is-framed') ? 0.28 : 0.38;
+      let lastPy = '';
+      const syncHeroParallax = () => {
+        if (reduceMotionMq.matches) {
+          if (lastPy !== '0px') {
+            heroBanner.style.setProperty('--hero-py', '0px');
+            lastPy = '0px';
+          }
+          return;
+        }
+        const y = scroller.scrollTop;
+        const h = heroBanner.offsetHeight || 486;
+        if (y > h + 64) return;
+        const py = Math.max(-24, Math.min(h * 0.45, y * parallaxFactor));
+        const val = `${py.toFixed(2)}px`;
+        if (val !== lastPy) {
+          heroBanner.style.setProperty('--hero-py', val);
+          lastPy = val;
+        }
+      };
+      scroller.addEventListener('scroll', syncHeroParallax, { passive: true });
+      dlg.addEventListener('cs-scroll-reset', syncHeroParallax);
+      dlg.addEventListener('close', () => {
+        heroBanner.style.setProperty('--hero-py', '0px');
+        lastPy = '0px';
+      });
+    }
+
     // TOC smooth scroll inside reader
     tocLinks.forEach((link) => {
       link.addEventListener('click', (e) => {
@@ -3384,7 +3415,15 @@ import { assetUrl, posterUrl } from '../lib/media';
     object-fit: contain;
   }
 
-  .cs-hero-banner.is-photo :global(picture),
+  .cs-hero-banner.is-photo :global(picture) {
+    position: absolute;
+    inset: -6% 0;
+    display: block;
+    width: 100%;
+    height: 112%;
+    transform: translate3d(0, var(--hero-py, 0px), 0);
+    will-change: transform;
+  }
   .cs-hero-banner.is-photo :global(img) {
     display: block;
     width: 100%;
@@ -3418,6 +3457,14 @@ import { assetUrl, posterUrl } from '../lib/media';
     height: 100%;
     display: grid;
     place-items: center;
+    transform: translate3d(0, var(--hero-py, 0px), 0);
+    will-change: transform;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-hero-banner.is-photo :global(picture),
+    .cs-hero-framed-inner {
+      transform: none !important;
+    }
   }
   .cs-hero-framed-inner :global(picture),
   .cs-hero-framed-inner :global(img) {
