@@ -762,6 +762,14 @@
       399
     ]
   },
+  "06-16p-cover-banner": {
+    "width": 3840,
+    "height": 2160,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
   "06-16p-mockup-blue": {
     "width": 3000,
     "height": 2250,
