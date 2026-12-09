@@ -42,6 +42,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     const isMetaFirst = Boolean(cs.metaFirst);
     const hideSectionHeadings = Boolean(cs.hideSectionHeadings);
     const hideCover = Boolean(cs.hideCover);
+    const isContainedCover = Boolean(cs.containedCover);
     const showChallengeSection = !cs.galleryOnly && !isMetaFirst && (cs.challenge.paragraphs.length > 0 || cs.challenge.callouts.length > 0);
     const tocItems = !showChallengeSection
       ? [
@@ -60,7 +61,7 @@ import { assetUrl, posterUrl } from '../lib/media';
       <dialog
         class:list={[
           'cs-reader',
-          { 'is-split-reader': isSplitReader, 'is-no-toc': isNoToc, 'is-meta-first': isMetaFirst, 'is-no-cover': hideCover },
+          { 'is-split-reader': isSplitReader, 'is-no-toc': isNoToc, 'is-meta-first': isMetaFirst, 'is-no-cover': hideCover, 'is-contained-cover': isContainedCover },
         ]}
         data-case-dialog={p.slug}
         data-split-reader={isSplitReader ? 'true' : undefined}
@@ -3379,6 +3380,12 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-reader.is-no-cover .cs-h1 {
     margin-top: 0;
   }
+  .cs-reader.is-contained-cover .cs-hero-banner {
+    width: calc(100% - 120px);
+    max-width: 864px;
+    margin: 40px auto 0;
+    border-radius: var(--cs-media-radius, 0px);
+  }
   .cs-reader.is-meta-first .cs-meta-grid {
     margin-block: 8px 8px;
     padding-block: 8px 12px;
@@ -5334,6 +5341,10 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-hero-banner {
       width: 100%;
       height: clamp(240px, 56vw, 486px);
+    }
+    .cs-reader.is-contained-cover .cs-hero-banner {
+      width: calc(100% - 40px);
+      margin-top: 20px;
     }
     .cs-hero-banner.is-framed,
     .cs-hero-banner.is-trio {

@@ -272,6 +272,7 @@ export interface CaseStudy {
   hideSectionHeadings?: boolean;
   hideToc?: boolean;
   hideCover?: boolean;
+  containedCover?: boolean;
   challengeHeading?: string;
   challengeTocLabel?: string;
   challenge: {
@@ -1009,6 +1010,10 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: 'visual-content',
     sidebarName: 'Article Visuals',
     galleryOnly: true,
+    metaFirst: true,
+    hideSectionHeadings: true,
+    hideToc: true,
+    containedCover: true,
     subtitle:
       'Social and web article covers for Enter to Start. Mixed photography with playful collage graphics so finance, tech, and crypto topics feel light and easy to get into.',
     subtitleTh:
