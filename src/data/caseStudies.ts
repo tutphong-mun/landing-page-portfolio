@@ -1140,16 +1140,16 @@ export const caseStudies: Record<string, CaseStudy> = {
         tocLabel: 'Character design',
         heading: 'Character design: 16 animated MBTI cast',
         paragraphs: [
-          'Designed for both the printed spreads and the AR companion, all 16 characters share one geometric proportion grid so silhouettes, props, and short looping motions show each personality at a glance. Click any character to read their profile.',
+          'Designed for both the printed spreads and the AR companion, all 16 characters share one geometric proportion grid so silhouettes, props, and short looping motions show each personality at a glance.',
         ],
         paragraphsTh: [
-          'ออกแบบสำหรับทั้งหน้าคู่ในหนังสือและสื่อ AR โดยทั้ง 16 ตัวละครใช้โครงสร้างสัดส่วนเรขาคณิตชุดเดียวกัน ให้พร็อพ ท่าทาง และแอนิเมชันสั้น ๆ เล่าตัวตนของแต่ละไทป์ได้ทันที คลิกที่ตัวละครเพื่อดูรายละเอียดได้',
+          'ออกแบบสำหรับทั้งหน้าคู่ในหนังสือและสื่อ AR โดยทั้ง 16 ตัวละครใช้โครงสร้างสัดส่วนเรขาคณิตชุดเดียวกัน ให้พร็อพ ท่าทาง และแอนิเมชันสั้นๆ เล่าตัวตนของแต่ละไทป์ได้ทันที',
         ],
         blocks: [
           {
             kind: 'personality-cast',
-            caption: 'Click any character card to view MBTI traits, careers, and design notes (use ← / → or Esc).',
-            captionTh: 'คลิกที่การ์ดตัวละครเพื่อดูรายละเอียด MBTI สายอาชีพที่เหมาะ และแนวคิดการออกแบบ (กด ← / → หรือ Esc ได้)',
+            caption: 'Click any character avatar on the right to preview their looping animation and personality traits.',
+            captionTh: 'คลิกที่ไอคอนตัวละครด้านขวาเพื่อดูแอนิเมชันและบุคลิกภาพของแต่ละไทป์',
           },
         ],
       },

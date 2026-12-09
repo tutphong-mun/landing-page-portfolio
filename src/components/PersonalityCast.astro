@@ -1,7 +1,7 @@
 ---
 // Interactive 16 Personalities Animated Character Showcase
-// Displays all 16 looping character animations in a 4-column filterable grid
-// with an interactive MBTI detail modal (bilingual EN / TH, prev/next, Esc).
+// Displays a fixed-height animated character spotlight alongside a symmetrical
+// 4x4 circular close-up avatar grid (hover to zoom avatar, click to display).
 import { assetUrl } from '../lib/media';
 
 interface MbtiCharacter {
@@ -17,14 +17,8 @@ interface MbtiCharacter {
   roleTh: string;
   taglineEn: string;
   taglineTh: string;
-  descEn: string;
-  descTh: string;
   traitsEn: string[];
   traitsTh: string[];
-  careersEn: string[];
-  careersTh: string[];
-  designNoteEn: string;
-  designNoteTh: string;
 }
 
 const characters: MbtiCharacter[] = [
@@ -40,18 +34,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#261C2E',
     roleEn: 'Architect',
     roleTh: 'นักออกแบบ',
-    taglineEn: 'Imaginative and strategic thinkers, with a plan for everything.',
-    taglineTh: 'นักคิดเชิงกลยุทธ์ที่เปี่ยมจินตนาการ และมีแผนรองรับสำหรับทุกสถานการณ์',
-    descEn:
-      'Independent, analytical, and relentlessly curious, Architects love deconstructing complex systems and rebuilding them smarter. They value competence, original ideas, and long-term vision over small talk.',
-    descTh:
-      'รักอิสระ ช่างวิเคราะห์ และมองการณ์ไกล นักออกแบบชอบถอดรหัสระบบที่ซับซ้อนแล้วสร้างโครงสร้างใหม่ให้มีประสิทธิภาพกว่าเดิม ให้คุณค่ากับเหตุผล วิสัยทัศน์ระยะยาว และความเฉียบคมทางความคิด',
-    traitsEn: ['Strategic', 'Independent', 'Decisive', 'Visionary'],
-    traitsTh: ['วางกลยุทธ์เก่ง', 'พึ่งพาตัวเอง', 'เด็ดขาด', 'มองการณ์ไกล'],
-    careersEn: ['Systems Architect', 'Strategist', 'Data Scientist'],
-    careersTh: ['สถาปนิกระบบ', 'นักวางกลยุทธ์', 'นักวิทยาศาสตร์ข้อมูล'],
-    designNoteEn: 'Styled with a pencil behind the ear, glasses, and a warm mug for quiet late-night planning.',
-    designNoteTh: 'ออกแบบให้ทัดดินสอไว้หลังหู ใส่แว่น และถือแก้วกาแฟ สะท้อนบุคลิกนักวางแผนที่สุขุมและรอบคอบ',
+    taglineEn: 'Imaginative and strategic thinkers with a plan for everything.',
+    taglineTh: 'นักคิดเชิงกลยุทธ์ที่เปี่ยมจินตนาการ พร้อมวางแผนรองรับทุกสถานการณ์',
+    traitsEn: ['Strategic', 'Independent', 'Visionary'],
+    traitsTh: ['วางกลยุทธ์เก่ง', 'พึ่งพาตัวเอง', 'มองการณ์ไกล'],
   },
   {
     code: 'INTP',
@@ -64,18 +50,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#261C2E',
     roleEn: 'Logician',
     roleTh: 'นักตรรกะ',
-    taglineEn: 'Innovative inventors with an unquenchable thirst for knowledge.',
-    taglineTh: 'นักประดิษฐ์หัวก้าวหน้าที่กระหายความรู้และตั้งคำถามกับทุกสิ่งอยู่เสมอ',
-    descEn:
-      'Logicians thrive on spotting patterns, testing theories, and questioning assumptions. Their minds work like constant labs, connecting unexpected dots to figure out how things really work.',
-    descTh:
-      'นักตรรกะหลงใหลการจับรูปแบบ ทดลองสมมติฐาน และตั้งคำถามกับความเชื่อเดิม ๆ สมองของพวกเขาเหมือนห้องทดลองที่เชื่อมโยงไอเดียใหม่ ๆ เพื่อค้นหาความจริงเบื้องหลังทุกเรื่อง',
-    traitsEn: ['Analytical', 'Original', 'Open-minded', 'Curious'],
-    traitsTh: ['คิดเป็นตรรกะ', 'สร้างสรรค์', 'เปิดรับมุมใหม่', 'ช่างสงสัย'],
-    careersEn: ['Researcher', 'Software Engineer', 'Mathematician'],
-    careersTh: ['นักวิจัย', 'วิศวกรซอฟต์แวร์', 'นักคณิตศาสตร์'],
-    designNoteEn: 'Lab coat, winking curiosity, and a glowing purple Erlenmeyer flask embody experimental thinking.',
-    designNoteTh: 'สวมเสื้อกาวน์และถือขวดทดลองสีม่วงเรืองแสง สื่อถึงจิตวิญญาณนักทดลองที่สนุกกับการไขปริศนา',
+    taglineEn: 'Innovative inventors with an endless thirst for knowledge.',
+    taglineTh: 'นักประดิษฐ์หัวก้าวหน้าที่กระหายความรู้ และตั้งคำถามกับทุกสิ่งเสมอ',
+    traitsEn: ['Analytical', 'Original', 'Curious'],
+    traitsTh: ['คิดเป็นตรรกะ', 'สร้างสรรค์', 'ช่างสงสัย'],
   },
   {
     code: 'ENTJ',
@@ -88,18 +66,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#261C2E',
     roleEn: 'Commander',
     roleTh: 'ผู้บัญชาการ',
-    taglineEn: 'Bold, imaginative and strong-willed leaders, always finding a way.',
-    taglineTh: 'ผู้นำที่กล้าหาญ เด็ดเดี่ยว และมุ่งมั่น พร้อมหาทางออกหรือสร้างเส้นทางใหม่เสมอ',
-    descEn:
-      'Commanders are natural organizers who see big-picture potential and mobilize people to achieve ambitious goals. Energized by tough challenges, they bring clarity, momentum, and confidence to any mission.',
-    descTh:
-      'ผู้บัญชาการคือผู้นำโดยธรรมชาติที่มองเห็นภาพใหญ่และปลุกพลังให้ทีมเดินไปสู่เป้าหมายที่ท้าทาย เต็มไปด้วยความมั่นใจ ชัดเจน และพร้อมขับเคลื่อนทุกภารกิจให้สำเร็จ',
-    traitsEn: ['Confident', 'Efficient', 'Charismatic', 'Strong-willed'],
-    traitsTh: ['มั่นใจสูง', 'เน้นผลลัพธ์', 'มีบารมีผู้นำ', 'มุ่งมั่นไม่ถอย'],
-    careersEn: ['Executive / CEO', 'Management Consultant', 'Entrepreneur'],
-    careersTh: ['ผู้บริหารระดับสูง', 'ที่ปรึกษากลยุทธ์', 'ผู้ประกอบการ'],
-    designNoteEn: 'A purple captain coat, feathered bicorne hat, and saber signal fearless command and ambition.',
-    designNoteTh: 'ใช้ชุดกัปตันสีม่วง หมวกขนนก และกระบี่ สื่อถึงความกล้าตัดสินใจและความเป็นผู้นำอย่างชัดเจน',
+    taglineEn: 'Bold, strong-willed leaders who always find or build a way.',
+    taglineTh: 'ผู้นำที่กล้าหาญ เด็ดเดี่ยว และพร้อมสร้างเส้นทางใหม่สู่เป้าหมาย',
+    traitsEn: ['Confident', 'Efficient', 'Charismatic'],
+    traitsTh: ['มั่นใจสูง', 'เน้นผลลัพธ์', 'มีบารมีผู้นำ'],
   },
   {
     code: 'ENTP',
@@ -112,18 +82,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#261C2E',
     roleEn: 'Debater',
     roleTh: 'นักโต้วาที',
-    taglineEn: 'Smart and curious thinkers who cannot resist an intellectual challenge.',
-    taglineTh: 'นักคิดหัวไวช่างสงสัยที่อดใจไม่ไหวกับการถกเถียงเชิงปัญญาและไอเดียท้าทาย',
-    descEn:
-      'Quick-witted and fearless in debate, Debaters love playing devil’s advocate to stress-test ideas from every angle. They spark innovation by challenging the status quo with charm and sharp humor.',
-    descTh:
-      'ไหวพริบดีและสนุกกับการลับคมความคิด นักโต้วาทีชอบมองปัญหาจากหลายมุมและท้าทายกรอบเดิม ๆ ด้วยเสน่ห์และอารมณ์ขันที่เฉียบคม จนมักจุดประกายไอเดียใหม่ให้วงสนทนาเสมอ',
-    traitsEn: ['Quick-witted', 'Energetic', 'Brainstormer', 'Charismatic'],
-    traitsTh: ['ไหวพริบไว', 'พลังงานล้น', 'แตกไอเดียเก่ง', 'สื่อสารมีเสน่ห์'],
-    careersEn: ['Creative Director', 'Lawyer', 'Startup Founder'],
-    careersTh: ['ครีเอทีฟไดเรกเตอร์', 'ทนายความ', 'ผู้ก่อตั้งสตาร์ทอัพ'],
-    designNoteEn: 'Open expressive arms, casual blazer, and kinetic posture convey lively persuasion and wit.',
-    designNoteTh: 'ท่าทางกางแขนสื่อสารอย่างมีชีวิตชีวาในลุคสมาร์ทแคชชวล ถ่ายทอดบุคลิกนักพูดที่คล่องแคล่ว',
+    taglineEn: 'Smart, curious thinkers who love a good intellectual challenge.',
+    taglineTh: 'นักคิดหัวไวช่างสงสัย ที่สนุกกับการถกเถียงและไอเดียท้าทาย',
+    traitsEn: ['Quick-witted', 'Energetic', 'Brainstormer'],
+    traitsTh: ['ไหวพริบไว', 'พลังงานล้น', 'แตกไอเดียเก่ง'],
   },
 
   // Group 2 — Diplomats (Green)
@@ -138,18 +100,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#192619',
     roleEn: 'Advocate',
     roleTh: 'ผู้แนะนำ',
-    taglineEn: 'Quiet and mystical, yet very inspiring and tireless idealists.',
-    taglineTh: 'ผู้มีอุดมการณ์ที่สุขุม ลุ่มลึก แต่เปี่ยมแรงบันดาลใจและมุ่งมั่นสร้างความเปลี่ยนแปลง',
-    descEn:
-      'Advocates combine deep empathy with principled purpose. Soft-spoken yet firm in their convictions, they sense others’ emotions quickly and guide people toward meaningful growth.',
-    descTh:
-      'ผู้แนะนำผสานความเข้าอกเข้าใจอันลึกซึ้งเข้ากับอุดมการณ์ที่แน่วแน่ แม้จะพูดน้อยแต่รับรู้อารมณ์ของคนรอบข้างได้ไว และมักเป็นแสงนำทางที่ช่วยให้ผู้อื่นเติบโตอย่างมีความหมาย',
-    traitsEn: ['Insightful', 'Principled', 'Compassionate', 'Altruistic'],
-    traitsTh: ['หยั่งรู้ลึกซึ้ง', 'ยึดมั่นหลักการ', 'เห็นอกเห็นใจ', 'เสียสละ'],
-    careersEn: ['Counselor', 'Writer', 'UX Researcher'],
-    careersTh: ['นักจิตวิทยา', 'นักเขียน', 'นักวิจัยประสบการณ์ผู้ใช้'],
-    designNoteEn: 'Illustrated as a gentle forest wizard with an open tome and wooden staff, evoking quiet wisdom.',
-    designNoteTh: 'ตีความเป็นพ่อมดสายป่าที่ถือตำราและไม้เท้า สะท้อนภาพจำผู้รอบรู้ที่สงบและเปี่ยมเมตตา',
+    taglineEn: 'Quiet and mystical, yet inspiring and tireless idealists.',
+    taglineTh: 'ผู้มีอุดมการณ์ที่สุขุม ลุ่มลึก และมุ่งมั่นสร้างความเปลี่ยนแปลง',
+    traitsEn: ['Insightful', 'Principled', 'Compassionate'],
+    traitsTh: ['หยั่งรู้ลึกซึ้ง', 'ยึดมั่นหลักการ', 'เห็นอกเห็นใจ'],
   },
   {
     code: 'INFP',
@@ -162,18 +116,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#192619',
     roleEn: 'Mediator',
     roleTh: 'ผู้ไกล่เกลี่ย',
-    taglineEn: 'Poetic, kind and altruistic people, always eager to help a good cause.',
-    taglineTh: 'คนอ่อนโยน ช่างฝัน และจริงใจ พร้อมทุ่มเทให้กับสิ่งที่มีคุณค่าทางจิตใจ',
-    descEn:
-      'Mediators live guided by authenticity, imagination, and inner harmony. Rich in creative expression, they look for the beauty and goodness in people and pour heart into art, stories, and meaningful causes.',
-    descTh:
-      'ผู้ไกล่เกลี่ยใช้ชีวิตตามความจริงใจ จินตนาการ และความสงบภายใน มองเห็นด้านงดงามในตัวผู้คน และถ่ายทอดความรู้สึกออกมาได้อย่างลึกซึ้งผ่านงานศิลปะ เรื่องเล่า และการช่วยเหลือสังคม',
-    traitsEn: ['Empathetic', 'Creative', 'Idealistic', 'Authentic'],
-    traitsTh: ['อ่อนโยนเข้าใจคน', 'มีจินตนาการ', 'ยึดอุดมคติ', 'เป็นตัวของตัวเอง'],
-    careersEn: ['Illustrator', 'Author', 'Art Therapist'],
-    careersTh: ['นักวาดภาพประกอบ', 'นักประพันธ์', 'นักศิลปะบำบัด'],
-    designNoteEn: 'Flowing meadow-green hair, daisy crown, and soft smile evoke poetic gentleness and harmony.',
-    designNoteTh: 'มงกุฎดอกเดซี่ ผมสีเขียวพริ้ว และรอยยิ้มละมุน ถ่ายทอดความอ่อนโยนและโลกจินตนาการของ INFP',
+    taglineEn: 'Poetic, kind-hearted dreamers always eager for a good cause.',
+    taglineTh: 'คนอ่อนโยน ช่างฝัน จริงใจ และทุ่มเทให้สิ่งที่มีคุณค่าทางใจ',
+    traitsEn: ['Empathetic', 'Creative', 'Authentic'],
+    traitsTh: ['อ่อนโยนเข้าใจคน', 'มีจินตนาการ', 'เป็นตัวของตัวเอง'],
   },
   {
     code: 'ENFJ',
@@ -186,18 +132,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#192619',
     roleEn: 'Protagonist',
     roleTh: 'ตัวเอก',
-    taglineEn: 'Charismatic and inspiring leaders, able to mesmerize their listeners.',
-    taglineTh: 'ผู้นำที่มีเสน่ห์และสร้างแรงบันดาลใจ พร้อมดึงศักยภาพที่ดีที่สุดของคนรอบข้าง',
-    descEn:
-      'Protagonists radiate warmth and natural leadership. They genuinely care about lifting others up, uniting diverse teams around shared values, and turning hopeful visions into collective action.',
-    descTh:
-      'ตัวเอกเปี่ยมด้วยความอบอุ่นและพลังบวก ชอบผลักดันให้คนรอบข้างเติบโต เก่งเรื่องการประสานใจผู้คนที่แตกต่างให้เดินไปในทิศทางเดียวกันด้วยความเชื่อมั่น',
-    traitsEn: ['Inspiring', 'Warm', 'Reliable', 'Altruistic'],
-    traitsTh: ['สร้างแรงบันดาลใจ', 'อบอุ่นเป็นมิตร', 'พึ่งพาได้', 'ใส่ใจส่วนรวม'],
-    careersEn: ['Educator', 'HR & People Lead', 'Public Speaker'],
-    careersTh: ['อาจารย์ / โค้ช', 'ผู้บริหารงานบุคคล', 'นักพูดสร้างแรงบันดาลใจ'],
-    designNoteEn: 'Heroic emerald cape, chest emblem, and uplifted fist capture classic mentor-hero energy.',
-    designNoteTh: 'ออกแบบในลุคฮีโร่ผ้าคลุมสีเขียวพร้อมสัญลักษณ์กลางอก สื่อถึงพลังผู้นำที่พร้อมปกป้องและนำทาง',
+    taglineEn: 'Charismatic, inspiring leaders who bring out the best in others.',
+    taglineTh: 'ผู้นำเปี่ยมเสน่ห์และแรงบันดาลใจ ที่พร้อมดึงศักยภาพของคนรอบข้าง',
+    traitsEn: ['Inspiring', 'Warm', 'Reliable'],
+    traitsTh: ['สร้างแรงบันดาลใจ', 'อบอุ่นเป็นมิตร', 'พึ่งพาได้'],
   },
   {
     code: 'ENFP',
@@ -210,21 +148,13 @@ const characters: MbtiCharacter[] = [
     bgDark: '#192619',
     roleEn: 'Campaigner',
     roleTh: 'นักรณรงค์',
-    taglineEn: 'Enthusiastic, creative and sociable free spirits, who can always find a reason to smile.',
-    taglineTh: 'จิตวิญญาณอิสระที่สดใส ช่างคิด และเข้าสังคมเก่ง มองหาเหตุผลให้ยิ้มได้เสมอ',
-    descEn:
-      'Campaigners are vibrant connectors who view life as a canvas of possibilities. Driven by curiosity and genuine warmth, they energize every room with fresh ideas, empathy, and infectious optimism.',
-    descTh:
-      'นักรณรงค์มองชีวิตเป็นสนามแห่งความเป็นไปได้ เต็มไปด้วยพลังสร้างสรรค์ ความอยากรู้อยากเห็น และรอยยิ้มที่ช่วยเติมสีสันให้ทุกคนรอบข้างเสมอ',
-    traitsEn: ['Enthusiastic', 'Imaginative', 'Sociable', 'Optimistic'],
-    traitsTh: ['กระตือรือร้น', 'ไอเดียบรรเจิด', 'เข้ากับคนง่าย', 'มองโลกแง่บวก'],
-    careersEn: ['Brand Storyteller', 'Event Producer', 'Content Creator'],
-    careersTh: ['นักเล่าเรื่องแบรนด์', 'โปรดิวเซอร์อีเวนต์', 'คอนเทนต์ครีเอเตอร์'],
-    designNoteEn: 'Bouncy mid-stride pose, twin tails, and a rainbow flag celebrate joyful self-expression.',
-    designNoteTh: 'ท่าวิ่งกระโดดพร้อมธงสายรุ้งและผมแกละ สื่อถึงความร่าเริง รักอิสระ และการแสดงออกอย่างเปิดเผย',
+    taglineEn: 'Enthusiastic, creative free spirits who always find a reason to smile.',
+    taglineTh: 'จิตวิญญาณอิสระที่สดใส ช่างคิด และมองหาเหตุผลให้ยิ้มได้เสมอ',
+    traitsEn: ['Enthusiastic', 'Imaginative', 'Optimistic'],
+    traitsTh: ['กระตือรือร้น', 'ไอเดียบรรเจิด', 'มองโลกแง่บวก'],
   },
 
-  // Group 3: Sentinels (Blue)
+  // Group 3 — Sentinels (Blue)
   {
     code: 'ISTJ',
     slug: 'istj',
@@ -236,18 +166,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#17252B',
     roleEn: 'Logistician',
     roleTh: 'นักคำนวณ',
-    taglineEn: 'Practical and fact-minded individuals, whose reliability cannot be doubted.',
+    taglineEn: 'Practical, fact-minded organizers whose reliability never wavers.',
     taglineTh: 'คนยึดมั่นข้อเท็จจริง มีระเบียบวินัย และน่าเชื่อถือแบบไร้ข้อกังขา',
-    descEn:
-      'Logisticians are the backbone of any team: methodical, thorough, and serious about keeping promises. They value clear facts, proven systems, and steady work over flashiness.',
-    descTh:
-      'นักคำนวณคือเสาหลักที่ไว้ใจได้เสมอ ทำงานเป็นระบบ รอบคอบ ตรวจสอบทุกรายละเอียดด้วยข้อเท็จจริง และรักษาคำพูดอย่างเคร่งครัด',
-    traitsEn: ['Responsible', 'Detail-oriented', 'Calm', 'Honest'],
-    traitsTh: ['รับผิดชอบสูง', 'ใส่ใจรายละเอียด', 'สุขุม', 'ซื่อตรง'],
-    careersEn: ['Auditor / Analyst', 'Project Manager', 'Operations Lead'],
-    careersTh: ['ผู้ตรวจสอบบัญชี', 'ผู้จัดการโครงการ', 'หัวหน้าฝ่ายปฏิบัติการ'],
-    designNoteEn: 'Magnifying glass, handbook, and crisp blue sweater visualize meticulous inspection and order.',
-    designNoteTh: 'แว่นขยาย สมุดคู่มือ และเสื้อสเวตเตอร์สีฟ้าเรียบร้อย สะท้อนความละเอียดถี่ถ้วนและเป็นระบบ',
+    traitsEn: ['Responsible', 'Detail-oriented', 'Calm'],
+    traitsTh: ['รับผิดชอบสูง', 'ใส่ใจรายละเอียด', 'สุขุมรอบคอบ'],
   },
   {
     code: 'ISFJ',
@@ -260,18 +182,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#17252B',
     roleEn: 'Defender',
     roleTh: 'ผู้ตั้งรับ',
-    taglineEn: 'Very dedicated and warm protectors, always ready to defend their loved ones.',
-    taglineTh: 'ผู้พิทักษ์ที่ทุ่มเทและอบอุ่น พร้อมดูแลและปกป้องคนที่รักอยู่เสมอ',
-    descEn:
-      'Defenders combine quiet kindness with remarkable diligence. They remember the little things that make people feel cared for and work tirelessly behind the scenes to keep everyone safe and supported.',
-    descTh:
-      'ผู้ตั้งรับผสานความใจดีเข้ากับความขยันขันแข็ง มักจดจำรายละเอียดเล็ก ๆ น้อย ๆ ของคนรอบข้างได้ดี และคอยดูแลสนับสนุนอยู่เบื้องหลังอย่างไม่รู้จักเหน็ดเหนื่อย',
-    traitsEn: ['Supportive', 'Patient', 'Observant', 'Loyal'],
-    traitsTh: ['ชอบช่วยเหลือ', 'อดทนสูง', 'ช่างสังเกต', 'ซื่อสัตย์'],
-    careersEn: ['Nurse / Healthcare', 'Teacher', 'Customer Success'],
-    careersTh: ['พยาบาล / บุคลากรการแพทย์', 'ครู', 'ฝ่ายดูแลลูกค้า'],
-    designNoteEn: 'Classic nurse cap, clipboard, and gentle expression highlight selfless care and dependability.',
-    designNoteTh: 'หมวกพยาบาล แฟ้มบันทึก และสีหน้าอ่อนโยน ถ่ายทอดความเป็นผู้ดูแลที่อบอุ่นและพึ่งพาได้',
+    taglineEn: 'Dedicated and warm protectors always ready to support loved ones.',
+    taglineTh: 'ผู้พิทักษ์ที่ทุ่มเทและอบอุ่น พร้อมดูแลปกป้องคนที่รักอยู่เสมอ',
+    traitsEn: ['Supportive', 'Patient', 'Observant'],
+    traitsTh: ['ชอบช่วยเหลือ', 'อดทนสูง', 'ช่างสังเกต'],
   },
   {
     code: 'ESTJ',
@@ -284,18 +198,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#17252B',
     roleEn: 'Executive',
     roleTh: 'ผู้บริหาร',
-    taglineEn: 'Excellent administrators, unsurpassed at managing things or people.',
-    taglineTh: 'นักบริหารจัดการมือฉมัง ที่จัดระเบียบได้ทั้งระบบงานและผู้คนอย่างยอดเยี่ยม',
-    descEn:
-      'Executives champion structure, fairness, and clear standards. Dedicated and direct, they bring order to chaos by setting practical milestones and leading by reliable example.',
-    descTh:
-      'ผู้บริหารให้คุณค่ากับโครงสร้าง กติกา และมาตรฐานที่ชัดเจน ตรงไปตรงมา และสามารถเปลี่ยนความวุ่นวายให้กลายเป็นแผนงานที่จับต้องได้จริง',
-    traitsEn: ['Organized', 'Dedicated', 'Direct', 'Dependable'],
-    traitsTh: ['จัดระเบียบเก่ง', 'ทุ่มเทจริงจัง', 'ตรงไปตรงมา', 'ไว้ใจได้'],
-    careersEn: ['Operations Director', 'Business Manager', 'Judge / Legal'],
-    careersTh: ['ผู้อำนวยการปฏิบัติการ', 'ผู้จัดการธุรกิจ', 'นักกฎหมาย'],
-    designNoteEn: 'Sharp cyan coat, bold round frames, and confident wave communicate executive poise.',
-    designNoteTh: 'เสื้อโค้ตสีฟ้าเฉียบคม แว่นกลมขอบหนา และท่าทักทายมั่นใจ สื่อถึงมาดผู้บริหารมืออาชีพ',
+    taglineEn: 'Decisive administrators skilled at organizing systems and people.',
+    taglineTh: 'นักบริหารจัดการมือฉมัง ที่จัดระเบียบทั้งระบบงานและผู้คนได้ลงตัว',
+    traitsEn: ['Organized', 'Dedicated', 'Direct'],
+    traitsTh: ['จัดระเบียบเก่ง', 'ทุ่มเทจริงจัง', 'ตรงไปตรงมา'],
   },
   {
     code: 'ESFJ',
@@ -308,21 +214,13 @@ const characters: MbtiCharacter[] = [
     bgDark: '#17252B',
     roleEn: 'Consul',
     roleTh: 'ผู้ให้คำปรึกษา',
-    taglineEn: 'Extraordinarily caring, social and popular people, always eager to help.',
-    taglineTh: 'คนใส่ใจ เข้าสังคมเก่ง เป็นที่รักของเพื่อนฝูง และพร้อมยื่นมือช่วยเสมอ',
-    descEn:
-      'Consuls are the warm hosts of any community. Attentive, upbeat, and deeply loyal, they bring people together, keep traditions going, and make sure nobody feels left out.',
-    descTh:
-      'ผู้ให้คำปรึกษาคือเจ้าบ้านที่อบอุ่นของทุกกลุ่ม ช่างเอาใจใส่ ชอบสร้างบรรยากาศดี ๆ และทำให้ทุกคนในวงสนทนารู้สึกเป็นส่วนหนึ่งเสมอ',
-    traitsEn: ['Warm-hearted', 'Sociable', 'Loyal', 'Thoughtful'],
-    traitsTh: ['อบอุ่นใส่ใจ', 'เข้าสังคมเก่ง', 'รักพวกพ้อง', 'นึกถึงคนอื่นเสมอ'],
-    careersEn: ['Community Manager', 'Event Coordinator', 'PR Specialist'],
-    careersTh: ['ผู้จัดการคอมมูนิตี้', 'นักจัดงานอีเวนต์', 'นักประชาสัมพันธ์'],
-    designNoteEn: 'Holding a wrapped gift box in a cozy sweater embodies generosity and hospitality.',
-    designNoteTh: 'ถือกล่องของขวัญในเสื้อสเวตเตอร์อุ่น ๆ สะท้อนนิสัยชอบให้และคอยต้อนรับดูแลทุกคน',
+    taglineEn: 'Caring, sociable hosts who bring warmth and help to everyone.',
+    taglineTh: 'คนอบอุ่นใส่ใจ เข้าสังคมเก่ง และพร้อมยื่นมือช่วยเหลือทุกคนเสมอ',
+    traitsEn: ['Warm-hearted', 'Sociable', 'Loyal'],
+    traitsTh: ['อบอุ่นใส่ใจ', 'เข้าสังคมเก่ง', 'รักพวกพ้อง'],
   },
 
-  // Group 4: Explorers (Yellow)
+  // Group 4 — Explorers (Yellow)
   {
     code: 'ISTP',
     slug: 'istp',
@@ -334,18 +232,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#292314',
     roleEn: 'Virtuoso',
     roleTh: 'ผู้เชี่ยวชาญด้านศิลปะ',
-    taglineEn: 'Bold and practical experimenters, masters of all kinds of tools.',
-    taglineTh: 'นักทดลองสายลงมือทำที่กล้าลองและเชี่ยวชาญการใช้เครื่องมือทุกรูปแบบ',
-    descEn:
-      'Virtuosos learn by doing. They take things apart, troubleshoot on the fly, and build practical hands-on fixes. Cool under pressure, they value freedom, craft, and real-world results.',
-    descTh:
-      'ผู้เชี่ยวชาญด้านศิลปะเรียนรู้ผ่านการลงมือทำจริง ชอบรื้อประกอบ แก้ปัญหาเฉพาะหน้าได้เฉียบขาด นิ่งสงบแม้อยู่ใต้แรงกดดัน และรักอิสระในการสร้างสรรค์',
-    traitsEn: ['Hands-on', 'Resourceful', 'Calm', 'Spontaneous'],
-    traitsTh: ['ลงมือทำจริง', 'แก้ปัญหาไว', 'ใจเย็นรับมือเก่ง', 'ยืดหยุ่น'],
-    careersEn: ['Industrial Designer', 'Mechanical Engineer', 'Craftsperson'],
-    careersTh: ['นักออกแบบผลิตภัณฑ์', 'วิศวกรเครื่องกล', 'ช่างฝีมือ / นักประดิษฐ์'],
-    designNoteEn: 'Safety visor, tool belt, and red wrench celebrate kinetic hands-on mastery.',
-    designNoteTh: 'แว่นกันลม เข็มขัดเครื่องมือ และประแจสีแดง ถ่ายทอดคาแรคเตอร์สายช่างนักประดิษฐ์',
+    taglineEn: 'Bold, practical experimenters and natural masters of every tool.',
+    taglineTh: 'นักทดลองสายลงมือทำที่กล้าลอง และเชี่ยวชาญเครื่องมือทุกรูปแบบ',
+    traitsEn: ['Hands-on', 'Resourceful', 'Calm'],
+    traitsTh: ['ลงมือทำจริง', 'แก้ปัญหาไว', 'ใจเย็นรับมือเก่ง'],
   },
   {
     code: 'ISFP',
@@ -358,18 +248,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#292314',
     roleEn: 'Adventurer',
     roleTh: 'นักผจญภัย',
-    taglineEn: 'Flexible and charming artists, always ready to explore and experience something new.',
-    taglineTh: 'ศิลปินผู้ยืดหยุ่นและมีเสน่ห์ พร้อมออกสำรวจและสัมผัสประสบการณ์ใหม่ ๆ เสมอ',
-    descEn:
-      'Adventurers live richly in the present moment with an instinctive eye for aesthetics, color, and mood. Gentle yet fiercely independent, they express themselves through craft, travel, and sensory discovery.',
-    descTh:
-      'นักผจญภัยใช้ชีวิตอยู่กับปัจจุบันอย่างเต็มอิ่ม มีเซนส์ด้านสุนทรียะ สีสัน และบรรยากาศเป็นเลิศ รักอิสระ และชอบเล่าตัวตนผ่านงานศิลปะและการเดินทาง',
-    traitsEn: ['Artistic', 'Sensitive', 'Curious', 'Free-spirited'],
-    traitsTh: ['มีหัวศิลปะ', 'ละเอียดอ่อน', 'รักการค้นพบ', 'รักอิสระ'],
-    careersEn: ['Graphic Designer', 'Photographer', 'Fashion Stylist'],
-    careersTh: ['กราฟิกดีไซเนอร์', 'ช่างภาพ', 'สไตลิสต์'],
-    designNoteEn: 'Backpack, chest camera, and warm safari palette capture spontaneous creative wandering.',
-    designNoteTh: 'กระเป๋าเป้ กล้องคล้องคอ และโทนสีเอิร์ธ-เหลือง สื่อถึงนักเดินทางสายศิลป์ที่เก็บเกี่ยวแรงบันดาลใจ',
+    taglineEn: 'Flexible, charming artists always ready to explore something new.',
+    taglineTh: 'ศิลปินผู้ยืดหยุ่นและมีเสน่ห์ พร้อมออกสำรวจประสบการณ์ใหม่ๆ อยู่เสมอ',
+    traitsEn: ['Artistic', 'Sensitive', 'Free-spirited'],
+    traitsTh: ['มีหัวศิลปะ', 'ละเอียดอ่อน', 'รักอิสระ'],
   },
   {
     code: 'ESTP',
@@ -382,18 +264,10 @@ const characters: MbtiCharacter[] = [
     bgDark: '#292314',
     roleEn: 'Entrepreneur',
     roleTh: 'ผู้ประกอบการ',
-    taglineEn: 'Smart, energetic and very perceptive people, who truly enjoy living on the edge.',
-    taglineTh: 'คนหัวไว พลังงานสูง ช่างสังเกต และสนุกกับการคว้าโอกาสในทุกสถานการณ์',
-    descEn:
-      'Entrepreneurs thrive in fast-moving environments where quick instincts and bold action win. Sociable and sharp-eyed, they spot opportunities immediately and turn momentum into tangible wins.',
-    descTh:
-      'ผู้ประกอบการโดดเด่นในสถานการณ์ที่เปลี่ยนแปลงเร็ว อ่านเกมขาด กล้าตัดสินใจ ลงมือไว และเปลี่ยนทุกโอกาสตรงหน้าให้กลายเป็นความสำเร็จที่จับต้องได้',
-    traitsEn: ['Bold', 'Perceptive', 'Energetic', 'Action-driven'],
-    traitsTh: ['กล้าได้กล้าเสีย', 'อ่านเกมขาด', 'กระฉับกระเฉง', 'ลงมือทำทันที'],
-    careersEn: ['Business Founder', 'Sales Director', 'Producer'],
-    careersTh: ['เจ้าของธุรกิจ', 'ผู้อำนวยการฝ่ายขาย', 'โปรดิวเซอร์'],
-    designNoteEn: 'Slick shades, dark blazer over gold shirt, and phone-in-hand exude deal-making energy.',
-    designNoteTh: 'แว่นกันแดด สูทดำทับเสื้อเหลืองทอง และถือมือถือคุยงาน สื่อถึงความคล่องตัวสไตล์นักธุรกิจ',
+    taglineEn: 'Smart, energetic realists who spot opportunities and act fast.',
+    taglineTh: 'คนหัวไว พลังงานสูง ช่างสังเกต และสนุกกับการคว้าทุกโอกาส',
+    traitsEn: ['Bold', 'Perceptive', 'Action-driven'],
+    traitsTh: ['กล้าได้กล้าเสีย', 'อ่านเกมขาด', 'ลงมือทำทันที'],
   },
   {
     code: 'ESFP',
@@ -406,49 +280,42 @@ const characters: MbtiCharacter[] = [
     bgDark: '#292314',
     roleEn: 'Entertainer',
     roleTh: 'ผู้มอบความบันเทิง',
-    taglineEn: 'Spontaneous, energetic, and enthusiastic people. Life is never boring around them.',
-    taglineTh: 'คนสดใส พลังงานล้น และมีชีวิตชีวา อยู่ใกล้เมื่อไหร่รับรองว่าไม่มีคำว่าน่าเบื่อ',
-    descEn:
-      'Entertainers light up the stage wherever they go. Expressive, generous, and attuned to the vibe of the room, they turn everyday moments into joyful shared memories.',
-    descTh:
-      'ผู้มอบความบันเทิงคือสีสันของทุกเวทีและทุกวงสนทนา แสดงออกอย่างเป็นธรรมชาติ จับอารมณ์ผู้คนเก่ง และเปลี่ยนวันธรรมดาให้เต็มไปด้วยเสียงหัวเราะได้เสมอ',
-    traitsEn: ['Playful', 'Expressive', 'Spontaneous', 'Spotlight-ready'],
-    traitsTh: ['ขี้เล่นสดใส', 'แสดงออกเก่ง', 'เป็นธรรมชาติ', 'มีเสน่ห์บนเวที'],
-    careersEn: ['Performer / Host', 'Creative Producer', 'Social Media Talent'],
-    careersTh: ['พิธีกร / นักแสดง', 'ครีเอทีฟโปรดิวเซอร์', 'อินฟลูเอนเซอร์'],
-    designNoteEn: 'Stage-ready yellow-and-black outfit with idol pose radiates pure showtime charisma.',
-    designNoteTh: 'ชุดโทนเหลือง-ดำสไตล์ไอดอลพร้อมท่าโพสสุดมั่น สื่อถึงเสน่ห์และความสนุกบนเวที',
+    taglineEn: 'Spontaneous, enthusiastic performers—life is never dull around them.',
+    taglineTh: 'คนสดใส พลังงานล้น มีชีวิตชีวา อยู่ใกล้เมื่อไหร่ไม่มีคำว่าน่าเบื่อ',
+    traitsEn: ['Playful', 'Expressive', 'Spontaneous'],
+    traitsTh: ['ขี้เล่นสดใส', 'แสดงออกเก่ง', 'มีเสน่ห์บนเวที'],
   },
 ];
 
-// Per-character face framing coordinates (% of 420x525 sprite) for close-up circular avatars
-const avatarFocus: Record<string, { fx: number; fy: number; scale?: number }> = {
-  intj: { fx: 47, fy: 35.5 },
-  intp: { fx: 49, fy: 37.5 },
-  entj: { fx: 51.5, fy: 34, scale: 0.93 },
-  entp: { fx: 50.5, fy: 37 },
-  infj: { fx: 49, fy: 36, scale: 0.94 },
-  infp: { fx: 49.5, fy: 37.5 },
-  enfj: { fx: 50.5, fy: 38 },
-  enfp: { fx: 50.5, fy: 41.5 },
-  istj: { fx: 49.5, fy: 39 },
-  isfj: { fx: 48, fy: 37, scale: 0.93 },
-  estj: { fx: 53.5, fy: 39.5 },
-  esfj: { fx: 51, fy: 39 },
-  istp: { fx: 44.5, fy: 39 },
-  isfp: { fx: 50, fy: 38 },
-  estp: { fx: 47.5, fy: 36.5 },
-  esfp: { fx: 52, fy: 46.5 },
+// Normalized per-character eye-line coordinates (% of 420x525 sprite) and face scale
+// Aligns all 16 pairs of eyes onto the exact same horizontal eye-line with uniform face sizing.
+const avatarFocus: Record<string, { fx: number; fy: number; scale: number }> = {
+  intj: { fx: 46.0, fy: 34.2, scale: 0.96 },
+  intp: { fx: 49.5, fy: 38.2, scale: 1.0 },
+  entj: { fx: 51.8, fy: 40.2, scale: 1.18 },
+  entp: { fx: 52.0, fy: 35.8, scale: 1.08 },
+  infj: { fx: 50.0, fy: 39.2, scale: 1.08 },
+  infp: { fx: 49.0, fy: 39.0, scale: 1.12 },
+  enfj: { fx: 50.5, fy: 39.8, scale: 1.05 },
+  enfp: { fx: 53.5, fy: 44.5, scale: 1.12 },
+  istj: { fx: 50.5, fy: 40.5, scale: 1.12 },
+  isfj: { fx: 50.0, fy: 40.2, scale: 0.98 },
+  estj: { fx: 54.5, fy: 39.2, scale: 0.94 },
+  esfj: { fx: 52.5, fy: 39.2, scale: 0.93 },
+  istp: { fx: 46.0, fy: 40.5, scale: 0.96 },
+  isfp: { fx: 51.5, fy: 39.5, scale: 0.95 },
+  estp: { fx: 50.5, fy: 39.0, scale: 1.04 },
+  esfp: { fx: 51.5, fy: 45.8, scale: 0.94 },
 };
 
 const castPayload = characters.map((c, idx) => {
-  const focus = avatarFocus[c.slug] ?? { fx: 50, fy: 38 };
+  const focus = avatarFocus[c.slug] ?? { fx: 50, fy: 39, scale: 1 };
   return {
     ...c,
     idx,
     fx: focus.fx,
     fy: focus.fy,
-    avatarScale: focus.scale ?? 1,
+    avatarScale: focus.scale,
     webm: assetUrl(`media/06-16p-anim-${c.slug}.webm`),
     mp4: assetUrl(`media/06-16p-anim-${c.slug}.mp4`),
     poster: assetUrl(`media/06-16p-anim-${c.slug}.webp`),
@@ -464,21 +331,25 @@ const initialChar = castPayload[0];
     data-pcs-shell
     style={`--pc-bg:${initialChar.bg};--pc-bg-dark:${initialChar.bgDark};--pc-accent:${initialChar.accent}`}
   >
-    <!-- Left Spotlight Stage (border-radius: 0px, +50% larger character) -->
+    <!-- Left Spotlight Stage (fixed height, 0px border-radius, +50% larger character) -->
     <div class="pcs-stage" data-pcs-stage>
       <div class="pcs-stage-top">
         <span class="pcs-badge" data-pcs-badge>
           {initialChar.groupEn}
         </span>
-        <span class="pcs-counter" data-pcs-counter>01 / 16</span>
+
+        <div class="pcs-stepper">
+          <button type="button" class="pcs-step-btn" data-pcs-prev aria-label="Previous character">
+            ‹
+          </button>
+          <span class="pcs-counter" data-pcs-counter>01 / 16</span>
+          <button type="button" class="pcs-step-btn" data-pcs-next aria-label="Next character">
+            ›
+          </button>
+        </div>
       </div>
 
-      <button
-        type="button"
-        class="pcs-hero-btn"
-        data-pcs-open
-        aria-label="Open full MBTI character profile"
-      >
+      <div class="pcs-hero-frame">
         <video
           class="pcs-hero-vid"
           data-pcs-vid
@@ -493,7 +364,7 @@ const initialChar = castPayload[0];
           <source src={initialChar.webm} type="video/webm" />
           <source src={initialChar.mp4} type="video/mp4" />
         </video>
-      </button>
+      </div>
 
       <div class="pcs-info">
         <div class="pcs-info-head">
@@ -501,29 +372,25 @@ const initialChar = castPayload[0];
           <h4 class="pcs-role" data-pcs-role>{initialChar.roleEn}</h4>
         </div>
         <p class="pcs-tagline" data-pcs-tagline>{initialChar.taglineEn}</p>
-        <div class="pcs-info-foot">
-          <div class="pcs-traits" data-pcs-traits>
-            {initialChar.traitsEn.slice(0, 3).map((t) => (
-              <span class="pcs-trait">{t}</span>
-            ))}
-          </div>
-          <button type="button" class="pcs-more-btn" data-pcs-open>
-            <span data-lang-text="en">Profile ↗</span>
-            <span data-lang-text="th">รายละเอียด ↗</span>
-          </button>
+        <div class="pcs-traits" data-pcs-traits>
+          {initialChar.traitsEn.map((t) => (
+            <span class="pcs-trait">{t}</span>
+          ))}
         </div>
       </div>
     </div>
 
-    <!-- Right 4x4 Circular Close-up Avatar Grid -->
-    <div class="pcs-roster" aria-label="Select a character">
+    <!-- Right 4x4 Circular Close-up Avatar Grid (hover zooms circle, click updates spotlight) -->
+    <div class="pcs-roster" role="listbox" aria-label="Select an MBTI character">
       {castPayload.map((c, idx) => (
         <button
           type="button"
+          role="option"
+          aria-selected={idx === 0 ? 'true' : 'false'}
           class:list={['pcs-tile', { 'is-selected': idx === 0 }]}
           data-pcs-tile={idx}
           style={`--pc-bg:${c.bg};--pc-bg-dark:${c.bgDark};--pc-accent:${c.accent};--fx:${c.fx};--fy:${c.fy};--asc:${c.avatarScale}`}
-          aria-label={`${c.code} ${c.roleEn}: Preview or open profile`}
+          aria-label={`Select ${c.code} ${c.roleEn}`}
         >
           <span class="pcs-avatar">
             <img
@@ -541,78 +408,6 @@ const initialChar = castPayload[0];
       ))}
     </div>
   </div>
-
-  <!-- Expanded Character Detail Modal -->
-  <div class="pcast-modal" data-pcast-modal hidden role="dialog" aria-modal="true" aria-labelledby="pcast-m-title">
-    <div class="pcast-backdrop" data-pcast-close></div>
-    <div class="pcast-sheet" data-pcast-sheet>
-      <button type="button" class="pcast-close" data-pcast-close aria-label="Close character details">
-        ✕
-      </button>
-
-      <div class="pcast-m-grid">
-        <div class="pcast-m-visual" data-pcast-m-visual>
-          <span class="pcast-m-badge" data-pcast-m-badge></span>
-          <video
-            class="pcast-m-vid"
-            data-pcast-m-vid
-            autoplay
-            loop
-            muted
-            playsinline
-            width="420"
-            height="525"
-          ></video>
-        </div>
-
-        <div class="pcast-m-body">
-          <div class="pcast-m-head">
-            <span class="pcast-m-code" data-pcast-m-code></span>
-            <h3 id="pcast-m-title" class="pcast-m-title" data-pcast-m-title></h3>
-            <p class="pcast-m-tagline" data-pcast-m-tagline></p>
-          </div>
-
-          <p class="pcast-m-desc" data-pcast-m-desc></p>
-
-          <div class="pcast-m-block">
-            <span class="pcast-m-lbl">
-              <span data-lang-text="en">Key Traits</span>
-              <span data-lang-text="th">จุดเด่นบุคลิก</span>
-            </span>
-            <div class="pcast-m-chips" data-pcast-m-traits></div>
-          </div>
-
-          <div class="pcast-m-block">
-            <span class="pcast-m-lbl">
-              <span data-lang-text="en">Suggested Careers</span>
-              <span data-lang-text="th">สายอาชีพที่เหมาะ</span>
-            </span>
-            <div class="pcast-m-chips is-soft" data-pcast-m-careers></div>
-          </div>
-
-          <div class="pcast-m-note">
-            <span class="pcast-m-lbl">
-              <span data-lang-text="en">Character Design Note</span>
-              <span data-lang-text="th">แนวคิดการออกแบบคาแรคเตอร์</span>
-            </span>
-            <p data-pcast-m-note></p>
-          </div>
-
-          <div class="pcast-m-nav">
-            <button type="button" class="pcast-nav-btn" data-pcast-prev>
-              <span aria-hidden="true">←</span>
-              <span data-pcast-prev-lbl>Prev</span>
-            </button>
-            <span class="pcast-m-counter" data-pcast-counter>01 / 16</span>
-            <button type="button" class="pcast-nav-btn" data-pcast-next>
-              <span data-pcast-next-lbl>Next</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
 
 <script>
@@ -622,7 +417,6 @@ const initialChar = castPayload[0];
     const cast = JSON.parse(raw) as Array<{
       idx: number;
       code: string;
-      group: string;
       groupEn: string;
       groupTh: string;
       accent: string;
@@ -632,14 +426,8 @@ const initialChar = castPayload[0];
       roleTh: string;
       taglineEn: string;
       taglineTh: string;
-      descEn: string;
-      descTh: string;
       traitsEn: string[];
       traitsTh: string[];
-      careersEn: string[];
-      careersTh: string[];
-      designNoteEn: string;
-      designNoteTh: string;
       webm: string;
       mp4: string;
       poster: string;
@@ -647,7 +435,6 @@ const initialChar = castPayload[0];
 
     const isThai = () => document.documentElement.dataset.lang === 'th';
 
-    // Spotlight Stage + 4x4 Circular Avatar Roster
     const pcsShell = root.querySelector<HTMLElement>('[data-pcs-shell]');
     const pcsBadge = root.querySelector<HTMLElement>('[data-pcs-badge]');
     const pcsCounter = root.querySelector<HTMLElement>('[data-pcs-counter]');
@@ -657,10 +444,11 @@ const initialChar = castPayload[0];
     const pcsTagline = root.querySelector<HTMLElement>('[data-pcs-tagline]');
     const pcsTraits = root.querySelector<HTMLElement>('[data-pcs-traits]');
     const pcsTiles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pcs-tile]'));
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-pcs-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-pcs-next]');
 
     let spotlightIdx = 0;
 
-    // Play/pause spotlight video based on viewport visibility
     if (pcsVid) {
       const io = new IntersectionObserver(
         (entries) => {
@@ -694,139 +482,38 @@ const initialChar = castPayload[0];
       }
 
       pcsTiles.forEach((t) => {
-        t.classList.toggle('is-selected', Number(t.dataset.pcsTile) === spotlightIdx);
+        const selected = Number(t.dataset.pcsTile) === spotlightIdx;
+        t.classList.toggle('is-selected', selected);
+        t.setAttribute('aria-selected', String(selected));
       });
 
       if (pcsVid && reloadVideo) {
         if (pcsVid.dataset.currentCode !== c.code) {
           pcsVid.dataset.currentCode = c.code;
+          pcsVid.classList.remove('is-pop');
+          void pcsVid.offsetWidth;
           pcsVid.poster = c.poster;
           pcsVid.innerHTML = `<source src="${c.webm}" type="video/webm" /><source src="${c.mp4}" type="video/mp4" />`;
           pcsVid.load();
           pcsVid.play().catch(() => {});
+          pcsVid.classList.add('is-pop');
         }
       }
     }
 
+    // Click-only selection (hover only scales the avatar icon)
     pcsTiles.forEach((tile) => {
       const idx = Number(tile.dataset.pcsTile ?? 0);
-      tile.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse') renderSpotlight(idx, true);
-      });
-      tile.addEventListener('focus', () => renderSpotlight(idx, true));
       tile.addEventListener('click', () => {
-        if (spotlightIdx !== idx && window.matchMedia('(hover: none)').matches) {
-          renderSpotlight(idx, true);
-        } else {
-          renderSpotlight(idx, true);
-          openModal(idx);
-        }
+        renderSpotlight(idx, true);
       });
     });
 
-    root.querySelectorAll<HTMLElement>('[data-pcs-open]').forEach((el) => {
-      el.addEventListener('click', () => openModal(spotlightIdx));
-    });
-
-    // Expanded Character Detail Modal
-    const modal = root.querySelector<HTMLElement>('[data-pcast-modal]');
-    const sheet = root.querySelector<HTMLElement>('[data-pcast-sheet]');
-    const mBadge = root.querySelector<HTMLElement>('[data-pcast-m-badge]');
-    const mVid = root.querySelector<HTMLVideoElement>('[data-pcast-m-vid]');
-    const mCode = root.querySelector<HTMLElement>('[data-pcast-m-code]');
-    const mTitle = root.querySelector<HTMLElement>('[data-pcast-m-title]');
-    const mTagline = root.querySelector<HTMLElement>('[data-pcast-m-tagline]');
-    const mDesc = root.querySelector<HTMLElement>('[data-pcast-m-desc]');
-    const mTraits = root.querySelector<HTMLElement>('[data-pcast-m-traits]');
-    const mCareers = root.querySelector<HTMLElement>('[data-pcast-m-careers]');
-    const mNote = root.querySelector<HTMLElement>('[data-pcast-m-note]');
-    const mCounter = root.querySelector<HTMLElement>('[data-pcast-counter]');
-    const prevBtn = root.querySelector<HTMLButtonElement>('[data-pcast-prev]');
-    const nextBtn = root.querySelector<HTMLButtonElement>('[data-pcast-next]');
-    const prevLbl = root.querySelector<HTMLElement>('[data-pcast-prev-lbl]');
-    const nextLbl = root.querySelector<HTMLElement>('[data-pcast-next-lbl]');
-
-    let activeIdx = 0;
-
-    function renderModal(idx: number) {
-      activeIdx = (idx + cast.length) % cast.length;
-      const c = cast[activeIdx];
-      const th = isThai();
-
-      if (sheet) {
-        sheet.style.setProperty('--pc-bg', c.bg);
-        sheet.style.setProperty('--pc-bg-dark', c.bgDark);
-        sheet.style.setProperty('--pc-accent', c.accent);
-      }
-      if (mBadge) mBadge.textContent = th ? `${c.groupTh} · ${c.groupEn}` : `${c.groupEn} · ${c.groupTh}`;
-      if (mCode) mCode.textContent = c.code;
-      if (mTitle) mTitle.textContent = th ? `${c.roleTh} (${c.roleEn})` : `${c.roleEn} · ${c.roleTh}`;
-      if (mTagline) mTagline.textContent = th ? c.taglineTh : c.taglineEn;
-      if (mDesc) mDesc.textContent = th ? c.descTh : c.descEn;
-      if (mNote) mNote.textContent = th ? c.designNoteTh : c.designNoteEn;
-
-      if (mTraits) {
-        const list = th ? c.traitsTh : c.traitsEn;
-        mTraits.innerHTML = list.map((t) => `<span class="pcast-chip">${t}</span>`).join('');
-      }
-      if (mCareers) {
-        const list = th ? c.careersTh : c.careersEn;
-        mCareers.innerHTML = list.map((t) => `<span class="pcast-chip">${t}</span>`).join('');
-      }
-
-      if (mVid) {
-        mVid.poster = c.poster;
-        mVid.innerHTML = `<source src="${c.webm}" type="video/webm" /><source src="${c.mp4}" type="video/mp4" />`;
-        mVid.load();
-        mVid.play().catch(() => {});
-      }
-
-      const prevC = cast[(activeIdx - 1 + cast.length) % cast.length];
-      const nextC = cast[(activeIdx + 1) % cast.length];
-      if (prevLbl) prevLbl.textContent = prevC.code;
-      if (nextLbl) nextLbl.textContent = nextC.code;
-      if (mCounter) mCounter.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${cast.length}`;
-    }
-
-    function openModal(idx: number) {
-      if (!modal) return;
-      renderModal(idx);
-      modal.hidden = false;
-      requestAnimationFrame(() => modal.classList.add('is-open'));
-    }
-
-    function closeModal() {
-      if (!modal || modal.hidden) return;
-      modal.classList.remove('is-open');
-      mVid?.pause();
-      window.setTimeout(() => {
-        modal.hidden = true;
-      }, 200);
-    }
-
-    root.querySelectorAll('[data-pcast-close]').forEach((el) => {
-      el.addEventListener('click', closeModal);
-    });
-    prevBtn?.addEventListener('click', () => renderModal(activeIdx - 1));
-    nextBtn?.addEventListener('click', () => renderModal(activeIdx + 1));
-
-    document.addEventListener('keydown', (e) => {
-      if (!modal || modal.hidden) return;
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        closeModal();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        renderModal(activeIdx - 1);
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        renderModal(activeIdx + 1);
-      }
-    });
+    prevBtn?.addEventListener('click', () => renderSpotlight(spotlightIdx - 1, true));
+    nextBtn?.addEventListener('click', () => renderSpotlight(spotlightIdx + 1, true));
 
     const langObs = new MutationObserver(() => {
       renderSpotlight(spotlightIdx, false);
-      if (modal && !modal.hidden) renderModal(activeIdx);
     });
     langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
 
@@ -842,26 +529,27 @@ const initialChar = castPayload[0];
   }
 
   /* ====================================================================== */
-  /* CHARACTER SELECT STAGE (Spotlight + 4x4 Circular Close-up Avatars)     */
+  /* CHARACTER SELECT STAGE (Fixed-Height Spotlight + 4x4 Circular Avatars) */
   /* ====================================================================== */
   .pcs-shell {
     display: grid;
     grid-template-columns: minmax(300px, 1fr) minmax(0, 1fr);
-    gap: 20px;
+    gap: 24px;
     align-items: center;
   }
 
-  /* Left Spotlight Card: border-radius 0px + 50% larger character */
+  /* Left Spotlight Card: locked height, 0px corners, +50% larger character */
   .pcs-stage {
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 20px 22px 20px;
+    padding: 20px 22px 22px;
     border-radius: 0;
     background: var(--pc-bg);
     transition: background-color 0.28s ease;
-    min-height: 528px;
+    height: 556px;
+    box-sizing: border-box;
     overflow: hidden;
   }
   :global(:root[data-theme='dark']) .pcs-stage {
@@ -872,6 +560,7 @@ const initialChar = castPayload[0];
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    flex: none;
     position: relative;
     z-index: 2;
   }
@@ -889,113 +578,139 @@ const initialChar = castPayload[0];
   :global(:root[data-theme='dark']) .pcs-badge {
     background: rgb(0 0 0 / 0.36);
   }
+  .pcs-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pcs-step-btn {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(255 255 255 / 0.56);
+    color: var(--cs-fg, #171514);
+    font: 500 15px / 1 var(--f-nav, system-ui);
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  }
+  :global(:root[data-theme='dark']) .pcs-step-btn {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .pcs-step-btn:hover {
+    background: var(--pc-accent);
+    color: #fff;
+  }
   .pcs-counter {
     font: 600 11.5px / 1 var(--f-nav, system-ui);
     font-variant-numeric: tabular-nums;
     color: var(--cs-muted, #6b655e);
+    min-width: 44px;
+    text-align: center;
   }
-  .pcs-hero-btn {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    margin: 0 auto;
-    cursor: pointer;
+
+  .pcs-hero-frame {
     display: grid;
     place-items: center;
     width: 100%;
-    height: 332px;
-    flex: 1;
+    height: 344px;
+    flex: none;
     overflow: hidden;
+    margin: 0 auto;
   }
   .pcs-hero-vid {
     display: block;
     width: 100%;
-    max-width: 340px;
+    max-width: 344px;
     height: 100%;
     object-fit: contain;
     transform: scale(1.24) translateY(-1%);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .pcs-hero-btn:hover .pcs-hero-vid {
-    transform: scale(1.29) translateY(-1%);
+  .pcs-hero-vid.is-pop {
+    animation: pcsPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  @keyframes pcsPop {
+    0% {
+      opacity: 0.45;
+      transform: scale(1.16) translateY(3%);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1.24) translateY(-1%);
+    }
+  }
+
   .pcs-info {
     position: relative;
     z-index: 2;
+    flex: none;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding-top: 12px;
+    gap: 8px;
+    padding-top: 14px;
     border-top: 1px solid color-mix(in srgb, var(--pc-accent) 20%, transparent);
   }
   .pcs-info-head {
     display: flex;
     align-items: baseline;
     gap: 8px;
+    min-height: 24px;
   }
   .pcs-code {
     font: 700 22px / 1 var(--f-display, system-ui);
     letter-spacing: 0.01em;
     color: var(--pc-accent);
+    flex: none;
   }
   .pcs-role {
     margin: 0;
     font: 600 17px / 1.2 var(--f-body, system-ui);
     color: var(--cs-fg, #171514);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .pcs-tagline {
     margin: 0;
-    font: 400 13px / 1.45 var(--f-body, system-ui);
+    font: 400 13.5px / 1.48 var(--f-body, system-ui);
     color: var(--cs-muted, #6b655e);
+    text-wrap: balance;
+    height: 40px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .pcs-info-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 4px;
-  }
   .pcs-traits {
     display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    margin-top: 2px;
+    overflow: hidden;
   }
   .pcs-traits :global(.pcs-trait) {
-    padding: 3px 9px;
+    padding: 4px 10px;
     border-radius: 999px;
     background: rgb(255 255 255 / 0.68);
     color: var(--cs-fg, #171514);
-    font: 500 11px / 1.2 var(--f-body, system-ui);
+    font: 500 11.5px / 1.2 var(--f-body, system-ui);
+    white-space: nowrap;
   }
   :global(:root[data-theme='dark']) .pcs-traits :global(.pcs-trait) {
     background: rgb(0 0 0 / 0.34);
   }
-  .pcs-more-btn {
-    appearance: none;
-    flex: none;
-    border: 0;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: var(--cs-fg, #171514);
-    color: var(--cs-bg, #f7f2ea);
-    font: 600 11.5px / 1.2 var(--f-nav, system-ui);
-    cursor: pointer;
-    transition: transform 0.16s ease, opacity 0.16s ease;
-  }
-  .pcs-more-btn:hover {
-    transform: translateY(-1px);
-  }
 
-  /* Right 4x4 Circular Close-up Avatar Grid */
+  /* Right 4x4 Symmetrical Circular Avatar Grid */
   .pcs-roster {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px 12px;
+    gap: 16px 12px;
     align-content: center;
   }
   .pcs-tile {
@@ -1004,15 +719,11 @@ const initialChar = castPayload[0];
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     padding: 0;
     border: 0;
     background: transparent;
     cursor: pointer;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .pcs-tile:hover {
-    transform: translateY(-2px);
   }
   .pcs-tile:focus-visible {
     outline: none;
@@ -1029,31 +740,42 @@ const initialChar = castPayload[0];
     border-radius: 50%;
     overflow: hidden;
     background: var(--pc-bg);
-    box-shadow: inset 0 0 0 2px transparent;
-    transition: box-shadow 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 0 0 transparent;
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s ease;
+    will-change: transform;
   }
   :global(:root[data-theme='dark']) .pcs-avatar {
     background: var(--pc-bg-dark);
   }
+  /* Hover only scales the circular profile icon without switching the spotlight */
+  @media (hover: hover) {
+    .pcs-tile:hover .pcs-avatar {
+      transform: scale(1.1);
+      box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.32);
+    }
+    .pcs-tile.is-selected:hover .pcs-avatar {
+      transform: scale(1.1);
+      box-shadow:
+        0 0 0 2.5px var(--pc-accent),
+        0 12px 24px -10px color-mix(in srgb, var(--pc-accent) 65%, transparent);
+    }
+  }
   .pcs-tile.is-selected .pcs-avatar {
     box-shadow:
       0 0 0 2.5px var(--pc-accent),
-      0 10px 20px -10px color-mix(in srgb, var(--pc-accent) 65%, transparent);
+      0 10px 20px -10px color-mix(in srgb, var(--pc-accent) 60%, transparent);
   }
   .pcs-thumb {
     position: absolute;
     left: 50%;
-    top: 54%;
-    width: calc(255% * var(--asc, 1));
+    top: 52%;
+    width: calc(250% * var(--asc, 1));
     height: auto;
     max-width: none;
-    transform: translate(calc(var(--fx, 50) * -1%), calc(var(--fy, 38) * -1%));
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translate(calc(var(--fx, 50) * -1%), calc(var(--fy, 39) * -1%));
     pointer-events: none;
-  }
-  .pcs-tile:hover .pcs-thumb,
-  .pcs-tile.is-selected .pcs-thumb {
-    transform: translate(calc(var(--fx, 50) * -1%), calc(var(--fy, 38) * -1%)) scale(1.07);
   }
   .pcs-tile-code {
     font: 700 11px / 1 var(--f-display, system-ui);
@@ -1069,249 +791,24 @@ const initialChar = castPayload[0];
   }
 
   /* ====================================================================== */
-  /* EXPANDED CHARACTER DETAIL MODAL                                        */
-  /* ====================================================================== */
-  .pcast-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 120;
-    display: grid;
-    place-items: center;
-    padding: 20px;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-  }
-  .pcast-modal[hidden] {
-    display: none;
-  }
-  .pcast-modal.is-open {
-    opacity: 1;
-  }
-  .pcast-backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgb(14 13 12 / 0.58);
-    backdrop-filter: blur(8px);
-  }
-  .pcast-sheet {
-    position: relative;
-    z-index: 1;
-    width: min(860px, 100%);
-    max-height: min(90vh, 720px);
-    overflow-y: auto;
-    border-radius: 26px;
-    background: var(--cs-bg, #faf6ef);
-    border: 0;
-    box-shadow: 0 32px 72px -18px rgb(0 0 0 / 0.42);
-    transform: translateY(12px) scale(0.98);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .pcast-modal.is-open .pcast-sheet {
-    transform: translateY(0) scale(1);
-  }
-  .pcast-close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 3;
-    width: 34px;
-    height: 34px;
-    border-radius: 999px;
-    border: 0;
-    background: var(--cs-surface, #ffffff);
-    color: var(--cs-fg, #171514);
-    font-size: 14px;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    transition: transform 0.16s ease, background 0.16s ease;
-  }
-  .pcast-close:hover {
-    transform: scale(1.06);
-  }
-
-  .pcast-m-grid {
-    display: grid;
-    grid-template-columns: minmax(260px, 0.92fr) minmax(0, 1.18fr);
-    min-height: 480px;
-  }
-  .pcast-m-visual {
-    position: relative;
-    display: grid;
-    place-items: center;
-    padding: 28px 20px;
-    background: var(--pc-bg);
-  }
-  :global(:root[data-theme='dark']) .pcast-m-visual {
-    background: var(--pc-bg-dark);
-  }
-  .pcast-m-badge {
-    position: absolute;
-    top: 18px;
-    left: 18px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.78);
-    color: var(--pc-accent);
-    font: 600 11.5px / 1.2 var(--f-body, system-ui);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  :global(:root[data-theme='dark']) .pcast-m-badge {
-    background: rgb(0 0 0 / 0.42);
-  }
-  .pcast-m-vid {
-    display: block;
-    width: 100%;
-    max-width: 320px;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: contain;
-  }
-
-  .pcast-m-body {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 30px 32px 24px;
-  }
-  .pcast-m-head {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding-right: 28px;
-  }
-  .pcast-m-code {
-    font: 700 13px / 1.2 var(--f-display, system-ui);
-    letter-spacing: 0.12em;
-    color: var(--pc-accent);
-  }
-  .pcast-m-title {
-    margin: 0;
-    font: 700 28px / 1.15 var(--f-display, system-ui);
-    color: var(--cs-fg, #171514);
-  }
-  .pcast-m-tagline {
-    margin: 4px 0 0;
-    font: 500 14.5px / 1.45 var(--f-body, system-ui);
-    color: var(--cs-muted, #6b655e);
-  }
-  .pcast-m-desc {
-    margin: 0;
-    font: 400 14.5px / 1.65 var(--f-body, system-ui);
-    color: var(--cs-fg, #171514);
-  }
-  .pcast-m-block {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .pcast-m-lbl {
-    font: 600 11px / 1.2 var(--f-body, system-ui);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--cs-muted, #6b655e);
-  }
-  .pcast-m-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .pcast-m-chips :global(.pcast-chip) {
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: var(--pc-bg);
-    color: var(--cs-fg, #171514);
-    font: 500 12.5px / 1.2 var(--f-body, system-ui);
-  }
-  :global(:root[data-theme='dark']) .pcast-m-chips :global(.pcast-chip) {
-    background: var(--pc-bg-dark);
-  }
-  .pcast-m-chips.is-soft :global(.pcast-chip) {
-    background: var(--cs-surface, #ffffff);
-    border: 0;
-    color: var(--cs-muted, #6b655e);
-  }
-  .pcast-m-note {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: var(--cs-surface, #ffffff);
-    border: 0;
-  }
-  .pcast-m-note p {
-    margin: 0;
-    font: 400 13.5px / 1.55 var(--f-body, system-ui);
-    color: var(--cs-fg-soft, #4b4640);
-  }
-
-  .pcast-m-nav {
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid var(--cs-line, #e4ddd2);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .pcast-nav-btn {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: var(--cs-surface, #ffffff);
-    border: 0;
-    font: 600 12.5px / 1.2 var(--f-body, system-ui);
-    color: var(--cs-fg, #171514);
-    cursor: pointer;
-    transition: color 0.16s ease;
-  }
-  .pcast-nav-btn:hover {
-    color: var(--pc-accent);
-  }
-  .pcast-m-counter {
-    font: 500 12px / 1 var(--f-body, system-ui);
-    color: var(--cs-muted, #6b655e);
-  }
-
-  /* ====================================================================== */
   /* RESPONSIVE                                                             */
   /* ====================================================================== */
   @media (max-width: 760px) {
     .pcs-shell {
       grid-template-columns: 1fr;
-      gap: 18px;
+      gap: 20px;
     }
     .pcs-stage {
-      min-height: 410px;
+      height: 460px;
     }
-    .pcs-hero-btn {
-      height: 240px;
+    .pcs-hero-frame {
+      height: 256px;
     }
     .pcs-roster {
-      gap: 12px 10px;
+      gap: 14px 10px;
     }
     .pcs-avatar {
       max-width: 76px;
-    }
-    .pcast-m-grid {
-      grid-template-columns: 1fr;
-    }
-    .pcast-m-visual {
-      padding: 24px 16px 16px;
-    }
-    .pcast-m-vid {
-      max-width: 220px;
-    }
-    .pcast-m-body {
-      padding: 20px 20px 18px;
-    }
-    .pcast-m-title {
-      font-size: 22px;
     }
   }
 </style>
