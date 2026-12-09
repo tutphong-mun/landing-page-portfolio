@@ -17,16 +17,17 @@
   const desktopMq = window.matchMedia('(min-width: 1200px)');
   const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  type PresetKey = 'light' | 'studio' | 'heavy' | 'off';
+  type PresetKey = 'brisk' | 'light' | 'studio' | 'heavy' | 'off';
   const PRESETS: Record<PresetKey, { lerp: number; wheel: number }> = {
+    brisk: { lerp: 0.21, wheel: 1.28 },
     light: { lerp: 0.14, wheel: 1.0 },
     studio: { lerp: 0.085, wheel: 0.85 },
     heavy: { lerp: 0.055, wheel: 0.75 },
     off: { lerp: 1, wheel: 1 },
   };
 
-  // Locked homepage scroll feel (archived live tuner documented in HANDOFF.md)
-  const activePreset: PresetKey = 'light';
+  // Locked homepage scroll feel: faster & more responsive while keeping smooth inertia
+  const activePreset: PresetKey = 'brisk';
   const magnetEnabled = false;
 
   const getTargets = (): HTMLElement[] =>
@@ -109,8 +110,8 @@
     let dy = e.deltaY;
     if (e.deltaMode === 1) dy *= 36; // DOM_DELTA_LINE
     else if (e.deltaMode === 2) dy *= window.innerHeight * 0.85; // DOM_DELTA_PAGE
-    // Clamp extreme single-event spikes
-    return Math.max(-260, Math.min(260, dy));
+    // Clamp extreme single-event spikes without capping fast flicks
+    return Math.max(-420, Math.min(420, dy));
   }
 
   // Magnetic settle: shifts targetY to the nearest section/project head after wheel idle
