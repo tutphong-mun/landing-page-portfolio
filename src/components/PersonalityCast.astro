@@ -421,138 +421,111 @@ const characters: MbtiCharacter[] = [
   },
 ];
 
-const groupDefs = [
-  { id: 'analysts', labelEn: 'Analysts', labelTh: 'นักวิเคราะห์', accent: '#9B4DCA', bg: '#F3E8FB', bgDark: '#261C2E' },
-  { id: 'diplomats', labelEn: 'Diplomats', labelTh: 'นักการทูต', accent: '#3FA649', bg: '#E7F5E2', bgDark: '#192619' },
-  { id: 'sentinels', labelEn: 'Sentinels', labelTh: 'ผู้พิทักษ์', accent: '#1E96B8', bg: '#E2F3F8', bgDark: '#17252B' },
-  { id: 'explorers', labelEn: 'Explorers', labelTh: 'นักสำรวจ', accent: '#D69B0A', bg: '#FEF4D7', bgDark: '#292314' },
-] as const;
+// Per-character face framing coordinates (% of 420x525 sprite) for close-up circular avatars
+const avatarFocus: Record<string, { fx: number; fy: number; scale?: number }> = {
+  intj: { fx: 47, fy: 35.5 },
+  intp: { fx: 49, fy: 37.5 },
+  entj: { fx: 51.5, fy: 34, scale: 0.93 },
+  entp: { fx: 50.5, fy: 37 },
+  infj: { fx: 49, fy: 36, scale: 0.94 },
+  infp: { fx: 49.5, fy: 37.5 },
+  enfj: { fx: 50.5, fy: 38 },
+  enfp: { fx: 50.5, fy: 41.5 },
+  istj: { fx: 49.5, fy: 39 },
+  isfj: { fx: 48, fy: 37, scale: 0.93 },
+  estj: { fx: 53.5, fy: 39.5 },
+  esfj: { fx: 51, fy: 39 },
+  istp: { fx: 44.5, fy: 39 },
+  isfp: { fx: 50, fy: 38 },
+  estp: { fx: 47.5, fy: 36.5 },
+  esfp: { fx: 52, fy: 46.5 },
+};
 
-const castPayload = characters.map((c, idx) => ({
-  ...c,
-  idx,
-  webm: assetUrl(`media/06-16p-anim-${c.slug}.webm`),
-  mp4: assetUrl(`media/06-16p-anim-${c.slug}.mp4`),
-  poster: assetUrl(`media/06-16p-anim-${c.slug}.webp`),
-}));
-
-const groupedCast = groupDefs.map((g) => ({
-  ...g,
-  members: castPayload.filter((c) => c.group === g.id),
-}));
-
-// Staggered 2-row ensemble coordinates symmetrically centered inside each 25% color zone
-// (4 zones x 4 members, alternating back/front so all 16 faces & silhouettes stay clear)
-const zoneOffsets = [7.0, 10.7, 14.3, 18.0];
-const ensembleLayout = castPayload.map((c, idx) => {
-  const zone = Math.floor(idx / 4);
-  const memberIdx = idx % 4;
-  const isFront = memberIdx % 2 === 1;
-  const leftPct = zone * 25 + zoneOffsets[memberIdx];
+const castPayload = characters.map((c, idx) => {
+  const focus = avatarFocus[c.slug] ?? { fx: 50, fy: 38 };
   return {
     ...c,
-    isFront,
-    leftPct: Number(leftPct.toFixed(2)),
+    idx,
+    fx: focus.fx,
+    fy: focus.fy,
+    avatarScale: focus.scale ?? 1,
+    webm: assetUrl(`media/06-16p-anim-${c.slug}.webm`),
+    mp4: assetUrl(`media/06-16p-anim-${c.slug}.mp4`),
+    poster: assetUrl(`media/06-16p-anim-${c.slug}.webp`),
   };
 });
-
-const viewOptions = [
-  { id: 'opt1', num: '01', label: 'Character Select' },
-  { id: 'opt2', num: '02', label: 'Art Toy Shelf' },
-  { id: 'opt3', num: '03', label: 'Compact Grid' },
-  { id: 'opt4', num: '04', label: 'Ensemble Cast' },
-] as const;
 
 const initialChar = castPayload[0];
 ---
 
-<div class="pcast" data-pcast data-active-opt="opt1" data-cast-json={JSON.stringify(castPayload)}>
-  <!-- Top Option Switcher Bar -->
-  <div class="pcast-switcher" role="tablist" aria-label="Character showcase layout options">
-    {viewOptions.map((opt, idx) => (
-      <button
-        type="button"
-        role="tab"
-        class:list={['pcast-opt-btn', { 'is-active': idx === 0 }]}
-        data-pcast-opt={opt.id}
-        aria-selected={idx === 0 ? 'true' : 'false'}
-      >
-        <span class="pcast-opt-num">{opt.num}</span>
-        <span>{opt.label}</span>
-      </button>
-    ))}
-  </div>
-
-  <!-- ====================================================================== -->
-  <!-- OPTION 1: CHARACTER SELECT STAGE (Spotlight + 16-Char Compact Roster)  -->
-  <!-- ====================================================================== -->
-  <div class="pcast-panel is-active" data-pcast-panel="opt1" role="tabpanel">
-    <div
-      class="pcs-shell"
-      data-pcs-shell
-      style={`--pc-bg:${initialChar.bg};--pc-bg-dark:${initialChar.bgDark};--pc-accent:${initialChar.accent}`}
-    >
-      <!-- Left Spotlight Stage -->
-      <div class="pcs-stage" data-pcs-stage>
-        <div class="pcs-stage-top">
-          <span class="pcs-badge" data-pcs-badge>
-            {initialChar.groupEn}
-          </span>
-          <span class="pcs-counter" data-pcs-counter>01 / 16</span>
-        </div>
-
-        <button
-          type="button"
-          class="pcs-hero-btn"
-          data-pcs-open
-          aria-label="Open full MBTI character profile"
-        >
-          <video
-            class="pcs-hero-vid"
-            data-pcs-vid
-            autoplay
-            loop
-            muted
-            playsinline
-            poster={initialChar.poster}
-            width="420"
-            height="525"
-          >
-            <source src={initialChar.webm} type="video/webm" />
-            <source src={initialChar.mp4} type="video/mp4" />
-          </video>
-        </button>
-
-        <div class="pcs-info">
-          <div class="pcs-info-head">
-            <span class="pcs-code" data-pcs-code>{initialChar.code}</span>
-            <h4 class="pcs-role" data-pcs-role>{initialChar.roleEn}</h4>
-          </div>
-          <p class="pcs-tagline" data-pcs-tagline>{initialChar.taglineEn}</p>
-          <div class="pcs-info-foot">
-            <div class="pcs-traits" data-pcs-traits>
-              {initialChar.traitsEn.slice(0, 3).map((t) => (
-                <span class="pcs-trait">{t}</span>
-              ))}
-            </div>
-            <button type="button" class="pcs-more-btn" data-pcs-open>
-              <span data-lang-text="en">Profile ↗</span>
-              <span data-lang-text="th">รายละเอียด ↗</span>
-            </button>
-          </div>
-        </div>
+<div class="pcast" data-pcast data-cast-json={JSON.stringify(castPayload)}>
+  <div
+    class="pcs-shell"
+    data-pcs-shell
+    style={`--pc-bg:${initialChar.bg};--pc-bg-dark:${initialChar.bgDark};--pc-accent:${initialChar.accent}`}
+  >
+    <!-- Left Spotlight Stage (border-radius: 0px, +50% larger character) -->
+    <div class="pcs-stage" data-pcs-stage>
+      <div class="pcs-stage-top">
+        <span class="pcs-badge" data-pcs-badge>
+          {initialChar.groupEn}
+        </span>
+        <span class="pcs-counter" data-pcs-counter>01 / 16</span>
       </div>
 
-      <!-- Right 4x4 Roster Selector -->
-      <div class="pcs-roster" aria-label="Select a character">
-        {castPayload.map((c, idx) => (
-          <button
-            type="button"
-            class:list={['pcs-tile', { 'is-selected': idx === 0 }]}
-            data-pcs-tile={idx}
-            style={`--pc-bg:${c.bg};--pc-bg-dark:${c.bgDark};--pc-accent:${c.accent}`}
-            aria-label={`${c.code} ${c.roleEn}: Preview or open profile`}
-          >
+      <button
+        type="button"
+        class="pcs-hero-btn"
+        data-pcs-open
+        aria-label="Open full MBTI character profile"
+      >
+        <video
+          class="pcs-hero-vid"
+          data-pcs-vid
+          autoplay
+          loop
+          muted
+          playsinline
+          poster={initialChar.poster}
+          width="420"
+          height="525"
+        >
+          <source src={initialChar.webm} type="video/webm" />
+          <source src={initialChar.mp4} type="video/mp4" />
+        </video>
+      </button>
+
+      <div class="pcs-info">
+        <div class="pcs-info-head">
+          <span class="pcs-code" data-pcs-code>{initialChar.code}</span>
+          <h4 class="pcs-role" data-pcs-role>{initialChar.roleEn}</h4>
+        </div>
+        <p class="pcs-tagline" data-pcs-tagline>{initialChar.taglineEn}</p>
+        <div class="pcs-info-foot">
+          <div class="pcs-traits" data-pcs-traits>
+            {initialChar.traitsEn.slice(0, 3).map((t) => (
+              <span class="pcs-trait">{t}</span>
+            ))}
+          </div>
+          <button type="button" class="pcs-more-btn" data-pcs-open>
+            <span data-lang-text="en">Profile ↗</span>
+            <span data-lang-text="th">รายละเอียด ↗</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right 4x4 Circular Close-up Avatar Grid -->
+    <div class="pcs-roster" aria-label="Select a character">
+      {castPayload.map((c, idx) => (
+        <button
+          type="button"
+          class:list={['pcs-tile', { 'is-selected': idx === 0 }]}
+          data-pcs-tile={idx}
+          style={`--pc-bg:${c.bg};--pc-bg-dark:${c.bgDark};--pc-accent:${c.accent};--fx:${c.fx};--fy:${c.fy};--asc:${c.avatarScale}`}
+          aria-label={`${c.code} ${c.roleEn}: Preview or open profile`}
+        >
+          <span class="pcs-avatar">
             <img
               class="pcs-thumb"
               src={c.poster}
@@ -562,190 +535,14 @@ const initialChar = castPayload[0];
               loading="eager"
               decoding="async"
             />
-            <span class="pcs-tile-code">{c.code}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  </div>
-
-  <!-- ====================================================================== -->
-  <!-- OPTION 2: ART TOY SHELF (4 Color-Band Shelves, No Card Dividers)       -->
-  <!-- ====================================================================== -->
-  <div class="pcast-panel" data-pcast-panel="opt2" role="tabpanel" hidden>
-    <div class="pshelf-stack">
-      {groupedCast.map((g) => (
-        <div
-          class="pshelf-band"
-          style={`--sh-bg:${g.bg};--sh-bg-dark:${g.bgDark};--sh-accent:${g.accent}`}
-        >
-          <div class="pshelf-label">
-            <span class="pshelf-dot" aria-hidden="true"></span>
-            <span class="pshelf-group-name">
-              <span data-lang-text="en">{g.labelEn}</span>
-              <span data-lang-text="th">{g.labelTh}</span>
-            </span>
-          </div>
-
-          <div class="pshelf-row">
-            {g.members.map((c) => (
-              <button
-                type="button"
-                class="pshelf-fig"
-                data-pcast-open={c.idx}
-                aria-label={`${c.code} ${c.roleEn} (${c.roleTh}): View MBTI details`}
-              >
-                <span class="pshelf-tooltip">
-                  <span data-lang-text="en">{c.roleEn}</span>
-                  <span data-lang-text="th">{c.roleTh}</span>
-                </span>
-                <span class="pshelf-media">
-                  <video
-                    class="pshelf-vid"
-                    data-pcast-vid
-                    loop
-                    muted
-                    playsinline
-                    preload="none"
-                    poster={c.poster}
-                    width="420"
-                    height="525"
-                  >
-                    <source src={c.webm} type="video/webm" />
-                    <source src={c.mp4} type="video/mp4" />
-                  </video>
-                  <span class="pshelf-shadow" aria-hidden="true"></span>
-                </span>
-                <span class="pshelf-code">{c.code}</span>
-              </button>
-            ))}
-          </div>
-          <span class="pshelf-ledge" aria-hidden="true"></span>
-        </div>
+          </span>
+          <span class="pcs-tile-code">{c.code}</span>
+        </button>
       ))}
     </div>
   </div>
 
-  <!-- ====================================================================== -->
-  <!-- OPTION 3: COMPACT STICKER GRID (4 Color Quadrants -> 8x2 Single Screen)-->
-  <!-- ====================================================================== -->
-  <div class="pcast-panel" data-pcast-panel="opt3" role="tabpanel" hidden>
-    <div class="pcomp-quads">
-      {groupedCast.map((g) => (
-        <div
-          class="pcomp-quad"
-          style={`--pc-bg:${g.bg};--pc-bg-dark:${g.bgDark};--pc-accent:${g.accent}`}
-        >
-          <div class="pcomp-qhead">
-            <span class="pcomp-qdot" aria-hidden="true"></span>
-            <span class="pcomp-qtitle">
-              <span data-lang-text="en">{g.labelEn}</span>
-              <span data-lang-text="th">{g.labelTh}</span>
-            </span>
-          </div>
-          <div class="pcomp-row">
-            {g.members.map((c) => (
-              <button
-                type="button"
-                class="pcomp-cell"
-                data-pcast-open={c.idx}
-                aria-label={`${c.code} ${c.roleEn} (${c.roleTh}): View MBTI details`}
-              >
-                <span class="pcomp-pop">
-                  <span data-lang-text="en">{c.roleEn}</span>
-                  <span data-lang-text="th">{c.roleTh}</span>
-                </span>
-                <video
-                  class="pcomp-vid"
-                  data-pcast-vid
-                  loop
-                  muted
-                  playsinline
-                  preload="none"
-                  poster={c.poster}
-                  width="420"
-                  height="525"
-                >
-                  <source src={c.webm} type="video/webm" />
-                  <source src={c.mp4} type="video/mp4" />
-                </video>
-                <span class="pcomp-code">{c.code}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-
-  <!-- ====================================================================== -->
-  <!-- OPTION 4: ENSEMBLE CAST POSTER (All 16 Standing Together on 1 Stage)   -->
-  <!-- ====================================================================== -->
-  <div class="pcast-panel" data-pcast-panel="opt4" role="tabpanel" hidden>
-    <div class="pens-stage" data-pens-stage>
-      <!-- 4 Atmospheric Color Zones Backdrop -->
-      <div class="pens-zones" aria-hidden="true">
-        {groupDefs.map((g) => (
-          <div
-            class="pens-zone"
-            style={`--z-bg:${g.bg};--z-bg-dark:${g.bgDark};--z-accent:${g.accent}`}
-          >
-            <span class="pens-zone-lbl">
-              <span data-lang-text="en">{g.labelEn}</span>
-              <span data-lang-text="th">{g.labelTh}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <!-- 16 Staggered Characters (Back Row + Front Row) -->
-      <div class="pens-cast" data-pens-cast>
-        {ensembleLayout.map((c) => (
-          <button
-            type="button"
-            class:list={['pens-actor', c.isFront ? 'is-front' : 'is-back']}
-            data-pens-actor={c.idx}
-            data-pcast-open={c.idx}
-            style={`--x:${c.leftPct}%;--pc-accent:${c.accent}`}
-            aria-label={`${c.code} ${c.roleEn} (${c.roleTh}): View MBTI details`}
-          >
-            <span class="pens-actor-tag">{c.code}</span>
-            <video
-              class="pens-vid"
-              data-pcast-vid
-              loop
-              muted
-              playsinline
-              preload="none"
-              poster={c.poster}
-              width="420"
-              height="525"
-            >
-              <source src={c.webm} type="video/webm" />
-              <source src={c.mp4} type="video/mp4" />
-            </video>
-            <span class="pens-floor" aria-hidden="true"></span>
-          </button>
-        ))}
-      </div>
-
-      <!-- Bottom Live Spotlight Caption Bar -->
-      <div class="pens-bar" data-pens-bar>
-        <div class="pens-bar-idle" data-pens-idle>
-          <span data-lang-text="en">Hover any character to spotlight · Click to open full MBTI profile</span>
-          <span data-lang-text="th">ชี้ที่ตัวละครเพื่อไฮไลต์ · คลิกเพื่อเปิดโปรไฟล์บุคลิกภาพฉบับเต็ม</span>
-        </div>
-        <div class="pens-bar-active" data-pens-active hidden>
-          <span class="pens-bar-code" data-pens-code></span>
-          <span class="pens-bar-role" data-pens-role></span>
-          <span class="pens-bar-sep" aria-hidden="true">·</span>
-          <span class="pens-bar-tag" data-pens-tag></span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Expanded Character Detail Modal (Shared by all 4 options) -->
+  <!-- Expanded Character Detail Modal -->
   <div class="pcast-modal" data-pcast-modal hidden role="dialog" aria-modal="true" aria-labelledby="pcast-m-title">
     <div class="pcast-backdrop" data-pcast-close></div>
     <div class="pcast-sheet" data-pcast-sheet>
@@ -850,62 +647,7 @@ const initialChar = castPayload[0];
 
     const isThai = () => document.documentElement.dataset.lang === 'th';
 
-    // ----------------------------------------------------------------------
-    // 1. Option Switcher (opt1..opt4) + Lazy video playback for active panel
-    // ----------------------------------------------------------------------
-    const optBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pcast-opt]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-pcast-panel]'));
-    let isInView = false;
-
-    function syncPanelVideos() {
-      const activeOpt = root.dataset.activeOpt || 'opt1';
-      panels.forEach((panel) => {
-        const active = panel.dataset.pcastPanel === activeOpt;
-        const vids = panel.querySelectorAll<HTMLVideoElement>('video');
-        vids.forEach((v) => {
-          if (active && isInView) {
-            if (v.preload === 'none') {
-              v.preload = 'metadata';
-              v.load();
-            }
-            v.play().catch(() => {});
-          } else if (!v.paused) {
-            v.pause();
-          }
-        });
-      });
-    }
-
-    optBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextOpt = btn.dataset.pcastOpt || 'opt1';
-        root.dataset.activeOpt = nextOpt;
-        optBtns.forEach((b) => {
-          const match = b === btn;
-          b.classList.toggle('is-active', match);
-          b.setAttribute('aria-selected', String(match));
-        });
-        panels.forEach((p) => {
-          const match = p.dataset.pcastPanel === nextOpt;
-          p.hidden = !match;
-          p.classList.toggle('is-active', match);
-        });
-        syncPanelVideos();
-      });
-    });
-
-    const rootIO = new IntersectionObserver(
-      (entries) => {
-        isInView = entries.some((e) => e.isIntersecting);
-        syncPanelVideos();
-      },
-      { threshold: 0.05 }
-    );
-    rootIO.observe(root);
-
-    // ----------------------------------------------------------------------
-    // 2. Option 1: Character Select Stage (Live Hover/Select Spotlight)
-    // ----------------------------------------------------------------------
+    // Spotlight Stage + 4x4 Circular Avatar Roster
     const pcsShell = root.querySelector<HTMLElement>('[data-pcs-shell]');
     const pcsBadge = root.querySelector<HTMLElement>('[data-pcs-badge]');
     const pcsCounter = root.querySelector<HTMLElement>('[data-pcs-counter]');
@@ -917,6 +659,19 @@ const initialChar = castPayload[0];
     const pcsTiles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pcs-tile]'));
 
     let spotlightIdx = 0;
+
+    // Play/pause spotlight video based on viewport visibility
+    if (pcsVid) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.some((e) => e.isIntersecting);
+          if (visible) pcsVid.play().catch(() => {});
+          else if (!pcsVid.paused) pcsVid.pause();
+        },
+        { threshold: 0.08 }
+      );
+      io.observe(root);
+    }
 
     function renderSpotlight(idx: number, reloadVideo = true) {
       spotlightIdx = (idx + cast.length) % cast.length;
@@ -973,48 +728,7 @@ const initialChar = castPayload[0];
       el.addEventListener('click', () => openModal(spotlightIdx));
     });
 
-    // ----------------------------------------------------------------------
-    // 3. Option 4: Ensemble Cast Poster live hover caption bar
-    // ----------------------------------------------------------------------
-    const pensStage = root.querySelector<HTMLElement>('[data-pens-stage]');
-    const pensIdle = root.querySelector<HTMLElement>('[data-pens-idle]');
-    const pensActive = root.querySelector<HTMLElement>('[data-pens-active]');
-    const pensCode = root.querySelector<HTMLElement>('[data-pens-code]');
-    const pensRole = root.querySelector<HTMLElement>('[data-pens-role]');
-    const pensTag = root.querySelector<HTMLElement>('[data-pens-tag]');
-    const pensActors = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pens-actor]'));
-
-    let hoveredActorIdx: number | null = null;
-
-    function updateEnsembleBar(idx: number | null) {
-      hoveredActorIdx = idx;
-      if (idx === null) {
-        if (pensIdle) pensIdle.hidden = false;
-        if (pensActive) pensActive.hidden = true;
-        pensStage?.style.removeProperty('--ens-accent');
-        return;
-      }
-      const c = cast[idx];
-      const th = isThai();
-      pensStage?.style.setProperty('--ens-accent', c.accent);
-      if (pensCode) pensCode.textContent = c.code;
-      if (pensRole) pensRole.textContent = th ? c.roleTh : c.roleEn;
-      if (pensTag) pensTag.textContent = th ? c.taglineTh : c.taglineEn;
-      if (pensIdle) pensIdle.hidden = true;
-      if (pensActive) pensActive.hidden = false;
-    }
-
-    pensActors.forEach((actor) => {
-      const idx = Number(actor.dataset.pensActor ?? 0);
-      actor.addEventListener('pointerenter', () => updateEnsembleBar(idx));
-      actor.addEventListener('focus', () => updateEnsembleBar(idx));
-      actor.addEventListener('pointerleave', () => updateEnsembleBar(null));
-      actor.addEventListener('blur', () => updateEnsembleBar(null));
-    });
-
-    // ----------------------------------------------------------------------
-    // 4. Shared Expanded Character Detail Modal
-    // ----------------------------------------------------------------------
+    // Expanded Character Detail Modal
     const modal = root.querySelector<HTMLElement>('[data-pcast-modal]');
     const sheet = root.querySelector<HTMLElement>('[data-pcast-sheet]');
     const mBadge = root.querySelector<HTMLElement>('[data-pcast-m-badge]');
@@ -1090,13 +804,6 @@ const initialChar = castPayload[0];
       }, 200);
     }
 
-    root.querySelectorAll<HTMLElement>('[data-pcast-open]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const idx = Number(el.dataset.pcastOpen ?? 0);
-        openModal(idx);
-      });
-    });
-
     root.querySelectorAll('[data-pcast-close]').forEach((el) => {
       el.addEventListener('click', closeModal);
     });
@@ -1119,12 +826,10 @@ const initialChar = castPayload[0];
 
     const langObs = new MutationObserver(() => {
       renderSpotlight(spotlightIdx, false);
-      if (hoveredActorIdx !== null) updateEnsembleBar(hoveredActorIdx);
       if (modal && !modal.hidden) renderModal(activeIdx);
     });
     langObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
 
-    // Initial sync for EN/TH text
     renderSpotlight(0, false);
   });
 </script>
@@ -1133,75 +838,30 @@ const initialChar = castPayload[0];
   .pcast {
     display: flex;
     flex-direction: column;
-    gap: 16px;
     width: 100%;
   }
 
-  /* ================= Top Option Switcher ================= */
-  .pcast-switcher {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 5px;
-    border-radius: 999px;
-    background: var(--cs-surface, #ffffff);
-    width: fit-content;
-    max-width: 100%;
-  }
-  .pcast-opt-btn {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    border: 0;
-    background: transparent;
-    color: var(--cs-muted, #6b655e);
-    font: 500 12.5px / 1.2 var(--f-nav, system-ui);
-    cursor: pointer;
-    transition: background-color 0.18s ease, color 0.18s ease;
-    white-space: nowrap;
-  }
-  .pcast-opt-btn:hover {
-    color: var(--cs-fg, #171514);
-  }
-  .pcast-opt-btn.is-active {
-    background: var(--cs-fg, #171514);
-    color: var(--cs-bg, #f7f2ea);
-  }
-  .pcast-opt-num {
-    font-size: 10.5px;
-    opacity: 0.65;
-    font-variant-numeric: tabular-nums;
-  }
-  .pcast-opt-btn.is-active .pcast-opt-num {
-    opacity: 0.78;
-  }
-
-  .pcast-panel[hidden] {
-    display: none;
-  }
-
   /* ====================================================================== */
-  /* OPTION 1: CHARACTER SELECT STAGE                                       */
+  /* CHARACTER SELECT STAGE (Spotlight + 4x4 Circular Close-up Avatars)     */
   /* ====================================================================== */
   .pcs-shell {
     display: grid;
-    grid-template-columns: minmax(270px, 0.92fr) minmax(0, 1.08fr);
-    gap: 12px;
-    align-items: stretch;
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
   }
+
+  /* Left Spotlight Card: border-radius 0px + 50% larger character */
   .pcs-stage {
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 18px 20px 18px;
-    border-radius: 20px;
+    padding: 20px 22px 20px;
+    border-radius: 0;
     background: var(--pc-bg);
     transition: background-color 0.28s ease;
-    min-height: 468px;
+    min-height: 528px;
     overflow: hidden;
   }
   :global(:root[data-theme='dark']) .pcs-stage {
@@ -1212,6 +872,8 @@ const initialChar = castPayload[0];
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    position: relative;
+    z-index: 2;
   }
   .pcs-badge {
     display: inline-flex;
@@ -1237,25 +899,30 @@ const initialChar = castPayload[0];
     border: 0;
     background: transparent;
     padding: 0;
-    margin: 4px auto;
+    margin: 0 auto;
     cursor: pointer;
     display: grid;
     place-items: center;
     width: 100%;
+    height: 332px;
     flex: 1;
+    overflow: hidden;
   }
   .pcs-hero-vid {
     display: block;
     width: 100%;
-    max-width: 224px;
-    height: 256px;
+    max-width: 340px;
+    height: 100%;
     object-fit: contain;
+    transform: scale(1.24) translateY(-1%);
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .pcs-hero-btn:hover .pcs-hero-vid {
-    transform: scale(1.05);
+    transform: scale(1.29) translateY(-1%);
   }
   .pcs-info {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -1324,10 +991,12 @@ const initialChar = castPayload[0];
     transform: translateY(-1px);
   }
 
+  /* Right 4x4 Circular Close-up Avatar Grid */
   .pcs-roster {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
+    gap: 14px 12px;
+    align-content: center;
   }
   .pcs-tile {
     appearance: none;
@@ -1335,468 +1004,72 @@ const initialChar = castPayload[0];
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    padding: 6px 4px 7px;
-    border-radius: 14px;
-    border: 2px solid transparent;
-    background: var(--pc-bg);
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
     cursor: pointer;
-    transition:
-      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-    aspect-ratio: 1 / 1.04;
-    overflow: hidden;
-  }
-  :global(:root[data-theme='dark']) .pcs-tile {
-    background: var(--pc-bg-dark);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .pcs-tile:hover {
     transform: translateY(-2px);
   }
-  .pcs-tile.is-selected {
-    border-color: var(--pc-accent);
-    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--pc-accent) 60%, transparent);
+  .pcs-tile:focus-visible {
+    outline: none;
+  }
+  .pcs-tile:focus-visible .pcs-avatar {
+    box-shadow: 0 0 0 3px var(--pc-accent);
+  }
+  .pcs-avatar {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 96px;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--pc-bg);
+    box-shadow: inset 0 0 0 2px transparent;
+    transition: box-shadow 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :global(:root[data-theme='dark']) .pcs-avatar {
+    background: var(--pc-bg-dark);
+  }
+  .pcs-tile.is-selected .pcs-avatar {
+    box-shadow:
+      0 0 0 2.5px var(--pc-accent),
+      0 10px 20px -10px color-mix(in srgb, var(--pc-accent) 65%, transparent);
   }
   .pcs-thumb {
-    display: block;
-    width: 82%;
-    height: 76%;
-    object-fit: contain;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    width: calc(255% * var(--asc, 1));
+    height: auto;
+    max-width: none;
+    transform: translate(calc(var(--fx, 50) * -1%), calc(var(--fy, 38) * -1%));
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
   }
   .pcs-tile:hover .pcs-thumb,
   .pcs-tile.is-selected .pcs-thumb {
-    transform: scale(1.08);
+    transform: translate(calc(var(--fx, 50) * -1%), calc(var(--fy, 38) * -1%)) scale(1.07);
   }
   .pcs-tile-code {
     font: 700 11px / 1 var(--f-display, system-ui);
     letter-spacing: 0.04em;
+    color: var(--cs-muted, #6b655e);
+    transition: color 0.18s ease;
+  }
+  .pcs-tile:hover .pcs-tile-code {
     color: var(--cs-fg, #171514);
-    opacity: 0.85;
   }
   .pcs-tile.is-selected .pcs-tile-code {
     color: var(--pc-accent);
-    opacity: 1;
   }
 
   /* ====================================================================== */
-  /* OPTION 2: ART TOY SHELF (4 Color-Band Shelves)                         */
-  /* ====================================================================== */
-  .pshelf-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .pshelf-band {
-    position: relative;
-    display: grid;
-    grid-template-columns: 124px minmax(0, 1fr);
-    align-items: center;
-    gap: 8px;
-    padding: 12px 18px 10px;
-    border-radius: 18px;
-    background: var(--sh-bg);
-    overflow: visible;
-  }
-  :global(:root[data-theme='dark']) .pshelf-band {
-    background: var(--sh-bg-dark);
-  }
-  .pshelf-ledge {
-    position: absolute;
-    left: 132px;
-    right: 22px;
-    bottom: 29px;
-    height: 1px;
-    background: color-mix(in srgb, var(--sh-accent) 26%, transparent);
-    pointer-events: none;
-  }
-  .pshelf-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-right: 8px;
-  }
-  .pshelf-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: var(--sh-accent);
-    flex: none;
-  }
-  .pshelf-group-name {
-    font: 700 12px / 1.2 var(--f-nav, system-ui);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sh-accent);
-  }
-  .pshelf-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: end;
-    gap: 8px;
-    position: relative;
-    z-index: 1;
-  }
-  .pshelf-fig {
-    appearance: none;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .pshelf-media {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    height: 112px;
-    width: 100%;
-  }
-  .pshelf-vid {
-    display: block;
-    width: auto;
-    height: 106px;
-    max-width: 100%;
-    object-fit: contain;
-    position: relative;
-    z-index: 2;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .pshelf-shadow {
-    width: 56px;
-    height: 7px;
-    border-radius: 999px;
-    background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.2) 0%, transparent 72%);
-    margin-top: -4px;
-    transition: transform 0.28s ease, opacity 0.28s ease;
-  }
-  :global(:root[data-theme='dark']) .pshelf-shadow {
-    background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.5) 0%, transparent 72%);
-  }
-  .pshelf-code {
-    font: 700 12px / 1 var(--f-display, system-ui);
-    letter-spacing: 0.04em;
-    color: var(--cs-fg, #171514);
-    opacity: 0.85;
-  }
-  .pshelf-tooltip {
-    position: absolute;
-    top: -10px;
-    left: 50%;
-    transform: translate(-50%, 6px);
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--cs-fg, #171514);
-    color: var(--cs-bg, #f7f2ea);
-    font: 600 11px / 1.2 var(--f-nav, system-ui);
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 6;
-    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @media (hover: hover) {
-    .pshelf-stack:has(.pshelf-fig:hover) .pshelf-fig:not(:hover) {
-      opacity: 0.42;
-    }
-    .pshelf-fig:hover {
-      z-index: 5;
-    }
-    .pshelf-fig:hover .pshelf-vid {
-      transform: translateY(-7px) scale(1.16);
-    }
-    .pshelf-fig:hover .pshelf-shadow {
-      transform: scale(0.84);
-      opacity: 0.5;
-    }
-    .pshelf-fig:hover .pshelf-tooltip {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-  }
-
-  /* ====================================================================== */
-  /* OPTION 3: COMPACT STICKER GRID (4 Color Quadrants -> 8x2 Single Screen)*/
-  /* ====================================================================== */
-  .pcomp-quads {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .pcomp-quad {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px;
-    border-radius: 18px;
-    background: var(--cs-surface, #ffffff);
-  }
-  .pcomp-qhead {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding-inline: 2px;
-  }
-  .pcomp-qdot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: var(--pc-accent);
-  }
-  .pcomp-qtitle {
-    font: 600 11px / 1 var(--f-nav, system-ui);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--cs-muted, #6b655e);
-  }
-  .pcomp-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 7px;
-  }
-  .pcomp-cell {
-    appearance: none;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 4px 7px;
-    border: 0;
-    border-radius: 13px;
-    background: var(--pc-bg);
-    aspect-ratio: 1 / 1.24;
-    cursor: pointer;
-    overflow: visible;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
-  }
-  :global(:root[data-theme='dark']) .pcomp-cell {
-    background: var(--pc-bg-dark);
-  }
-  .pcomp-vid {
-    display: block;
-    width: 92%;
-    height: 80%;
-    object-fit: contain;
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .pcomp-code {
-    font: 700 11px / 1 var(--f-display, system-ui);
-    letter-spacing: 0.03em;
-    color: var(--cs-fg, #171514);
-  }
-  .pcomp-pop {
-    position: absolute;
-    bottom: calc(100% + 5px);
-    left: 50%;
-    transform: translate(-50%, 5px);
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--cs-fg, #171514);
-    color: var(--cs-bg, #f7f2ea);
-    font: 600 11px / 1.2 var(--f-nav, system-ui);
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 8;
-    transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @media (hover: hover) {
-    .pcomp-cell:hover {
-      z-index: 6;
-      transform: translateY(-4px) scale(1.06);
-      box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--pc-accent) 45%, rgb(0 0 0 / 0.2));
-    }
-    .pcomp-cell:hover .pcomp-vid {
-      transform: scale(1.08);
-    }
-    .pcomp-cell:hover .pcomp-pop {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-  }
-
-  /* ====================================================================== */
-  /* OPTION 4: ENSEMBLE CAST POSTER (All 16 Together on One Stage)          */
-  /* ====================================================================== */
-  .pens-stage {
-    position: relative;
-    border-radius: 22px;
-    overflow: hidden;
-    background: var(--cs-surface, #ffffff);
-    display: flex;
-    flex-direction: column;
-  }
-  .pens-zones {
-    position: absolute;
-    inset: 0 0 46px 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    pointer-events: none;
-  }
-  .pens-zone {
-    position: relative;
-    background: var(--z-bg);
-    padding: 14px 12px;
-    text-align: center;
-  }
-  :global(:root[data-theme='dark']) .pens-zone {
-    background: var(--z-bg-dark);
-  }
-  .pens-zone-lbl {
-    font: 700 10.5px / 1 var(--f-nav, system-ui);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--z-accent);
-    opacity: 0.72;
-  }
-
-  .pens-cast {
-    position: relative;
-    width: 100%;
-    height: 416px;
-    z-index: 1;
-  }
-  .pens-actor {
-    appearance: none;
-    position: absolute;
-    left: var(--x);
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    transition:
-      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.24s ease,
-      filter 0.24s ease;
-  }
-  .pens-actor.is-back {
-    top: 48px;
-    width: 14.5%;
-    z-index: 2;
-  }
-  .pens-actor.is-front {
-    bottom: 18px;
-    width: 16.5%;
-    z-index: 4;
-  }
-  .pens-vid {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: contain;
-    position: relative;
-    z-index: 2;
-    pointer-events: none;
-  }
-  .pens-floor {
-    width: 62%;
-    height: 8px;
-    border-radius: 999px;
-    margin-top: -6px;
-    background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.22) 0%, transparent 72%);
-    pointer-events: none;
-  }
-  :global(:root[data-theme='dark']) .pens-floor {
-    background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.56) 0%, transparent 72%);
-  }
-  .pens-actor-tag {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translate(-50%, 6px);
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: var(--pc-accent);
-    color: #fff;
-    font: 700 10.5px / 1.15 var(--f-display, system-ui);
-    letter-spacing: 0.05em;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 6;
-    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @media (hover: hover) {
-    .pens-cast:has(.pens-actor:hover) .pens-actor:not(:hover),
-    .pens-cast:has(.pens-actor:focus-visible) .pens-actor:not(:focus-visible) {
-      opacity: 0.28;
-      filter: saturate(0.55);
-    }
-    .pens-actor:hover,
-    .pens-actor:focus-visible {
-      z-index: 20 !important;
-      opacity: 1 !important;
-      transform: translateX(-50%) translateY(-10px) scale(1.22);
-      filter: drop-shadow(0 16px 24px rgb(0 0 0 / 0.22));
-    }
-    .pens-actor:hover .pens-actor-tag,
-    .pens-actor:focus-visible .pens-actor-tag {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-  }
-
-  .pens-bar {
-    position: relative;
-    z-index: 3;
-    min-height: 46px;
-    padding: 10px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--cs-surface, #ffffff);
-    border-top: 1px solid var(--cs-line, #e4ddd2);
-  }
-  .pens-bar-idle {
-    font: 400 12.5px / 1.3 var(--f-body, system-ui);
-    color: var(--cs-muted, #6b655e);
-    text-align: center;
-  }
-  .pens-bar-active {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 6px 8px;
-    text-align: center;
-  }
-  .pens-bar-active[hidden],
-  .pens-bar-idle[hidden] {
-    display: none;
-  }
-  .pens-bar-code {
-    font: 700 13.5px / 1 var(--f-display, system-ui);
-    letter-spacing: 0.04em;
-    color: var(--ens-accent, var(--cs-fg));
-  }
-  .pens-bar-role {
-    font: 600 13.5px / 1.2 var(--f-body, system-ui);
-    color: var(--cs-fg, #171514);
-  }
-  .pens-bar-sep {
-    color: var(--cs-muted, #6b655e);
-  }
-  .pens-bar-tag {
-    font: 400 12.5px / 1.3 var(--f-body, system-ui);
-    color: var(--cs-muted, #6b655e);
-  }
-
-  /* ====================================================================== */
-  /* SHARED EXPANDED CHARACTER DETAIL MODAL                                 */
+  /* EXPANDED CHARACTER DETAIL MODAL                                        */
   /* ====================================================================== */
   .pcast-modal {
     position: fixed;
@@ -2009,73 +1282,22 @@ const initialChar = castPayload[0];
   /* RESPONSIVE                                                             */
   /* ====================================================================== */
   @media (max-width: 760px) {
-    .pcast-switcher {
-      border-radius: 16px;
-      width: 100%;
-    }
-    .pcast-opt-btn {
-      flex: 1 1 auto;
-      justify-content: center;
-      padding: 7px 10px;
-      font-size: 12px;
-    }
-
-    /* Opt 1 mobile */
     .pcs-shell {
       grid-template-columns: 1fr;
+      gap: 18px;
     }
     .pcs-stage {
-      min-height: 360px;
+      min-height: 410px;
     }
-    .pcs-hero-vid {
-      height: 196px;
+    .pcs-hero-btn {
+      height: 240px;
     }
-
-    /* Opt 2 mobile */
-    .pshelf-band {
-      grid-template-columns: 1fr;
-      padding: 12px 12px 10px;
+    .pcs-roster {
+      gap: 12px 10px;
     }
-    .pshelf-ledge {
-      left: 14px;
-      right: 14px;
+    .pcs-avatar {
+      max-width: 76px;
     }
-    .pshelf-media {
-      height: 86px;
-    }
-    .pshelf-vid {
-      height: 80px;
-    }
-
-    /* Opt 3 mobile */
-    .pcomp-quads {
-      grid-template-columns: 1fr;
-    }
-
-    /* Opt 4 mobile: neat 4x4 grid inside poster zones */
-    .pens-zones {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-    }
-    .pens-cast {
-      height: auto;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-      padding: 36px 8px 14px;
-    }
-    .pens-actor,
-    .pens-actor.is-back,
-    .pens-actor.is-front {
-      position: relative;
-      left: auto;
-      top: auto;
-      bottom: auto;
-      width: 100%;
-      transform: none;
-    }
-
-    /* Modal mobile */
     .pcast-m-grid {
       grid-template-columns: 1fr;
     }
