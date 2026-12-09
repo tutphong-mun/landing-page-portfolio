@@ -3457,20 +3457,12 @@ import { assetUrl, posterUrl } from '../lib/media';
     text-align: center;
   }
 
-  /* Wide 1024px media gallery column (keeps header & prose at original 864px / 720px width; prose block centered with left-aligned text like Dribbble) */
+  /* Wide 1024px media gallery column (keeps header & prose at original 864px / 720px flush-left alignment) */
   .cs-reader.is-wide-col .cs-article {
     max-width: calc(1024px + 120px);
   }
   .cs-reader.is-wide-col.is-contained-cover .cs-hero-banner {
     max-width: 1024px;
-  }
-  .cs-reader.is-wide-col .cs-subtitle,
-  .cs-reader.is-wide-col .cs-prose,
-  .cs-reader.is-wide-col[data-content-width='opt2'] .cs-subtitle,
-  .cs-reader.is-wide-col[data-content-width='opt2'] .cs-prose {
-    max-width: 720px;
-    margin-inline: auto;
-    text-align: left;
   }
   .cs-reader.is-wide-col .cs-article.is-gallery-b {
     margin-top: 64px;
