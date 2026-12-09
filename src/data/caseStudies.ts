@@ -474,6 +474,9 @@ export const caseStudies: Record<string, CaseStudy> = {
   k2o: {
     slug: 'k2o',
     sidebarName: 'K2O Festival',
+    metaFirst: true,
+    hideSectionHeadings: true,
+    wideColumn: true,
     subtitle:
       'Underwater neon campaign identity for K2O Songkran Music Festival under S2O Festival. Covers key visuals, artist posters, BTS Plan B OOH motion, merchandise, 3D logo work, and an interactive venue map.',
     subtitleTh:
@@ -510,12 +513,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'identity',
         tocLabel: 'Identity & lineup',
         heading: 'Visual identity & artist posters',
-        paragraphs: [
-          'The main key visual drops a glowing red glass K2O emblem underwater above the Bangkok skyline with rippling water caustics. From there, the system extends to six artist posters, adjusting color tint and framing for each act while keeping the grid and festival branding consistent.',
-        ],
-        paragraphsTh: [
-          'Key Visual หลักวางโลโก้แก้ว K2O สีแดงเรืองแสงใต้ผิวน้ำเหนือเส้นขอบฟ้ากรุงเทพฯ แล้วต่อยอดเป็นโปสเตอร์ศิลปินทั้ง 6 วง โดยปรับโทนแสงให้เข้ากับแต่ละวงแต่คุมโครงสร้างกริดเดียวกันทั้งหมด',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'k2o-identity-bento',
