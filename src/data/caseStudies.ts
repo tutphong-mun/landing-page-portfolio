@@ -46,6 +46,8 @@ export type CaseBlock =
       kind: 'figure';
       image: string;
       alt: string;
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
       aspect?: string;
@@ -54,6 +56,8 @@ export type CaseBlock =
   | {
       kind: 'figure-stack';
       items: { image: string; alt: string }[];
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
@@ -61,6 +65,8 @@ export type CaseBlock =
       kind: 'grid';
       cols: 2 | 3;
       items: { image: string; alt: string; label?: string; href?: string; linkLabel?: string }[];
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
       fit?: 'cover' | 'contain';
@@ -79,6 +85,8 @@ export type CaseBlock =
         views?: { label: string; image: string; alt: string }[];
         viewIndex?: number;
       }[];
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
@@ -93,17 +101,23 @@ export type CaseBlock =
         views?: { label: string; image: string; alt: string }[];
         viewIndex?: number;
       }[];
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
   | {
       kind: 'k2o-identity-bento';
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
   | {
       kind: 'palette';
       variant?: 'strip' | 'bencho' | 'cards';
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
@@ -114,26 +128,36 @@ export type CaseBlock =
       rightSvg: string;
       rightAlt: string;
       bg?: string;
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
   | {
       kind: 'standup-mockups';
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
   | {
       kind: 'book-mockups';
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
   | {
       kind: 'personality-cast';
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
   | {
       kind: 'book-identity';
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
@@ -143,6 +167,8 @@ export type CaseBlock =
       frameCount: number;
       label: string;
       fps?: number;
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
@@ -151,6 +177,8 @@ export type CaseBlock =
       name: string;
       label: string;
       poster?: string;
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
@@ -159,6 +187,8 @@ export type CaseBlock =
       name: string;
       label: string;
       poster?: string;
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
@@ -166,6 +196,8 @@ export type CaseBlock =
       kind: 'map';
       name: string;
       label: string;
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
@@ -181,6 +213,8 @@ export type CaseBlock =
     }
   | {
       kind: 'book-flipbook';
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
@@ -188,6 +222,8 @@ export type CaseBlock =
       kind: 'poster-deck';
       items: { image: string; alt: string; label?: string }[];
       initialIndex?: number;
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     }
@@ -205,6 +241,8 @@ export type CaseBlock =
         featured?: boolean;
         alignRight?: boolean;
       }[];
+      captionTitle?: string;
+      captionTitleTh?: string;
       caption?: string;
       captionTh?: string;
     };
@@ -230,6 +268,9 @@ export interface CaseStudy {
   overviewParagraphs: string[];
   overviewParagraphsTh: string[];
   galleryOnly?: boolean;
+  metaFirst?: boolean;
+  hideSectionHeadings?: boolean;
+  hideToc?: boolean;
   challengeHeading?: string;
   challengeTocLabel?: string;
   challenge: {
@@ -614,10 +655,12 @@ export const caseStudies: Record<string, CaseStudy> = {
   'startup-standup': {
     slug: 'startup-standup',
     sidebarName: 'Startup Standup',
+    metaFirst: true,
+    hideSectionHeadings: true,
     subtitle:
-      'Startup Standup Comedy brings investors and founders on stage to tell real stories through stand-up, making business talk fun and approachable. I set the visual direction and designed the key visual, posters, banners, standees, and intro motion.',
+      'Startup Standup Comedy puts founders and investors on stage to share real business stories through stand-up. Replacing stiff corporate seminar templates with bold stage typography, playful icons, and high-contrast color across the key visual, speaker posters, venue collaterals, and intro motion.',
     subtitleTh:
-      'Startup Standup Comedy คืองานที่ชวนนักลงทุนและคนทำธุรกิจมาเล่าประสบการณ์ตรงในรูปแบบสแตนด์อัปคอเมดี้ เปลี่ยนเรื่องธุรกิจจริงจังให้สนุกและเข้าถึงง่ายขึ้น ผมวางทิศทางภาพและออกแบบ Key Visual หลัก ก่อนต่อยอดเป็นโปสเตอร์ แบนเนอร์ สแตนดี้ และโมชันเปิดเวที',
+      'Startup Standup Comedy คืองานที่ชวนนักลงทุนและคนทำธุรกิจมาเล่าประสบการณ์ตรงในรูปแบบสแตนด์อัปคอเมดี้ เปลี่ยนภาพงานสัมมนาธุรกิจที่มักดูเป็นทางการให้สนุกและเข้าถึงง่ายขึ้น ผ่านระบบไทโปกราฟี ไอคอน และโทนสีเวทีที่ต่อยอดตั้งแต่ Key Visual โปสเตอร์วิทยากร สื่อหน้างาน จนถึงโมชันเปิดเวที',
     meta: [
       { label: 'Role', value: 'Graphic & Motion Designer' },
       { label: 'Tags', value: 'Event Branding, Key Visual, Motion' },
@@ -632,15 +675,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     },
     overviewParagraphs: [],
     overviewParagraphsTh: [],
-    challengeHeading: 'Concept',
-    challengeTocLabel: 'Concept',
     challenge: {
-      paragraphs: [
-        'Business conferences usually look stiff and corporate, while comedy flyers often get cluttered fast. The goal was to build a bold typographic look that reads as both startup culture and live stand-up comedy right away.',
-      ],
-      paragraphsTh: [
-        'งานสัมมนาธุรกิจมักดูเรียบร้อยและเป็นทางการเกินไป ส่วนโปสเตอร์สายตลกก็มักจะรกและอ่านยาก โจทย์คือทำระบบตัวอักษรและภาพที่ดูแล้วรู้ทันทีว่านี่คืองานสตาร์ทอัพที่สนุกแบบเดี่ยวไมโครโฟน',
-      ],
+      paragraphs: [],
+      paragraphsTh: [],
       callouts: [],
     },
     sections: [
@@ -655,6 +692,10 @@ export const caseStudies: Record<string, CaseStudy> = {
             kind: 'figure',
             image: '02-standup-kv',
             alt: 'Startup Standup Comedy main key visual poster featuring comedian with microphone',
+            captionTitle: 'Main Key Visual',
+            captionTitleTh: 'Key Visual หลัก',
+            caption: 'Stage-inspired poster combining bold display type, spotlight gradients, and stand-up comedy icons.',
+            captionTh: 'ภาพหลักของงานที่ผสานไทโปกราฟีขนาดใหญ่ แสงสปอตไลต์ และไอคอนอารมณ์ขันสไตล์สแตนด์อัป',
           },
           {
             kind: 'poster-deck',
@@ -666,7 +707,9 @@ export const caseStudies: Record<string, CaseStudy> = {
               { image: '02-standup-speaker-4', alt: 'Startup Standup Comedy speaker poster 4: Khun Nat', label: '04 · คุณแนท' },
               { image: '02-standup-speaker-5', alt: 'Startup Standup Comedy speaker poster 5: Khun Ko', label: '05 · คุณโก' },
             ],
-            caption: 'Speaker announcement poster series (1–5). Click a side card, drag, or use arrow keys to browse.',
+            captionTitle: 'Speaker Posters',
+            captionTitleTh: 'โปสเตอร์วิทยากร',
+            caption: 'Announcement series for all five speakers. Click a side card, drag, or use arrow keys to browse.',
             captionTh: 'เซ็ตโปสเตอร์เปิดตัววิทยากรทั้ง 5 ท่าน คลิกการ์ดด้านข้าง ลาก หรือกดลูกศรเพื่อเลื่อนดูได้',
           },
         ],
@@ -675,12 +718,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         id: 'identity',
         tocLabel: 'Logo & color',
         heading: 'Logo & color system',
-        paragraphs: [
-          'The stacked wordmark connects "Startup" and "Standup" through a shared yellow "UP". Paired with Deep Ocean and Electric Cyan, the palette brings bright stage contrast across print and screens.',
-        ],
-        paragraphsTh: [
-          'Wordmark สองบรรทัดเชื่อมคำว่า Startup และ Standup เข้าด้วยกันผ่านตัว "UP" สีเหลือง ตัดบนพื้น Deep Ocean และ Electric Cyan ให้ความสดและพลังแบบเวทีจริงทั้งงานพิมพ์และจอภาพ',
-        ],
+        paragraphs: [],
+        paragraphsTh: [],
         blocks: [
           {
             kind: 'logo-showcase',
@@ -689,10 +728,18 @@ export const caseStudies: Record<string, CaseStudy> = {
             rightSvg: 'media/02-standup-logo-main.svg',
             rightAlt: 'Startup Standup Comedy full-color stacked wordmark',
             bg: '#272727',
+            captionTitle: 'Wordmark & Construction Grid',
+            captionTitleTh: 'โลโก้และโครงสร้างกริด',
+            caption: 'Two-line stacked wordmark connecting "Startup" and "Standup" through a shared yellow "UP".',
+            captionTh: 'Wordmark สองบรรทัดเชื่อมคำว่า Startup และ Standup เข้าด้วยกันผ่านตัว "UP" สีเหลือง',
           },
           {
             kind: 'palette',
             variant: 'cards',
+            captionTitle: 'Color System',
+            captionTitleTh: 'ระบบสีหลัก',
+            caption: 'Deep Ocean, Electric Cyan, and stage yellow built for high contrast across print and screens.',
+            captionTh: 'ชุดสี Deep Ocean, Electric Cyan และสีเหลืองเวทีที่ให้คอนทราสต์คมชัดทั้งงานพิมพ์และจอภาพ',
           },
         ],
       },
@@ -705,6 +752,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         blocks: [
           {
             kind: 'standup-mockups',
+            captionTitle: 'Event Collaterals',
+            captionTitleTh: 'สื่อประชาสัมพันธ์ในงาน',
+            caption: 'Billboard, venue roll-up banners, standees, and printed lineup poster applications.',
+            captionTh: 'ม็อกอัพบิลบอร์ด แบนเนอร์ Roll-Up สแตนดี้ และโปสเตอร์หน้างาน',
           },
         ],
       },
@@ -720,8 +771,10 @@ export const caseStudies: Record<string, CaseStudy> = {
             name: '02-standup-motion',
             label: 'Startup Standup Comedy 5-second intro motion graphic',
             poster: '02-standup-motion-poster',
-            caption: '1280×720 stage and social intro loop built in After Effects.',
-            captionTh: 'แอนิเมชันเปิดเวทีและสื่อโซเชียลขนาด 1280×720 จาก After Effects',
+            captionTitle: 'Stage Intro Motion',
+            captionTitleTh: 'โมชันเปิดเวที',
+            caption: '5-second 1280×720 After Effects loop built for stage openings and social ticket promos.',
+            captionTh: 'แอนิเมชัน 5 วินาทีขนาด 1280×720 จาก After Effects สำหรับเปิดเวทีและโปรโมตโซเชียล',
           },
         ],
       },
@@ -736,6 +789,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: 'thumbnails-posters',
     sidebarName: 'Thumbnails & Posters',
     galleryOnly: true,
+    hideToc: true,
     subtitle:
       'Key art and YouTube thumbnails designed with MollageBKK for Netflix Thailand series, films, and variety shows. Focused on expression, mood, and layered composition so each cover reads fast at thumbnail size.',
     subtitleTh:

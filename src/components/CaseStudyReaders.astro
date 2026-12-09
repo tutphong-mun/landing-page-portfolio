@@ -38,7 +38,11 @@ import { assetUrl, posterUrl } from '../lib/media';
     if (!cs) return null;
     const prevProject = idx > 0 ? projects[idx - 1] : null;
     const nextProject = idx < projects.length - 1 ? projects[idx + 1] : null;
-    const tocItems = cs.galleryOnly
+    const isNoToc = Boolean(cs.hideToc);
+    const isMetaFirst = Boolean(cs.metaFirst);
+    const hideSectionHeadings = Boolean(cs.hideSectionHeadings);
+    const showChallengeSection = !cs.galleryOnly && !isMetaFirst && (cs.challenge.paragraphs.length > 0 || cs.challenge.callouts.length > 0);
+    const tocItems = !showChallengeSection
       ? [
           { id: `${p.slug}-overview`, label: 'Overview' },
           ...cs.sections.map((s) => ({ id: `${p.slug}-${s.id}`, label: s.tocLabel })),
@@ -53,7 +57,10 @@ import { assetUrl, posterUrl } from '../lib/media';
 
     return (
       <dialog
-        class:list={['cs-reader', { 'is-split-reader': isSplitReader }]}
+        class:list={[
+          'cs-reader',
+          { 'is-split-reader': isSplitReader, 'is-no-toc': isNoToc, 'is-meta-first': isMetaFirst },
+        ]}
         data-case-dialog={p.slug}
         data-split-reader={isSplitReader ? 'true' : undefined}
         data-content-width="opt2"
@@ -64,78 +71,103 @@ import { assetUrl, posterUrl } from '../lib/media';
         aria-labelledby={`cs-title-${p.slug}`}
       >
         <div class="cs-layout">
-          <!-- Left Sticky Navigation Sidebar -->
-          <aside class="cs-sidebar" aria-label={`${p.title} project navigation`}>
-            <div class="cs-side-top">
-              <button type="button" class="cs-back" data-close-case={p.slug}>
-                <span aria-hidden="true">←</span>
-                <span>All projects</span>
-              </button>
-              <div class="cs-side-tools">
-                <button
-                  type="button"
-                  class="cs-ico-btn cs-lang-btn"
-                  data-toggle-lang
-                  aria-pressed="false"
-                  aria-label="Switch language to TH (current: EN)"
-                  title="Switch language: EN / TH"
-                >
-                  <span class="cs-lang-code" aria-hidden="true">
-                    <span class="cs-lc-en">EN</span><span class="cs-lc-th">TH</span>
-                  </span>
+          {/* Left Sticky Navigation Sidebar (omitted when hideToc is true) */}
+          {!isNoToc && (
+            <aside class="cs-sidebar" aria-label={`${p.title} project navigation`}>
+              <div class="cs-side-top">
+                <button type="button" class="cs-back" data-close-case={p.slug}>
+                  <span aria-hidden="true">←</span>
+                  <span>All projects</span>
                 </button>
-                <ThemeToggle compact />
+                <div class="cs-side-tools">
+                  <button
+                    type="button"
+                    class="cs-ico-btn cs-lang-btn"
+                    data-toggle-lang
+                    aria-pressed="false"
+                    aria-label="Switch language to TH (current: EN)"
+                    title="Switch language: EN / TH"
+                  >
+                    <span class="cs-lang-code" aria-hidden="true">
+                      <span class="cs-lc-en">EN</span><span class="cs-lc-th">TH</span>
+                    </span>
+                  </button>
+                  <ThemeToggle compact />
+                </div>
               </div>
-            </div>
 
-            <div class="cs-toc-wrap">
-              <p class="cs-proj-name">{cs.sidebarName}</p>
-              <nav aria-label="Table of contents">
-                {/* RareUI BounceSidebar (https://www.rareui.com/components/bouncesidebar) */}
-                <ul class="cs-bounce-list" data-bounce-sidebar>
-                  <span class="cs-bounce-dot" data-bounce-dot aria-hidden="true"></span>
-                  {tocItems.map((item, tIdx) => (
-                    <li data-bounce-row>
-                      <a
-                        href={`#${item.id}`}
-                        class:list={['cs-bounce-item', { 'is-active': tIdx === 0 }]}
-                        data-cs-toc={item.id}
-                        data-bounce-item
-                        aria-current={tIdx === 0 ? 'location' : undefined}
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
+              <div class="cs-toc-wrap">
+                <p class="cs-proj-name">{cs.sidebarName}</p>
+                <nav aria-label="Table of contents">
+                  {/* RareUI BounceSidebar (https://www.rareui.com/components/bouncesidebar) */}
+                  <ul class="cs-bounce-list" data-bounce-sidebar>
+                    <span class="cs-bounce-dot" data-bounce-dot aria-hidden="true"></span>
+                    {tocItems.map((item, tIdx) => (
+                      <li data-bounce-row>
+                        <a
+                          href={`#${item.id}`}
+                          class:list={['cs-bounce-item', { 'is-active': tIdx === 0 }]}
+                          data-cs-toc={item.id}
+                          data-bounce-item
+                          aria-current={tIdx === 0 ? 'location' : undefined}
+                        >
+                          {item.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              </div>
 
-            <div class="cs-side-foot">
-              {cs.liveUrl && (
-                <a href={cs.liveUrl.href} rel="noopener" target="_blank" class="cs-live-pill">
-                  <span>{cs.liveUrl.label}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              )}
-              {nextProject && (
-                <a
-                  href={`#project-${nextProject.slug}`}
-                  class="cs-next"
-                  data-next-case={nextProject.slug}
-                >
-                  <span class="cs-next-lbl">Next project</span>
-                  <span class="cs-next-title">
-                    {nextProject.spine.label} <span aria-hidden="true">→</span>
-                  </span>
-                </a>
-              )}
-            </div>
-          </aside>
+              <div class="cs-side-foot">
+                {cs.liveUrl && (
+                  <a href={cs.liveUrl.href} rel="noopener" target="_blank" class="cs-live-pill">
+                    <span>{cs.liveUrl.label}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {nextProject && (
+                  <a
+                    href={`#project-${nextProject.slug}`}
+                    class="cs-next"
+                    data-next-case={nextProject.slug}
+                  >
+                    <span class="cs-next-lbl">Next project</span>
+                    <span class="cs-next-title">
+                      {nextProject.spine.label} <span aria-hidden="true">→</span>
+                    </span>
+                  </a>
+                )}
+              </div>
+            </aside>
+          )}
 
           <!-- Right Scrollable Editorial Reading Column -->
           <div class="cs-pane">
-            {isSplitReader && (
+            {isNoToc && (
+              <header class="cs-topbar" aria-label={`${p.title} controls`}>
+                <button type="button" class="cs-back" data-close-case={p.slug}>
+                  <span aria-hidden="true">←</span>
+                  <span>All projects</span>
+                </button>
+                <div class="cs-side-tools">
+                  <button
+                    type="button"
+                    class="cs-ico-btn cs-lang-btn"
+                    data-toggle-lang
+                    aria-pressed="false"
+                    aria-label="Switch language to TH (current: EN)"
+                    title="Switch language: EN / TH"
+                  >
+                    <span class="cs-lang-code" aria-hidden="true">
+                      <span class="cs-lc-en">EN</span><span class="cs-lc-th">TH</span>
+                    </span>
+                  </button>
+                  <ThemeToggle compact />
+                </div>
+              </header>
+            )}
+            {isSplitReader && !isNoToc && (
               <>
                 <svg class="cs-ios-corner is-top" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
                   <path d="M -1 72 L 0 72 L 0.04 56.05 L 0.17 49.46 L 0.39 44.42 L 0.70 40.20 L 1.09 36.51 L 1.57 33.21 L 2.14 30.21 L 2.79 27.46 L 3.54 24.92 L 4.38 22.57 L 5.32 20.38 L 6.35 18.33 L 7.47 16.43 L 8.70 14.65 L 10.02 13.00 L 11.46 11.46 L 13.00 10.02 L 14.65 8.70 L 16.43 7.47 L 18.33 6.35 L 20.38 5.32 L 22.57 4.38 L 24.92 3.54 L 27.46 2.79 L 30.21 2.14 L 33.21 1.57 L 36.51 1.09 L 40.20 0.70 L 44.42 0.39 L 49.46 0.17 L 56.05 0.04 L 72 0 L 72 -1 L -1 -1 Z" />
@@ -245,10 +277,12 @@ import { assetUrl, posterUrl } from '../lib/media';
 
                 <div class="cs-pad cs-sec">
                   <h1 id={`cs-title-${p.slug}`} class="cs-h1">{p.title}</h1>
-                  <p class="cs-subtitle">
-                    <span data-lang-text="en">{cs.subtitle}</span>
-                    <span data-lang-text="th">{cs.subtitleTh}</span>
-                  </p>
+                  {!isMetaFirst && (
+                    <p class="cs-subtitle">
+                      <span data-lang-text="en">{cs.subtitle}</span>
+                      <span data-lang-text="th">{cs.subtitleTh}</span>
+                    </p>
+                  )}
 
                   <dl class="cs-meta-grid">
                     {cs.meta.map((m) => (
@@ -273,6 +307,13 @@ import { assetUrl, posterUrl } from '../lib/media';
                     ))}
                   </dl>
 
+                  {isMetaFirst && (
+                    <p class="cs-subtitle is-after-meta">
+                      <span data-lang-text="en">{cs.subtitle}</span>
+                      <span data-lang-text="th">{cs.subtitleTh}</span>
+                    </p>
+                  )}
+
                   {cs.overviewParagraphs.map((para, oIdx) => (
                     <p class="cs-prose">
                       <span data-lang-text="en">{para}</span>
@@ -282,9 +323,9 @@ import { assetUrl, posterUrl } from '../lib/media';
                 </div>
               </section>
 
-              <div class:list={['cs-article', cs.galleryOnly && 'is-visual-first']}>
+              <div class:list={['cs-article', (cs.galleryOnly || hideSectionHeadings) && 'is-visual-first', hideSectionHeadings && 'is-gallery-b']}>
                 <!-- Section 2: Concept (Full Case Studies only) -->
-                {!cs.galleryOnly && (
+                {showChallengeSection && (
                   <section id={`${p.slug}-challenge`} class="cs-sec" data-cs-section>
                     <h2 class="cs-h2">{cs.challengeHeading ?? 'Concept'}</h2>
                     {cs.challenge.paragraphs.map((para, cIdx) => (
@@ -321,7 +362,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                       class:list={['cs-sec', sec.divider && 'has-divider']}
                       data-cs-section
                     >
-                      <h2 class="cs-h2">{sec.heading}</h2>
+                      {!hideSectionHeadings && <h2 class="cs-h2">{sec.heading}</h2>}
 
                       {sec.paragraphs.map((para, sIdx) => (
                         <p class="cs-prose">
@@ -358,10 +399,14 @@ import { assetUrl, posterUrl } from '../lib/media';
                                   />
                                 )}
                               </div>
-                              {block.caption && (
+                              {(block.caption || block.captionTitle) && (
                                 <figcaption>
-                                  <span data-lang-text="en">{block.caption}</span>
-                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                  <span data-lang-text="en">
+                                    {block.captionTitle && <strong class="cs-cap-title">{block.captionTitle}</strong>}{block.caption ? `${block.captionTitle ? ' — ' : ''}${block.caption}` : ''}
+                                  </span>
+                                  <span data-lang-text="th">
+                                    {(block.captionTitleTh ?? block.captionTitle) && <strong class="cs-cap-title">{block.captionTitleTh ?? block.captionTitle}</strong>}{(block.captionTh ?? block.caption) ? `${(block.captionTitleTh ?? block.captionTitle) ? ' — ' : ''}${block.captionTh ?? block.caption}` : ''}
+                                  </span>
                                 </figcaption>
                               )}
                             </figure>
@@ -732,10 +777,14 @@ import { assetUrl, posterUrl } from '../lib/media';
                               <div class:list={['cs-palette-wrap', palVariant === 'cards' && 'is-cards']}>
                                 <Palette swatches={p.palette} variant={palVariant} />
                               </div>
-                              {block.caption && (
+                              {(block.caption || block.captionTitle) && (
                                 <figcaption>
-                                  <span data-lang-text="en">{block.caption}</span>
-                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                  <span data-lang-text="en">
+                                    {block.captionTitle && <strong class="cs-cap-title">{block.captionTitle}</strong>}{block.caption ? `${block.captionTitle ? ' — ' : ''}${block.caption}` : ''}
+                                  </span>
+                                  <span data-lang-text="th">
+                                    {(block.captionTitleTh ?? block.captionTitle) && <strong class="cs-cap-title">{block.captionTitleTh ?? block.captionTitle}</strong>}{(block.captionTh ?? block.caption) ? `${(block.captionTitleTh ?? block.captionTitle) ? ' — ' : ''}${block.captionTh ?? block.caption}` : ''}
+                                  </span>
                                 </figcaption>
                               )}
                             </figure>
@@ -766,10 +815,14 @@ import { assetUrl, posterUrl } from '../lib/media';
                                   />
                                 </div>
                               </div>
-                              {block.caption && (
+                              {(block.caption || block.captionTitle) && (
                                 <figcaption>
-                                  <span data-lang-text="en">{block.caption}</span>
-                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                  <span data-lang-text="en">
+                                    {block.captionTitle && <strong class="cs-cap-title">{block.captionTitle}</strong>}{block.caption ? `${block.captionTitle ? ' — ' : ''}${block.caption}` : ''}
+                                  </span>
+                                  <span data-lang-text="th">
+                                    {(block.captionTitleTh ?? block.captionTitle) && <strong class="cs-cap-title">{block.captionTitleTh ?? block.captionTitle}</strong>}{(block.captionTh ?? block.caption) ? `${(block.captionTitleTh ?? block.captionTitle) ? ' — ' : ''}${block.captionTh ?? block.caption}` : ''}
+                                  </span>
                                 </figcaption>
                               )}
                             </figure>
@@ -850,10 +903,14 @@ import { assetUrl, posterUrl } from '../lib/media';
                                   </button>
                                 </div>
                               </div>
-                              {block.caption && (
+                              {(block.caption || block.captionTitle) && (
                                 <figcaption>
-                                  <span data-lang-text="en">{block.caption}</span>
-                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                  <span data-lang-text="en">
+                                    {block.captionTitle && <strong class="cs-cap-title">{block.captionTitle}</strong>}{block.caption ? `${block.captionTitle ? ' — ' : ''}${block.caption}` : ''}
+                                  </span>
+                                  <span data-lang-text="th">
+                                    {(block.captionTitleTh ?? block.captionTitle) && <strong class="cs-cap-title">{block.captionTitleTh ?? block.captionTitle}</strong>}{(block.captionTh ?? block.caption) ? `${(block.captionTitleTh ?? block.captionTitle) ? ' — ' : ''}${block.captionTh ?? block.caption}` : ''}
+                                  </span>
                                 </figcaption>
                               )}
                             </figure>
@@ -1059,10 +1116,14 @@ import { assetUrl, posterUrl } from '../lib/media';
                                   poster={block.poster}
                                 />
                               </div>
-                              {block.caption && (
+                              {(block.caption || block.captionTitle) && (
                                 <figcaption>
-                                  <span data-lang-text="en">{block.caption}</span>
-                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                  <span data-lang-text="en">
+                                    {block.captionTitle && <strong class="cs-cap-title">{block.captionTitle}</strong>}{block.caption ? `${block.captionTitle ? ' — ' : ''}${block.caption}` : ''}
+                                  </span>
+                                  <span data-lang-text="th">
+                                    {(block.captionTitleTh ?? block.captionTitle) && <strong class="cs-cap-title">{block.captionTitleTh ?? block.captionTitle}</strong>}{(block.captionTh ?? block.caption) ? `${(block.captionTitleTh ?? block.captionTitle) ? ' — ' : ''}${block.captionTh ?? block.caption}` : ''}
+                                  </span>
                                 </figcaption>
                               )}
                             </figure>
@@ -1203,10 +1264,14 @@ import { assetUrl, posterUrl } from '../lib/media';
                           return (
                             <figure class="cs-figure">
                               <PosterDeck items={block.items} initialIndex={block.initialIndex} />
-                              {block.caption && (
+                              {(block.caption || block.captionTitle) && (
                                 <figcaption>
-                                  <span data-lang-text="en">{block.caption}</span>
-                                  <span data-lang-text="th">{block.captionTh ?? block.caption}</span>
+                                  <span data-lang-text="en">
+                                    {block.captionTitle && <strong class="cs-cap-title">{block.captionTitle}</strong>}{block.caption ? `${block.captionTitle ? ' — ' : ''}${block.caption}` : ''}
+                                  </span>
+                                  <span data-lang-text="th">
+                                    {(block.captionTitleTh ?? block.captionTitle) && <strong class="cs-cap-title">{block.captionTitleTh ?? block.captionTitle}</strong>}{(block.captionTh ?? block.caption) ? `${(block.captionTitleTh ?? block.captionTitle) ? ' — ' : ''}${block.captionTh ?? block.caption}` : ''}
+                                  </span>
                                 </figcaption>
                               )}
                             </figure>
@@ -2701,6 +2766,46 @@ import { assetUrl, posterUrl } from '../lib/media';
     height: 100dvh;
   }
 
+  /* No-TOC Full-Width Gallery Mode (Project 03 trial) */
+  .cs-reader.is-no-toc .cs-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-reader.is-no-toc .cs-pane {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .cs-reader.is-no-toc .cs-scroller {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+  }
+  .cs-topbar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 58px;
+    padding: 0 32px;
+    background: var(--cs-bg);
+    border-bottom: 1px solid var(--cs-line);
+    box-sizing: border-box;
+    z-index: 15;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .cs-topbar .cs-back {
+    align-self: center;
+  }
+  @media (max-width: 720px) {
+    .cs-topbar {
+      padding: 0 20px;
+      height: 54px;
+    }
+  }
+
   .cs-sidebar {
     box-sizing: border-box;
     display: flex;
@@ -3047,6 +3152,22 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
   .cs-article.is-visual-first {
     margin-top: 32px;
+  }
+  .cs-article.is-gallery-b {
+    margin-top: 36px;
+    gap: 48px;
+  }
+  .cs-article.is-gallery-b .cs-sec {
+    gap: 44px;
+  }
+  .cs-reader.is-meta-first .cs-meta-grid {
+    margin: 4px auto 4px;
+    padding-block: 4px 8px;
+  }
+  .cs-subtitle.is-after-meta {
+    margin-top: 6px;
+    color: var(--cs-fg);
+    font: 400 clamp(16px, 1.25vw, 18px) / 1.65 var(--f-body);
   }
 
   .cs-sec {
@@ -3663,8 +3784,12 @@ import { assetUrl, posterUrl } from '../lib/media';
     height: auto;
   }
   .cs-figure figcaption {
-    font: 400 13px / 1.45 var(--f-nav);
+    font: 400 13px / 1.5 var(--f-nav);
     color: var(--cs-muted);
+  }
+  .cs-figure figcaption .cs-cap-title {
+    font-weight: 600;
+    color: var(--cs-fg);
   }
 
   .cs-zoom {
