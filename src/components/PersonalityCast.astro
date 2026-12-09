@@ -331,22 +331,14 @@ const initialChar = castPayload[0];
     data-pcs-shell
     style={`--pc-bg:${initialChar.bg};--pc-bg-dark:${initialChar.bgDark};--pc-accent:${initialChar.accent}`}
   >
-    <!-- Left Spotlight Stage (fixed height, 0px border-radius, +50% larger character) -->
+    <!-- Left Spotlight Stage (fixed height, 12px squircle corners, full-body uncropped character) -->
     <div class="pcs-stage" data-pcs-stage>
       <div class="pcs-stage-top">
         <span class="pcs-badge" data-pcs-badge>
           {initialChar.groupEn}
         </span>
 
-        <div class="pcs-stepper">
-          <button type="button" class="pcs-step-btn" data-pcs-prev aria-label="Previous character">
-            ‹
-          </button>
-          <span class="pcs-counter" data-pcs-counter>01 / 16</span>
-          <button type="button" class="pcs-step-btn" data-pcs-next aria-label="Next character">
-            ›
-          </button>
-        </div>
+        <h3 class="pcs-num" data-pcs-num>01</h3>
       </div>
 
       <div class="pcs-hero-frame">
@@ -372,15 +364,10 @@ const initialChar = castPayload[0];
           <h4 class="pcs-role" data-pcs-role>{initialChar.roleEn}</h4>
         </div>
         <p class="pcs-tagline" data-pcs-tagline>{initialChar.taglineEn}</p>
-        <div class="pcs-traits" data-pcs-traits>
-          {initialChar.traitsEn.map((t) => (
-            <span class="pcs-trait">{t}</span>
-          ))}
-        </div>
       </div>
     </div>
 
-    <!-- Right 4x4 Circular Close-up Avatar Grid (hover zooms circle, click updates spotlight) -->
+    <!-- Right 4x4 Animated Circular Close-up Avatar Grid (hover zooms circle, click updates spotlight) -->
     <div class="pcs-roster" role="listbox" aria-label="Select an MBTI character">
       {castPayload.map((c, idx) => (
         <button
@@ -393,15 +380,22 @@ const initialChar = castPayload[0];
           aria-label={`Select ${c.code} ${c.roleEn}`}
         >
           <span class="pcs-avatar">
-            <img
+            <video
               class="pcs-thumb"
-              src={c.poster}
-              alt={`${c.code} ${c.roleEn}`}
+              data-pcs-avatar-vid
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="metadata"
+              poster={c.poster}
               width="420"
               height="525"
-              loading="eager"
-              decoding="async"
-            />
+              aria-hidden="true"
+            >
+              <source src={c.webm} type="video/webm" />
+              <source src={c.mp4} type="video/mp4" />
+            </video>
           </span>
           <span class="pcs-tile-code">{c.code}</span>
         </button>
@@ -434,27 +428,32 @@ const initialChar = castPayload[0];
     }>;
 
     const isThai = () => document.documentElement.dataset.lang === 'th';
+    const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const pcsShell = root.querySelector<HTMLElement>('[data-pcs-shell]');
     const pcsBadge = root.querySelector<HTMLElement>('[data-pcs-badge]');
-    const pcsCounter = root.querySelector<HTMLElement>('[data-pcs-counter]');
+    const pcsNum = root.querySelector<HTMLElement>('[data-pcs-num]');
     const pcsVid = root.querySelector<HTMLVideoElement>('[data-pcs-vid]');
     const pcsCode = root.querySelector<HTMLElement>('[data-pcs-code]');
     const pcsRole = root.querySelector<HTMLElement>('[data-pcs-role]');
     const pcsTagline = root.querySelector<HTMLElement>('[data-pcs-tagline]');
-    const pcsTraits = root.querySelector<HTMLElement>('[data-pcs-traits]');
     const pcsTiles = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pcs-tile]'));
-    const prevBtn = root.querySelector<HTMLButtonElement>('[data-pcs-prev]');
-    const nextBtn = root.querySelector<HTMLButtonElement>('[data-pcs-next]');
+    const avatarVids = Array.from(root.querySelectorAll<HTMLVideoElement>('[data-pcs-avatar-vid]'));
 
     let spotlightIdx = 0;
 
-    if (pcsVid) {
+    const allVids = [pcsVid, ...avatarVids].filter((v): v is HTMLVideoElement => Boolean(v));
+    if (allVids.length) {
       const io = new IntersectionObserver(
         (entries) => {
           const visible = entries.some((e) => e.isIntersecting);
-          if (visible) pcsVid.play().catch(() => {});
-          else if (!pcsVid.paused) pcsVid.pause();
+          if (visible && !reduceMq.matches) {
+            allVids.forEach((v) => v.play().catch(() => {}));
+          } else {
+            allVids.forEach((v) => {
+              if (!v.paused) v.pause();
+            });
+          }
         },
         { threshold: 0.08 }
       );
@@ -472,14 +471,10 @@ const initialChar = castPayload[0];
         pcsShell.style.setProperty('--pc-accent', c.accent);
       }
       if (pcsBadge) pcsBadge.textContent = th ? c.groupTh : c.groupEn;
-      if (pcsCounter) pcsCounter.textContent = `${String(spotlightIdx + 1).padStart(2, '0')} / ${cast.length}`;
+      if (pcsNum) pcsNum.textContent = String(spotlightIdx + 1).padStart(2, '0');
       if (pcsCode) pcsCode.textContent = c.code;
       if (pcsRole) pcsRole.textContent = th ? c.roleTh : c.roleEn;
       if (pcsTagline) pcsTagline.textContent = th ? c.taglineTh : c.taglineEn;
-      if (pcsTraits) {
-        const list = (th ? c.traitsTh : c.traitsEn).slice(0, 3);
-        pcsTraits.innerHTML = list.map((t) => `<span class="pcs-trait">${t}</span>`).join('');
-      }
 
       pcsTiles.forEach((t) => {
         const selected = Number(t.dataset.pcsTile) === spotlightIdx;
@@ -495,7 +490,7 @@ const initialChar = castPayload[0];
           pcsVid.poster = c.poster;
           pcsVid.innerHTML = `<source src="${c.webm}" type="video/webm" /><source src="${c.mp4}" type="video/mp4" />`;
           pcsVid.load();
-          pcsVid.play().catch(() => {});
+          if (!reduceMq.matches) pcsVid.play().catch(() => {});
           pcsVid.classList.add('is-pop');
         }
       }
@@ -508,9 +503,6 @@ const initialChar = castPayload[0];
         renderSpotlight(idx, true);
       });
     });
-
-    prevBtn?.addEventListener('click', () => renderSpotlight(spotlightIdx - 1, true));
-    nextBtn?.addEventListener('click', () => renderSpotlight(spotlightIdx + 1, true));
 
     const langObs = new MutationObserver(() => {
       renderSpotlight(spotlightIdx, false);
@@ -529,7 +521,7 @@ const initialChar = castPayload[0];
   }
 
   /* ====================================================================== */
-  /* CHARACTER SELECT STAGE (Fixed-Height Spotlight + 4x4 Circular Avatars) */
+  /* CHARACTER SELECT STAGE (Fixed-Height Spotlight + 4x4 Animated Avatars) */
   /* ====================================================================== */
   .pcs-shell {
     display: grid;
@@ -538,7 +530,7 @@ const initialChar = castPayload[0];
     align-items: center;
   }
 
-  /* Left Spotlight Card: locked height, 12px squircle corners, +50% larger character */
+  /* Left Spotlight Card: locked height, 12px squircle corners, full-body character */
   .pcs-stage {
     position: relative;
     display: flex;
@@ -583,57 +575,36 @@ const initialChar = castPayload[0];
   :global(:root[data-theme='dark']) .pcs-badge {
     background: rgb(0 0 0 / 0.36);
   }
-  .pcs-stepper {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .pcs-step-btn {
-    appearance: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    border: 0;
-    padding: 0;
-    display: grid;
-    place-items: center;
-    background: rgb(255 255 255 / 0.56);
-    color: var(--cs-fg, #171514);
-    font: 500 15px / 1 var(--f-nav, system-ui);
-    cursor: pointer;
-    transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
-  }
-  :global(:root[data-theme='dark']) .pcs-step-btn {
-    background: rgb(255 255 255 / 0.08);
-  }
-  .pcs-step-btn:hover {
-    background: var(--pc-accent);
-    color: #fff;
-  }
-  .pcs-counter {
-    font: 600 11.5px / 1 var(--f-nav, system-ui);
+  .pcs-num {
+    margin: 0;
+    font-family: var(--f-heading, 'Space Grotesk', system-ui);
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
-    color: var(--cs-muted, #6b655e);
-    min-width: 44px;
-    text-align: center;
+    color: var(--pc-accent);
   }
 
   .pcs-hero-frame {
     display: grid;
     place-items: center;
     width: 100%;
-    height: 344px;
-    flex: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-block: 6px;
     overflow: hidden;
     margin: 0 auto;
+    box-sizing: border-box;
   }
   .pcs-hero-vid {
     display: block;
-    width: 100%;
-    max-width: 344px;
+    width: auto;
+    max-width: 100%;
     height: 100%;
+    max-height: 386px;
     object-fit: contain;
-    transform: scale(1.24) translateY(-1%);
+    transform: none;
   }
   .pcs-hero-vid.is-pop {
     animation: pcsPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -641,11 +612,11 @@ const initialChar = castPayload[0];
   @keyframes pcsPop {
     0% {
       opacity: 0.45;
-      transform: scale(1.16) translateY(3%);
+      transform: scale(0.95) translateY(8px);
     }
     100% {
       opacity: 1;
-      transform: scale(1.24) translateY(-1%);
+      transform: scale(1) translateY(0);
     }
   }
 
@@ -655,13 +626,16 @@ const initialChar = castPayload[0];
     flex: none;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    text-align: center;
     gap: 8px;
-    padding-top: 14px;
+    padding: 16px 8px 4px;
     border-top: 1px solid color-mix(in srgb, var(--pc-accent) 20%, transparent);
   }
   .pcs-info-head {
     display: flex;
     align-items: baseline;
+    justify-content: center;
     gap: 8px;
     min-height: 24px;
   }
@@ -680,38 +654,20 @@ const initialChar = castPayload[0];
     text-overflow: ellipsis;
   }
   .pcs-tagline {
-    margin: 0;
-    font: 400 13.5px / 1.48 var(--f-body, system-ui);
+    margin: 0 auto;
+    max-width: 34ch;
+    font: 400 13.5px / 1.55 var(--f-body, system-ui);
     color: var(--cs-muted, #6b655e);
+    text-align: center;
     text-wrap: balance;
-    height: 40px;
+    height: 42px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .pcs-traits {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 6px;
-    height: 26px;
-    margin-top: 2px;
-    overflow: hidden;
-  }
-  .pcs-traits :global(.pcs-trait) {
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.68);
-    color: var(--cs-fg, #171514);
-    font: 500 11.5px / 1.2 var(--f-body, system-ui);
-    white-space: nowrap;
-  }
-  :global(:root[data-theme='dark']) .pcs-traits :global(.pcs-trait) {
-    background: rgb(0 0 0 / 0.34);
-  }
 
-  /* Right 4x4 Symmetrical Circular Avatar Grid */
+  /* Right 4x4 Symmetrical Animated Circular Avatar Grid */
   .pcs-roster {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
