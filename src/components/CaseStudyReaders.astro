@@ -1957,12 +1957,12 @@ import { assetUrl, posterUrl } from '../lib/media';
     scroller?.addEventListener('wheel', clearPin, { passive: true });
     scroller?.addEventListener('touchstart', clearPin, { passive: true });
 
-    // Case study Scroll Weight — locked to Light (lerp 0.14, wheel 1.00) across all 7 projects
+    // Case study Scroll Weight — locked to Brisk (lerp 0.21, wheel 1.28) across all 7 projects, matching homepage
     let studioScrollTo: ((dest: number) => void) | null = null;
     if (dlg.dataset.splitReader === 'true' && scroller) {
       const desktopMq = window.matchMedia('(min-width: 1024px)');
-      const STUDIO_LERP = 0.14;
-      const STUDIO_WHEEL = 1.0;
+      const STUDIO_LERP = 0.21;
+      const STUDIO_WHEEL = 1.28;
       let curY = 0;
       let tgtY = 0;
       let rafId = 0;
