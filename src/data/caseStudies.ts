@@ -271,6 +271,7 @@ export interface CaseStudy {
   metaFirst?: boolean;
   hideSectionHeadings?: boolean;
   hideToc?: boolean;
+  hideCover?: boolean;
   challengeHeading?: string;
   challengeTocLabel?: string;
   challenge: {
@@ -790,7 +791,10 @@ export const caseStudies: Record<string, CaseStudy> = {
     slug: 'thumbnails-posters',
     sidebarName: 'Thumbnails & Posters',
     galleryOnly: true,
+    metaFirst: true,
+    hideSectionHeadings: true,
     hideToc: true,
+    hideCover: true,
     subtitle:
       'Key art and YouTube thumbnails designed with MollageBKK for Netflix Thailand series, films, and variety shows. Focused on expression, mood, and layered composition so each cover reads fast at thumbnail size.',
     subtitleTh:

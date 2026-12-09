@@ -41,6 +41,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     const isNoToc = Boolean(cs.hideToc);
     const isMetaFirst = Boolean(cs.metaFirst);
     const hideSectionHeadings = Boolean(cs.hideSectionHeadings);
+    const hideCover = Boolean(cs.hideCover);
     const showChallengeSection = !cs.galleryOnly && !isMetaFirst && (cs.challenge.paragraphs.length > 0 || cs.challenge.callouts.length > 0);
     const tocItems = !showChallengeSection
       ? [
@@ -59,7 +60,7 @@ import { assetUrl, posterUrl } from '../lib/media';
       <dialog
         class:list={[
           'cs-reader',
-          { 'is-split-reader': isSplitReader, 'is-no-toc': isNoToc, 'is-meta-first': isMetaFirst },
+          { 'is-split-reader': isSplitReader, 'is-no-toc': isNoToc, 'is-meta-first': isMetaFirst, 'is-no-cover': hideCover },
         ]}
         data-case-dialog={p.slug}
         data-split-reader={isSplitReader ? 'true' : undefined}
@@ -257,7 +258,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                 class="cs-sec cs-sec-overview"
                 data-cs-section
               >
-                {cs.cover.kind === 'logo' && (
+                {!hideCover && cs.cover.kind === 'logo' && (
                   <div class="cs-hero-banner is-logo" style={`background:${cs.cover.bg}`}>
                     <img
                       src={assetUrl(cs.cover.logoFile)}
@@ -271,7 +272,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                   </div>
                 )}
 
-                {cs.cover.kind === 'photo' && (
+                {!hideCover && cs.cover.kind === 'photo' && (
                   <div
                     class="cs-hero-banner is-photo"
                     style={`background:${cs.cover.bg};--cover-pos:${cs.cover.position ?? 'center center'}`}
@@ -285,7 +286,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                   </div>
                 )}
 
-                {cs.cover.kind === 'framed' && (
+                {!hideCover && cs.cover.kind === 'framed' && (
                   <div class="cs-hero-banner is-framed" style={`background:${cs.cover.bg}`}>
                     <div
                       class="cs-hero-framed-inner"
@@ -300,7 +301,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                   </div>
                 )}
 
-                {cs.cover.kind === 'trio' && (
+                {!hideCover && cs.cover.kind === 'trio' && (
                   <div class="cs-hero-banner is-trio" style={`background:${cs.cover.bg}`}>
                     <div
                       class:list={['cs-hero-trio', cs.cover.aspect === '1 / 1' && 'is-square']}
@@ -318,7 +319,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                   </div>
                 )}
 
-                {cs.cover.kind === 'triptych' && (
+                {!hideCover && cs.cover.kind === 'triptych' && (
                   <div
                     class:list={[
                       'cs-hero-banner',
@@ -3372,6 +3373,12 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-reader.is-meta-first .cs-h1 {
     margin-top: 20px;
   }
+  .cs-reader.is-no-cover .cs-sec-overview .cs-pad.cs-sec {
+    padding-top: 48px;
+  }
+  .cs-reader.is-no-cover .cs-h1 {
+    margin-top: 0;
+  }
   .cs-reader.is-meta-first .cs-meta-grid {
     margin-block: 8px 8px;
     padding-block: 8px 12px;
@@ -3425,6 +3432,14 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-reader[data-content-width='opt2'] .cs-figure figcaption {
     max-width: 720px;
     margin-inline: 0 auto;
+  }
+
+  /* Option B gallery captions: center-aligned beneath media across all width presets */
+  .cs-article.is-gallery-b .cs-figure figcaption,
+  .cs-reader[data-content-width='opt2'] .cs-article.is-gallery-b .cs-figure figcaption {
+    max-width: 720px;
+    margin-inline: auto;
+    text-align: center;
   }
 
   /* Opt 3: Original 720px column with headings and paragraphs center-aligned */
