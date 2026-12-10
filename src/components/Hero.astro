@@ -5,13 +5,9 @@ import FadeContent from './FadeContent.jsx';
 ---
 
 <header class="hero" id="top">
-  <nav class="hero-nav container" aria-label="Primary">
-    <a class="brand" href="#top" aria-label="tutphong, back to top">tutphong</a>
-  </nav>
-
   <div class="hero-body container">
     <div class="hero-stage">
-      <!-- Original Portrait Card with 3D Hover Tilt & Rotating Role -->
+      <!-- Original Portrait Card with 3D Hover Tilt -->
       <FadeContent client:load effect="focus" blur={4} duration={0.75} ease="power2.out" threshold={0.08} once={false} exit={true}>
         <div class="hero-card-col">
           <div class="hero-card-stage" data-hero-tilt-stage>
@@ -33,9 +29,7 @@ import FadeContent from './FadeContent.jsx';
       <!-- Concise Editorial Intro (EN only) + Direct Contact -->
       <FadeContent client:load effect="focus" blur={2} duration={0.75} delay={0.1} ease="power2.out" threshold={0.08} once={false} exit={true}>
         <div class="hero-copy">
-          <h1 class="hero-lead">
-            Hey, I’m <em class="hero-serif">Tutphong.</em>
-          </h1>
+          <h1 class="hero-lead">Hey, I’m Tutphong.</h1>
 
           <p class="hero-sub">
             Graphic designer working across visuals, motion, and 3D.<br class="hero-br" />
