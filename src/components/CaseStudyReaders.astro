@@ -141,6 +141,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                     href={`#project-${nextProject.slug}`}
                     class="cs-next"
                     data-next-case={nextProject.slug}
+                    data-switch-dir="next"
                   >
                     <span class="cs-next-lbl">Next project</span>
                     <span class="cs-next-title">
@@ -1490,6 +1491,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                         href={`#project-${prevProject.slug}`}
                         class="cs-foot-link is-prev"
                         data-switch-case={prevProject.slug}
+                        data-switch-dir="prev"
                       >
                         <span class="cs-foot-lbl">
                           <span class="cs-foot-arrow" aria-hidden="true">←</span>
@@ -1508,6 +1510,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                         href={`#project-${nextProject.slug}`}
                         class="cs-foot-link is-next"
                         data-switch-case={nextProject.slug}
+                        data-switch-dir="next"
                       >
                         <span class="cs-foot-lbl">
                           <span>Next project</span>
@@ -1570,8 +1573,34 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
 
   const reduceMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mobileMq = window.matchMedia('(max-width: 900px)');
   const closeTimers = new WeakMap<HTMLDialogElement, number>();
   const settleTimers = new WeakMap<HTMLDialogElement, number>();
+  const dialogCleanups = new WeakMap<HTMLDialogElement, () => void>();
+
+  const ALL_TRANSITION_CLASSES = [
+    'is-entered',
+    'is-settled',
+    'is-closing',
+    'is-switch-enter',
+    'is-switch-prev',
+    'is-switch-next',
+    'is-switch-under',
+  ] as const;
+
+  function getAnimTarget(dlg: HTMLDialogElement): HTMLElement | null {
+    return mobileMq.matches
+      ? dlg.querySelector<HTMLElement>('.cs-layout')
+      : dlg.querySelector<HTMLElement>('.cs-pane');
+  }
+
+  function hydrateDialogMedia(dlg: HTMLDialogElement) {
+    const frame = dlg.querySelector<HTMLIFrameElement>('[data-sybil-iframe]');
+    if (frame && !frame.src && frame.dataset.src) {
+      frame.src = frame.dataset.src;
+    }
+    scaleDialogIframes(dlg);
+  }
 
   function clearDialogTimers(dlg: HTMLDialogElement) {
     const cid = closeTimers.get(dlg);
@@ -1584,11 +1613,16 @@ import { assetUrl, posterUrl } from '../lib/media';
       window.clearTimeout(sid);
       settleTimers.delete(dlg);
     }
+    const cleanup = dialogCleanups.get(dlg);
+    if (cleanup) {
+      cleanup();
+      dialogCleanups.delete(dlg);
+    }
   }
 
   function finishCloseDialog(dlg: HTMLDialogElement) {
     clearDialogTimers(dlg);
-    dlg.classList.remove('is-entered', 'is-settled', 'is-closing', 'is-switch-enter');
+    dlg.classList.remove(...ALL_TRANSITION_CLASSES);
     if (dlg.open) {
       pauseDialogMedia(dlg);
       dlg.close();
@@ -1601,23 +1635,47 @@ import { assetUrl, posterUrl } from '../lib/media';
 
     dialogs.forEach((dlg) => {
       if (!dlg.open) return;
+
+      // Immediately discard any underlying switch-buffer dialog so it never lingers behind the slide-out
+      if (dlg.classList.contains('is-switch-under')) {
+        finishCloseDialog(dlg);
+        return;
+      }
+
       clearDialogTimers(dlg);
       pauseDialogMedia(dlg);
 
       const isSplit = dlg.dataset.splitReader === 'true' && !reduceMotionMq.matches;
       if (isSplit) {
         waitForSplitClose = true;
-        // Release opaque settled backdrop first so main page is visible behind the slide-out
-        dlg.classList.remove('is-settled');
+        // Release opaque settled backdrop first so homepage is visible behind the slide-out
+        dlg.classList.remove('is-settled', 'is-switch-enter', 'is-switch-prev', 'is-switch-next');
         void dlg.offsetWidth;
-        dlg.classList.remove('is-entered', 'is-switch-enter');
+        dlg.classList.remove('is-entered');
         dlg.classList.add('is-closing');
-        const tid = window.setTimeout(() => {
+
+        const animEl = getAnimTarget(dlg);
+        let done = false;
+        const completeClose = () => {
+          if (done) return;
+          done = true;
           finishCloseDialog(dlg);
           if (!activeSlug) {
             document.documentElement.style.overflow = '';
           }
-        }, 540);
+        };
+
+        const onEnd = (e: TransitionEvent) => {
+          if (e.target === animEl && e.propertyName === 'transform') {
+            completeClose();
+          }
+        };
+        animEl?.addEventListener('transitionend', onEnd);
+        dialogCleanups.set(dlg, () => {
+          animEl?.removeEventListener('transitionend', onEnd);
+        });
+
+        const tid = window.setTimeout(completeClose, 480);
         closeTimers.set(dlg, tid);
       } else {
         finishCloseDialog(dlg);
@@ -1634,58 +1692,67 @@ import { assetUrl, posterUrl } from '../lib/media';
     }
   }
 
-  function openCaseStudy(slug: string, pushHash = true) {
+  function openCaseStudy(slug: string, pushHash = true, switchDir: 'next' | 'prev' = 'next') {
     if (document.documentElement.classList.contains('ve-active')) return;
     const dlg = dialogs.get(slug);
     if (!dlg) return;
 
     hideCursorTip();
 
-    const isSwitching = Boolean(activeSlug && activeSlug !== slug);
+    const prevSlug = activeSlug;
+    const isSwitching = Boolean(prevSlug && prevSlug !== slug);
+    const prevDlg = isSwitching && prevSlug ? dialogs.get(prevSlug) ?? null : null;
     const isSplit = dlg.dataset.splitReader === 'true';
+    const keepPrevUnder = Boolean(
+      isSwitching &&
+        isSplit &&
+        prevDlg &&
+        prevDlg.open &&
+        !reduceMotionMq.matches,
+    );
 
-    // Close any other currently open case study dialog immediately when switching
+    // Close any stale/other open dialogs (keep prevDlg underneath when performing a top-layer switch)
     dialogs.forEach((other, otherSlug) => {
-      if (otherSlug !== slug && other.open) {
+      if (otherSlug === slug) return;
+      if (keepPrevUnder && other === prevDlg) return;
+      if (other.open) {
         finishCloseDialog(other);
       }
     });
 
+    if (keepPrevUnder && prevDlg) {
+      clearDialogTimers(prevDlg);
+      pauseDialogMedia(prevDlg);
+      prevDlg.classList.remove('is-closing', 'is-switch-enter', 'is-switch-prev', 'is-switch-next');
+      prevDlg.classList.add('is-entered', 'is-settled', 'is-switch-under');
+    }
+
+    // If target dialog was already open as closing or switch-under, close it first so showModal() stacks it on top
+    if (dlg.open && (dlg.classList.contains('is-closing') || dlg.classList.contains('is-switch-under'))) {
+      finishCloseDialog(dlg);
+    }
+
     clearDialogTimers(dlg);
-    dlg.classList.remove('is-closing');
+    dlg.classList.remove('is-closing', 'is-switch-under');
     activeSlug = slug;
 
     const scroller = dlg.querySelector<HTMLElement>('[data-cs-scroller]');
     const tocLinks = [...dlg.querySelectorAll<HTMLAnchorElement>('[data-cs-toc]')];
     const sections = [...dlg.querySelectorAll<HTMLElement>('[data-cs-section]')];
 
-    if (!dlg.open) {
+    const needsOpen = !dlg.open;
+    if (needsOpen) {
       if (isSplit) {
-        dlg.classList.remove('is-entered', 'is-settled');
-        dlg.classList.toggle('is-switch-enter', isSwitching);
+        dlg.classList.remove('is-entered', 'is-settled', 'is-switch-enter', 'is-switch-prev', 'is-switch-next');
+        if (keepPrevUnder) {
+          dlg.classList.add('is-switch-enter', switchDir === 'prev' ? 'is-switch-prev' : 'is-switch-next');
+        }
       }
       dlg.showModal();
       document.documentElement.style.overflow = 'hidden';
-      if (isSplit) {
-        if (reduceMotionMq.matches) {
-          dlg.classList.add('is-entered', 'is-settled');
-        } else {
-          // Force initial offscreen frame before entering so CSS transitions play smoothly
-          void dlg.offsetWidth;
-          requestAnimationFrame(() => {
-            if (activeSlug !== slug || !dlg.open) return;
-            dlg.classList.add('is-entered');
-            const sid = window.setTimeout(() => {
-              if (activeSlug === slug && dlg.open && !dlg.classList.contains('is-closing')) {
-                dlg.classList.add('is-settled');
-              }
-            }, 760);
-            settleTimers.set(dlg, sid);
-          });
-        }
-      }
     }
 
+    // Reset scroll & active TOC before frame 1 paints
     if (scroller) {
       scroller.scrollTop = 0;
       dlg.dispatchEvent(new CustomEvent('cs-scroll-reset'));
@@ -1702,12 +1769,67 @@ import { assetUrl, posterUrl } from '../lib/media';
       dlg.dispatchEvent(new CustomEvent('cs-hook-sync'));
     }
 
-    // Lazy-load live iframe if present (Sybil Husky)
-    const frame = dlg.querySelector<HTMLIFrameElement>('[data-sybil-iframe]');
-    if (frame && !frame.src && frame.dataset.src) {
-      frame.src = frame.dataset.src;
+    if (needsOpen && isSplit) {
+      if (reduceMotionMq.matches) {
+        dlg.classList.remove('is-switch-enter', 'is-switch-prev', 'is-switch-next');
+        dlg.classList.add('is-entered', 'is-settled');
+        if (prevDlg && prevDlg !== dlg && prevDlg.open) {
+          finishCloseDialog(prevDlg);
+        }
+        requestAnimationFrame(() => hydrateDialogMedia(dlg));
+      } else {
+        // Commit offscreen starting frame via double-rAF so showModal() never skips the entrance transition
+        void dlg.offsetWidth;
+        let raf1 = 0;
+        let raf2 = 0;
+        let onEnd: ((e: TransitionEvent) => void) | null = null;
+        const animEl = getAnimTarget(dlg);
+
+        const cleanup = () => {
+          if (raf1) window.cancelAnimationFrame(raf1);
+          if (raf2) window.cancelAnimationFrame(raf2);
+          if (onEnd && animEl) animEl.removeEventListener('transitionend', onEnd);
+        };
+        dialogCleanups.set(dlg, cleanup);
+
+        raf1 = window.requestAnimationFrame(() => {
+          raf1 = 0;
+          raf2 = window.requestAnimationFrame(() => {
+            raf2 = 0;
+            if (activeSlug !== slug || !dlg.open || dlg.classList.contains('is-closing')) return;
+
+            let settled = false;
+            const onSettled = () => {
+              if (settled) return;
+              settled = true;
+              clearDialogTimers(dlg);
+              if (activeSlug === slug && dlg.open && !dlg.classList.contains('is-closing')) {
+                dlg.classList.remove('is-switch-enter', 'is-switch-prev', 'is-switch-next');
+                dlg.classList.add('is-settled');
+                if (prevDlg && prevDlg !== dlg && prevDlg.open) {
+                  finishCloseDialog(prevDlg);
+                }
+                hydrateDialogMedia(dlg);
+              }
+            };
+
+            onEnd = (e: TransitionEvent) => {
+              if (e.target === animEl && e.propertyName === 'transform') {
+                onSettled();
+              }
+            };
+            animEl?.addEventListener('transitionend', onEnd);
+
+            dlg.classList.add('is-entered');
+            const fallbackMs = keepPrevUnder ? 400 : 580;
+            const sid = window.setTimeout(onSettled, fallbackMs);
+            settleTimers.set(dlg, sid);
+          });
+        });
+      }
+    } else {
+      requestAnimationFrame(() => hydrateDialogMedia(dlg));
     }
-    requestAnimationFrame(() => scaleDialogIframes(dlg));
 
     const targetHash = `${HASH_PREFIX}${slug}`;
     if (pushHash && location.hash !== targetHash) {
@@ -1982,7 +2104,8 @@ import { assetUrl, posterUrl } from '../lib/media';
         e.preventDefault();
         e.stopPropagation();
         const targetSlug = link.dataset.switchCase || link.dataset.nextCase;
-        if (targetSlug) openCaseStudy(targetSlug, true);
+        const switchDir = link.dataset.switchDir === 'prev' ? 'prev' : 'next';
+        if (targetSlug) openCaseStudy(targetSlug, true, switchDir);
       });
     });
 
@@ -2667,26 +2790,34 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-reader.is-split-reader.is-settled {
     background: var(--cs-side-bg);
   }
+  .cs-reader.is-split-reader.is-no-toc.is-settled {
+    background: var(--cs-bg);
+  }
   .cs-reader.is-split-reader[open] {
     animation: none;
   }
   .cs-reader.is-split-reader::backdrop {
-    background: rgb(23 21 20 / 0.16);
+    background: rgb(23 21 20 / 0.18);
     opacity: 0;
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1);
   }
   :global(:root[data-theme='dark']) .cs-reader.is-split-reader::backdrop {
-    background: rgb(0 0 0 / 0.36);
+    background: rgb(0 0 0 / 0.38);
   }
   .cs-reader.is-split-reader.is-entered::backdrop {
     opacity: 1;
   }
   .cs-reader.is-split-reader.is-closing::backdrop {
     opacity: 0;
-    transition-duration: 0.46s;
+    transition-duration: 0.36s;
+  }
+  /* During project-to-project switch, the underlying dialog stays opaque so the incoming dialog needs no backdrop */
+  .cs-reader.is-split-reader.is-switch-enter::backdrop {
+    opacity: 0 !important;
+    transition: none !important;
   }
 
-  /* Supporting pane (Left SideNav): calm glide (-28px + fade) with 100ms delay */
+  /* Supporting pane (Left SideNav): calm glide (-28px + fade) with 80ms delay */
   .cs-reader.is-split-reader .cs-sidebar {
     position: relative;
     z-index: 1;
@@ -2694,8 +2825,8 @@ import { assetUrl, posterUrl } from '../lib/media';
     opacity: 0;
     transform: translate3d(-28px, 0, 0);
     transition:
-      transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.1s,
-      opacity 0.54s ease 0.1s,
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.08s,
+      opacity 0.42s ease 0.08s,
       background-color 0.25s ease;
     will-change: transform, opacity;
   }
@@ -2712,7 +2843,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     transition: background-color 0.25s ease;
   }
 
-  /* Hero pane (Right Content Sheet): iOS continuous squircle left corners + soft drop shadow */
+  /* Hero pane (Right Content Sheet): unified solid sheet sliding cleanly from right edge */
   .cs-reader.is-split-reader .cs-pane {
     position: relative;
     z-index: 2;
@@ -2720,14 +2851,19 @@ import { assetUrl, posterUrl } from '../lib/media';
     background: var(--cs-bg);
     border-radius: 38px 0 0 38px;
     box-shadow:
-      -16px 0 48px rgb(23 21 20 / 0.08),
+      -16px 0 48px rgb(23 21 20 / 0.09),
       -2px 0 12px rgb(23 21 20 / 0.04);
     transform: translate3d(100%, 0, 0);
     transition:
-      transform 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
       background-color 0.25s ease,
       box-shadow 0.25s ease;
     will-change: transform;
+  }
+  @starting-style {
+    .cs-reader.is-split-reader[open]:not(.is-switch-enter):not(.is-switch-under) .cs-pane {
+      transform: translate3d(100%, 0, 0);
+    }
   }
   @supports (corner-shape: squircle) {
     .cs-reader.is-split-reader .cs-pane {
@@ -2752,7 +2888,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     pointer-events: none;
     opacity: 0;
     transition:
-      opacity 0.22s ease 0.52s,
+      opacity 0.2s ease 0.38s,
       fill 0.25s ease;
   }
   .cs-ios-corner.is-top {
@@ -2797,58 +2933,50 @@ import { assetUrl, posterUrl } from '../lib/media';
     transition: background-color 0.25s ease, box-shadow 0.25s ease;
   }
 
-  /* Smooth, unhurried exit (520ms pane / 420ms sidebar, no delay) */
+  /* Symmetric exit (440ms pane / 360ms sidebar, no delay) */
   .cs-reader.is-split-reader.is-closing .cs-sidebar {
     transition-delay: 0s;
-    transition-duration: 0.42s;
+    transition-duration: 0.36s;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
   .cs-reader.is-split-reader.is-closing .cs-pane {
     transition-delay: 0s;
-    transition-duration: 0.52s;
+    transition-duration: 0.44s;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Inner content subtle stagger */
-  .cs-reader.is-split-reader .cs-hero-banner,
-  .cs-reader.is-split-reader .cs-article {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-    transition:
-      opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.14s,
-      transform 0.64s cubic-bezier(0.16, 1, 0.3, 1) 0.14s;
+  /* Top-layer project-to-project switch: outgoing dialog stays frozen & opaque underneath (0% homepage bleed) */
+  .cs-reader.is-split-reader.is-switch-under {
+    background: var(--cs-bg);
+    pointer-events: none;
   }
-  .cs-reader.is-split-reader .cs-article {
-    transition-delay: 0.19s;
-  }
-  .cs-reader.is-split-reader.is-entered .cs-hero-banner,
-  .cs-reader.is-split-reader.is-entered .cs-article {
+  .cs-reader.is-split-reader.is-switch-under .cs-sidebar,
+  .cs-reader.is-split-reader.is-switch-under .cs-pane {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-  .cs-reader.is-split-reader.is-settled .cs-hero-banner,
-  .cs-reader.is-split-reader.is-settled .cs-article {
     transform: none;
-  }
-  .cs-reader.is-split-reader.is-closing .cs-hero-banner,
-  .cs-reader.is-split-reader.is-closing .cs-article {
-    transition-delay: 0s;
-    transition-duration: 0.28s;
+    box-shadow: none;
+    transition: none;
+    will-change: auto;
   }
 
-  /* Seamless switch when navigating from another open case study */
+  /* Incoming dialog glides & crossfades cleanly on top of the outgoing dialog */
   .cs-reader.is-split-reader.is-switch-enter .cs-sidebar {
     opacity: 1;
     transform: translate3d(0, 0, 0);
     transition: background-color 0.25s ease;
   }
   .cs-reader.is-split-reader.is-switch-enter .cs-pane {
-    transform: translate3d(32px, 0, 0);
+    transform: translate3d(36px, 0, 0);
     opacity: 0;
+    box-shadow: none;
     transition:
-      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 0.42s ease,
+      transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.28s ease,
       background-color 0.25s ease;
+    will-change: transform, opacity;
+  }
+  .cs-reader.is-split-reader.is-switch-enter.is-switch-prev .cs-pane {
+    transform: translate3d(-36px, 0, 0);
   }
   .cs-reader.is-split-reader.is-switch-enter.is-entered .cs-pane {
     transform: translate3d(0, 0, 0);
@@ -2866,8 +2994,13 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-reader.is-split-reader .cs-layout {
       background: var(--cs-bg);
       transform: translate3d(100%, 0, 0);
-      transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform;
+    }
+    @starting-style {
+      .cs-reader.is-split-reader[open]:not(.is-switch-enter):not(.is-switch-under) .cs-layout {
+        transform: translate3d(100%, 0, 0);
+      }
     }
     .cs-reader.is-split-reader.is-entered .cs-layout {
       transform: translate3d(0, 0, 0);
@@ -2877,8 +3010,29 @@ import { assetUrl, posterUrl } from '../lib/media';
       will-change: auto;
     }
     .cs-reader.is-split-reader.is-closing .cs-layout {
-      transition-duration: 0.46s;
+      transition-duration: 0.42s;
       transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cs-reader.is-split-reader.is-switch-under .cs-layout {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      will-change: auto;
+    }
+    .cs-reader.is-split-reader.is-switch-enter .cs-layout {
+      transform: translate3d(28px, 0, 0);
+      opacity: 0;
+      transition:
+        transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.26s ease;
+      will-change: transform, opacity;
+    }
+    .cs-reader.is-split-reader.is-switch-enter.is-switch-prev .cs-layout {
+      transform: translate3d(-28px, 0, 0);
+    }
+    .cs-reader.is-split-reader.is-switch-enter.is-entered .cs-layout {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
     }
     .cs-reader.is-split-reader .cs-sidebar {
       opacity: 1;
@@ -2888,8 +3042,12 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-reader.is-split-reader .cs-sidebar::after {
       display: none;
     }
-    .cs-reader.is-split-reader .cs-pane {
+    .cs-reader.is-split-reader .cs-pane,
+    .cs-reader.is-split-reader.is-switch-enter .cs-pane,
+    .cs-reader.is-split-reader.is-switch-enter.is-switch-prev .cs-pane,
+    .cs-reader.is-split-reader.is-switch-enter.is-entered .cs-pane {
       transform: none;
+      opacity: 1;
       border-radius: 0;
       box-shadow: none;
       transition: background-color 0.25s ease;
@@ -2901,8 +3059,6 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-reader.is-split-reader .cs-layout,
     .cs-reader.is-split-reader .cs-sidebar,
     .cs-reader.is-split-reader .cs-pane,
-    .cs-reader.is-split-reader .cs-hero-banner,
-    .cs-reader.is-split-reader .cs-article,
     .cs-ios-corner {
       transition: none !important;
       transform: none !important;
@@ -2917,7 +3073,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     height: 100dvh;
   }
 
-  /* No-TOC Full-Width Gallery Mode (Project 03 trial) */
+  /* No-TOC Full-Width Gallery Mode */
   .cs-reader.is-no-toc .cs-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2926,7 +3082,9 @@ import { assetUrl, posterUrl } from '../lib/media';
     flex-direction: column;
     height: 100dvh;
     border-radius: 0 !important;
-    box-shadow: none !important;
+  }
+  .cs-reader.is-no-toc.is-settled .cs-pane {
+    box-shadow: none;
   }
   .cs-reader.is-no-toc .cs-scroller {
     flex: 1 1 auto;
