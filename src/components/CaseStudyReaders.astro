@@ -1579,7 +1579,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   const dialogCleanups = new WeakMap<HTMLDialogElement, () => void>();
 
   const SLIDE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
-  const getSlideMs = () => (mobileMq.matches ? 720 : 800);
+  const getSlideMs = () => (mobileMq.matches ? 580 : 640);
 
   const ALL_TRANSITION_CLASSES = [
     'is-entered',
@@ -2816,7 +2816,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-reader.is-split-reader::backdrop {
     background: rgb(23 21 20 / 0.18);
     opacity: 0;
-    transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity 0.56s cubic-bezier(0.4, 0, 0.2, 1);
   }
   :global(:root[data-theme='dark']) .cs-reader.is-split-reader::backdrop {
     background: rgb(0 0 0 / 0.38);
@@ -2826,7 +2826,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
   .cs-reader.is-split-reader.is-closing::backdrop {
     opacity: 0;
-    transition-duration: 0.7s;
+    transition-duration: 0.56s;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
   /* During project-to-project switch, the underlying dialog stays opaque so the incoming dialog needs no backdrop */
