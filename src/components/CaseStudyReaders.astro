@@ -1675,7 +1675,7 @@ import { assetUrl, posterUrl } from '../lib/media';
           animEl?.removeEventListener('transitionend', onEnd);
         });
 
-        const tid = window.setTimeout(completeClose, 480);
+        const tid = window.setTimeout(completeClose, 760);
         closeTimers.set(dlg, tid);
       } else {
         finishCloseDialog(dlg);
@@ -2809,7 +2809,8 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
   .cs-reader.is-split-reader.is-closing::backdrop {
     opacity: 0;
-    transition-duration: 0.36s;
+    transition-duration: 0.54s;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   }
   /* During project-to-project switch, the underlying dialog stays opaque so the incoming dialog needs no backdrop */
   .cs-reader.is-split-reader.is-switch-enter::backdrop {
@@ -2933,16 +2934,16 @@ import { assetUrl, posterUrl } from '../lib/media';
     transition: background-color 0.25s ease, box-shadow 0.25s ease;
   }
 
-  /* Symmetric exit (440ms pane / 360ms sidebar, no delay) */
+  /* Unhurried, silky iOS-sheet exit (640ms pane / 540ms sidebar, no delay) */
   .cs-reader.is-split-reader.is-closing .cs-sidebar {
     transition-delay: 0s;
-    transition-duration: 0.36s;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-duration: 0.54s;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   }
   .cs-reader.is-split-reader.is-closing .cs-pane {
     transition-delay: 0s;
-    transition-duration: 0.44s;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-duration: 0.64s;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   /* Top-layer project-to-project switch: outgoing dialog stays frozen & opaque underneath (0% homepage bleed) */
@@ -3010,8 +3011,8 @@ import { assetUrl, posterUrl } from '../lib/media';
       will-change: auto;
     }
     .cs-reader.is-split-reader.is-closing .cs-layout {
-      transition-duration: 0.42s;
-      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      transition-duration: 0.58s;
+      transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
     }
     .cs-reader.is-split-reader.is-switch-under .cs-layout {
       opacity: 1;
