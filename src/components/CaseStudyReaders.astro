@@ -1769,6 +1769,8 @@ import { assetUrl, posterUrl } from '../lib/media';
         }
       }
       dlg.showModal();
+      dlg.scrollLeft = 0;
+      dlg.scrollTop = 0;
       document.documentElement.style.overflow = 'hidden';
     }
 
@@ -2746,6 +2748,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     background: var(--cs-bg);
     color: var(--cs-fg);
     overflow: hidden;
+    overflow: clip;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
   :global(:root[data-theme='dark']) .cs-reader {
