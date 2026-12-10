@@ -1821,7 +1821,7 @@ import { assetUrl, posterUrl } from '../lib/media';
             animEl?.addEventListener('transitionend', onEnd);
 
             dlg.classList.add('is-entered');
-            const fallbackMs = keepPrevUnder ? 400 : 580;
+            const fallbackMs = keepPrevUnder ? 400 : 760;
             const sid = window.setTimeout(onSettled, fallbackMs);
             settleTimers.set(dlg, sid);
           });
@@ -2799,7 +2799,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-reader.is-split-reader::backdrop {
     background: rgb(23 21 20 / 0.18);
     opacity: 0;
-    transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.54s cubic-bezier(0.32, 0.72, 0, 1);
   }
   :global(:root[data-theme='dark']) .cs-reader.is-split-reader::backdrop {
     background: rgb(0 0 0 / 0.38);
@@ -2826,8 +2826,8 @@ import { assetUrl, posterUrl } from '../lib/media';
     opacity: 0;
     transform: translate3d(-28px, 0, 0);
     transition:
-      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.08s,
-      opacity 0.42s ease 0.08s,
+      transform 0.54s cubic-bezier(0.32, 0.72, 0, 1) 0.08s,
+      opacity 0.46s ease 0.08s,
       background-color 0.25s ease;
     will-change: transform, opacity;
   }
@@ -2856,7 +2856,7 @@ import { assetUrl, posterUrl } from '../lib/media';
       -2px 0 12px rgb(23 21 20 / 0.04);
     transform: translate3d(100%, 0, 0);
     transition:
-      transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.64s cubic-bezier(0.32, 0.72, 0, 1),
       background-color 0.25s ease,
       box-shadow 0.25s ease;
     will-change: transform;
@@ -2995,7 +2995,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     .cs-reader.is-split-reader .cs-layout {
       background: var(--cs-bg);
       transform: translate3d(100%, 0, 0);
-      transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.58s cubic-bezier(0.32, 0.72, 0, 1);
       will-change: transform;
     }
     @starting-style {
