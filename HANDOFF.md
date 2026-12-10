@@ -2,127 +2,108 @@
 
 > **For remote agents / other chats:** Always run `git pull --rebase origin main` and read this file before editing. After pushing meaningful changes to `main`, update the **Recent Progress** and **Project Status** sections below so other chats stay in sync.
 
-_Last updated: 2026-12-06 · Branch: `main` · Backup snapshot: `backup/2026-12-02` · Live URL: https://tutphong.com_
+_Last updated: 2026-12-09 · Release: **`v1.0.0`** (Web Portfolio 1.0 — Public Launch) · Branches: `main` & `dev` synced · Backup snapshot: `backup/2026-12-02` · Live URL: https://tutphong.com · Next milestone: **Web Portfolio 2.0 (coming soon)**_
 
 ---
 
-## 1. Architecture & Site Rules (Current Decisions)
+## 1. Architecture & Site Rules (v1.0.0 Final)
 
 - **Stack & Hosting:** Astro static site (`npm run build`), hosted on **Cloudflare Workers Static Assets** (`wrangler.jsonc` with `"previews": {}`) with custom domains **`https://tutphong.com`** & **`https://www.tutphong.com`** (production on `main`; automatic preview builds on `dev` → `https://dev-landing-page-portfolio.tutphong-mun.workers.dev`), plus GitHub Pages mirror (`.github/workflows/deploy-pages.yml`). GitHub repo: `tutphong-mun/landing-page-portfolio`.
-- **Asset pipeline:** Optimized `.webp` + `.avif` live in `public/media/` with dimensions indexed in `src/data/media-manifest.json`. `assets-src/` is git-ignored; when adding new images directly, generate `800px` + `min(1600, width)` WebP/AVIF into `public/media/` and merge into `src/data/media-manifest.json` (sorted). Also keep `src/data/projects.ts` and `src/data/layouts.ts` in sync (build validates every project image is placed in `layouts.ts`).
+- **Public Launch SEO:** `noindex, nofollow` removed from `src/layouts/Base.astro` (`fcf31c4`).
+- **Asset pipeline:** Optimized `.webp` + `.avif` live in `public/media/` with dimensions indexed in `src/data/media-manifest.json` (123 entries, 0 missing). `assets-src/` is git-ignored; when adding new images directly, generate `800px` + `min(1600, width)` WebP/AVIF into `public/media/` and merge into `src/data/media-manifest.json`. Keep `src/data/projects.ts` and `src/data/layouts.ts` in sync.
 - **Page Title:** `Tutphong Mungkalakul | Graphic & Visual Designer` (`src/data/site.ts`).
-- **Favicon:** `public/favicon.svg` — exact lowercase `'t'` vector glyph extracted from `Space Grotesk Bold 700` (matching the `tutphong` brand logo) in white `#FFFFFF` on a `#000000` circle.
+- **Favicons (Full Cross-Platform Set):** Generated from `public/favicon.svg` (lowercase Space Grotesk Bold `'t'` in `#FFFFFF` on `#000000` circle) → `public/favicon.ico` (16/32/48px), `public/favicon-32x32.png`, `public/favicon-16x16.png`, and `public/apple-touch-icon.png` (180×180px), wired in `src/layouts/Base.astro` (`fc0e08c`).
 - **Navigation Motion (RareUI BounceSidebar):**
-  - Both the **main homepage SideNav** (`src/components/SideNav.astro`) and **all 7 case study sidebars** (`src/components/CaseStudyReaders.astro`) use RareUI's `BounceSidebar` powered by `motion`'s `animate()` + `arc({ strength: Math.min(0.8, 14 / distance), direction: delta > 0 ? 'ccw' : 'cw' })` (`duration: 0.25`, `ease: 'easeOut'`).
-  - Active sidebar items use `font-weight: 600` (2 levels bolder than `400`).
-- **Two Case Study Templates** (`src/data/caseStudies.ts` + `src/components/CaseStudyReaders.astro`):
-  1. **Group 1 — Gallery / Visual-First (`galleryOnly: true`)**
-     - Projects: `03 Thumbnails & Posters`, `04 Article Visuals`, `05 Infographic`
-     - Structure: `Cover → Title + Subtitle + Meta → Artwork Gallery immediately → Tools & Software + Prev/Next`
-     - **No** `overviewParagraphs`, **no** `Concept / Challenge`, **no** `Outcome`. Sidebar TOC shows only `Overview` + gallery sections.
-  2. **Group 2 — Full Case Study (System / Brand / Product)**
-     - Projects: `01 K2O`, `02 Startup Standup`, `06 16 Personalities`, `07 Sybil Husky`
-     - Structure: `Cover → Title + Subtitle + Meta → Concept (prose only, no callout boxes) → Project Sections → Outcome → Tools & Software + Prev/Next`
-     - **No** duplicate `overviewParagraphs` below Meta and **no** redundant 2-column Concept callout boxes.
-     - Heading standardized to **`Concept`** (replacing `The challenge`).
+  - Homepage `SideNav` (`src/components/SideNav.astro`) uses RareUI's `BounceSidebar` (`motion`'s `animate()` + `arc()`), auto-expands `Projects` sub-list while scrolling `#work`, and uses `font-weight: 600` on active items.
+- **Unified Editorial Gallery Case Study Layout (Option B — All 7 Projects, `src/data/caseStudies.ts` + `src/components/CaseStudyReaders.astro`):**
+  - All 7 projects share a cohesive full-width reader (`hideToc: true`, `metaFirst: true`, `hideSectionHeadings: true`, `wideColumn: true`):
+    - **Topbar (`.cs-topbar`):** Clean `58px` bar with `← All projects`, `EN/TH` toggle, and Light/Dark theme toggle (left TOC sidebar code remains intact in `CaseStudyReaders.astro`; see Section 5 to re-enable).
+    - **Header & Copy Column (`.cs-pad`):** `864px` max-width centered (`720px` flush-left Overview prose), ordered **`Title → Role / Tags (pills) / Year → Overview`**.
+    - **Media Gallery Column (`.cs-article`):** Breaks out to **`1024px`** (Dribbble-inspired gallery scale) with no bulky H2 headings, uniform regular-weight centered `figcaption`s (`18px` gap below media), and universal FLIP zoom Lightbox.
+    - **Cover Banners:**
+      - **Projects `01, 02, 06, 07`:** Full-bleed `486px` flush-top photo cover with GPU `0.38×` scroll parallax (`112%` overscan, zero edge gap).
+      - **Projects `03, 04, 05`:** Coverless (`hideCover: true`) — opens directly to `Title → Role / Tags / Year → Overview → Gallery` above the fold.
 
 ---
 
-## 2. Locked Design Tokens (Finalized 2026-12-05)
+## 2. Locked Design Tokens (v1.0.0 Final — 2026-12-09)
 
-Live A/B option tuner panels have been removed from the site UI and the final layout tokens are locked in (all underlying `data-*` CSS hooks remain intact for fast tweaks):
+Live A/B tuner UI panels have been removed from the live site (preserved in Git history at `6455485`; all underlying `data-*` CSS hooks remain intact):
 - **Homepage (`Base.astro` + `ScrollSnap.astro` + `ShowcaseProject.astro`):**
-  - `Scroll Weight`: **`Light`** (`lerp: 0.14`, `wheel: 1.0`)
+  - `Scroll Weight`: **`Brisk`** (`lerp: 0.21`, `wheel: 1.28`, single-event wheel clamp `±420px`)
   - `Magnet`: **`OFF`** (`magnetEnabled = false`)
-  - `Card Radius`: **`0px`** (`data-home-radius="0"` on `<html>` → `--home-outer-r: 0px`, `--home-inner-r: 0px`)
-  - `Squircle`: **`OFF`** (`data-home-squircle="off"` on `<html>`)
-- **Inside All 7 Case Studies (`CaseStudyReaders.astro`):**
-  - `Scroll Weight`: **`Light`** (`lerp: 0.14`, `wheel: 1.0`) across all 7 projects (`01`–`07`)
-  - `Content Width`: **`Opt 2`** (`data-content-width="opt2"` — flush-left `864px` grid with `720px` prose measure)
-  - `Image Radius`: **`0px`** (`data-media-radius="0"`)
-  - `Grid Gap`: **`4px`** (`data-grid-gap="4"`)
+  - `Spacing`: **`Default`**
+  - `Card Radius`: **`32px`** (`data-home-radius="32"` on `<html>`)
+  - `Squircle`: **`ON`** (`data-home-squircle="on"` on `<html>`, `@supports (corner-shape: squircle)`)
+- **Inside All 7 Case Studies (`CaseStudyReaders.astro` + `Lightbox.astro` + `PersonalityCast.astro`):**
+  - `Scroll Weight`: **`Brisk`** (`STUDIO_LERP = 0.21`, `STUDIO_WHEEL = 1.28`) across all 7 projects (`01`–`07`)
+  - `Content Width`: **`Opt 2`** (`data-content-width="opt2"` — `864px` header / `720px` flush-left prose + `1024px` media gallery)
+  - `Image Radius`: **`12px`** (`data-media-radius="12"` across all images, bento cards, K2O identity/merch cards, palettes, and poster decks)
+  - `Grid Gap`: **`8px`** (`data-grid-gap="8"`)
   - `Sheet Radius`: **`0px`** (`data-sheet-radius="0"`)
-  - `Squircle`: **`OFF`** (`data-squircle="off"`)
-  - `Meta Grid`: Editorial 3-column layout with `11px` uppercase label, per-column hairline underline, and `16px` value text (`gap: 36px`, mobile `20px`).
+  - `Squircle`: **`ON`** (`data-squircle="on"`)
+  - `Lightbox`: **`12px` + Squircle** on standard & FLIP-zoomed images (`0px` preserved on transparent 3D holo shirt cutouts)
+  - `16P Spotlight Card (`.pcs-stage`)`: Dedicated **`32px` + Squircle** corners
+  - `Meta Grid`: Standardized **`Role / Tags (pills) / Year`** (max 3 tags per project) on both homepage cards and case study headers.
 
 ---
 
-## 3. Project Status (All 7 Projects)
+## 3. Project Status (All 7 Projects — v1.0.0 Shipped)
 
-| # | Slug / URL Hash | Display Name | Group | Status & Latest Notes |
-| :-: | :--- | :--- | :---: | :--- |
-| **01** | `k2o` (`#project-k2o`) | K2O Songkran Music Festival *(sidenav: `K2O Festival`)* | Group 2 | `01-k2o-bg-wide` featured cover; `Concept` heading; unified Merch Bento (Option B, hover-only labels, Lightbox `Mockup / Front / Back` print artwork tabs, live 60fps 3D spinning `WristbandStack3D`); 120-frame 24fps alpha 360° Blender turntable (`Turntable360.astro`); Plan B OOH motion; Interactive Festival Map. *(Old WebGL `.glb` viewer parked in Section 5.)* |
-| **02** | `startup-standup` (`#project-startup-standup`) | Startup Standup Comedy | Group 2 | Updated Thai/EN narrative copy (visual direction + Key Visual → posters/banners/standees/motion); `Concept` heading; dark-mode palette white stroke fixed. |
-| **03** | `thumbnails-posters` (`#project-thumbnails-posters`) | Thumbnails & Posters | Group 1 (`galleryOnly`) | Full-bleed 9:16 posters & 16:9 Netflix Thailand thumbnails with hover-only title + clickable YouTube pill overlay (matching Projects 04 & 05); YouTube links also inside Lightbox. |
-| **04** | `visual-content` (`#project-visual-content`) | **Article Visuals** *(renamed from Visual Content)* | Group 1 (`galleryOnly`) | **Editorial Bento + Filter** (`kind: 'bento-gallery'`, 4-col asymmetric 2×2/1×1 with alternating heroes, hover-only captions, bilingual topic filter pills) for all **19 Enter to Start article posters**; updated `Social Media Design` category & "Why Collage" copy. |
-| **05** | `infographic` (`#project-infographic`) | Infographic | Group 1 (`galleryOnly`) | **Asymmetric 3-Col Bento + 50/50 Duo** (`kind: 'bento-gallery'`, `layout: 'bento-3-duo'`, `4:5` with hover-only captions) for all **8 Enter to Start infographics**; updated beginner-friendly finance/crypto copy. |
-| **06** | `16-personalities` (`#project-16-personalities`) | 16 Personalities Book Design | Group 2 | Tight 2-line subtitle + 1-paragraph AR interactive `Concept` (no callouts); fixed `#16-personalities` SideNav scroll bug (`getElementById`); dark-mode palette stroke fixed; 16-spread matrix removed. |
-| **07** | `sybil-husky` (`#project-sybil-husky`) | Sybil Husky | Group 2 | `Concept` heading; `ImageCompare` Day/Night; stacked character artworks (dual-MacBook image removed); tightened EN/TH tiers & landing page copy; live Next.js site framed inside notch-free MacBook Pro 14" mockup with macOS browser top bar (`16:9` exact fit, Overview Mockup toggle removed). |
+| # | Slug / URL Hash | Display Name | Cover | Role & Tags | Latest v1.0.0 Highlights |
+| :-: | :--- | :--- | :---: | :--- | :--- |
+| **01** | `k2o` (`#project-k2o`) | K2O Songkran Music Festival *(sidenav: `K2O Festival`)* | Full-bleed Parallax | Graphic & Visual Designer · `Branding`, `Key Visual`, `Merch` | Asymmetric 8:5 Identity Hero Bento (hover-only overlays); 2+4 split 6-color Palette; 6-artist PosterDeck; Plan B OOH motion; 2-layer interactive Merch Bento (softer hover drop-shadow, Lightbox `Mockup/Front/Back` tabs, live 3D `WristbandStack3D`); 120-frame 360° Blender turntable; Interactive Festival Map. |
+| **02** | `startup-standup` (`#project-startup-standup`) | Startup Standup Comedy | Full-bleed Parallax | Graphic & Motion Designer · `Event Branding`, `Key Visual`, `Motion` | Updated `SSC_Logo_Main.svg` vector mark; Option B gallery layout (`864px` header / `1024px` media); clean copy without hex codes or redundant section prose. |
+| **03** | `thumbnails-posters` (`#project-thumbnails-posters`) | Thumbnails & Posters | Coverless | Freelance Graphic Designer · `Thumbnails`, `Posters` | Opens directly to Title → Meta → Overview → 9:16 vertical posters & 16:9 Netflix TH thumbnails (`1024px` grid) with hover-only titles & YouTube links. |
+| **04** | `visual-content` (`#project-visual-content`) | **Article Visuals** | Coverless | Graphic & Visual Designer · `Article`, `Collage`, `Social Media` | All 19 Enter to Start square collage posters shown together in a single `1024px` asymmetric Bento gallery (topic filter pills removed). |
+| **05** | `infographic` (`#project-infographic`) | Infographic | Coverless | Graphic Designer · `Infographic`, `Data`, `Editorial` | All 8 `4:5` infographics in a `1024px` Asymmetric 3-Col Bento + 50/50 Duo layout with hover-only captions. |
+| **06** | `16-personalities` (`#project-16-personalities`) | 16 Personalities Book Design | Full-bleed Parallax | Book Designer & Illustrator · `Character Design`, `Book Design` | New full-bleed diagonal flatlay cover (`06-16p-cover-banner`); redesigned `PersonalityCast` (locked `556px` height, `32px` squircle left card, full-body +20% animated character with live studio floor reflection & contact shadow, Space Grotesk H3 `01`–`16` badge, centered balanced copy without trait tags, 4×4 eye-line-aligned static circular avatars with click-to-select UX); printed mockups; 60-page interactive `BookFlipbook`. |
+| **07** | `sybil-husky` (`#project-sybil-husky`) | Sybil Husky | Full-bleed Parallax | Brand, Character & UI Designer · `Web Design`, `Character Design`, `Brand Identity` | `07-sybil-mac-mockup` parallax cover; `ImageCompare` Day/Night Arctic world; stacked character & NFT tiers; live Next.js site framed inside notch-free MacBook Pro 14" mockup (`16:9` exact fit). |
 
 ---
 
 ## 4. Recent Progress Log (`main` & `dev`)
 
+- **`2026-12-08` – `2026-12-09` — Web Portfolio v1.0.0 Public Launch (`main` & `dev` synced at `fc0e08c`)**
+  - **Public Launch & Favicons (`fcf31c4`, `fc0e08c`):** Removed `noindex, nofollow` from `Base.astro`, fast-forward merged all 40 `dev` commits into `main`, and generated full cross-platform favicon set (`favicon.ico`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png`).
+  - **Brisk Smooth Scroll (`d9a39af`, `240a154`):** Upgraded both homepage (`ScrollSnap.astro`) and all 7 case studies (`CaseStudyReaders.astro`) to `Brisk` inertia (`lerp: 0.21`, `wheel: 1.28`, `±420px` clamp) for faster, snappier scrolling while preserving silky damping.
+  - **Cover Scroll Parallax (`38a9b9d`):** Added 60fps GPU-composited `0.38×` scroll parallax (`112%` overscan) to full-bleed photo covers on Projects `01`, `02`, `06`, and `07`.
+  - **Locked Final Radius, Gap & Squircle Tokens (`15bab2c`):** Locked Homepage to `32px` Squircle + `Default` spacing, Case Studies to `12px` Squircle + `8px` Grid Gap + `0px` Sheet Radius, synced Lightbox images & K2O identity/merch bento cards (fixed `--cs-media-r` typo), and archived live tuner UI panels.
+  - **Unified Editorial Gallery Case Studies (`1289792` → `572508f`):** Rolled out Option B (`metaFirst`, no H2 headings, `864px` flush-left header/prose + `1024px` Dribbble-inspired media column, centered regular-weight figcaptions with `18px` gap, clean `.cs-topbar` without TOC sidebar) across all 7 projects; hid internal covers on gallery-only Projects `03–05`.
+  - **16 Personalities Polish (`9e37719` → `35fbdaa` → `5fc5b1d`):** Replaced cover with full-bleed diagonal flatlay (`06-16p-cover-banner`) and finalized `PersonalityCast.astro` collectible-card spotlight (`32px` squircle card, +20% uncropped full-body character, synced animated floor reflection + studio shadow, Space Grotesk H3 `01`–`16` badge, centered copy without trait pills, 4×4 eye-line-aligned static circular avatars).
+  - **Hero, Contact & Metadata Overhaul (`d840c73` → `c2ee5d7`):**
+    - Symmetrically centered EN-only Hero (`Hero.astro`) with Source Serif 4 italic `"different."`, 3D hover-tilt portrait card, centered nameplate without `"Pun"`, and 5-second rotating role (`Graphic Designer` ↔ `Visual Designer`).
+    - Updated Experience/Contact (`Experience.astro`, `Contact.astro`): removed red kickers, added `128×128px` borderless close-up circular avatar above `"Let's Work Together."` + Bangkok availability caption.
+    - Standardized all 7 projects to `Role / Tags (pills) / Year` across homepage & case studies; split K2O 6-color palette into 2+4 rows; finalized K2O Option 1 asymmetric Identity Hero Bento; updated Startup Standup main SVG logo (`02-standup-logo-main.svg`); trimmed verbose section copy across Projects `01–07`.
 - **`2026-12-07` (`dev` branch — preview at `https://dev-landing-page-portfolio.tutphong-mun.workers.dev`)**
   - Created `dev` branch from `main` (`d7af695`) for staging/preview changes before merging to `main`.
   - Added `"previews": {}` to [`wrangler.jsonc`](wrangler.jsonc) (`461001c`) so Cloudflare Workers `npx wrangler preview` builds succeed automatically on non-production branches.
-  - Simplified Hero CTA buttons in [`src/components/Hero.astro`](src/components/Hero.astro) (`77ac647`) to keep only the primary **`Contact ↓`** button (pending merge to `main`).
+  - Simplified Hero CTA buttons in [`src/components/Hero.astro`](src/components/Hero.astro) (`77ac647`) to keep only the primary **`Contact ↓`** button.
 - **`2026-12-06`**
   - Registered **`tutphong.com`** via Cloudflare Registrar, added [`wrangler.jsonc`](wrangler.jsonc) for Cloudflare Workers Static Assets, connected **`tutphong.com`** & **`www.tutphong.com`** to Production (`main`) with automatic Preview builds enabled, and set `astro.config.mjs` default `site` to `https://tutphong.com`.
   - Renamed GitHub account to **`tutphong-mun`** and updated all references (`src/data/site.ts`, `.github/workflows/deploy-pages.yml`, `HANDOFF.md`).
   - Upgraded **01 K2O** 360° turntable to a **120-frame 24fps alpha WebP sequence** (`public/media/k2o-turntable/f000.webp`–`f119.webp`), removed the 1px dark border stroke, and added inverse-smoothstep velocity linearization (`Turntable360.astro`) so rotation loops seamlessly with zero ease pause.
   - Added **Lightbox `Mockup / Front / Back` view tabs** (`Lightbox.astro` `.lb-views`) for all 3 K2O/S2O shirts using rendered `.ai` print artworks (`public/media/01-k2o-art-*`); removed the separate 3×2 print grid so the Merch Bento stays compact.
   - Added live 60fps Three.js **`WristbandStack3D.astro`** in Merch Bento slot 5 using 6 cropped `.ai` wristband textures (`public/media/k2o-wristbands/*`, 124.8 KB total).
-  - **5-item portfolio polish pass:**
-    1. **Sidebar Auto-Expand / Collapse (`SideNav.astro`):** `Projects` sub-list starts collapsed by default, smoothly expands (`grid-template-rows: 0fr -> 1fr`) when scrolling into `#work`, and collapses back when scrolling past the last project or back to Intro.
-    2. **Hero Copy & Typography (`Hero.astro`):** Replaced right-column intro with prominent H1 `"Crafting visuals that hit different."` + paragraph `"Graphic, motion, and web design for festival stages, entertainment, and digital products that refuse to blend in."` (with matching TH).
-    3. **Em-dash removal + Copywriting polish (`site.ts`, `projects.ts`, `caseStudies.ts`, `PersonalityCast.astro`, components):** Removed all user-facing `—` site-wide and tightened EN/TH copy to read cleanly and naturally.
-    4. **Borderless visual containers (`Hero.astro`, `Palette.astro`, `PersonalityCast.astro`, `ShowcaseProject.astro`, `CaseStudyReaders.astro`, `PosterDeck.astro`, `BookFlipbook.astro`, `Turntable360.astro`, `FestivalMap.astro`, `Lightbox.astro`, etc.):** Removed borders and inset strokes on images, grids, color palettes, character cards, and animation containers, keeping thin hairline dividers exclusively between text, headings, and sections.
+  - **5-item portfolio polish pass:** Sidebar Auto-Expand/Collapse, Hero copy & typography, em-dash removal, and borderless visual containers.
 - **`2026-12-05`**
-  - Replaced **01 K2O** 3D logo video loop with interactive **96-frame linearized 360° turntable** (`src/components/Turntable360.astro`, `public/media/k2o-turntable/f00.webp`–`f95.webp` — removed frozen/glitch/black end frames, `createImageBitmap` off-thread pre-decoding, `22fps` sub-frame crossfade during spin/inertia, crisp single-frame snap on pause/drag, plus play/pause & keyboard controls) and parked the old WebGL `.glb` viewer (`ModelSlot`) in Section 5.
-  - Updated **01 K2O / S2O** merchandise assets to high-res WebP/AVIF (`public/media/01-k2o-merch-*`) and unified all 5 items into **Bento Option B** (`k2o-merch-bento`, uncropped `object-fit: contain` with padding and hover-only labels).
-  - Framed **07 Sybil Husky** live Next.js site inside a notch-free **MacBook Pro 14"** mockup (`public/images/macbook-pro-14-frame.webp`) with an integrated macOS browser toolbar (`16:9` exact viewport fit), removed Overview Mockup toggle + dual-MacBook figure, and tightened EN/TH copy.
-  - Matched homepage sidebar **Projects** heading font to other nav items and bolded it while scrolling through any project (`SideNav.astro`).
-  - Rolled out bidirectional scroll fade-in reveal (`[data-cs-reveal]`) across all 7 case studies (`CaseStudyReaders.astro`) and removed `.wr-kicker` above homepage project titles (`ShowcaseProject.astro`).
-  - Converted **03 Thumbnails & Posters** gallery cards to full-bleed images with hover-only title & clickable YouTube pill overlay (`CaseStudyReaders.astro`), unifying the visual language across all Group 1 gallery projects (`03`, `04`, `05`).
-  - Added reusable `bento-gallery` block (`CaseStudyReaders.astro`, `caseStudies.ts`) supporting `bento-4`, `offset-2`, and `bento-3-duo` layouts with hover-only captions and bilingual topic filter pills.
-  - Finalized **04 Article Visuals** to use **Editorial Bento + Filter** (`bento-4` 4-col asymmetric 2×2/1×1) as its primary gallery layout.
-  - Finalized **05 Infographic** to use **Asymmetric 3-Col Bento + 50/50 Duo** (`bento-3-duo`, `4:5`, hover-only captions) as its primary gallery layout.
-  - **Locked final layout & scroll tokens and removed all live option tuner UI panels** from `SideNav.astro` and `CaseStudyReaders.astro` (homepage: `Light`, `Magnet: OFF`, `Card Radius: 0`, `Squircle: OFF`; case studies: `Light`, `Opt 2`, `Image Radius: 0px`, `Grid Gap: 4px`, `Sheet Radius: 0px`, `Squircle: OFF`). Archived restore reference in Section 5 below.
-  - Applied editorial per-column hairline `.cs-meta-grid` layout to all 7 case studies (`CaseStudyReaders.astro`).
-  - Fixed K2O inline Festival Map scroll jitter (`CaseStudyReaders.astro`, `ScrollSnap.astro`, `FestivalMap.astro`).
-  - Updated page title to `Tutphong Mungkalakul | Graphic & Visual Designer` (`site.ts`) and removed the red `<TextLoop />` ribbon divider after Hero (`index.astro`).
-- **`2026-12-04`**
-  - Removed the 16-spread matrix figure (`06-16p-all-pages`) from `16 Personalities` (`spreads` section) in `caseStudies.ts`.
-  - Temporarily removed **Selected Experiments** (`<SideWorks />`) from `index.astro` and `SideNav.astro` (component file `src/components/SideWorks.astro` is preserved in the repo for future reuse).
-- **`2026-12-03`**
-  - Added smooth floating hover lift on gallery cards for Projects `03`, `04`, `05` (`CaseStudyReaders.astro`) and simplified `16 Personalities` flipbook dock to top pager only (`BookFlipbook.astro`).
-  - Resized homepage `Explore project →` CTA button to `224×61px` (`20px` Space Grotesk).
-  - Switched **main homepage SideNav** (`SideNav.astro`) from dashed Hook Sidebar to RareUI `BounceSidebar` (`motion` `arc()`) matching the inner project sidebars.
-  - Expanded homepage `Card Radius` switcher to `4 / 12 / 20 / 32 / 40` (`ShowcaseProject.astro`) + added homepage `Squircle: ON / OFF` toggle.
-  - Applied RareUI `BounceSidebar` to **all 7 case study sidebars** (`CaseStudyReaders.astro`) with `font-weight: 600` on active TOC item.
-  - Removed bright white border stroke on Color Palette cards in Dark Mode (`Palette.astro`).
-  - Added synced case study preview tuners (`Content Width`, `Image Radius`, `Grid Gap`, `Sheet Radius`, `Squircle`) covering all media/cards including `ImageCompare` (`.cmp`).
-- **`2026-12-02`**
-  - Replaced `public/favicon.svg` with white lowercase Space Grotesk 700 `'t'` on black circle; fixed `#16-personalities` SideNav scroll in `ScrollSnap.astro`.
-  - Updated copy across `02 Startup Standup`, `03 Thumbnails & Posters`, `04 Article Visuals`, `05 Infographic`, `06 16 Personalities`; removed redundant Concept callouts on `01/06/07` and duplicate overview paragraphs across Group 2.
-  - Split case studies into Group 1 (`galleryOnly`) and Group 2 (`Concept`-led); renamed Project 04 to **Article Visuals** with all 19 ETS posters; created `backup/2026-12-02` branch & tag.
+  - Replaced **01 K2O** 3D logo video loop with interactive linearized 360° turntable (`Turntable360.astro`), unified K2O/S2O merch into Bento Option B, framed **07 Sybil Husky** inside notch-free MacBook Pro 14" mockup, rolled out bidirectional scroll reveal, and finalized `bento-gallery` for Projects `04` & `05`.
+- **`2026-12-02` – `2026-12-04`**
+  - Initial Astro portfolio build, RareUI `BounceSidebar`, Space Grotesk `'t'` favicon, Group 1/2 case study structure, and `backup/2026-12-02` snapshot.
 
 ---
 
-## 5. Parked / Archived Features (Ready to Reuse)
+## 5. Parked / Archived Features (Ready to Reuse in v2.0)
 
-- **K2O Real-Time WebGL 3D `.glb` Viewer (`src/components/ModelSlot.astro` + `public/media/01-k2o-logo.glb`)** — Interactive Three.js / WebGL orbit-zoom-fullscreen viewer for the K2O 3D neon glass emblem (replaced in K2O `merch-3d` section by the 96-frame pre-rendered Cycles `Turntable360.astro` for richer glass/neon lighting).
-  - **Last commit with WebGL viewer active in K2O:** `40ad7aa`.
-  - **All assets & component remain intact** (`src/components/ModelSlot.astro`, `public/media/01-k2o-logo.glb`, `01-k2o-logo-water` poster, and `block.kind === 'model'` in `CaseStudyReaders.astro`).
-  - **How to restore:** Add `{ kind: 'model', name: '01-k2o-logo', label: 'K2O 3D neon glass logo, interactive viewer', poster: '01-k2o-logo-water', caption: 'Interactive 3D Blender emblem — drag to orbit, zoom, or expand full screen.', captionTh: 'โมเดลโลโก้ 3D จาก Blender — ลากเพื่อหมุนดู ซูม หรือเปิดเต็มหน้าจอได้' }` back into `k2o` → `merch-3d.blocks` in `src/data/caseStudies.ts`.
-- **Live Design Option Tuners (Homepage `.scroll-tuner` & Case Studies `.cs-width-tuner`)** — Interactive sidebar control panels for A/B testing `Scroll Weight` (`Light / Studio / Heavy / Off` + `Magnet: ON/OFF`), `Card Radius` (`0 / 12 / 20 / 32 / 40`), `Content Width` (`Opt 2 / Opt 3 / Orig`), `Image Radius` (`0px / 12px / 20px`), `Grid Gap` (`4px / 8px / 16px`), `Sheet Radius` (`0px / 24px / 38px`), and `Squircle` (`ON / OFF`).
-  - **Last commit with full live tuner UI intact:** `e1ade1f` (`style(case-study): apply editorial per-column hairline meta grid to all projects`).
-  - **Quick token tweak (no UI needed):** All `data-*` CSS rules are still live — just edit `data-home-radius` / `data-home-squircle` in `src/layouts/Base.astro` or `data-content-width` / `data-media-radius` / `data-grid-gap` / `data-sheet-radius` / `data-squircle` on `<dialog>` in `src/components/CaseStudyReaders.astro`.
-  - **How to restore the interactive panels:** Run `git show e1ade1f:src/components/SideNav.astro`, `git show e1ade1f:src/components/ScrollSnap.astro`, and `git show e1ade1f:src/components/CaseStudyReaders.astro` to copy back the `.scroll-tuner` / `.cs-width-tuner` markup and button listeners.
-- **Selected Experiments (`src/components/SideWorks.astro`)** — 2×2 surface card grid + floating blur detail modal (`#experiments`) for 3D & side experiments (Refractive Glass Emblem, Kinetic Display Motion, Soft Fur & Clay Lettering, Chrome Ribbon WebGL Lab).
-  - **How to restore:** Re-import `SideWorks` and add `<SideWorks />` between `#work` and `<Experience />` in `src/pages/index.astro`, and add the `#experiments` link back into `src/components/SideNav.astro`.
-- **Red Wave Intro Ribbon (`src/components/TextLoop.jsx`)** — Animated red wave ribbon divider (`"tutphong ✦ mungkalakul"`) previously placed between `<Hero />` and `<main>` in `src/pages/index.astro` (last present at commit `7e301f1`).
+- **Case Study Sticky Left TOC Sidebar (RareUI BounceSidebar)** — Previously enabled on K2O and all case studies; disabled across all 7 projects via `hideToc: true` in `src/data/caseStudies.ts` (`572508f`).
+  - **All markup, CSS, and scroll-sync JS remain intact** in `src/components/CaseStudyReaders.astro`.
+  - **How to restore:** Remove `hideToc: true` on any project in `src/data/caseStudies.ts`.
+- **Live Design Option Tuners (Homepage `.scroll-tuner` & Case Studies `.cs-width-tuner` + No-TOC Topbar Popover)** — Interactive panels for live A/B testing `Spacing`, `Card Radius`, `Content Width`, `Image Radius`, `Grid Gap`, `Sheet Radius`, and `Squircle`.
+  - **Latest commit with restored live tuner UI intact:** `6455485` (and original full scroll-weight tuner at `e1ade1f`).
+  - **Quick token tweak (no UI needed):** All `data-*` CSS rules are still live — edit `data-home-radius` / `data-home-squircle` in `src/layouts/Base.astro` or `data-content-width` / `data-media-radius` / `data-grid-gap` / `data-sheet-radius` / `data-squircle` on `<dialog>` in `src/components/CaseStudyReaders.astro`.
+- **K2O Real-Time WebGL 3D `.glb` Viewer (`src/components/ModelSlot.astro` + `public/media/01-k2o-logo.glb`)** — Last active at commit `40ad7aa`; all assets & component remain intact.
+- **Selected Experiments (`src/components/SideWorks.astro`)** — 2×2 surface card grid + floating blur modal (`#experiments`), preserved in `src/components/SideWorks.astro`.
+- **Red Wave Intro Ribbon (`src/components/TextLoop.jsx`)** — Last present at commit `7e301f1`.
 
 ---
 
