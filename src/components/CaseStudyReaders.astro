@@ -162,42 +162,6 @@ import { assetUrl, posterUrl } from '../lib/media';
                   <span>All projects</span>
                 </button>
                 <div class="cs-side-tools">
-                  <div class="cs-tuner-pop-wrap" data-tuner-pop-wrap>
-                    <button
-                      type="button"
-                      class="cs-ico-btn cs-tuner-pop-btn"
-                      data-tuner-pop-toggle
-                      aria-expanded="false"
-                      aria-label="Border radius controls"
-                      title="Border Radius & Spacing"
-                    >
-                      <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                        <path d="M3 6h14M3 14h14" />
-                        <circle cx="7" cy="6" r="2" fill="var(--cs-bg)" />
-                        <circle cx="13" cy="14" r="2" fill="var(--cs-bg)" />
-                      </svg>
-                    </button>
-                    <div class="cs-topbar-tuner" data-tuner-pop hidden>
-                      <div class="cs-width-tuner" data-width-tuner aria-label="Border radius and spacing options">
-                        <span class="cs-wt-label">Image Radius</span>
-                        <div class="cs-wt-group" role="group" aria-label="Switch project image border radius">
-                          <button type="button" class="cs-wt-btn" data-radius-opt="0" aria-pressed="false">0px</button>
-                          <button type="button" class="cs-wt-btn is-active" data-radius-opt="12" aria-pressed="true">12px</button>
-                          <button type="button" class="cs-wt-btn" data-radius-opt="20" aria-pressed="false">20px</button>
-                        </div>
-                        <span class="cs-wt-label cs-wt-label-sub">Grid Gap</span>
-                        <div class="cs-wt-group" role="group" aria-label="Switch project grid gap spacing">
-                          <button type="button" class="cs-wt-btn" data-gap-opt="4" aria-pressed="false">4px</button>
-                          <button type="button" class="cs-wt-btn is-active" data-gap-opt="8" aria-pressed="true">8px</button>
-                          <button type="button" class="cs-wt-btn" data-gap-opt="16" aria-pressed="false">16px</button>
-                        </div>
-                        <div class="cs-wt-row-toggle">
-                          <span class="cs-wt-label">Squircle</span>
-                          <button type="button" class="cs-wt-toggle is-active" data-squircle-toggle aria-pressed="true">ON</button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                   <button
                     type="button"
                     class="cs-ico-btn cs-lang-btn"
@@ -2362,80 +2326,6 @@ import { assetUrl, posterUrl } from '../lib/media';
         heroBanner.style.setProperty('--hero-py', '0px');
         lastPy = '0px';
       });
-    }
-
-    // Live Border Radius & Grid Gap Tuner (synced across all case-study dialogs)
-    const radiusButtons = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-radius-opt]'));
-    radiusButtons.forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const radius = btn.dataset.radiusOpt || '12';
-        dialogs.forEach((otherDlg) => {
-          otherDlg.dataset.mediaRadius = radius;
-          otherDlg.querySelectorAll<HTMLButtonElement>('[data-radius-opt]').forEach((b) => {
-            const active = b.dataset.radiusOpt === radius;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', active ? 'true' : 'false');
-          });
-        });
-      });
-    });
-
-    const gapButtons = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-gap-opt]'));
-    gapButtons.forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const gap = btn.dataset.gapOpt || '8';
-        dialogs.forEach((otherDlg) => {
-          otherDlg.dataset.gridGap = gap;
-          otherDlg.querySelectorAll<HTMLButtonElement>('[data-gap-opt]').forEach((b) => {
-            const active = b.dataset.gapOpt === gap;
-            b.classList.toggle('is-active', active);
-            b.setAttribute('aria-pressed', active ? 'true' : 'false');
-          });
-        });
-      });
-    });
-
-    const squircleBtns = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-squircle-toggle]'));
-    squircleBtns.forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const nextOn = dlg.dataset.squircle !== 'on';
-        dialogs.forEach((otherDlg) => {
-          otherDlg.dataset.squircle = nextOn ? 'on' : 'off';
-          otherDlg.querySelectorAll<HTMLButtonElement>('[data-squircle-toggle]').forEach((b) => {
-            b.classList.toggle('is-active', nextOn);
-            b.setAttribute('aria-pressed', nextOn ? 'true' : 'false');
-            b.textContent = nextOn ? 'ON' : 'OFF';
-          });
-        });
-      });
-    });
-
-    // Topbar tuner popover toggle
-    const tunerPopWrap = dlg.querySelector<HTMLElement>('[data-tuner-pop-wrap]');
-    const tunerPopBtn = dlg.querySelector<HTMLButtonElement>('[data-tuner-pop-toggle]');
-    const tunerPop = dlg.querySelector<HTMLElement>('[data-tuner-pop]');
-    if (tunerPopWrap && tunerPopBtn && tunerPop) {
-      const setPopOpen = (open: boolean) => {
-        tunerPop.hidden = !open;
-        tunerPopBtn.classList.toggle('is-open', open);
-        tunerPopBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      };
-      tunerPopBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setPopOpen(tunerPop.hidden);
-      });
-      tunerPop.addEventListener('click', (e) => {
-        e.stopPropagation();
-      });
-      dlg.addEventListener('click', (e) => {
-        if (!tunerPop.hidden && !tunerPopWrap.contains(e.target as Node)) {
-          setPopOpen(false);
-        }
-      });
-      dlg.addEventListener('close', () => setPopOpen(false));
     }
 
     // TOC smooth scroll inside reader
