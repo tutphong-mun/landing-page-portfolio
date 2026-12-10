@@ -1578,8 +1578,8 @@ import { assetUrl, posterUrl } from '../lib/media';
   const settleTimers = new WeakMap<HTMLDialogElement, number>();
   const dialogCleanups = new WeakMap<HTMLDialogElement, () => void>();
 
-  const SLIDE_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
-  const getSlideMs = () => (mobileMq.matches ? 580 : 640);
+  const SLIDE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+  const getSlideMs = () => (mobileMq.matches ? 720 : 800);
 
   const ALL_TRANSITION_CLASSES = [
     'is-entered',
@@ -1823,14 +1823,16 @@ import { assetUrl, posterUrl } from '../lib/media';
         const onSettled = () => {
           if (settled) return;
           settled = true;
-          clearDialogTimers(dlg);
           if (activeSlug === slug && dlg.open && !dlg.classList.contains('is-closing')) {
             dlg.classList.remove('is-switch-enter', 'is-switch-prev', 'is-switch-next');
             dlg.classList.add('is-settled');
+            clearDialogTimers(dlg);
             if (prevDlg && prevDlg !== dlg && prevDlg.open) {
               finishCloseDialog(prevDlg);
             }
             hydrateDialogMedia(dlg);
+          } else {
+            clearDialogTimers(dlg);
           }
         };
 
@@ -2238,22 +2240,18 @@ import { assetUrl, posterUrl } from '../lib/media';
       dlg.addEventListener('close', stopStudio);
     }
 
-    // Scroll-triggered bidirectional slide + fade-in reveal across all 7 case studies
+    // Scroll-triggered bidirectional slide + fade-in reveal for below-the-fold sections across all 7 case studies
     if (scroller && !reduceMotionMq.matches) {
       const revealEls = [
         ...scroller.querySelectorAll<HTMLElement>(
-          '.cs-pad > .cs-h1, .cs-pad > .cs-subtitle, .cs-pad > .cs-meta-grid, .cs-pad > .cs-prose, ' +
-            '.cs-article .cs-sec > .cs-h2, .cs-article .cs-sec > .cs-sec-head-row, .cs-article .cs-sec > .cs-prose, ' +
+          '.cs-article .cs-sec > .cs-h2, .cs-article .cs-sec > .cs-sec-head-row, .cs-article .cs-sec > .cs-prose, ' +
             '.cs-article .cs-sec > .cs-callout-grid, .cs-article .cs-sec > .cs-figure, ' +
             '.cs-article > .cs-tools-sec, .cs-article > .cs-foot-nav',
         ),
       ];
 
-      // Subtle stagger for top overview stack
       revealEls.forEach((el) => {
         el.setAttribute('data-cs-reveal', '');
-        if (el.classList.contains('cs-subtitle')) el.style.setProperty('--reveal-d', '80ms');
-        else if (el.classList.contains('cs-meta-grid')) el.style.setProperty('--reveal-d', '150ms');
       });
 
       dlg.setAttribute('data-cs-reveal-ready', '');
@@ -2815,7 +2813,7 @@ import { assetUrl, posterUrl } from '../lib/media';
   .cs-reader.is-split-reader::backdrop {
     background: rgb(23 21 20 / 0.18);
     opacity: 0;
-    transition: opacity 0.54s cubic-bezier(0.32, 0.72, 0, 1);
+    transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
   }
   :global(:root[data-theme='dark']) .cs-reader.is-split-reader::backdrop {
     background: rgb(0 0 0 / 0.38);
@@ -2825,8 +2823,8 @@ import { assetUrl, posterUrl } from '../lib/media';
   }
   .cs-reader.is-split-reader.is-closing::backdrop {
     opacity: 0;
-    transition-duration: 0.54s;
-    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    transition-duration: 0.7s;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
   /* During project-to-project switch, the underlying dialog stays opaque so the incoming dialog needs no backdrop */
   .cs-reader.is-split-reader.is-switch-enter::backdrop {
