@@ -25,19 +25,6 @@ import FadeContent from './FadeContent.jsx';
                 />
                 <span class="hero-glare" aria-hidden="true"></span>
               </div>
-
-              <figcaption class="hero-plate">
-                <div class="plate-main">
-                  <span class="plate-name">{profile.fullName}</span>
-                  <span class="plate-role" data-role-rotator>
-                    <span class="visually-hidden">Graphic &amp; Visual Designer</span>
-                    <span class="role-track" aria-hidden="true">
-                      <span class="role-item is-active" data-role-item>Graphic Designer</span>
-                      <span class="role-item" data-role-item>Visual Designer</span>
-                    </span>
-                  </span>
-                </div>
-              </figcaption>
             </figure>
           </div>
         </div>
@@ -47,13 +34,12 @@ import FadeContent from './FadeContent.jsx';
       <FadeContent client:load effect="focus" blur={2} duration={0.75} delay={0.1} ease="power2.out" threshold={0.08} once={false} exit={true}>
         <div class="hero-copy">
           <h1 class="hero-lead">
-            Crafting visuals<br class="hero-br" />
-            that hit <em class="hero-serif">different.</em>
+            Hey, I’m <em class="hero-serif">Tutphong.</em>
           </h1>
 
           <p class="hero-sub">
-            Graphic, motion, and web design for festival stages,<br class="hero-br" />
-            entertainment, and digital products that refuse to blend in.
+            Graphic designer working across visuals, motion, and 3D.<br class="hero-br" />
+            Always experimenting with new things.
           </p>
 
           <div class="hero-contact" aria-label="Contact link">
@@ -155,35 +141,6 @@ import FadeContent from './FadeContent.jsx';
       tgtGo = 0;
       kick();
     });
-  }
-
-  // 2. Auto-rotating role switcher (Graphic Designer <-> Visual Designer every 5s)
-  const rotator = document.querySelector<HTMLElement>('[data-role-rotator]');
-  if (rotator && !reducedMotion.matches) {
-    const items = [...rotator.querySelectorAll<HTMLElement>('[data-role-item]')];
-    if (items.length > 1) {
-      let idx = 0;
-      window.setInterval(() => {
-        if (document.hidden) return;
-        const prev = items[idx];
-        idx = (idx + 1) % items.length;
-        const next = items[idx];
-
-        prev.classList.remove('is-active');
-        prev.classList.add('is-exit');
-
-        // Reset incoming item below the mask without transition, then glide up
-        next.classList.remove('is-exit', 'is-active');
-        next.classList.add('is-enter-prep');
-        void next.offsetWidth;
-        next.classList.remove('is-enter-prep');
-        next.classList.add('is-active');
-
-        window.setTimeout(() => {
-          prev.classList.remove('is-exit');
-        }, 560);
-      }, 5000);
-    }
   }
 </script>
 
@@ -306,7 +263,6 @@ import FadeContent from './FadeContent.jsx';
     position: relative;
     margin: 0;
     width: clamp(248px, 25vw, 286px);
-    padding-bottom: 10px;
     transform-style: preserve-3d;
     will-change: transform;
   }
