@@ -64,6 +64,15 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ## 4. Recent Progress Log (`main` & `dev`)
 
+- **`2026-12-10` – `2026-12-12` — Transitions, Cleanup & SEO (`main` & `dev` synced at `5fe4c8f`)**
+  - **Case-study transitions (`ccb74ae` → `3ab381e`):** `CaseStudyReaders.astro` now uses the Web Animations API with `cubic-bezier(0.4, 0, 0.2, 1)`; slide in/out `640ms` desktop / `580ms` mobile, project switch `360ms`. Root cause of the old "pops mid-screen then bounces" bug was `showModal()` auto-focus scrolling the dialog (`scrollLeft`); fixed with `overflow: clip` + resetting scroll after open.
+  - **Tuner panels removed (`f750b9a`):** Border-radius/squircle tuner UI removed from `SideNav.astro` and `CaseStudyReaders.astro` (locked tokens unchanged). Supersedes the "tuner UI intact" commit note in section 5; restore from `6455485` if ever needed.
+  - **Behance link (`76f1360`):** `contact.behance.href` in `src/data/site.ts` now points to `https://www.behance.net/gallery/212437889/PORTFOLIO-2026`.
+  - **SEO (`5fe4c8f`):** `public/robots.txt` changed from `Disallow: /` to `Allow: /` + sitemap; added static `public/sitemap.xml` (home only); `Base.astro` has JSON-LD `Person` + `WebSite`, `og:site_name`/`og:locale`, `twitter:title/description/image`, `meta robots` (`/v3/*` = `noindex,follow`).
+  - **Google Search Console / Cloudflare (done by Pun):** Domain property `tutphong.com` verified via DNS TXT (do NOT delete it); sitemap `https://tutphong.com/sitemap.xml` submitted; homepage already indexed (old "blocked by robots.txt" status is stale). Cloudflare Redirect Rule `www to apex` (301, wildcard `https://www.tutphong.com/*` → `https://tutphong.com/${1}`, preserve query) is live; `http://www` is not covered yet.
+  - **Pending:** Google snippet/favicon refresh (days to weeks; keep favicon files/URLs stable); add `tutphong.com` link to LinkedIn, Behance, GitHub bio; phone number on Contact **not added** (waiting for Pun's decision + number; `site.ts` says phone is intentionally unpublished).
+  - **Docs:** Interview script Google Doc "Portfolio Presentation Script & Interview Guide — Tutphong" (`https://docs.google.com/document/d/15zurXdfTu9U3FQFCROTkFiPnMhssMmpxEnntFKD7VE0/edit`).
+
 - **`2026-12-08` – `2026-12-09` — Web Portfolio v1.0.0 Public Launch (`main` & `dev` synced at `fc0e08c`)**
   - **Public Launch & Favicons (`fcf31c4`, `fc0e08c`):** Removed `noindex, nofollow` from `Base.astro`, fast-forward merged all 40 `dev` commits into `main`, and generated full cross-platform favicon set (`favicon.ico`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png`).
   - **Brisk Smooth Scroll (`d9a39af`, `240a154`):** Upgraded both homepage (`ScrollSnap.astro`) and all 7 case studies (`CaseStudyReaders.astro`) to `Brisk` inertia (`lerp: 0.21`, `wheel: 1.28`, `±420px` clamp) for faster, snappier scrolling while preserving silky damping.
