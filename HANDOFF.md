@@ -2,7 +2,7 @@
 
 > **For remote agents / other chats:** Always run `git pull --rebase origin main` and read this file before editing. After pushing meaningful changes to `main`, update the **Recent Progress** and **Project Status** sections below so other chats stay in sync.
 
-_Last updated: 2026-12-09 · Release: **`v1.0.0`** (Web Portfolio 1.0 — Public Launch) · Branches: `main` & `dev` synced · Backup snapshot: `backup/2026-12-02` · Live URL: https://tutphong.com · Next milestone: **Web Portfolio 2.0 (coming soon)**_
+_Last updated: 2026-12-12 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** · Next major milestone: **Web Portfolio 3.0 ("Designer Passport")** · Live URL: https://tutphong.com_
 
 ---
 
@@ -62,7 +62,16 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ---
 
-## 4. Recent Progress Log (`main` & `dev`)
+## 4. Recent Progress Log (`main`, `dev` & `dev-2.0`)
+
+- **`2026-12-10` – `2026-12-12` — Web Portfolio 2.0 (`dev-2.0` — Horizontal Fullscreen Gallery + Curved Curtain)**
+  - **Rauno × ObsidianUI Horizontal Fullscreen Exhibition (`FullscreenStage.astro`, `ParallaxSlider.tsx`, `ParallaxSlider.css`, `sliderProjects.ts`):**
+    - Replaced vertical 7-project scroll on `/` with a single-viewport (`100dvh`) bounded (`01` → `07`) horizontal parallax gallery: large frameless sharp landscape frames (`clamp(540px, 66vw, 960px)` × `clamp(320px, 64vh, 580px)`, zero border/radius/shadow), halved `clamp(18px, 2.25vw, 34px)` gap, smooth LERP glide (`0.095`) with inner-image horizontal parallax (`0.2`), zero vertical jitter (`overscroll-behavior: none`), and center-only `smoothstep` fade for understated bottom-left project titles.
+    - Top bar features `tutphong` home reset, minimal 7-line tick indicator (clickable to jump), `ABOUT` overlay toggle, `EN/TH` toggle, and Light/Dark theme toggle.
+    - Single-viewport `About` overlay (`100dvh`, zero desktop scroll overflow) with circular portrait, concise bilingual bio, Education, Experience, Skills & Tools, and contact links.
+  - **Dennis Snellenberg Curved Curtain Page Transition (`CurvedCurtain.astro`, `CaseStudyReaders.astro`):**
+    - Added GSAP curved dome wipe transition using Top-Layer Popover API (`popover="manual"`) so the curtain sweeps cleanly above native `<dialog>.showModal()` Case Studies on open, switch (`Next`/`Prev`), and close (`← All projects` returning to the exact active slide).
+  - **Remaining for v2.0 before merging to `main`:** Mobile (`390px`) / tablet (`768px`) touch-swipe & responsive QA, optional gentle center snap or `rauno.me`-style click-to-copy email if desired.
 
 - **`2026-12-08` – `2026-12-09` — Web Portfolio v1.0.0 Public Launch (`main` & `dev` synced at `fc0e08c`)**
   - **Public Launch & Favicons (`fcf31c4`, `fc0e08c`):** Removed `noindex, nofollow` from `Base.astro`, fast-forward merged all 40 `dev` commits into `main`, and generated full cross-platform favicon set (`favicon.ico`, `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png`).
@@ -107,7 +116,26 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ---
 
-## 6. Workflow Checklist for Every Chat
+## 6. Web Portfolio 3.0 Roadmap & References ("Designer Passport" — Parked Until v2.0 Ships)
+
+- **Notion Plan & Reference Hub:** [`Web Portfolio 3.0 — Designer Passport Plan & References`](https://app.notion.com/p/434e9bc27b358146aac7efe6d5c89efa) (under `Portfolio Library`) and [`Components` Database](https://app.notion.com/p/420e9bc27b35802aa52fc3dcdfb05363).
+- **Primary Concept & Drive Reference:** Google AI Studio 2026 Builder Passport ([Passport Idea — Google Drive](https://drive.google.com/drive/folders/1ICbs0M_yYB20gQjxqT98dk1EVzS8aO4j)) — pebble navy leather passport on an architectural green cutting mat (`1..21` × `1..11` ruler grid) with animated dappled leaf shadows, blue halftone portrait, MRZ code, clickable tilted project cards + pull-out index flap, career visa stamps, skill postage stamps, die-cut stickers, and gold embossed seal, wired via `CurvedCurtain.astro` to all 7 `CaseStudyReaders.astro` dialogs.
+- **Additional Collected References (v2.0 & v3.0):**
+  - `rauno.me` (ultra-clean horizontal gallery, zero-stroke frames, top minimap ticks)
+  - `obsidianui.dev/docs/parallax-slider` (inner-image horizontal parallax + LERP physics)
+  - `aristidebenoist.com` (full-viewport exhibition + slide-down About overlay)
+  - `dennissnellenberg.com` (Curved Curtain Page Transition)
+  - `motion.dev` (MIT open-source spring/gesture/layout animation library — already installed in `package.json`)
+  - `bencho.dev/sounds` (UI sound effects — candidate for tactile paper-flip/stamp SFX in v3.0)
+- **Open Decisions (Deferred to v3.0 Kickoff):**
+  1. *Spread density:* Compact 8-spread vs. Full 12-spread (TBD when starting v3.0).
+  2. *Branching & timing:* Wait until `v2.0` (`dev-2.0`) is finalized and shipped, then branch `dev-3.0`.
+  3. *Tactile audio SFX:* Revisit `bencho.dev/sounds` later.
+  4. *Stickers & textures:* Revisit later — likely **Hybrid** (Nano Banana custom stickers/leather + SVG/CSS stamps).
+
+---
+
+## 7. Workflow Checklist for Every Chat
 
 1. Before starting: `git pull --rebase origin main` and read `HANDOFF.md`.
 2. Before pushing: run `npm run build` (and `npm run assets:check` if media changed).

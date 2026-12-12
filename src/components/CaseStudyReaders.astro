@@ -72,6 +72,7 @@ import { assetUrl, posterUrl } from '../lib/media';
           },
         ]}
         data-case-dialog={p.slug}
+        data-case-title={p.title}
         data-split-reader={isSplitReader ? 'true' : undefined}
         data-content-width="opt2"
         data-media-radius="12"
@@ -1559,7 +1560,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     }
   }
 
-  function closeAllDialogs(updateHash = false) {
+  function closeAllDialogs(updateHash = false, instant = false) {
     const prevSlug = activeSlug;
     let waitForSplitClose = false;
 
@@ -1568,7 +1569,7 @@ import { assetUrl, posterUrl } from '../lib/media';
       clearDialogTimers(dlg);
       pauseDialogMedia(dlg);
 
-      const isSplit = dlg.dataset.splitReader === 'true' && !reduceMotionMq.matches;
+      const isSplit = !instant && dlg.dataset.splitReader === 'true' && !reduceMotionMq.matches;
       if (isSplit) {
         waitForSplitClose = true;
         // Release opaque settled backdrop first so main page is visible behind the slide-out
@@ -1598,7 +1599,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     }
   }
 
-  function openCaseStudy(slug: string, pushHash = true) {
+  function openCaseStudy(slug: string, pushHash = true, instant = false) {
     if (document.documentElement.classList.contains('ve-active')) return;
     const dlg = dialogs.get(slug);
     if (!dlg) return;
@@ -1631,7 +1632,7 @@ import { assetUrl, posterUrl } from '../lib/media';
       dlg.showModal();
       document.documentElement.style.overflow = 'hidden';
       if (isSplit) {
-        if (reduceMotionMq.matches) {
+        if (instant || reduceMotionMq.matches) {
           dlg.classList.add('is-entered', 'is-settled');
         } else {
           // Force initial offscreen frame before entering so CSS transitions play smoothly
@@ -1938,7 +1939,29 @@ import { assetUrl, posterUrl } from '../lib/media';
       syncHookSidebar();
     };
 
-    closeBtn?.addEventListener('click', () => closeAllDialogs(true));
+    const runCurtain = () =>
+      (
+        window as unknown as {
+          __runCurvedCurtain?: (opts: {
+            label: string;
+            onMidpoint: () => void;
+            onRevealTarget?: () => HTMLElement | null;
+          }) => Promise<void>;
+        }
+      ).__runCurvedCurtain;
+
+    closeBtn?.addEventListener('click', () => {
+      const curtain = runCurtain();
+      if (curtain && !reduceMotionMq.matches) {
+        curtain({
+          label: 'Projects',
+          onMidpoint: () => closeAllDialogs(true, true),
+          onRevealTarget: () => document.querySelector<HTMLElement>('.v2-fs-stage'),
+        });
+      } else {
+        closeAllDialogs(true);
+      }
+    });
 
     // Sidebar Next + bottom Previous/Next project links switch seamlessly between Full Case Studies
     switchLinks.forEach((link) => {
@@ -1946,7 +1969,18 @@ import { assetUrl, posterUrl } from '../lib/media';
         e.preventDefault();
         e.stopPropagation();
         const targetSlug = link.dataset.switchCase || link.dataset.nextCase;
-        if (targetSlug) openCaseStudy(targetSlug, true);
+        if (!targetSlug) return;
+        const targetDlg = dialogs.get(targetSlug);
+        const curtain = runCurtain();
+        if (curtain && targetDlg && !reduceMotionMq.matches) {
+          curtain({
+            label: targetDlg.dataset.caseTitle || targetSlug,
+            onMidpoint: () => openCaseStudy(targetSlug, true, true),
+            onRevealTarget: () => targetDlg.querySelector<HTMLElement>('.cs-layout'),
+          });
+        } else {
+          openCaseStudy(targetSlug, true);
+        }
       });
     });
 
@@ -2317,15 +2351,33 @@ import { assetUrl, posterUrl } from '../lib/media';
     });
   });
 
-  // Global click delegation for all [data-open-case] triggers (project titles)
+  // Global click delegation for all [data-open-case] triggers (project cards & titles)
   document.addEventListener('click', (e) => {
     const trigger = (e.target as Element)?.closest<HTMLElement>('[data-open-case]');
     if (!trigger) return;
     if (document.documentElement.classList.contains('ve-active')) return;
     const slug = trigger.dataset.openCase;
-    if (slug && dialogs.has(slug)) {
+    const targetDlg = slug ? dialogs.get(slug) : undefined;
+    if (slug && targetDlg) {
       e.preventDefault();
-      openCaseStudy(slug, true);
+      const curtain = (
+        window as unknown as {
+          __runCurvedCurtain?: (opts: {
+            label: string;
+            onMidpoint: () => void;
+            onRevealTarget?: () => HTMLElement | null;
+          }) => Promise<void>;
+        }
+      ).__runCurvedCurtain;
+      if (curtain && !reduceMotionMq.matches) {
+        curtain({
+          label: targetDlg.dataset.caseTitle || slug,
+          onMidpoint: () => openCaseStudy(slug, true, true),
+          onRevealTarget: () => targetDlg.querySelector<HTMLElement>('.cs-layout'),
+        });
+      } else {
+        openCaseStudy(slug, true);
+      }
     }
   });
 

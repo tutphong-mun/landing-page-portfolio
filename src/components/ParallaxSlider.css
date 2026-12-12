@@ -1,0 +1,161 @@
+/* Portfolio 2.0 Horizontal Fullscreen Parallax Slider (Finite 01 -> 07, Landscape)
+ * Rauno-inspired ultra-clean exhibition: large frameless feature images (zero stroke, zero shadow),
+ * tight halved gap, understated bottom-left title fading smoothly at center, zero vertical jitter.
+ */
+.ps-root {
+  --ps-slide-w: clamp(540px, 66vw, 960px);
+  --ps-slide-h: clamp(320px, 64vh, 580px);
+  --ps-gap: clamp(18px, 2.25vw, 34px);
+  --ps-fade: clamp(20px, 4vw, 64px);
+  --ps-fg: var(--c-fg, #fbf5eb);
+  --ps-muted: var(--c-muted, #9e988e);
+  --ps-bg-frame: color-mix(in srgb, var(--ps-fg) 5%, transparent);
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--ps-fg);
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+
+@media (max-height: 760px) {
+  .ps-root {
+    --ps-slide-h: clamp(280px, 60vh, 460px);
+  }
+}
+
+@media (max-width: 900px) {
+  .ps-root {
+    --ps-slide-w: min(88vw, 600px);
+    --ps-slide-h: clamp(220px, 44vh, 360px);
+    --ps-gap: 14px;
+    --ps-fade: 14px;
+  }
+}
+
+/* Viewport: vertically centers the track cleanly with subtle horizontal edge fade */
+.ps-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  overscroll-behavior: none;
+  outline: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 var(--ps-fade),
+    #000 calc(100% - var(--ps-fade)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 var(--ps-fade),
+    #000 calc(100% - var(--ps-fade)),
+    transparent 100%
+  );
+}
+
+.ps-viewport:active,
+.ps-root[data-dragging='true'] .ps-viewport {
+  cursor: grabbing;
+}
+
+.ps-viewport:focus-visible {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* Horizontal finite track — pure translate3d(X, 0, 0), locked Y baseline */
+.ps-track {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ps-gap);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Individual project column: Large Feature Image + understated bottom-left title */
+.ps-slide {
+  position: relative;
+  flex: none;
+  width: var(--ps-slide-w);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Frameless Sharp Feature Image — zero border, zero stroke, zero box-shadow */
+.ps-frame-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--ps-slide-h);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  background: var(--ps-bg-frame);
+  text-decoration: none;
+  -webkit-user-drag: none;
+  outline: none;
+}
+
+.ps-frame-link:focus-visible {
+  outline: 2px solid var(--ps-fg);
+  outline-offset: 2px;
+}
+
+/* Inner parallax image — sized once in JS, shifted purely on X via translate3d */
+.ps-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  max-height: none;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+  filter: saturate(0.97);
+  transition: filter 0.35s ease;
+}
+
+.ps-frame-link:hover .ps-img,
+.ps-frame-link:focus-visible .ps-img {
+  filter: saturate(1.06) brightness(1.02);
+}
+
+/* ================= Minimal Bottom-Left Project Title ================= */
+/* Opacity is driven continuously by distance from viewport center (1 at center -> 0 off-center) */
+.ps-info {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.ps-title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.25rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ps-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-img {
+    transition: none;
+  }
+}

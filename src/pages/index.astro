@@ -1,32 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import ProjectSection from '../components/ProjectSection.astro';
-import Experience from '../components/Experience.astro';
-import Contact from '../components/Contact.astro';
-import StickyNav from '../components/StickyNav.astro';
-import SideNav from '../components/SideNav.astro';
+import FullscreenStage from '../components/FullscreenStage.astro';
+import CurvedCurtain from '../components/CurvedCurtain.astro';
 import Lightbox from '../components/Lightbox.astro';
-import ScrollSnap from '../components/ScrollSnap.astro';
 import CaseStudyReaders from '../components/CaseStudyReaders.astro';
-import { projects } from '../data/projects';
 ---
 
 <Base>
-  <StickyNav />
-  <SideNav />
-  <Hero />
-  <main id="main">
-    <div class="with-sidebar">
-      <section id="work" aria-label="Projects">
-        {projects.map((project) => <ProjectSection project={project} />)}
-      </section>
-      {/* Parked for future use: src/components/SideWorks.astro ("Selected Experiments") */}
-      <Experience />
-      <Contact />
-    </div>
-  </main>
+  {/* Portfolio 2.0: Full-Screen Horizontal Exhibition (Landscape, Bounded 01 -> 07) */}
+  <FullscreenStage />
+
+  {/* Shared v1.0 Case Study Readers, Lightbox & Curved Curtain Transition */}
   <CaseStudyReaders />
   <Lightbox />
-  <ScrollSnap />
+  <CurvedCurtain />
 </Base>
+
+<style>
+  :global(html),
+  :global(body) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+</style>

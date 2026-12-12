@@ -1,0 +1,284 @@
+---
+// Dennis Snellenberg-inspired Curved Curtain Page Transition
+// Uses Top-Layer Popover API (`popover="manual"`) + GSAP timeline so the curved curtain
+// always renders seamlessly above native `<dialog>.showModal()` Case Study readers.
+---
+
+<div
+  class="cc-curtain"
+  data-curved-curtain
+  popover="manual"
+  aria-hidden="true"
+>
+  <div class="cc-panel" data-cc-panel>
+    <div class="cc-curve cc-curve-top" data-cc-curve-top aria-hidden="true"></div>
+    <div class="cc-label-wrap">
+      <p class="cc-label" data-cc-label>
+        <span class="cc-dot" aria-hidden="true"></span>
+        <span class="cc-text" data-cc-text></span>
+      </p>
+    </div>
+    <div class="cc-curve cc-curve-bottom" data-cc-curve-bottom aria-hidden="true"></div>
+  </div>
+</div>
+
+<script>
+  import gsap from 'gsap';
+
+  type CurtainRunner = (options: {
+    label: string;
+    onMidpoint: () => void;
+    onRevealTarget?: () => HTMLElement | null;
+  }) => Promise<void>;
+
+  const root = document.querySelector<HTMLElement>('[data-curved-curtain]');
+  const panel = root?.querySelector<HTMLElement>('[data-cc-panel]');
+  const curveTop = root?.querySelector<HTMLElement>('[data-cc-curve-top]');
+  const curveBottom = root?.querySelector<HTMLElement>('[data-cc-curve-bottom]');
+  const labelEl = root?.querySelector<HTMLElement>('[data-cc-label]');
+  const textEl = root?.querySelector<HTMLElement>('[data-cc-text]');
+
+  const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let activeTl: gsap.core.Timeline | null = null;
+  let isTransitioning = false;
+
+  const promoteToTopLayer = (el: HTMLElement) => {
+    try {
+      if (el.matches(':popover-open')) {
+        el.hidePopover();
+      }
+      el.showPopover();
+    } catch {
+      // Fallback for browsers without Popover API
+      el.classList.add('is-fallback-open');
+    }
+  };
+
+  const hideFromTopLayer = (el: HTMLElement) => {
+    try {
+      if (el.matches(':popover-open')) {
+        el.hidePopover();
+      }
+    } catch {}
+    el.classList.remove('is-fallback-open');
+  };
+
+  const runCurvedCurtain: CurtainRunner = ({ label, onMidpoint, onRevealTarget }) => {
+    if (!root || !panel || !curveTop || !curveBottom || !labelEl || !textEl || reduceMq.matches) {
+      onMidpoint();
+      return Promise.resolve();
+    }
+
+    // Cancel any in-flight transition cleanly so rapid clicks never lock the screen
+    if (activeTl) {
+      activeTl.kill();
+      activeTl = null;
+    }
+
+    isTransitioning = true;
+    textEl.textContent = label;
+    root.classList.add('is-active');
+    promoteToTopLayer(root);
+
+    // Initial state: curtain parked just below viewport with leading dome curve
+    gsap.set(panel, { yPercent: 100 });
+    gsap.set(curveTop, { scaleY: 1, transformOrigin: '50% 100%' });
+    gsap.set(curveBottom, { scaleY: 0, transformOrigin: '50% 0%' });
+    gsap.set(labelEl, { opacity: 0, y: 18 });
+
+    return new Promise<void>((resolve) => {
+      const tl = gsap.timeline({
+        onComplete: () => {
+          activeTl = null;
+          isTransitioning = false;
+          root.classList.remove('is-active');
+          hideFromTopLayer(root);
+          resolve();
+        },
+      });
+      activeTl = tl;
+
+      // Phase 1: Curved dome sweeps up to cover viewport (0.00s -> 0.42s)
+      tl.to(
+        panel,
+        {
+          yPercent: 0,
+          duration: 0.42,
+          ease: 'power3.inOut',
+        },
+        0,
+      )
+        .to(
+          curveTop,
+          {
+            scaleY: 0,
+            duration: 0.42,
+            ease: 'power3.inOut',
+          },
+          0,
+        )
+        .to(
+          labelEl,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.24,
+            ease: 'power2.out',
+          },
+          0.2,
+        )
+        // Midpoint: swap view cleanly behind the opaque curtain & re-promote curtain above <dialog>
+        .add(() => {
+          onMidpoint();
+          promoteToTopLayer(root);
+          // Prime subtle bottom curve ready for exit reveal
+          gsap.set(curveBottom, { scaleY: 0.85 });
+          // Optional subtle upward reveal lift on incoming content
+          const target = onRevealTarget?.();
+          if (target) {
+            gsap.fromTo(
+              target,
+              { y: 28 },
+              { y: 0, duration: 0.56, ease: 'power3.out', clearProps: 'transform' },
+            );
+          }
+        }, 0.43)
+        // Phase 2: Brief editorial breath (0.14s) then curved reveal sweeps up off top
+        .to(
+          labelEl,
+          {
+            opacity: 0,
+            y: -14,
+            duration: 0.18,
+            ease: 'power2.in',
+          },
+          0.55,
+        )
+        .to(
+          panel,
+          {
+            yPercent: -100,
+            duration: 0.46,
+            ease: 'power3.inOut',
+          },
+          0.57,
+        )
+        .to(
+          curveBottom,
+          {
+            scaleY: 0,
+            duration: 0.46,
+            ease: 'power3.inOut',
+          },
+          0.57,
+        );
+    });
+  };
+
+  (window as unknown as {
+    __runCurvedCurtain?: CurtainRunner;
+    __isCurtainBusy?: () => boolean;
+  }).__runCurvedCurtain = runCurvedCurtain;
+  (window as unknown as { __isCurtainBusy?: () => boolean }).__isCurtainBusy = () => isTransitioning;
+</script>
+
+<style>
+  .cc-curtain {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 99999;
+  }
+
+  .cc-curtain:not(:popover-open):not(.is-fallback-open) {
+    display: none;
+  }
+
+  .cc-curtain.is-active {
+    pointer-events: auto;
+  }
+
+  .cc-panel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #141516;
+    color: #fbf5eb;
+    display: grid;
+    place-items: center;
+    will-change: transform;
+  }
+
+  /* Organic rounded ellipse domes creating Dennis Snellenberg's signature curved wipe */
+  .cc-curve {
+    position: absolute;
+    left: -25%;
+    width: 150%;
+    height: 46vh;
+    background: #141516;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .cc-curve-top {
+    bottom: calc(100% - 2px);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+
+  .cc-curve-bottom {
+    top: calc(100% - 2px);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  }
+
+  .cc-label-wrap {
+    position: relative;
+    z-index: 2;
+    padding-inline: 24px;
+    text-align: center;
+  }
+
+  .cc-label {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--f-display);
+    font-weight: 500;
+    font-size: clamp(1.5rem, 1.1rem + 2vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: #fbf5eb;
+    will-change: transform, opacity;
+  }
+
+  .cc-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #fbf5eb;
+    flex: none;
+  }
+
+  @media (max-width: 640px) {
+    .cc-curve {
+      height: 28vh;
+    }
+    .cc-label {
+      gap: 10px;
+      font-size: clamp(1.25rem, 4.8vw, 1.75rem);
+    }
+    .cc-dot {
+      width: 7px;
+      height: 7px;
+    }
+  }
+</style>
