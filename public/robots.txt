@@ -1,3 +1,4 @@
-# Private preview. Switch to "Allow: /" when Pun approves public launch.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://tutphong.com/sitemap.xml
