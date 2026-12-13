@@ -6,7 +6,7 @@ export const site = {
   url: 'https://tutphong.com',
   title: 'Tutphong Mungkalakul | Graphic & Visual Designer',
   description:
-    'Selected creative projects by Tutphong "Pun" Mungkalakul, a Thai Graphic & Visual Designer working across key visuals, campaigns, motion, editorial, and web design.',
+    'Selected creative work by Tutphong Mungkalakul, a Thai Graphic & Visual Designer working across key visuals, campaigns, motion, editorial, and web design.',
   lang: 'en',
 };
 

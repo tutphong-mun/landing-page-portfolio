@@ -28,7 +28,7 @@ import { assetUrl, posterUrl } from '../lib/media';
 
 <!-- Singleton Floating Cursor Tooltip for Project Titles -->
 <div class="case-cursor-tip" data-case-cursor-tip aria-hidden="true">
-  Explore project
+  Explore
 </div>
 
 <!-- Full-Screen Editorial Case Study Dialogs (#project-<slug>) -->
@@ -83,11 +83,11 @@ import { assetUrl, posterUrl } from '../lib/media';
         <div class="cs-layout">
           {/* Left Sticky Navigation Sidebar (omitted when hideToc is true) */}
           {!isNoToc && (
-            <aside class="cs-sidebar" aria-label={`${p.title} project navigation`}>
+            <aside class="cs-sidebar" aria-label={`${p.title} navigation`}>
               <div class="cs-side-top">
                 <button type="button" class="cs-back" data-close-case={p.slug}>
                   <span aria-hidden="true">←</span>
-                  <span>All projects</span>
+                  <span>All work</span>
                 </button>
                 <div class="cs-side-tools">
                   <button
@@ -143,7 +143,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                     data-next-case={nextProject.slug}
                     data-switch-dir="next"
                   >
-                    <span class="cs-next-lbl">Next project</span>
+                    <span class="cs-next-lbl">Next</span>
                     <span class="cs-next-title">
                       {nextProject.spine.label} <span aria-hidden="true">→</span>
                     </span>
@@ -159,7 +159,7 @@ import { assetUrl, posterUrl } from '../lib/media';
               <header class="cs-topbar" aria-label={`${p.title} controls`}>
                 <button type="button" class="cs-back" data-close-case={p.slug}>
                   <span aria-hidden="true">←</span>
-                  <span>All projects</span>
+                  <span>All work</span>
                 </button>
                 <div class="cs-side-tools">
                   <button
@@ -1448,8 +1448,8 @@ import { assetUrl, posterUrl } from '../lib/media';
                     </div>
                   </div>
 
-                  <!-- Bottom Editorial Previous / Next Project Navigation -->
-                  <nav class="cs-foot-nav" aria-label="Previous and next project">
+                  <!-- Bottom Editorial Previous / Next Navigation -->
+                  <nav class="cs-foot-nav" aria-label="Previous and next work">
                     {prevProject ? (
                       <a
                         href={`#project-${prevProject.slug}`}
@@ -1459,7 +1459,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                       >
                         <span class="cs-foot-lbl">
                           <span class="cs-foot-arrow" aria-hidden="true">←</span>
-                          <span>Previous project</span>
+                          <span>Previous</span>
                         </span>
                         <span class="cs-foot-title">
                           <span>{prevProject.spine.label}</span>
@@ -1477,7 +1477,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                         data-switch-dir="next"
                       >
                         <span class="cs-foot-lbl">
-                          <span>Next project</span>
+                          <span>Next</span>
                           <span class="cs-foot-arrow" aria-hidden="true">→</span>
                         </span>
                         <span class="cs-foot-title">
