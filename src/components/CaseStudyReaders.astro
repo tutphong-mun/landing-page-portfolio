@@ -1509,6 +1509,20 @@ import { assetUrl, posterUrl } from '../lib/media';
   const HASH_PREFIX = '#project-';
   let activeSlug: string | null = null;
 
+  const getReturnLabel = () => document.body.dataset.csReturnLabel || 'Projects';
+  const getReturnTarget = () => document.body.dataset.csReturnTarget || '.v2-fs-stage';
+
+  const syncReturnButtonLabels = () => {
+    const customLabel = document.body.dataset.csReturnLabel;
+    if (!customLabel) return;
+    const btnText = `Back to ${customLabel.toLowerCase()}`;
+    dialogs.forEach((dlg) => {
+      const btnLabel = dlg.querySelector<HTMLElement>('[data-close-case] span:last-child');
+      if (btnLabel) btnLabel.textContent = btnText;
+    });
+  };
+  syncReturnButtonLabels();
+
   const hideCursorTip = () => {
     cursorTip?.classList.remove('is-visible');
   };
@@ -1597,6 +1611,9 @@ import { assetUrl, posterUrl } from '../lib/media';
       const fallbackHash = prevSlug && document.getElementById(prevSlug) ? `#${prevSlug}` : '#work';
       history.pushState(null, '', fallbackHash);
     }
+    if (prevSlug) {
+      window.dispatchEvent(new CustomEvent('cs:closed', { detail: { slug: prevSlug } }));
+    }
   }
 
   function openCaseStudy(slug: string, pushHash = true, instant = false) {
@@ -1605,6 +1622,7 @@ import { assetUrl, posterUrl } from '../lib/media';
     if (!dlg) return;
 
     hideCursorTip();
+    syncReturnButtonLabels();
 
     const isSwitching = Boolean(activeSlug && activeSlug !== slug);
     const isSplit = dlg.dataset.splitReader === 'true';
@@ -1954,9 +1972,9 @@ import { assetUrl, posterUrl } from '../lib/media';
       const curtain = runCurtain();
       if (curtain && !reduceMotionMq.matches) {
         curtain({
-          label: 'Projects',
+          label: getReturnLabel(),
           onMidpoint: () => closeAllDialogs(true, true),
-          onRevealTarget: () => document.querySelector<HTMLElement>('.v2-fs-stage'),
+          onRevealTarget: () => document.querySelector<HTMLElement>(getReturnTarget()),
         });
       } else {
         closeAllDialogs(true);
@@ -2287,6 +2305,7 @@ import { assetUrl, posterUrl } from '../lib/media';
           const fallbackHash = document.getElementById(slug) ? `#${slug}` : '#work';
           history.replaceState(null, '', fallbackHash);
         }
+        window.dispatchEvent(new CustomEvent('cs:closed', { detail: { slug } }));
       }
     });
 
@@ -2369,14 +2388,31 @@ import { assetUrl, posterUrl } from '../lib/media';
           }) => Promise<void>;
         }
       ).__runCurvedCurtain;
-      if (curtain && !reduceMotionMq.matches) {
-        curtain({
-          label: targetDlg.dataset.caseTitle || slug,
-          onMidpoint: () => openCaseStudy(slug, true, true),
-          onRevealTarget: () => targetDlg.querySelector<HTMLElement>('.cs-layout'),
-        });
+
+      const launch = (onMidpointExtra?: () => void) => {
+        if (curtain && !reduceMotionMq.matches) {
+          curtain({
+            label: targetDlg.dataset.caseTitle || slug,
+            onMidpoint: () => {
+              onMidpointExtra?.();
+              openCaseStudy(slug, true, true);
+            },
+            onRevealTarget: () => targetDlg.querySelector<HTMLElement>('.cs-layout'),
+          });
+        } else {
+          onMidpointExtra?.();
+          openCaseStudy(slug, true);
+        }
+      };
+
+      if (trigger.dataset.passportEntry === 'true' && !reduceMotionMq.matches) {
+        if (trigger.classList.contains('is-entry-stamping')) return;
+        trigger.classList.add('is-entry-stamping');
+        window.setTimeout(() => {
+          launch(() => trigger.classList.remove('is-entry-stamping'));
+        }, 350);
       } else {
-        openCaseStudy(slug, true);
+        launch();
       }
     }
   });

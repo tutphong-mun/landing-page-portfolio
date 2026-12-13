@@ -2,7 +2,7 @@
 
 > **For remote agents / other chats:** Always run `git pull --rebase origin main` and read this file before editing. After pushing meaningful changes to `main`, update the **Recent Progress** and **Project Status** sections below so other chats stay in sync.
 
-_Last updated: 2026-12-12 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** · Next major milestone: **Web Portfolio 3.0 ("Designer Passport")** · Live URL: https://tutphong.com_
+_Last updated: 2026-12-13 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** & **`v3.0` (`dev-3.0` — `/passport` WIP)** · Live URL: https://tutphong.com_
 
 ---
 
@@ -62,7 +62,15 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ---
 
-## 4. Recent Progress Log (`main`, `dev` & `dev-2.0`)
+## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
+
+- **`2026-12-13` — Web Portfolio 3.0 (`dev-3.0` — Designer Passport WIP at `/passport`)**
+  - **Branched `dev-3.0` from `dev-2.0`** and removed legacy `src/pages/v3/` preview route.
+  - **Data & MRZ (`src/data/passport.ts`, `src/lib/mrz.ts`):** 8-spread typed model (`cover`, `profile`, `work-a`, `work-b`, `experience`, `skills`, `contact`, `back`) + ICAO 9303 TD3 2×44 MRZ generator with real check digits.
+  - **Desk, Book, Curved 3D Flip & SFX (`PassportDesk.astro`, `PassportBook.astro`, `passport-engine.ts`, `passport-sfx.ts`):** Emerald cutting mat (`1..21 × 1..11` ruler + matte `mat-grain.webp`), over-book dappled leaf shadows (`leaf-shadow-a/b.webp`), Daylight ↔ Night Desk Lamp, cobalt leather rim + stitched spine + asymmetric rounded outer corners, 8-strip chained 3D curved page-flip (`CurveFlipRig`), closed-cover 3D mouse hover tilt, Mobile Single-Page Booklet, Index Flap, and procedural Web Audio SFX (Default OFF).
+  - **8 Spreads, Tactile Primitives & Assets (`src/components/passport/spreads/*`, `primitives/*`, `public/media/passport/*`):** Cobalt pebbled leather (`leather-cobalt.webp`), silver foil dotted `'t'`, peeking Bangkok postcard (`postcard-bangkok.webp`), die-cut `BKK STUDIO` sticker (`sticker-bkk-craft.webp`), build-time 45° cobalt halftone portrait (`scripts/make-passport-halftone.mjs`), organic flecked paper grain (`scripts/make-passport-grains.mjs` → `paper-grain.webp`), 4 career visa stamps, 9 perforated tool postage stamps, click-to-copy email, embossed 2026 Gold Seal.
+  - **Case Study Integration (`src/pages/passport.astro`, `CaseStudyReaders.astro`):** Configurable return label/target (`← Back to passport` → `.pp-desk`), `ENTRY` stamp pre-curtain hook, `cs:closed` auto-flip to last viewed project + `VISITED ✓` (`localStorage`), backwards-compatible with v2.0 `/`.
+  - **Status:** Early WIP snapshot pushed to `origin/dev-3.0` — needs further visual, layout, asset, and bug polish in future focused single-agent iterations.
 
 - **`2026-12-10` – `2026-12-12` — Web Portfolio 2.0 (`dev-2.0` — Horizontal Fullscreen Gallery + Curved Curtain)**
   - **Rauno × ObsidianUI Horizontal Fullscreen Exhibition (`FullscreenStage.astro`, `ParallaxSlider.tsx`, `ParallaxSlider.css`, `sliderProjects.ts`):**

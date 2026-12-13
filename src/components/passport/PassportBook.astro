@@ -1,0 +1,738 @@
+---
+/**
+ * PassportBook.astro
+ * 3D Rigid Hinge 7-sheet book stage (14 named slots = 8 spreads).
+ *
+ * Named slots contract:
+ *  sheet-0: s0-cover (front), s1-left (back)
+ *  sheet-1: s1-right (front), s2-left (back)
+ *  sheet-2: s2-right (front), s3-left (back)
+ *  sheet-3: s3-right (front), s4-left (back)
+ *  sheet-4: s4-right (front), s5-left (back)
+ *  sheet-5: s5-right (front), s6-left (back)
+ *  sheet-6: s6-right (front), s7-back (back)
+ */
+---
+
+<div class="pp-stage" data-pp-stage>
+  <div
+    class="pp-book"
+    data-pp-book
+    data-layout="desktop"
+    data-book-state="closed-front"
+    data-spread="0"
+    data-spread-id="cover"
+    data-face="0"
+    role="region"
+    aria-roledescription="interactive passport booklet"
+    aria-label="Designer Passport"
+  >
+    <!-- Ambient drop shadow beneath the passport on the cutting mat -->
+    <div class="pp-book-shadow" aria-hidden="true"></div>
+
+    <!-- Outer Cobalt Leather Cover Rim (frames open 2-page spreads 1..6) -->
+    <div class="pp-leather-rim" aria-hidden="true"></div>
+
+    <!-- Center Stitched Binding Thread Dashes (visible on open spreads 1..6) -->
+    <div class="pp-spine-stitches" aria-hidden="true">
+      <span class="pp-stitch"></span>
+      <span class="pp-stitch"></span>
+      <span class="pp-stitch"></span>
+      <span class="pp-stitch"></span>
+      <span class="pp-stitch"></span>
+    </div>
+
+    <!-- Physical fore-edge paper stack depth (left & right) -->
+    <div class="pp-stack pp-stack--left" aria-hidden="true"></div>
+    <div class="pp-stack pp-stack--right" aria-hidden="true"></div>
+
+    <!-- Sheet 0: Front Cover (0) / Spread 01 Left (1) -->
+    <div class="pp-sheet" data-pp-sheet="0" style="z-index: 7;">
+      <section class="pp-face pp-face--front pp-face--cover" data-pp-face="0" data-slot="s0-cover" aria-label="Front Cover">
+        <div class="pp-face-inner">
+          <slot name="s0-cover" />
+        </div>
+        <button
+          type="button"
+          class="pp-cover-pill"
+          data-pp-goto="1"
+          aria-label="Open Passport"
+        >
+          <span data-lang-text="en">Open Passport</span>
+          <span data-lang-text="th">เปิดพาสปอร์ต</span>
+          <span class="pp-cover-pill-arrow" aria-hidden="true">→</span>
+        </button>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+      <section class="pp-face pp-face--back" data-pp-face="1" data-slot="s1-left" aria-label="Profile Left Page">
+        <div class="pp-face-inner">
+          <slot name="s1-left" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--right" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+    </div>
+
+    <!-- Sheet 1: Spread 01 Right (2) / Spread 02 Left (3) -->
+    <div class="pp-sheet" data-pp-sheet="1" style="z-index: 6;">
+      <section class="pp-face pp-face--front" data-pp-face="2" data-slot="s1-right" aria-label="Profile Right Page">
+        <div class="pp-face-inner">
+          <slot name="s1-right" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--left" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+      <section class="pp-face pp-face--back" data-pp-face="3" data-slot="s2-left" aria-label="Work I Left Page">
+        <div class="pp-face-inner">
+          <slot name="s2-left" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--right" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+    </div>
+
+    <!-- Sheet 2: Spread 02 Right (4) / Spread 03 Left (5) -->
+    <div class="pp-sheet" data-pp-sheet="2" style="z-index: 5;">
+      <section class="pp-face pp-face--front" data-pp-face="4" data-slot="s2-right" aria-label="Work I Right Page">
+        <div class="pp-face-inner">
+          <slot name="s2-right" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--left" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+      <section class="pp-face pp-face--back" data-pp-face="5" data-slot="s3-left" aria-label="Work II Left Page">
+        <div class="pp-face-inner">
+          <slot name="s3-left" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--right" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+    </div>
+
+    <!-- Sheet 3: Spread 03 Right (6) / Spread 04 Left (7) -->
+    <div class="pp-sheet" data-pp-sheet="3" style="z-index: 4;">
+      <section class="pp-face pp-face--front" data-pp-face="6" data-slot="s3-right" aria-label="Work II Right Page">
+        <div class="pp-face-inner">
+          <slot name="s3-right" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--left" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+      <section class="pp-face pp-face--back" data-pp-face="7" data-slot="s4-left" aria-label="Experience Left Page">
+        <div class="pp-face-inner">
+          <slot name="s4-left" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--right" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+    </div>
+
+    <!-- Sheet 4: Spread 04 Right (8) / Spread 05 Left (9) -->
+    <div class="pp-sheet" data-pp-sheet="4" style="z-index: 3;">
+      <section class="pp-face pp-face--front" data-pp-face="8" data-slot="s4-right" aria-label="Experience Right Page">
+        <div class="pp-face-inner">
+          <slot name="s4-right" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--left" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+      <section class="pp-face pp-face--back" data-pp-face="9" data-slot="s5-left" aria-label="Skills Left Page">
+        <div class="pp-face-inner">
+          <slot name="s5-left" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--right" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+    </div>
+
+    <!-- Sheet 5: Spread 05 Right (10) / Spread 06 Left (11) -->
+    <div class="pp-sheet" data-pp-sheet="5" style="z-index: 2;">
+      <section class="pp-face pp-face--front" data-pp-face="10" data-slot="s5-right" aria-label="Skills Right Page">
+        <div class="pp-face-inner">
+          <slot name="s5-right" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--left" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+      <section class="pp-face pp-face--back" data-pp-face="11" data-slot="s6-left" aria-label="Contact Left Page">
+        <div class="pp-face-inner">
+          <slot name="s6-left" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--right" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+    </div>
+
+    <!-- Sheet 6: Spread 06 Right (12) / Back Cover (13) -->
+    <div class="pp-sheet" data-pp-sheet="6" style="z-index: 1;">
+      <section class="pp-face pp-face--front" data-pp-face="12" data-slot="s6-right" aria-label="Contact Right Page">
+        <div class="pp-face-inner">
+          <slot name="s6-right" />
+        </div>
+        <div class="pp-spine-gutter pp-spine-gutter--left" aria-hidden="true"></div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+      <section class="pp-face pp-face--back pp-face--cover" data-pp-face="13" data-slot="s7-back" aria-label="Back Cover">
+        <div class="pp-face-inner">
+          <slot name="s7-back" />
+        </div>
+        <div class="pp-fold-shade" aria-hidden="true"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pp-stage {
+    --book-h: min(calc(100dvh - 168px), 630px);
+    --page-w: min(calc(var(--book-h) * 0.72), calc((100vw - 148px) / 2));
+    --book-w: calc(var(--page-w) * 2);
+
+    position: relative;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    perspective: 2400px;
+    perspective-origin: 50% 48%;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pp-book {
+    position: relative;
+    width: var(--book-w);
+    height: var(--book-h);
+    transform-style: preserve-3d;
+    transition:
+      transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.45s ease;
+    touch-action: pan-y;
+  }
+
+  /* Center single closed cover horizontally on desktop + 3D mouse-hover tilt */
+  .pp-book[data-layout='desktop'][data-book-state='closed-front'] {
+    transform:
+      translateX(calc(var(--page-w) * -0.5))
+      translateY(var(--tilt-lift, 0px))
+      rotateX(var(--tilt-rx, 0deg))
+      rotateY(var(--tilt-ry, 0deg))
+      scale(var(--tilt-scale, 1));
+  }
+  .pp-book[data-layout='desktop'][data-book-state='closed-back'] {
+    transform:
+      translateX(calc(var(--page-w) * 0.5))
+      translateY(var(--tilt-lift, 0px))
+      rotateX(var(--tilt-rx, 0deg))
+      rotateY(var(--tilt-ry, 0deg))
+      scale(var(--tilt-scale, 1));
+  }
+  .pp-book[data-layout='desktop'][data-book-state='open'] {
+    transform: translateX(0);
+  }
+  .pp-book.is-tilting {
+    transition: filter 0.45s ease;
+  }
+
+  /* Subtle warm night-lamp paper dimming in dark mode */
+  :global(:root[data-theme='dark']) .pp-book {
+    filter: brightness(0.92) contrast(1.03) saturate(0.96);
+  }
+
+  /* Ambient desk shadow beneath passport (reacts opposite to closed-cover tilt light) */
+  .pp-book-shadow {
+    position: absolute;
+    inset: 14px 4px -18px 4px;
+    border-radius: 26px;
+    background: rgb(5 18 12 / 0.38);
+    filter: blur(24px);
+    transform: translate3d(var(--shadow-ox, 0px), var(--shadow-oy, 0px), -2px);
+    pointer-events: none;
+    transition:
+      inset 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.4s ease;
+  }
+  .pp-book[data-layout='desktop'][data-book-state='closed-front'] .pp-book-shadow {
+    inset: 14px 4px -18px calc(50% + 4px);
+  }
+  .pp-book[data-layout='desktop'][data-book-state='closed-back'] .pp-book-shadow {
+    inset: 14px calc(50% + 4px) -18px 4px;
+  }
+  :global(:root[data-theme='dark']) .pp-book-shadow {
+    background: rgb(0 0 0 / 0.68);
+  }
+
+  /* Outer Cobalt Leather Cover Rim framing open 2-page spreads (book-1/book-2 asymmetric 26px outer radius) */
+  .pp-leather-rim {
+    position: absolute;
+    inset: -5px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #344a9c 0%, #283b80 48%, #20306b 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      inset 0 -2px 4px rgb(8 14 38 / 0.35),
+      0 14px 32px rgb(6 26 16 / 0.34);
+    transform: translateZ(-1px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.36s ease;
+  }
+  .pp-book[data-layout='desktop'][data-book-state='open'] .pp-leather-rim {
+    opacity: 1;
+  }
+
+  /* Authentic Stitched Binding Thread Dashes along center spine (ref-2..ref-7) */
+  .pp-spine-stitches {
+    position: absolute;
+    top: 10%;
+    bottom: 10%;
+    left: 50%;
+    width: 6px;
+    transform: translateX(-50%) translateZ(4px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 22;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .pp-book[data-layout='desktop'][data-book-state='open']:not(.is-dragging) .pp-spine-stitches {
+    opacity: 1;
+  }
+  .pp-stitch {
+    display: block;
+    width: 2.2px;
+    height: 22px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(232 226 214 / 0.85));
+    box-shadow:
+      0 -1.5px 0 0.5px rgb(16 20 32 / 0.45),
+      0 1.5px 0 0.5px rgb(16 20 32 / 0.45),
+      0 1px 3px rgb(10 14 24 / 0.28);
+  }
+
+  /* Fore-edge paper stack depth (asymmetric rounded outer corners matching book-1/book-2) */
+  .pp-stack {
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      #efe7d6 0px,
+      #efe7d6 1.5px,
+      #d7ccb8 1.5px,
+      #d7ccb8 2.5px
+    );
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.22);
+    transition: width 0.5s ease, opacity 0.35s ease;
+  }
+  .pp-stack--right {
+    right: -1px;
+    width: calc(var(--right-pages, 7) * 1.4px);
+    transform: translateX(100%);
+    border-radius: 0 12px 12px 0;
+    opacity: clamp(0, var(--right-pages, 7), 1);
+  }
+  .pp-stack--left {
+    left: -1px;
+    width: calc(var(--left-pages, 0) * 1.4px);
+    transform: translateX(-100%);
+    border-radius: 12px 0 0 12px;
+    opacity: clamp(0, var(--left-pages, 0), 1);
+  }
+  .pp-book[data-book-state='closed-front'] .pp-stack--left,
+  .pp-book[data-book-state='closed-back'] .pp-stack--right {
+    opacity: 0;
+  }
+
+  /* Rigid Hinge Sheet */
+  .pp-sheet {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transform: rotateY(var(--drag-angle, 0deg));
+    transition: transform 0.66s cubic-bezier(0.26, 0.86, 0.32, 1);
+    will-change: transform;
+  }
+
+  .pp-sheet.is-flipped {
+    transform: rotateY(var(--drag-angle, -180deg));
+  }
+
+  .pp-sheet.is-dragging {
+    transition: none !important;
+  }
+
+  .pp-sheet.is-curve-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: none !important;
+  }
+
+  /* Separate 3D Z-planes on closed covers so hover-tilt never Z-fights with underlying sheets */
+  .pp-book[data-layout='desktop'][data-book-state='closed-front']:not(.is-dragging):not(.is-curve-flipping)
+    .pp-sheet[data-pp-sheet='0'] {
+    transform: translateZ(4px) rotateY(0deg);
+  }
+  .pp-book[data-layout='desktop'][data-book-state='closed-front']:not(.is-dragging):not(.is-curve-flipping)
+    .pp-sheet:not([data-pp-sheet='0']) {
+    transform: translateZ(-2px) rotateY(0deg);
+  }
+  .pp-book[data-layout='desktop'][data-book-state='closed-back']:not(.is-dragging):not(.is-curve-flipping)
+    .pp-sheet[data-pp-sheet='6'] {
+    transform: translateZ(4px) rotateY(-180deg);
+  }
+  .pp-book[data-layout='desktop'][data-book-state='closed-back']:not(.is-dragging):not(.is-curve-flipping)
+    .pp-sheet:not([data-pp-sheet='6']) {
+    transform: translateZ(-2px) rotateY(-180deg);
+  }
+
+  /* Individual Face (Page) — asymmetric rounded outer corners (book-1/book-2) + physical bleed on desktop */
+  .pp-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: visible;
+    background: #f4f0e8;
+    color: #19191c;
+    box-shadow: inset 0 0 0 1px rgb(20 18 14 / 0.08);
+  }
+
+  .pp-face--front {
+    border-radius: 2px 20px 20px 2px;
+  }
+
+  .pp-face--back {
+    transform: rotateY(180deg);
+    border-radius: 20px 2px 2px 20px;
+  }
+
+  .pp-face--cover {
+    background: #2c3f86;
+    color: #eef2fa;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.12),
+      0 14px 32px rgb(6 14 28 / 0.34);
+  }
+  .pp-face--cover.pp-face--front {
+    border-radius: 3px 26px 26px 3px;
+    cursor: pointer;
+  }
+  .pp-face--cover.pp-face--back {
+    border-radius: 26px 3px 3px 26px;
+  }
+
+  .pp-face-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    overflow: visible;
+  }
+
+  /* Soft concave spine gutter curve shadow + gentle highlight dip (book-2 & page-flip.mov) */
+  .pp-spine-gutter {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 48px;
+    pointer-events: none;
+    z-index: 8;
+  }
+  .pp-spine-gutter--left {
+    left: 0;
+    background: linear-gradient(
+      90deg,
+      rgb(12 14 22 / 0.28) 0%,
+      rgb(12 14 22 / 0.14) 14%,
+      rgb(12 14 22 / 0.05) 36%,
+      rgb(255 255 255 / 0.14) 68%,
+      rgb(255 255 255 / 0) 100%
+    );
+  }
+  .pp-spine-gutter--right {
+    right: 0;
+    background: linear-gradient(
+      270deg,
+      rgb(12 14 22 / 0.28) 0%,
+      rgb(12 14 22 / 0.14) 14%,
+      rgb(12 14 22 / 0.05) 36%,
+      rgb(255 255 255 / 0.12) 68%,
+      rgb(255 255 255 / 0) 100%
+    );
+  }
+
+  /* Dynamic fold shading overlay during flips & drag */
+  .pp-fold-shade {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 9;
+    background: linear-gradient(
+      90deg,
+      rgb(8 10 14 / 0.32) 0%,
+      rgb(8 10 14 / 0.1) 45%,
+      rgb(255 255 255 / 0.08) 100%
+    );
+    opacity: var(--fold-opacity, 0);
+    transition: opacity 0.26s ease;
+  }
+  .pp-sheet.is-turning .pp-fold-shade {
+    opacity: 0.22;
+  }
+
+  /* Closed-front cover "Open Passport →" pill hint */
+  .pp-cover-pill {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    z-index: 12;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1px solid rgb(232 239 255 / 0.34);
+    border-radius: 999px;
+    background: rgb(22 35 78 / 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #eef2fa;
+    font: 600 12.5px / 1 var(--f-body);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.28);
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      opacity 0.25s ease;
+  }
+  .pp-cover-pill:hover {
+    background: rgb(32 48 104 / 0.95);
+    border-color: rgb(238 242 250 / 0.65);
+    transform: translateX(-50%) translateY(-2px);
+  }
+  .pp-cover-pill-arrow {
+    display: inline-block;
+    transition: transform 0.22s ease;
+  }
+  .pp-cover-pill:hover .pp-cover-pill-arrow {
+    transform: translateX(3px);
+  }
+  .pp-book:not([data-book-state='closed-front']) .pp-cover-pill {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Ephemeral 8-Strip Chained 3D Curved Page-Flip Overlay (desktop only) */
+  :global(.pp-curve-overlay) {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    z-index: 26;
+  }
+
+  :global(.pp-curve-cast) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 24;
+    border-radius: 20px;
+    opacity: 0;
+    transition: none;
+  }
+
+  :global(.pp-curve-seg) {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: var(--strip-w);
+    left: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  :global(.pp-curve-seg[data-seg='0']) {
+    left: 0;
+  }
+
+  /* Extend opaque strip slice slightly past hinge so 3D anti-aliasing never shows a 1px hairline seam */
+  :global(.pp-strip-face) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    right: -1px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  :global(.pp-curve-seg[data-seg='0'] > .pp-strip-face--front),
+  :global(.pp-curve-seg[data-seg='7'] > .pp-strip-face--back) {
+    left: 0;
+  }
+  :global(.pp-curve-seg[data-seg='7'] > .pp-strip-face--front),
+  :global(.pp-curve-seg[data-seg='0'] > .pp-strip-face--back) {
+    right: 0;
+  }
+  :global(.pp-strip-face--back) {
+    transform: rotateY(180deg);
+  }
+
+  /* Round outer fore-edge strip corners to match asymmetric passport silhouette */
+  :global(.pp-curve-seg[data-seg='7'] > .pp-strip-face--front) {
+    border-radius: 0 var(--outer-r, 20px) var(--outer-r, 20px) 0;
+  }
+  :global(.pp-curve-seg[data-seg='7'] > .pp-strip-face--back) {
+    border-radius: var(--outer-r, 20px) 0 0 var(--outer-r, 20px);
+  }
+  :global(.pp-curve-seg[data-seg='0'] > .pp-strip-face--front) {
+    border-radius: 2px 0 0 2px;
+  }
+  :global(.pp-curve-seg[data-seg='0'] > .pp-strip-face--back) {
+    border-radius: 0 2px 2px 0;
+  }
+
+  :global(.pp-strip-viewport) {
+    position: absolute;
+    top: 0;
+    width: var(--page-w);
+    height: 100%;
+    pointer-events: none;
+  }
+  :global(.pp-strip-viewport > .pp-face) {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    transform: none !important;
+    opacity: 1 !important;
+    backface-visibility: visible !important;
+    -webkit-backface-visibility: visible !important;
+    box-shadow: none !important;
+  }
+
+  /* Smooth non-overlapping cylindrical gradient lighting per strip */
+  :global(.pp-strip-light) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 1px;
+    right: 1px;
+    pointer-events: none;
+    z-index: 15;
+  }
+  :global(.pp-curve-seg[data-seg='0'] > .pp-strip-face--front > .pp-strip-light),
+  :global(.pp-curve-seg[data-seg='7'] > .pp-strip-face--back > .pp-strip-light) {
+    left: 0;
+  }
+  :global(.pp-curve-seg[data-seg='7'] > .pp-strip-face--front > .pp-strip-light),
+  :global(.pp-curve-seg[data-seg='0'] > .pp-strip-face--back > .pp-strip-light) {
+    right: 0;
+  }
+
+  /* Reduced Motion: crossfade instead of 3D swing */
+  :global([data-reduced-motion='true']) .pp-book {
+    transition: transform 0.22s ease;
+  }
+  :global([data-reduced-motion='true']) .pp-sheet {
+    transition: none !important;
+  }
+  :global([data-reduced-motion='true']) .pp-face {
+    transition: opacity 0.22s ease;
+    opacity: 0;
+  }
+  :global([data-reduced-motion='true']) .pp-face.is-visible {
+    opacity: 1;
+  }
+  :global([data-reduced-motion='true']) .pp-book[data-book-state='closed-front']:hover .pp-sheet[data-pp-sheet='0'] {
+    transform: rotateY(0deg);
+  }
+
+  /* Mobile (< 768px): Single-Page Booklet Mode */
+  @media (max-width: 767px) {
+    .pp-stage {
+      --page-w: min(calc(100vw - 28px), 410px);
+      --book-h: min(calc(100dvh - 154px), calc(var(--page-w) / 0.69));
+      --book-w: var(--page-w);
+      perspective: none;
+    }
+
+    .pp-book {
+      width: var(--page-w);
+      height: var(--book-h);
+      transform: none !important;
+      transform-style: flat;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 18px 36px rgb(4 16 10 / 0.36);
+    }
+
+    .pp-book-shadow,
+    .pp-leather-rim,
+    .pp-spine-stitches,
+    .pp-stack,
+    .pp-spine-gutter,
+    .pp-fold-shade {
+      display: none;
+    }
+
+    /* Flatten sheet wrappers so all 14 faces sit directly in the single-page stage */
+    .pp-sheet {
+      display: contents;
+    }
+
+    .pp-face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 16px !important;
+      backface-visibility: visible;
+      -webkit-backface-visibility: visible;
+      transform: translate3d(105%, 0, 0);
+      opacity: 0;
+      transition:
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease;
+      pointer-events: none;
+    }
+
+    .pp-face[data-mobile-pos='prev'] {
+      transform: translate3d(-105%, 0, 0);
+      opacity: 0;
+    }
+
+    .pp-face[data-mobile-pos='current'] {
+      transform: translate3d(var(--swipe-x, 0px), 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    .pp-face[data-mobile-pos='next'] {
+      transform: translate3d(105%, 0, 0);
+      opacity: 0;
+    }
+
+    .pp-face.is-swiping,
+    .pp-book.is-instant .pp-face {
+      transition: none !important;
+    }
+  }
+</style>

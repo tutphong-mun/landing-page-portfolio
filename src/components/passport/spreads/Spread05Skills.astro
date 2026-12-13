@@ -1,0 +1,268 @@
+---
+import PageBadge from '../primitives/PageBadge.astro';
+import PerforatedMargin from '../primitives/PerforatedMargin.astro';
+import PostageStamp from '../primitives/PostageStamp.astro';
+import { skills, tools, type ToolId } from '../../../data/site';
+import { assetUrl } from '../../../lib/media';
+
+interface Props {
+  side: 'left' | 'right';
+}
+
+const { side } = Astro.props;
+const stickerUrl = assetUrl('media/passport/sticker-bkk-craft.webp');
+const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
+
+const stampSpec: Array<{ id: ToolId; color: string; value: string; rot: number }> = [
+  { id: 'ps', color: '#1A3A75', value: '01', rot: -2.0 },
+  { id: 'ai', color: '#B84A18', value: '02', rot: 1.8 },
+  { id: 'ae', color: '#392A70', value: '03', rot: -1.4 },
+  { id: 'pr', color: '#612A69', value: '04', rot: 2.0 },
+  { id: 'lr', color: '#1E5B7D', value: '05', rot: -1.6 },
+  { id: 'id', color: '#992550', value: '06', rot: 1.5 },
+  { id: 'blender', color: '#C45A1A', value: '07', rot: -1.2 },
+  { id: 'figma', color: '#1E6B56', value: '08', rot: 1.9 },
+  { id: 'procreate', color: '#202636', value: '09', rot: -1.8 },
+];
+---
+
+{side === 'left' ? (
+  <div class="pp-page pp-page-marigold pp-left-radius" style={`--paper-grain: url('${paperGrainUrl}');`}>
+    <PageBadge no="05" label="SKILLS · CRAFT" />
+
+    <div class="pp-marigold-hero">
+      <div class="pp-giant-stat">4+ YRS</div>
+      <p class="pp-serif-caption">
+        <span data-lang-text="en">
+          crafting visual systems, festival campaigns, motion graphics, and web interfaces across print &amp; screen.
+        </span>
+        <span data-lang-text="th">
+          สร้างสรรค์งานภาพลักษณ์ แคมเปญเทศกาล โมชันกราฟิก และหน้าเว็บ UI ทั้งสื่อสิ่งพิมพ์และดิจิทัล
+        </span>
+      </p>
+    </div>
+
+    <ol class="pp-skill-list" role="list">
+      {skills.map((skill, idx) => (
+        <li class="pp-skill-item">
+          <span class="pp-skill-idx">{String(idx + 1).padStart(2, '0')}</span>
+          <span class="pp-skill-name">{skill}</span>
+          <span class="pp-skill-dots" aria-hidden="true"></span>
+          <span class="pp-skill-mark">●</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+) : (
+  <div class="pp-page pp-page-ivory pp-skills-right pp-right-radius" style={`--paper-grain: url('${paperGrainUrl}');`}>
+    <PerforatedMargin text="TUTPHONG" tone="dark" />
+
+    <div class="pp-tools-head">
+      <h2 class="pp-serif-heading">
+        <span data-lang-text="en">Design tools &amp; stamps.</span>
+        <span data-lang-text="th">ชุดเครื่องมือออกแบบ</span>
+      </h2>
+      <p class="pp-tools-sub">9 CREATIVE TOOLS · PRINT, MOTION, 3D &amp; UI</p>
+    </div>
+
+    <div class="pp-stamp-grid">
+      {stampSpec.map((item) => {
+        const t = tools[item.id];
+        return (
+          <PostageStamp
+            abbr={t.abbr}
+            name={t.name}
+            value={item.value}
+            color={item.color}
+            rotation={item.rot}
+          />
+        );
+      })}
+    </div>
+
+    <!-- Die-cut BKK Studio craft sticker bleeding cleanly off the right edge onto the mat (ref-5.png) -->
+    <div class="pp-craft-sticker" aria-hidden="true">
+      <img src={stickerUrl} alt="" width="480" height="480" loading="lazy" decoding="async" />
+    </div>
+  </div>
+)}
+
+<style>
+  .pp-page {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(14px, 4.2cqi, 24px);
+    color: #181a1f;
+    box-sizing: border-box;
+  }
+
+  .pp-left-radius {
+    border-radius: 20px 2px 2px 20px;
+  }
+
+  .pp-right-radius {
+    border-radius: 2px 20px 20px 2px;
+  }
+
+  /* Sunny Marigold left page (ref-5.png) */
+  .pp-page-marigold {
+    overflow: hidden;
+    background-color: #f2c94c;
+    background-image: radial-gradient(circle at 78% 18%, rgb(255 245 204 / 0.34), transparent 52%);
+  }
+
+  .pp-page-marigold::before,
+  .pp-page-ivory::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--paper-grain);
+    background-repeat: repeat;
+    background-size: 360px 360px;
+    opacity: 0.16;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Warm ivory right page (ref-5.png) with visible overflow for sticker bleed */
+  .pp-page-ivory {
+    background-color: #f4f0e8;
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(210 198 176 / 0.14));
+  }
+
+  .pp-skills-right {
+    overflow: visible;
+    padding-right: clamp(26px, 7.2cqi, 38px);
+  }
+
+  /* Left Face */
+  .pp-marigold-hero {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 2cqi, 10px);
+    margin-block: clamp(6px, 2cqi, 12px);
+  }
+
+  .pp-giant-stat {
+    font-family: var(--f-display);
+    font-size: clamp(2.4rem, 12cqi, 4.2rem);
+    font-weight: 900;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    color: #16181f;
+  }
+
+  .pp-serif-caption {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(0.72rem, 2.35cqi, 0.96rem);
+    line-height: 1.38;
+    color: #202229;
+    max-width: 28ch;
+  }
+
+  .pp-skill-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(5px, 1.7cqi, 9px);
+    margin: 0;
+    padding: clamp(8px, 2.2cqi, 12px) 0 0;
+    border-top: 1px solid rgb(24 26 31 / 0.22);
+  }
+
+  .pp-skill-item {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--f-display);
+    font-size: clamp(0.7rem, 2.3cqi, 0.9rem);
+    font-weight: 700;
+    color: #16181f;
+  }
+
+  .pp-skill-idx {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: 0.78em;
+    opacity: 0.65;
+  }
+
+  .pp-skill-dots {
+    flex: 1;
+    border-bottom: 1.5px dotted rgb(24 26 31 / 0.35);
+    transform: translateY(-3px);
+  }
+
+  .pp-skill-mark {
+    font-size: 0.56em;
+    color: #16181f;
+  }
+
+  /* Right Face */
+  .pp-tools-head {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgb(24 28 38 / 0.16);
+    flex-shrink: 0;
+  }
+
+  .pp-serif-heading {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.05rem, 4cqi, 1.48rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: #16181f;
+  }
+
+  .pp-tools-sub {
+    margin: 0;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.46rem, 1.3cqi, 0.56rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #5b6475;
+  }
+
+  .pp-stamp-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: center;
+    gap: clamp(7px, 2.2cqi, 12px);
+    padding-block: 6px;
+  }
+
+  /* Die-cut BKK craft sticker bleeding right onto cutting mat */
+  .pp-craft-sticker {
+    position: absolute;
+    right: clamp(-52px, -13cqi, -32px);
+    top: 44%;
+    width: clamp(78px, 26cqi, 122px);
+    transform: rotate(9deg);
+    filter: drop-shadow(0 6px 12px rgb(15 20 30 / 0.3));
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  .pp-craft-sticker img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  @media (max-width: 767px) {
+    .pp-craft-sticker {
+      right: -12px;
+      width: 68px;
+    }
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+// Vertical perforated dot-matrix watermark ("TUTPHONG") running down the right margin
+// of right-hand spreads, matching the vertical dotted AI STUDIO perforation in ref-2..7.
+interface Props {
+  text?: string;
+  tone?: 'dark' | 'light';
+  class?: string;
+}
+
+const { text = 'TUTPHONG', tone = 'dark', class: className = '' } = Astro.props;
+
+// 5x5 dot-matrix glyphs for crisp passport perforation aesthetic
+const GLYPHS: Record<string, string[]> = {
+  T: ['11111', '00100', '00100', '00100', '00100'],
+  U: ['10001', '10001', '10001', '10001', '01110'],
+  P: ['11110', '10001', '11110', '10000', '10000'],
+  H: ['10001', '10001', '11111', '10001', '10001'],
+  O: ['01110', '10001', '10001', '10001', '01110'],
+  N: ['10001', '11001', '10101', '10011', '10001'],
+  G: ['01110', '10000', '10111', '10001', '01110'],
+};
+
+const letters = text.toUpperCase().split('');
+const step = 3.2;
+const letterGap = 22;
+const dots: Array<{ cx: number; cy: number }> = [];
+
+letters.forEach((ch, li) => {
+  const grid = GLYPHS[ch];
+  if (!grid) return;
+  const yOff = li * letterGap;
+  grid.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] === '1') {
+        dots.push({ cx: c * step + 2, cy: yOff + r * step + 2 });
+      }
+    }
+  });
+});
+
+const totalH = letters.length * letterGap;
+---
+
+<div class:list={['pp-perf-margin', `is-${tone}`, className]} aria-hidden="true">
+  <svg viewBox={`0 0 18 ${totalH}`} fill="currentColor">
+    {dots.map((d) => (
+      <circle cx={d.cx} cy={d.cy} r="0.92" />
+    ))}
+  </svg>
+</div>
+
+<style>
+  .pp-perf-margin {
+    position: absolute;
+    top: clamp(32px, 8cqi, 52px);
+    right: clamp(7px, 2cqi, 12px);
+    width: clamp(10px, 2.8cqi, 14px);
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0.28;
+  }
+
+  .pp-perf-margin.is-dark {
+    color: #182233;
+  }
+
+  .pp-perf-margin.is-light {
+    color: #fff6f2;
+    opacity: 0.36;
+  }
+
+  .pp-perf-margin svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>

@@ -1,0 +1,329 @@
+---
+import PageBadge from '../primitives/PageBadge.astro';
+import PerforatedMargin from '../primitives/PerforatedMargin.astro';
+import VisaStamp from '../primitives/VisaStamp.astro';
+import { experience, education } from '../../../data/site';
+import { assetUrl } from '../../../lib/media';
+
+interface Props {
+  side: 'left' | 'right';
+}
+
+const { side } = Astro.props;
+const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
+
+const leftJobs = [
+  { job: experience[0], variant: 'rectangle' as const, color: '#C93B2B', rot: -2.5, code: 'FESTIVAL' },
+  { job: experience[1], variant: 'oval' as const, color: '#2940A8', rot: 2.2, code: 'NETFLIX TH' },
+];
+
+const rightJobs = [
+  { job: experience[2], variant: 'rectangle' as const, color: '#9C6310', rot: 1.8, code: 'EXCHANGE' },
+  { job: experience[3], variant: 'oval' as const, color: '#1B6B56', rot: -2.1, code: 'STUDIO' },
+];
+---
+
+{side === 'left' ? (
+  <div class="pp-page pp-page-ivory pp-left-radius" style={`--paper-grain: url('${paperGrainUrl}');`}>
+    <div class="pp-top-row">
+      <PageBadge no="04" label="EXPERIENCE" />
+      <span class="pp-range">2025 — 2026</span>
+    </div>
+
+    <div class="pp-visa-list">
+      {leftJobs.map(({ job, variant, color, rot, code }, idx) => (
+        <article class="pp-visa-entry">
+          <div class="pp-visa-stamp-col">
+            <VisaStamp
+              variant={variant}
+              title={job.company}
+              subtitle={job.title}
+              date={job.period}
+              location="BKK · THA"
+              code={code}
+              color={color}
+              rotation={rot}
+              delay={idx * 120}
+            />
+          </div>
+          <div class="pp-visa-copy">
+            <div class="pp-visa-meta">
+              <span class="pp-visa-period">{job.period}</span>
+              <h3 class="pp-visa-role">{job.title} · {job.company}</h3>
+            </div>
+            <p class="pp-visa-desc">
+              <span data-lang-text="en">{job.summary}</span>
+              <span data-lang-text="th">{job.summaryTh}</span>
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <footer class="pp-visa-foot">
+      <span>ENTRY PERMITS · CREATIVE INDUSTRY</span>
+    </footer>
+  </div>
+) : (
+  <div class="pp-page pp-page-ivory pp-right-pad pp-right-radius" style={`--paper-grain: url('${paperGrainUrl}');`}>
+    <PerforatedMargin text="TUTPHONG" tone="dark" />
+
+    <div class="pp-top-row">
+      <span class="pp-kicker">VISAS &amp; EDUCATION</span>
+      <span class="pp-range">2015 — 2024</span>
+    </div>
+
+    <div class="pp-visa-list is-compact">
+      {rightJobs.map(({ job, variant, color, rot, code }, idx) => (
+        <article class="pp-visa-entry">
+          <div class="pp-visa-stamp-col">
+            <VisaStamp
+              variant={variant}
+              title={job.company.replace(' Co., Ltd.', '')}
+              subtitle={job.title}
+              date={job.period}
+              location="BKK · THA"
+              code={code}
+              color={color}
+              rotation={rot}
+              delay={140 + idx * 120}
+            />
+          </div>
+          <div class="pp-visa-copy">
+            <div class="pp-visa-meta">
+              <span class="pp-visa-period">{job.period}</span>
+              <h3 class="pp-visa-role">{job.title} · {job.company}</h3>
+            </div>
+            <p class="pp-visa-desc">
+              <span data-lang-text="en">{job.summary}</span>
+              <span data-lang-text="th">{job.summaryTh}</span>
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <section class="pp-edu-box" aria-label="Education">
+      <h4 class="pp-edu-kicker">
+        <span data-lang-text="en">EDUCATION CREDENTIALS</span>
+        <span data-lang-text="th">ประวัติการศึกษา</span>
+      </h4>
+      <ul class="pp-edu-list" role="list">
+        {education.map((ed) => (
+          <li class="pp-edu-item">
+            <span class="pp-edu-period">{ed.period}</span>
+            <div class="pp-edu-detail">
+              <strong>{ed.school}</strong>
+              <span>{ed.program}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+)}
+
+<style>
+  .pp-page {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(14px, 4.2cqi, 24px);
+    overflow: hidden;
+    color: #181c26;
+    box-sizing: border-box;
+  }
+
+  .pp-left-radius {
+    border-radius: 20px 2px 2px 20px;
+  }
+
+  .pp-right-radius {
+    border-radius: 2px 20px 20px 2px;
+  }
+
+  .pp-right-pad {
+    padding-right: clamp(24px, 6.8cqi, 36px);
+  }
+
+  .pp-page-ivory {
+    background-color: #f4f0e8;
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(210 198 176 / 0.14));
+  }
+
+  .pp-page-ivory::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--paper-grain);
+    background-repeat: repeat;
+    background-size: 360px 360px;
+    opacity: 0.16;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .pp-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgb(24 28 38 / 0.14);
+    flex-shrink: 0;
+  }
+
+  .pp-kicker,
+  .pp-range {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.48rem, 1.4cqi, 0.6rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #5b6475;
+  }
+
+  .pp-visa-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: clamp(10px, 2.8cqi, 16px);
+    padding-block: 8px;
+  }
+
+  .pp-visa-list.is-compact {
+    justify-content: center;
+    gap: clamp(8px, 2.2cqi, 12px);
+  }
+
+  .pp-visa-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: clamp(8px, 2cqi, 12px);
+    border-bottom: 1px dashed rgb(24 28 38 / 0.16);
+  }
+
+  .pp-visa-entry:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .pp-visa-stamp-col {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .pp-visa-stamp-col :global(.pp-visa-stamp) {
+    max-width: clamp(166px, 52cqi, 210px);
+  }
+
+  .pp-visa-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .pp-visa-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .pp-visa-period {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.46rem, 1.35cqi, 0.58rem);
+    font-weight: 700;
+    color: #c93b2b;
+    letter-spacing: 0.06em;
+  }
+
+  .pp-visa-role {
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: clamp(0.7rem, 2.15cqi, 0.86rem);
+    font-weight: 700;
+    color: #16181f;
+    line-height: 1.15;
+  }
+
+  .pp-visa-desc {
+    margin: 0;
+    font-size: clamp(0.58rem, 1.75cqi, 0.72rem);
+    line-height: 1.4;
+    color: #3d485a;
+  }
+
+  .pp-visa-foot {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.46rem, 1.3cqi, 0.56rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #6c7789;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .pp-edu-box {
+    flex-shrink: 0;
+    padding: clamp(8px, 2.4cqi, 11px);
+    border: 1px solid rgb(24 28 38 / 0.16);
+    border-radius: 5px;
+    background: rgb(255 253 248 / 0.68);
+  }
+
+  .pp-edu-kicker {
+    margin: 0 0 5px;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.46rem, 1.3cqi, 0.56rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #354ce6;
+  }
+
+  .pp-edu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pp-edu-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+  }
+
+  .pp-edu-period {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.46rem, 1.25cqi, 0.56rem);
+    font-weight: 700;
+    color: #627084;
+    white-space: nowrap;
+  }
+
+  .pp-edu-detail {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .pp-edu-detail strong {
+    font-family: var(--f-display);
+    font-size: clamp(0.62rem, 1.8cqi, 0.74rem);
+    color: #16181f;
+  }
+
+  .pp-edu-detail span {
+    font-size: clamp(0.54rem, 1.55cqi, 0.66rem);
+    color: #4c586b;
+  }
+</style>

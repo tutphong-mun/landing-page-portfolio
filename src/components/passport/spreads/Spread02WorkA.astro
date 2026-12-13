@@ -1,0 +1,159 @@
+---
+import PageBadge from '../primitives/PageBadge.astro';
+import PerforatedMargin from '../primitives/PerforatedMargin.astro';
+import ProjectPassportCard from '../primitives/ProjectPassportCard.astro';
+import { projects } from '../../../data/projects';
+import { assetUrl } from '../../../lib/media';
+
+interface Props {
+  side: 'left' | 'right';
+}
+
+const { side } = Astro.props;
+const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
+const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
+
+const leftProjects = [
+  { project: bySlug('k2o'), tilt: -1.8 },
+  { project: bySlug('startup-standup'), tilt: 1.4 },
+];
+
+const rightProjects = [
+  { project: bySlug('thumbnails-posters'), tilt: 1.6 },
+  { project: bySlug('visual-content'), tilt: -1.5 },
+];
+---
+
+{side === 'left' ? (
+  <div class="pp-page pp-page-coral pp-coral-left" style={`--paper-grain: url('${paperGrainUrl}');`}>
+    <div class="pp-coral-top">
+      <PageBadge no="02" label="WORK I · 01–04" invert />
+      <span class="pp-coral-range">01 — 02</span>
+    </div>
+
+    <div class="pp-work-stack">
+      {leftProjects.map(({ project, tilt }) => (
+        <ProjectPassportCard project={project} tilt={tilt} />
+      ))}
+    </div>
+
+    <footer class="pp-work-foot">
+      <span data-lang-text="en">FESTIVAL · CAMPAIGN · IDENTITY</span>
+      <span data-lang-text="th">เทศกาลดนตรี · แคมเปญ · อัตลักษณ์ภาพ</span>
+    </footer>
+  </div>
+) : (
+  <div class="pp-page pp-page-coral pp-coral-right" style={`--paper-grain: url('${paperGrainUrl}');`}>
+    <PerforatedMargin text="TUTPHONG" tone="light" />
+
+    <div class="pp-coral-top">
+      <span class="pp-coral-kicker">SELECTED WORKS</span>
+      <span class="pp-coral-range">03 — 04</span>
+    </div>
+
+    <div class="pp-work-stack">
+      {rightProjects.map(({ project, tilt }) => (
+        <ProjectPassportCard project={project} tilt={tilt} />
+      ))}
+    </div>
+
+    <footer class="pp-hand-note">
+      <span data-lang-text="en">CLICK ONE TO OPEN IT ↗</span>
+      <span data-lang-text="th">คลิกการ์ดเพื่อเปิดดูงานเต็ม ↗</span>
+    </footer>
+  </div>
+)}
+
+<style>
+  .pp-page {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(14px, 4.2cqi, 24px);
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .pp-coral-left {
+    border-radius: 20px 2px 2px 20px;
+  }
+
+  .pp-coral-right {
+    border-radius: 2px 20px 20px 2px;
+    padding-right: clamp(24px, 6.8cqi, 36px);
+  }
+
+  .pp-page-coral {
+    background-color: #f66a6b;
+    background-image: radial-gradient(circle at 18% 14%, rgb(255 224 214 / 0.24), transparent 54%);
+    color: #181414;
+  }
+
+  .pp-page-coral::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--paper-grain);
+    background-repeat: repeat;
+    background-size: 360px 360px;
+    opacity: 0.14;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .pp-coral-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgb(24 20 20 / 0.18);
+    flex-shrink: 0;
+  }
+
+  .pp-coral-kicker,
+  .pp-coral-range {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.48rem, 1.4cqi, 0.6rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgb(24 20 20 / 0.78);
+  }
+
+  .pp-work-stack {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: clamp(9px, 2.5cqi, 14px);
+    padding-block: clamp(8px, 2.2cqi, 12px);
+  }
+
+  .pp-work-foot {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.46rem, 1.35cqi, 0.58rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgb(24 20 20 / 0.78);
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .pp-hand-note {
+    font-family: var(--f-display);
+    font-size: clamp(0.56rem, 1.7cqi, 0.72rem);
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: 0.08em;
+    color: #181414;
+    text-align: right;
+    transform: rotate(-1.5deg);
+    flex-shrink: 0;
+  }
+</style>

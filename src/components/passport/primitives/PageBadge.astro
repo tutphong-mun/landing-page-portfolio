@@ -1,0 +1,57 @@
+---
+interface Props {
+  no: string;
+  label: string;
+  invert?: boolean;
+  class?: string;
+}
+
+const { no, label, invert = false, class: className = '' } = Astro.props;
+---
+
+<div class:list={['pp-page-badge', { 'is-invert': invert }, className]}>
+  <span class="pp-badge-pill">№ {no}</span>
+  <span class="pp-badge-label">{label}</span>
+</div>
+
+<style>
+  .pp-page-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .pp-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #181a1f;
+    color: #f4f0e8;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.46rem, 1.35cqi, 0.58rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.25;
+  }
+
+  .pp-badge-label {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.48rem, 1.4cqi, 0.6rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(24 26 31 / 0.72);
+  }
+
+  .pp-page-badge.is-invert .pp-badge-pill {
+    background: #181a1f;
+    color: #fff6f2;
+  }
+
+  .pp-page-badge.is-invert .pp-badge-label {
+    color: rgb(24 20 18 / 0.82);
+  }
+</style>

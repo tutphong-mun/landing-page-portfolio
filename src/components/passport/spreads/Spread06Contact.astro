@@ -1,0 +1,425 @@
+---
+import PageBadge from '../primitives/PageBadge.astro';
+import PerforatedMargin from '../primitives/PerforatedMargin.astro';
+import VisaStamp from '../primitives/VisaStamp.astro';
+import GoldSeal from '../primitives/GoldSeal.astro';
+import { contact } from '../../../data/site';
+import { assetUrl } from '../../../lib/media';
+
+interface Props {
+  side: 'left' | 'right';
+}
+
+const { side } = Astro.props;
+const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
+---
+
+{side === 'left' ? (
+  <div class="pp-page pp-page-ivory pp-left-radius" style={`--paper-grain: url('${paperGrainUrl}');`}>
+    <PageBadge no="06" label="EXIT 2026" />
+
+    <h2 class="pp-numbers-title">
+      <span data-lang-text="en">By the<br />numbers.</span>
+      <span data-lang-text="th">สรุปตัวเลข<br />และผลงาน</span>
+    </h2>
+
+    <div class="pp-metrics-list">
+      <div class="pp-metric-row">
+        <span class="pp-metric-val">07</span>
+        <span class="pp-metric-pill is-coral">case studies</span>
+      </div>
+      <div class="pp-metric-row">
+        <span class="pp-metric-val">4+</span>
+        <span class="pp-metric-pill is-marigold">years exp</span>
+      </div>
+      <div class="pp-metric-row">
+        <span class="pp-metric-val">09</span>
+        <span class="pp-metric-pill is-mint">core tools</span>
+      </div>
+    </div>
+
+    <ul class="pp-social-list" role="list" aria-label="Social links">
+      <li>
+        <a href={contact.linkedin.href} target="_blank" rel="noopener">
+          <span class="pp-soc-k">LINKEDIN</span>
+          <span class="pp-soc-v">{contact.linkedin.label} ↗</span>
+        </a>
+      </li>
+      <li>
+        <a href={contact.behance.href} target="_blank" rel="noopener">
+          <span class="pp-soc-k">BEHANCE</span>
+          <span class="pp-soc-v">{contact.behance.label} ↗</span>
+        </a>
+      </li>
+      <li>
+        <a href={contact.github.href} target="_blank" rel="noopener">
+          <span class="pp-soc-k">GITHUB</span>
+          <span class="pp-soc-v">{contact.github.label} ↗</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+) : (
+  <div class="pp-page pp-page-ivory pp-right-pad pp-right-radius" style={`--paper-grain: url('${paperGrainUrl}');`}>
+    <PerforatedMargin text="TUTPHONG" tone="dark" />
+
+    <div class="pp-cta-head">
+      <h2 class="pp-coral-cta">
+        <span data-lang-text="en">LET’S WORK<br />IN 2026?</span>
+        <span data-lang-text="th">ร่วมงานกัน<br />ในปี 2026?</span>
+      </h2>
+      <div class="pp-cta-rule" aria-hidden="true"></div>
+    </div>
+
+    <div class="pp-dispatch-box">
+      <p class="pp-dispatch-label">
+        <span data-lang-text="en">DIRECT EMAIL · CLICK TO COPY</span>
+        <span data-lang-text="th">อีเมลติดต่อโดยตรง · คลิกเพื่อคัดลอก</span>
+      </p>
+
+      <button
+        type="button"
+        class="pp-copy-email"
+        data-copy-email={contact.email}
+        aria-live="polite"
+      >
+        <span class="pp-email-addr">{contact.email}</span>
+        <span class="pp-email-status" data-copy-status>Copy</span>
+      </button>
+
+      <a class="pp-mailto-link" href={`mailto:${contact.email}`}>
+        <span data-lang-text="en">Or open in mail app ↗</span>
+        <span data-lang-text="th">หรือเปิดด้วยแอปอีเมล ↗</span>
+      </a>
+    </div>
+
+    <!-- Bottom customs stamp + embossed gold seal matching ref-7.png -->
+    <div class="pp-exit-stamps">
+      <div class="pp-black-stamp">
+        <VisaStamp
+          variant="rectangle"
+          title="OPEN FOR WORK"
+          subtitle="VISUAL · GRAPHIC · UI"
+          location="TUTPHONG · BKK"
+          code="CLEARED"
+          color="#16181F"
+          rotation={-5}
+          delay={110}
+        />
+      </div>
+      <div class="pp-seal-col">
+        <GoldSeal year="2026" topText="TUTPHONG · BKK" bottomText="RENEWED · EDITION" size={96} />
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+    if (btn.dataset.copyWired) return;
+    btn.dataset.copyWired = '1';
+
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.copyEmail || 'tutphong.mun@gmail.com';
+      const status = btn.querySelector<HTMLElement>('[data-copy-status]');
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = email;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const sfx = (window as unknown as { __passportSfx?: { play?: (name: string) => void } }).__passportSfx;
+      sfx?.play?.('copy');
+
+      btn.classList.add('is-copied');
+      if (status) status.textContent = 'Copied ✓';
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        btn.classList.remove('is-copied');
+        if (status) status.textContent = 'Copy';
+      }, 2200);
+    });
+  });
+</script>
+
+<style>
+  .pp-page {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(14px, 4.4cqi, 26px);
+    overflow: hidden;
+    color: #181c26;
+    box-sizing: border-box;
+  }
+
+  .pp-left-radius {
+    border-radius: 20px 2px 2px 20px;
+  }
+
+  .pp-right-radius {
+    border-radius: 2px 20px 20px 2px;
+  }
+
+  .pp-right-pad {
+    padding-right: clamp(24px, 6.8cqi, 38px);
+  }
+
+  .pp-page-ivory {
+    background-color: #f4f0e8;
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(210 198 176 / 0.14));
+  }
+
+  .pp-page-ivory::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--paper-grain);
+    background-repeat: repeat;
+    background-size: 360px 360px;
+    opacity: 0.16;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Left Face — ref-7.png "By the numbers." */
+  .pp-numbers-title {
+    margin: clamp(6px, 2cqi, 12px) 0 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.15rem, 4.4cqi, 1.7rem);
+    font-weight: 400;
+    line-height: 1.12;
+    color: #16181f;
+  }
+
+  .pp-metrics-list {
+    display: flex;
+    flex-direction: column;
+    margin-block: auto;
+  }
+
+  .pp-metric-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: clamp(8px, 2.4cqi, 14px);
+    border-top: 1px solid rgb(24 28 38 / 0.14);
+  }
+
+  .pp-metric-val {
+    font-family: var(--f-body);
+    font-size: clamp(1.85rem, 8.6cqi, 3.1rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: #16181f;
+  }
+
+  .pp-metric-pill {
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-family: var(--f-body);
+    font-size: clamp(0.56rem, 1.65cqi, 0.7rem);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #16181f;
+  }
+
+  .pp-metric-pill.is-coral {
+    background: #d95262;
+    color: #fff6f7;
+  }
+
+  .pp-metric-pill.is-marigold {
+    background: #f2c94c;
+    color: #1a1812;
+  }
+
+  .pp-metric-pill.is-mint {
+    background: #67cfa1;
+    color: #10241b;
+  }
+
+  .pp-social-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 8px 0 0;
+    border-top: 1px dashed rgb(24 28 38 / 0.18);
+  }
+
+  .pp-social-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #181c26;
+    transition: background-color 180ms ease;
+  }
+
+  .pp-social-list a:hover {
+    background: rgb(24 28 38 / 0.06);
+  }
+
+  .pp-soc-k {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.45rem, 1.3cqi, 0.56rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #6b7280;
+  }
+
+  .pp-soc-v {
+    font-family: var(--f-display);
+    font-size: clamp(0.6rem, 1.8cqi, 0.74rem);
+    font-weight: 700;
+    color: #354ce6;
+  }
+
+  /* Right Face — ref-7.png "LET'S WORK IN 2026?" */
+  .pp-cta-head {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 3cqi, 16px);
+    margin-top: clamp(4px, 1.6cqi, 10px);
+  }
+
+  .pp-coral-cta {
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: clamp(1.75rem, 8.2cqi, 2.95rem);
+    font-weight: 900;
+    line-height: 0.94;
+    letter-spacing: -0.03em;
+    color: #d84852;
+    text-transform: uppercase;
+  }
+
+  .pp-cta-rule {
+    width: 100%;
+    height: 1px;
+    background: rgb(24 28 38 / 0.16);
+  }
+
+  .pp-dispatch-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    margin-block: auto;
+  }
+
+  .pp-dispatch-label {
+    margin: 0;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.46rem, 1.35cqi, 0.58rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #5b6475;
+  }
+
+  .pp-copy-email {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid #16181f;
+    border-radius: 6px;
+    background: #fffdf8;
+    color: #16181f;
+    cursor: pointer;
+    font: inherit;
+    box-shadow: 0 3px 0 #16181f;
+    transition: transform 160ms ease, box-shadow 160ms ease, background-color 180ms ease;
+  }
+
+  .pp-copy-email:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 #16181f;
+  }
+
+  .pp-copy-email:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #16181f;
+  }
+
+  .pp-copy-email.is-copied {
+    border-color: #1b6b56;
+    background: #edf9f4;
+    box-shadow: 0 3px 0 #1b6b56;
+  }
+
+  .pp-email-addr {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.6rem, 1.95cqi, 0.78rem);
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pp-email-status {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #16181f;
+    color: #f4f0e8;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.5rem, 1.4cqi, 0.62rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .pp-copy-email.is-copied .pp-email-status {
+    background: #1b6b56;
+  }
+
+  .pp-mailto-link {
+    font-size: clamp(0.58rem, 1.65cqi, 0.7rem);
+    font-weight: 600;
+    color: #5b6475;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .pp-mailto-link:hover {
+    color: #16181f;
+  }
+
+  .pp-exit-stamps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 6px;
+    flex-shrink: 0;
+  }
+
+  .pp-black-stamp {
+    flex: 1 1 0;
+    max-width: 176px;
+  }
+
+  .pp-seal-col {
+    flex-shrink: 0;
+  }
+</style>

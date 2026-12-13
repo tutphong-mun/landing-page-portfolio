@@ -1,0 +1,169 @@
+---
+// Spread 07 — Back Cover (Cobalt Pebbled Leather + Right Spine Crease + Blind-Debossed 't' + Return to Front)
+import { assetUrl } from '../../../lib/media';
+
+const leatherUrl = assetUrl('media/passport/leather-cobalt.webp');
+---
+
+<div class="pp-cover-back" style={`--leather-url: url('${leatherUrl}');`}>
+  <!-- Pressed vertical spine crease on right edge (ref-8.png) -->
+  <div class="pp-spine-crease-right" aria-hidden="true"></div>
+  <div class="pp-leather-stitch" aria-hidden="true"></div>
+
+  <div class="pp-back-content">
+    <span class="pp-back-spacer" aria-hidden="true"></span>
+
+    <div class="pp-back-emblem">
+      <!-- Blind-debossed minimal 't' monogram (ref-8.png) -->
+      <svg class="pp-debossed-t" viewBox="0 0 96 112" fill="none" aria-hidden="true">
+        <path
+          d="M36 14 C36 10, 48 10, 48 14 L48 34 L68 34 C72 34, 72 46, 68 46 L48 46 L48 76 C48 84, 54 88, 62 86 L68 85 C72 84, 74 96, 68 98 C52 103, 36 96, 36 78 L36 46 L24 46 C20 46, 20 34, 24 34 L36 34 Z"
+          fill="#1b2859"
+        />
+      </svg>
+    </div>
+
+    <div class="pp-back-bottom">
+      <p class="pp-back-brand">TUTPHONG · DESIGNER PASSPORT</p>
+      <button type="button" class="pp-return-btn" data-passport-return-front>
+        <span aria-hidden="true">↺</span>
+        <span data-lang-text="en">Return to Front Cover</span>
+        <span data-lang-text="th">กลับไปหน้าปก</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-passport-return-front]').forEach((btn) => {
+    if (btn.dataset.returnWired) return;
+    btn.dataset.returnWired = '1';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const goTo = (window as unknown as { __passportGoTo?: (target: number | string) => void }).__passportGoTo;
+      if (typeof goTo === 'function') {
+        goTo(0);
+      }
+    });
+  });
+</script>
+
+<style>
+  .pp-cover-back {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    container-type: inline-size;
+    overflow: hidden;
+    border-radius: 26px 3px 3px 26px;
+    color: #d8e3f8;
+    background-color: #2f4389;
+    background-image:
+      linear-gradient(225deg, rgb(92 122 214 / 0.24) 0%, transparent 45%, rgb(14 24 58 / 0.42) 100%),
+      var(--leather-url);
+    background-size: 100% 100%, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow:
+      inset -14px 0 24px rgb(10 18 45 / 0.42),
+      inset 2px 0 4px rgb(255 255 255 / 0.14);
+    user-select: none;
+  }
+
+  .pp-spine-crease-right {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: clamp(14px, 4.5cqi, 22px);
+    width: 5px;
+    background: linear-gradient(
+      270deg,
+      rgb(10 18 48 / 0.5) 0%,
+      rgb(10 18 48 / 0.18) 45%,
+      rgb(255 255 255 / 0.16) 75%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .pp-leather-stitch {
+    position: absolute;
+    inset: clamp(8px, 2.4cqi, 12px);
+    border: 1px dashed rgb(212 224 248 / 0.22);
+    border-radius: 21px 2px 2px 21px;
+    pointer-events: none;
+  }
+
+  .pp-back-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: clamp(24px, 7cqi, 38px) clamp(22px, 6.5cqi, 36px);
+    padding-right: clamp(28px, 8cqi, 44px);
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .pp-back-emblem {
+    display: grid;
+    place-items: center;
+  }
+
+  .pp-debossed-t {
+    width: clamp(58px, 19cqi, 88px);
+    height: auto;
+    opacity: 0.78;
+    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.12));
+  }
+
+  .pp-back-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pp-back-brand {
+    margin: 0;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.5rem, 1.5cqi, 0.64rem);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: rgb(223 232 250 / 0.8);
+    text-shadow: 0 1px 2px rgb(8 14 34 / 0.5);
+  }
+
+  .pp-return-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border: 1px solid rgb(223 232 250 / 0.45);
+    border-radius: 999px;
+    background: rgb(223 232 250 / 0.12);
+    color: #eef4ff;
+    font-family: var(--f-display);
+    font-size: clamp(0.64rem, 1.9cqi, 0.8rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background-color 180ms ease, transform 180ms ease, border-color 180ms ease;
+  }
+
+  .pp-return-btn:hover {
+    background: rgb(223 232 250 / 0.24);
+    border-color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .pp-return-btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+</style>

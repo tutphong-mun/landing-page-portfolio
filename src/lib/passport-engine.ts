@@ -1,0 +1,1252 @@
+/**
+ * Designer Passport 3.0 — Rigid Hinge 3D Flip Engine & Mobile Single-Page Booklet Controller
+ *
+ * Physical book model:
+ * - 7 sheets (sheet-0 .. sheet-6) = 14 faces (0 .. 13)
+ * - 8 spreads (0 .. 7):
+ *   0: cover       (closed-front, face 0)
+ *   1: profile     (faces 1, 2)
+ *   2: work-a      (faces 3, 4)
+ *   3: work-b      (faces 5, 6)
+ *   4: experience  (faces 7, 8)
+ *   5: skills      (faces 9, 10)
+ *   6: contact     (faces 11, 12)
+ *   7: back        (closed-back, face 13)
+ */
+
+import {
+  createPassportSfx,
+  type PassportSfxApi,
+  type PassportSfxEvent,
+} from './passport-sfx';
+
+export type { PassportSfxApi, PassportSfxEvent };
+
+export interface PassportSpreadMeta {
+  index: number;
+  id: string;
+  labelEn: string;
+  labelTh: string;
+}
+
+export const PASSPORT_SPREADS: readonly PassportSpreadMeta[] = [
+  { index: 0, id: 'cover', labelEn: 'Cover', labelTh: 'หน้าปก' },
+  { index: 1, id: 'profile', labelEn: 'Profile', labelTh: 'ประวัติ' },
+  { index: 2, id: 'work-a', labelEn: 'Work I', labelTh: 'ผลงาน I' },
+  { index: 3, id: 'work-b', labelEn: 'Work II', labelTh: 'ผลงาน II' },
+  { index: 4, id: 'experience', labelEn: 'Experience', labelTh: 'ประสบการณ์' },
+  { index: 5, id: 'skills', labelEn: 'Skills', labelTh: 'ทักษะ' },
+  { index: 6, id: 'contact', labelEn: 'Contact', labelTh: 'ติดต่อ' },
+  { index: 7, id: 'back', labelEn: 'Back', labelTh: 'ปกหลัง' },
+] as const;
+
+export const PROJECT_TO_SPREAD: Record<string, number> = {
+  k2o: 2,
+  'startup-standup': 2,
+  'thumbnails-posters': 2,
+  'visual-content': 2,
+  infographic: 3,
+  '16-personalities': 3,
+  'sybil-husky': 3,
+};
+
+const VISITED_STORAGE_KEY = 'pp-visited-projects';
+const HASH_PREFIX = '#passport-';
+const SHEET_COUNT = 7;
+const FACE_COUNT = 14;
+const MAX_SPREAD = 7;
+const MOBILE_BP = '(max-width: 767px)';
+const INTERACTIVE_SELECTOR =
+  'a, button, input, textarea, select, label, summary, [data-open-case], [data-no-flip], [role="button"]';
+
+export interface PassportEngineController {
+  goToSpread(spreadIdOrIndex: string | number, opts?: { instant?: boolean; silent?: boolean }): void;
+  goToFace(faceIndex: number, opts?: { instant?: boolean; silent?: boolean }): void;
+  next(): void;
+  prev(): void;
+  getSpread(): number;
+  getFace(): number;
+  isMobile(): boolean;
+  sfx: PassportSfxApi;
+  destroy(): void;
+}
+
+declare global {
+  interface Window {
+    __passportSfx?: PassportSfxApi;
+    __passportGoTo?: (spreadIdOrIndex: string | number) => void;
+    __passportEngine?: PassportEngineController;
+    __passportSetFlipProgress?: (
+      fromSpread: number,
+      toSpread: number,
+      progress: number | null,
+    ) => void;
+  }
+}
+
+/* ── Visited Projects Persistence ── */
+function loadVisitedSlugs(): Set<string> {
+  try {
+    const raw = localStorage.getItem(VISITED_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((s): s is string => typeof s === 'string'));
+    }
+  } catch {}
+  return new Set();
+}
+
+function saveVisitedSlugs(set: Set<string>) {
+  try {
+    localStorage.setItem(VISITED_STORAGE_KEY, JSON.stringify([...set]));
+  } catch {}
+}
+
+function markSlugVisited(slug: string, set: Set<string>) {
+  if (!slug) return;
+  set.add(slug);
+  saveVisitedSlugs(set);
+  document.querySelectorAll<HTMLElement>(`[data-open-case="${CSS.escape(slug)}"]`).forEach((el) => {
+    el.setAttribute('data-visited', 'true');
+  });
+}
+
+function restoreVisitedBadges(set: Set<string>) {
+  set.forEach((slug) => {
+    document.querySelectorAll<HTMLElement>(`[data-open-case="${CSS.escape(slug)}"]`).forEach((el) => {
+      el.setAttribute('data-visited', 'true');
+    });
+  });
+}
+
+/* ── Spread / Face Helpers ── */
+function resolveSpreadIndex(input: string | number): number {
+  if (typeof input === 'number' && Number.isFinite(input)) {
+    return Math.max(0, Math.min(MAX_SPREAD, Math.round(input)));
+  }
+  const str = String(input).trim().toLowerCase();
+  const asNum = Number(str);
+  if (str !== '' && Number.isFinite(asNum)) {
+    return Math.max(0, Math.min(MAX_SPREAD, Math.round(asNum)));
+  }
+  const found = PASSPORT_SPREADS.find((s) => s.id === str);
+  return found ? found.index : 0;
+}
+
+function spreadToFirstFace(spread: number): number {
+  if (spread <= 0) return 0;
+  if (spread >= MAX_SPREAD) return FACE_COUNT - 1;
+  return spread * 2 - 1;
+}
+
+function faceToSpread(face: number): number {
+  if (face <= 0) return 0;
+  if (face >= FACE_COUNT - 1) return MAX_SPREAD;
+  return Math.ceil(face / 2);
+}
+
+function parseHashSpread(): number | null {
+  const hash = window.location.hash;
+  if (!hash || !hash.startsWith(HASH_PREFIX)) return null;
+  const id = hash.slice(HASH_PREFIX.length).trim().toLowerCase();
+  const found = PASSPORT_SPREADS.find((s) => s.id === id);
+  return found ? found.index : null;
+}
+
+/* ── Main Engine Initializer ── */
+export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineController | null {
+  const desk = rootEl ?? document.querySelector<HTMLElement>('[data-pp-desk]');
+  const book = desk?.querySelector<HTMLElement>('[data-pp-book]') ?? document.querySelector<HTMLElement>('[data-pp-book]');
+  if (!desk || !book) return null;
+
+  // Prevent double initialization
+  if (window.__passportEngine) {
+    window.__passportEngine.destroy();
+  }
+
+  const sheets = [...book.querySelectorAll<HTMLElement>('[data-pp-sheet]')].sort(
+    (a, b) => Number(a.dataset.ppSheet) - Number(b.dataset.ppSheet),
+  );
+  const faces = [...book.querySelectorAll<HTMLElement>('[data-pp-face]')].sort(
+    (a, b) => Number(a.dataset.ppFace) - Number(b.dataset.ppFace),
+  );
+
+  const announcer = desk.querySelector<HTMLElement>('[data-pp-announcer]');
+  const pagerNum = desk.querySelector<HTMLElement>('[data-pp-pager-num]');
+  const pagerTitle = desk.querySelector<HTMLElement>('[data-pp-pager-title]');
+  const mobileDrawer = desk.querySelector<HTMLElement>('[data-pp-mobile-drawer]');
+  const indexFlap = desk.querySelector<HTMLElement>('[data-pp-index-flap]');
+
+  const mobileMq = window.matchMedia(MOBILE_BP);
+  const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointerMq = window.matchMedia('(pointer: fine)');
+  const stage = desk.querySelector<HTMLElement>('[data-pp-stage]') ?? book.parentElement;
+
+  const sfx = createPassportSfx();
+  window.__passportSfx = sfx;
+
+  const visitedSlugs = loadVisitedSlugs();
+  restoreVisitedBadges(visitedSlugs);
+
+  let isMobile = mobileMq.matches;
+  let currentSpread = 0;
+  let currentFace = 0;
+  let flipTimers: number[] = [];
+  const abortController = new AbortController();
+  const { signal } = abortController;
+
+  /* ── Closed-Cover 3D Mouse-Hover Tilt (Desktop Fine Pointer) ── */
+  let tiltTargetX = 0;
+  let tiltTargetY = 0;
+  let tiltCurX = 0;
+  let tiltCurY = 0;
+  let tiltHovering = false;
+  let tiltRaf = 0;
+
+  const applyTiltVars = () => {
+    const rx = (-tiltCurY * 5.5).toFixed(3);
+    const ry = (tiltCurX * 6.5).toFixed(3);
+    const mag = Math.min(1, Math.hypot(tiltCurX, tiltCurY));
+    const lift = tiltHovering ? (-4 * Math.max(0.35, mag)).toFixed(2) : '0';
+    const scale = tiltHovering ? (1 + 0.012 * Math.max(0.35, mag)).toFixed(4) : '1';
+    const shX = (-tiltCurX * 14).toFixed(2);
+    const shY = (8 - tiltCurY * 10).toFixed(2);
+
+    book.style.setProperty('--tilt-x', tiltCurX.toFixed(4));
+    book.style.setProperty('--tilt-y', tiltCurY.toFixed(4));
+    book.style.setProperty('--tilt-rx', `${rx}deg`);
+    book.style.setProperty('--tilt-ry', `${ry}deg`);
+    book.style.setProperty('--tilt-lift', `${lift}px`);
+    book.style.setProperty('--tilt-scale', scale);
+    book.style.setProperty('--shadow-ox', `${shX}px`);
+    book.style.setProperty('--shadow-oy', `${shY}px`);
+  };
+
+  const stepTilt = () => {
+    tiltCurX += (tiltTargetX - tiltCurX) * 0.14;
+    tiltCurY += (tiltTargetY - tiltCurY) * 0.14;
+    applyTiltVars();
+
+    const settled =
+      !tiltHovering && Math.abs(tiltCurX) < 0.002 && Math.abs(tiltCurY) < 0.002;
+    if (settled) {
+      tiltCurX = 0;
+      tiltCurY = 0;
+      applyTiltVars();
+      book.classList.remove('is-tilting');
+      tiltRaf = 0;
+      return;
+    }
+    tiltRaf = window.requestAnimationFrame(stepTilt);
+  };
+
+  const resetTilt = (immediate = false) => {
+    tiltHovering = false;
+    tiltTargetX = 0;
+    tiltTargetY = 0;
+    if (immediate) {
+      if (tiltRaf) {
+        window.cancelAnimationFrame(tiltRaf);
+        tiltRaf = 0;
+      }
+      tiltCurX = 0;
+      tiltCurY = 0;
+      applyTiltVars();
+      book.classList.remove('is-tilting');
+    } else if (!tiltRaf) {
+      tiltRaf = window.requestAnimationFrame(stepTilt);
+    }
+  };
+
+  /* ── Ephemeral 8-Strip Chained 3D Curved Page-Flip Rig (Desktop) ── */
+  const STRIP_COUNT = 8;
+  interface CurveRigState {
+    sheetIdx: number;
+    dir: 'next' | 'prev';
+    overlay: HTMLElement;
+    cast: HTMLElement;
+    segs: HTMLElement[];
+    frontLights: HTMLElement[];
+    backLights: HTMLElement[];
+    rafId: number;
+    progress: number;
+  }
+  let curveRig: CurveRigState | null = null;
+
+  const sanitizeClone = (sourceFace: HTMLElement): HTMLElement => {
+    const clone = sourceFace.cloneNode(true) as HTMLElement;
+    clone.removeAttribute('id');
+    clone.removeAttribute('inert');
+    clone.setAttribute('aria-hidden', 'true');
+    clone.classList.add('is-visible');
+    clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    clone.querySelectorAll('.pp-cover-pill').forEach((el) => el.remove());
+    return clone;
+  };
+
+  const destroyCurveRig = () => {
+    if (!curveRig) return;
+    if (curveRig.rafId) window.cancelAnimationFrame(curveRig.rafId);
+    curveRig.overlay.remove();
+    curveRig.cast.remove();
+    const sheetEl = sheets[curveRig.sheetIdx];
+    if (sheetEl) sheetEl.classList.remove('is-curve-hidden');
+    book.classList.remove('is-curve-flipping');
+    curveRig = null;
+  };
+
+  const mountCurveRig = (sheetIdx: number, dir: 'next' | 'prev'): CurveRigState | null => {
+    destroyCurveRig();
+    const sheetEl = sheets[sheetIdx];
+    if (!sheetEl) return null;
+    const frontFace = sheetEl.querySelector<HTMLElement>('.pp-face--front');
+    const backFace = sheetEl.querySelector<HTMLElement>('.pp-face--back');
+    if (!frontFace || !backFace) return null;
+
+    const bookRect = book.getBoundingClientRect();
+    const pageW = Math.max(120, bookRect.width / 2);
+    const stripW = pageW / STRIP_COUNT;
+    const isCover = sheetIdx === 0 || sheetIdx === SHEET_COUNT - 1;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'pp-curve-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.style.setProperty('--strip-w', `${stripW.toFixed(3)}px`);
+    overlay.style.setProperty('--page-w', `${pageW.toFixed(3)}px`);
+    overlay.style.setProperty('--outer-r', isCover ? '26px' : '20px');
+
+    const cast = document.createElement('div');
+    cast.className = 'pp-curve-cast';
+    cast.setAttribute('aria-hidden', 'true');
+
+    const segs: HTMLElement[] = [];
+    const frontLights: HTMLElement[] = [];
+    const backLights: HTMLElement[] = [];
+    let parentEl: HTMLElement = overlay;
+
+    for (let i = 0; i < STRIP_COUNT; i++) {
+      const seg = document.createElement('div');
+      seg.className = 'pp-curve-seg';
+      seg.dataset.seg = String(i);
+
+      // Front face strip slice (i = 0 near spine -> i = 7 outer right fore-edge)
+      // Compensate for -1px left overlap on i > 0 so artwork aligns subpixel-exact
+      const sFront = document.createElement('div');
+      sFront.className = 'pp-strip-face pp-strip-face--front';
+      const vpFront = document.createElement('div');
+      vpFront.className = 'pp-strip-viewport';
+      const frontLeftPad = i === 0 ? 0 : 1;
+      vpFront.style.left = `${(-i * stripW + frontLeftPad).toFixed(3)}px`;
+      vpFront.appendChild(sanitizeClone(frontFace));
+      const fLight = document.createElement('div');
+      fLight.className = 'pp-strip-light';
+      sFront.append(vpFront, fLight);
+
+      // Back face strip slice (when flipped -180deg, i=0 is right spine edge, i=7 is outer left edge)
+      const sBack = document.createElement('div');
+      sBack.className = 'pp-strip-face pp-strip-face--back';
+      const vpBack = document.createElement('div');
+      vpBack.className = 'pp-strip-viewport';
+      const backLeftPad = i === STRIP_COUNT - 1 ? 0 : 1;
+      vpBack.style.left = `${(-(STRIP_COUNT - 1 - i) * stripW + backLeftPad).toFixed(3)}px`;
+      vpBack.appendChild(sanitizeClone(backFace));
+      const bLight = document.createElement('div');
+      bLight.className = 'pp-strip-light';
+      sBack.append(vpBack, bLight);
+
+      seg.append(sFront, sBack);
+      parentEl.appendChild(seg);
+      parentEl = seg;
+
+      segs.push(seg);
+      frontLights.push(fLight);
+      backLights.push(bLight);
+    }
+
+    sheetEl.classList.add('is-curve-hidden');
+    book.classList.add('is-curve-flipping');
+    book.append(cast, overlay);
+
+    curveRig = {
+      sheetIdx,
+      dir,
+      overlay,
+      cast,
+      segs,
+      frontLights,
+      backLights,
+      rafId: 0,
+      progress: dir === 'next' ? 0 : 1,
+    };
+    return curveRig;
+  };
+
+  const renderCurveRig = (pRaw: number) => {
+    if (!curveRig) return;
+    const p = Math.max(0, Math.min(1, pRaw));
+    curveRig.progress = p;
+
+    const arch = Math.sin(Math.PI * p);
+    const sign = curveRig.dir === 'next' ? 1 : -1;
+    const baseAngle = -180 * p;
+    const rootAngle = baseAngle - sign * 24 * arch;
+
+    const lightColor = (angleDeg: number, isBack: boolean): string => {
+      const rad = (angleDeg * Math.PI) / 180;
+      const lit = Math.cos(isBack ? rad - Math.PI + 0.42 : rad + 0.42);
+      const shade = Math.max(0, -lit) * 0.28 * (0.3 + 0.7 * arch);
+      const glint = Math.pow(Math.max(0, lit), 5) * 0.18 * arch;
+      return glint > shade
+        ? `rgb(255 255 255 / ${glint.toFixed(3)})`
+        : `rgb(10 14 24 / ${shade.toFixed(3)})`;
+    };
+
+    // Precompute smooth cumulative angles per strip edge so gradients are continuous across seams
+    const edgeAngles: number[] = [rootAngle];
+    let cumAngle = rootAngle;
+    for (let i = 0; i < STRIP_COUNT; i++) {
+      const localAngle =
+        i === 0 ? rootAngle : sign * (5.2 + 3.6 * (i / (STRIP_COUNT - 1))) * arch;
+      if (i > 0) cumAngle += localAngle;
+      curveRig.segs[i].style.transform = `rotateY(${localAngle.toFixed(2)}deg)`;
+      const nextDelta =
+        i + 1 < STRIP_COUNT ? sign * (5.2 + 3.6 * ((i + 1) / (STRIP_COUNT - 1))) * arch : 0;
+      edgeAngles.push(cumAngle + nextDelta * 0.5);
+    }
+
+    for (let i = 0; i < STRIP_COUNT; i++) {
+      const f0 = lightColor(edgeAngles[i], false);
+      const f1 = lightColor(edgeAngles[i + 1], false);
+      curveRig.frontLights[i].style.background = `linear-gradient(90deg, ${f0}, ${f1})`;
+
+      // On back face (rotated 180deg), local left->right runs from outer edge (i+1) to spine (i)
+      const b0 = lightColor(edgeAngles[i + 1], true);
+      const b1 = lightColor(edgeAngles[i], true);
+      curveRig.backLights[i].style.background = `linear-gradient(90deg, ${b0}, ${b1})`;
+    }
+
+    // Dynamic cast shadow across underlying spread
+    const castCenter = (1 - p) * 100;
+    const castOpacity = (arch * 0.28).toFixed(3);
+    curveRig.cast.style.opacity = castOpacity;
+    curveRig.cast.style.background = `linear-gradient(90deg, transparent ${Math.max(0, castCenter - 26).toFixed(1)}%, rgb(8 14 22 / 0.85) ${castCenter.toFixed(1)}%, transparent ${Math.min(100, castCenter + 24).toFixed(1)}%)`;
+  };
+
+  const animateCurveFlip = (
+    sheetIdx: number,
+    dir: 'next' | 'prev',
+    fromP: number,
+    toP: number,
+    onDone: () => void,
+    durationMs = 680,
+  ) => {
+    const rig = curveRig && curveRig.sheetIdx === sheetIdx ? curveRig : mountCurveRig(sheetIdx, dir);
+    if (!rig) {
+      onDone();
+      return;
+    }
+    rig.dir = dir;
+    if (rig.rafId) window.cancelAnimationFrame(rig.rafId);
+
+    const dist = Math.abs(toP - fromP);
+    const totalMs = Math.max(160, durationMs * Math.max(0.35, dist));
+    const startTime = performance.now();
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const tick = (now: number) => {
+      if (!curveRig) return;
+      const t = Math.min(1, (now - startTime) / totalMs);
+      const eased = easeInOutCubic(t);
+      const p = fromP + (toP - fromP) * eased;
+      renderCurveRig(p);
+
+      if (t < 1) {
+        curveRig.rafId = window.requestAnimationFrame(tick);
+      } else {
+        destroyCurveRig();
+        onDone();
+      }
+    };
+
+    renderCurveRig(fromP);
+    rig.rafId = window.requestAnimationFrame(tick);
+  };
+
+  const clearFlipTimers = () => {
+    flipTimers.forEach((id) => window.clearTimeout(id));
+    flipTimers = [];
+  };
+
+  const syncReducedMotion = () => {
+    desk.dataset.reducedMotion = reducedMotionMq.matches ? 'true' : 'false';
+  };
+
+  const syncVisibility = () => {
+    desk.classList.toggle('is-doc-hidden', document.hidden);
+  };
+
+  const updateHash = (spread: number) => {
+    const hash = window.location.hash;
+    // Never overwrite #project-* or unrelated hashes
+    if (hash && !hash.startsWith(HASH_PREFIX)) return;
+    const meta = PASSPORT_SPREADS[spread];
+    if (!meta) return;
+    const targetHash = spread === 0 ? '' : `${HASH_PREFIX}${meta.id}`;
+    if (hash !== targetHash) {
+      try {
+        const url = targetHash
+          ? `${window.location.pathname}${window.location.search}${targetHash}`
+          : `${window.location.pathname}${window.location.search}`;
+        window.history.replaceState(null, '', url);
+      } catch {}
+    }
+  };
+
+  const syncA11yAndUi = (announce = true) => {
+    const meta = PASSPORT_SPREADS[currentSpread] ?? PASSPORT_SPREADS[0];
+    const bookState =
+      currentSpread === 0 ? 'closed-front' : currentSpread === MAX_SPREAD ? 'closed-back' : 'open';
+
+    book.dataset.layout = isMobile ? 'mobile' : 'desktop';
+    book.dataset.spread = String(currentSpread);
+    book.dataset.spreadId = meta.id;
+    book.dataset.face = String(currentFace);
+    book.dataset.bookState = bookState;
+
+    // Fore-edge stack thickness CSS vars
+    book.style.setProperty('--left-pages', String(currentSpread));
+    book.style.setProperty('--right-pages', String(SHEET_COUNT - currentSpread));
+
+    // Visible faces + inert management
+    const visibleFaces = new Set<number>();
+    if (isMobile) {
+      visibleFaces.add(currentFace);
+    } else if (currentSpread === 0) {
+      visibleFaces.add(0);
+    } else if (currentSpread === MAX_SPREAD) {
+      visibleFaces.add(FACE_COUNT - 1);
+    } else {
+      visibleFaces.add(currentSpread * 2 - 1);
+      visibleFaces.add(currentSpread * 2);
+    }
+
+    faces.forEach((faceEl) => {
+      const idx = Number(faceEl.dataset.ppFace);
+      const isVisible = visibleFaces.has(idx);
+      faceEl.classList.toggle('is-visible', isVisible);
+      faceEl.classList.toggle('is-active-spread', isVisible);
+      faceEl.setAttribute('aria-hidden', String(!isVisible));
+      if ('inert' in faceEl) {
+        (faceEl as HTMLElement & { inert: boolean }).inert = !isVisible;
+      } else if (!isVisible) {
+        faceEl.setAttribute('inert', '');
+      } else {
+        faceEl.removeAttribute('inert');
+      }
+    });
+
+    // Update Prev / Next disabled states
+    const atStart = isMobile ? currentFace <= 0 : currentSpread <= 0;
+    const atEnd = isMobile ? currentFace >= FACE_COUNT - 1 : currentSpread >= MAX_SPREAD;
+    desk.querySelectorAll<HTMLButtonElement>('[data-pp-prev]').forEach((btn) => {
+      btn.disabled = atStart;
+    });
+    desk.querySelectorAll<HTMLButtonElement>('[data-pp-next]').forEach((btn) => {
+      btn.disabled = atEnd;
+    });
+
+    // Update pager readout
+    if (pagerNum) {
+      pagerNum.textContent = isMobile
+        ? `${String(currentFace + 1).padStart(2, '0')} / ${String(FACE_COUNT).padStart(2, '0')}`
+        : `${String(currentSpread).padStart(2, '0')} · ${String(MAX_SPREAD).padStart(2, '0')}`;
+    }
+    if (pagerTitle) {
+      const lang = document.documentElement.dataset.lang === 'th' ? 'th' : 'en';
+      pagerTitle.textContent = lang === 'th' ? meta.labelTh : meta.labelEn;
+    }
+
+    // Update Index Flap + Topbar Work active state
+    desk.querySelectorAll<HTMLElement>('[data-pp-goto]').forEach((btn) => {
+      const target = resolveSpreadIndex(btn.dataset.ppGoto ?? '0');
+      const isActive =
+        btn.dataset.ppNavGroup === 'work'
+          ? currentSpread === 2 || currentSpread === 3
+          : target === currentSpread;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+    });
+
+    if (announce && announcer) {
+      announcer.textContent = isMobile
+        ? `Page ${currentFace + 1} of ${FACE_COUNT}: ${meta.labelEn}`
+        : `Spread ${currentSpread} of ${MAX_SPREAD}: ${meta.labelEn}`;
+    }
+  };
+
+  const applyDesktopSheetTransforms = (
+    prevSpread: number,
+    targetSpread: number,
+    instant = false,
+    fromDragP?: number,
+  ) => {
+    clearFlipTimers();
+    resetTilt(true);
+
+    const reduced = reducedMotionMq.matches || instant;
+    const delta = Math.abs(targetSpread - prevSpread);
+
+    // Single-sheet desktop flip: use smooth 8-strip chained 3D curved paper bend!
+    if (!reduced && delta === 1) {
+      const forward = targetSpread > prevSpread;
+      const turningIdx = forward ? prevSpread : targetSpread;
+      const startP = typeof fromDragP === 'number' ? fromDragP : forward ? 0 : 1;
+      const endP = forward ? 1 : 0;
+
+      // Keep all non-turning sheets at their exact resting transforms & z-indices
+      sheets.forEach((sheet, i) => {
+        if (i === turningIdx) return;
+        const flipped = i < targetSpread;
+        sheet.classList.remove('is-dragging', 'is-turning', 'is-curve-hidden');
+        sheet.style.removeProperty('--drag-angle');
+        sheet.style.removeProperty('--fold-opacity');
+        sheet.style.transitionDelay = '0ms';
+        sheet.classList.toggle('is-flipped', flipped);
+        sheet.style.zIndex = String(flipped ? i + 1 : SHEET_COUNT - i);
+      });
+
+      const turningSheet = sheets[turningIdx];
+      if (turningSheet) {
+        turningSheet.classList.remove('is-dragging', 'is-turning');
+        turningSheet.style.removeProperty('--drag-angle');
+        turningSheet.style.removeProperty('--fold-opacity');
+        turningSheet.style.transitionDelay = '0ms';
+      }
+
+      animateCurveFlip(
+        turningIdx,
+        forward ? 'next' : 'prev',
+        startP,
+        endP,
+        () => {
+          if (turningSheet) {
+            turningSheet.classList.toggle('is-flipped', forward);
+            turningSheet.style.zIndex = String(forward ? turningIdx + 1 : SHEET_COUNT - turningIdx);
+          }
+        },
+        680,
+      );
+      return;
+    }
+
+    // Immediate or multi-spread staggered flip
+    destroyCurveRig();
+
+    sheets.forEach((sheet, i) => {
+      const shouldBeFlipped = i < targetSpread;
+      const wasFlipped = i < prevSpread;
+      const isChanging = shouldBeFlipped !== wasFlipped;
+
+      sheet.classList.remove('is-dragging', 'is-curve-hidden');
+      sheet.style.removeProperty('--drag-angle');
+      sheet.style.removeProperty('--fold-opacity');
+
+      if (reduced || !isChanging) {
+        sheet.classList.remove('is-turning');
+        sheet.style.zIndex = String(shouldBeFlipped ? i + 1 : SHEET_COUNT - i);
+        sheet.classList.toggle('is-flipped', shouldBeFlipped);
+        sheet.style.transitionDelay = '0ms';
+        return;
+      }
+
+      // Multi-spread jump: stagger each turning sheet cleanly
+      const forward = targetSpread > prevSpread;
+      const order = forward ? i - prevSpread : prevSpread - 1 - i;
+      const delay = Math.max(0, order) * 65;
+
+      sheet.classList.add('is-turning');
+      sheet.style.zIndex = String(20 + (SHEET_COUNT - order));
+      sheet.style.transitionDelay = `${delay}ms`;
+      sheet.classList.toggle('is-flipped', shouldBeFlipped);
+
+      const settle = window.setTimeout(() => {
+        sheet.classList.remove('is-turning');
+        sheet.style.transitionDelay = '0ms';
+        sheet.style.zIndex = String(shouldBeFlipped ? i + 1 : SHEET_COUNT - i);
+      }, delay + 680);
+      flipTimers.push(settle);
+    });
+  };
+
+  const applyMobileFacePositions = (instant = false) => {
+    book.classList.toggle('is-instant', instant || reducedMotionMq.matches);
+    faces.forEach((faceEl) => {
+      const idx = Number(faceEl.dataset.ppFace);
+      const offset = idx - currentFace;
+      faceEl.dataset.mobilePos = offset === 0 ? 'current' : offset < 0 ? 'prev' : 'next';
+      faceEl.style.removeProperty('--swipe-x');
+    });
+    if (instant) {
+      requestAnimationFrame(() => book.classList.remove('is-instant'));
+    }
+  };
+
+  const goToSpread = (
+    spreadIdOrIndex: string | number,
+    opts: { instant?: boolean; silent?: boolean; fromDragP?: number } = {},
+  ) => {
+    const target = resolveSpreadIndex(spreadIdOrIndex);
+    const prevSpread = currentSpread;
+
+    if (isMobile) {
+      const targetFace = spreadToFirstFace(target);
+      goToFace(targetFace, opts);
+      return;
+    }
+
+    currentSpread = target;
+    currentFace = spreadToFirstFace(target);
+
+    if (prevSpread !== target && !opts.silent) {
+      sfx.play('flip');
+      if (target === 4) {
+        const stampTimer = window.setTimeout(() => sfx.play('stamp'), 340);
+        flipTimers.push(stampTimer);
+      }
+    }
+
+    applyDesktopSheetTransforms(prevSpread, target, Boolean(opts.instant), opts.fromDragP);
+    syncA11yAndUi(!opts.instant);
+    updateHash(currentSpread);
+  };
+
+  const goToFace = (faceIndex: number, opts: { instant?: boolean; silent?: boolean } = {}) => {
+    const clamped = Math.max(0, Math.min(FACE_COUNT - 1, Math.round(faceIndex)));
+    const prevFace = currentFace;
+
+    if (!isMobile) {
+      goToSpread(faceToSpread(clamped), opts);
+      return;
+    }
+
+    currentFace = clamped;
+    currentSpread = faceToSpread(clamped);
+
+    if (prevFace !== clamped && !opts.silent) {
+      sfx.play('flip');
+    }
+
+    applyMobileFacePositions(Boolean(opts.instant));
+    syncA11yAndUi(!opts.instant);
+    updateHash(currentSpread);
+  };
+
+  const next = () => {
+    if (isMobile) {
+      if (currentFace < FACE_COUNT - 1) goToFace(currentFace + 1);
+    } else if (currentSpread < MAX_SPREAD) {
+      goToSpread(currentSpread + 1);
+    }
+  };
+
+  const prev = () => {
+    if (isMobile) {
+      if (currentFace > 0) goToFace(currentFace - 1);
+    } else if (currentSpread > 0) {
+      goToSpread(currentSpread - 1);
+    }
+  };
+
+  /* ── Pointer Drag-to-Flip (Desktop 3D & Mobile Swipe) ── */
+  let dragState: {
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startTime: number;
+    startedOnInteractive: boolean;
+    dragging: boolean;
+    direction: 'next' | 'prev' | null;
+    activeSheet: HTMLElement | null;
+    progress: number;
+  } | null = null;
+
+  const resetDrag = () => {
+    if (dragState?.activeSheet) {
+      dragState.activeSheet.classList.remove('is-dragging');
+      dragState.activeSheet.style.removeProperty('--drag-angle');
+      dragState.activeSheet.style.removeProperty('--fold-opacity');
+    }
+    if (isMobile) {
+      faces.forEach((f) => {
+        f.classList.remove('is-swiping');
+        f.style.removeProperty('--swipe-x');
+      });
+    }
+    book.classList.remove('is-dragging');
+    dragState = null;
+  };
+
+  /* ── Closed-Cover 3D Hover Tilt Listeners (Desktop Fine Pointer) ── */
+  if (stage) {
+    stage.addEventListener(
+      'pointermove',
+      (e: PointerEvent) => {
+        if (
+          isMobile ||
+          reducedMotionMq.matches ||
+          !finePointerMq.matches ||
+          dragState?.dragging ||
+          curveRig ||
+          (currentSpread !== 0 && currentSpread !== MAX_SPREAD)
+        ) {
+          return;
+        }
+        const activeCover = currentSpread === 0 ? sheets[0] : sheets[SHEET_COUNT - 1];
+        const rect = (activeCover ?? book).getBoundingClientRect();
+        if (
+          e.clientX < rect.left - 36 ||
+          e.clientX > rect.right + 36 ||
+          e.clientY < rect.top - 36 ||
+          e.clientY > rect.bottom + 36
+        ) {
+          if (tiltHovering) resetTilt(false);
+          return;
+        }
+        const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+        const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+        tiltTargetX = Math.max(-1, Math.min(1, nx));
+        tiltTargetY = Math.max(-1, Math.min(1, ny));
+        tiltHovering = true;
+        book.classList.add('is-tilting');
+        if (!tiltRaf) {
+          tiltRaf = window.requestAnimationFrame(stepTilt);
+        }
+      },
+      { signal },
+    );
+
+    stage.addEventListener(
+      'pointerleave',
+      () => {
+        if (tiltHovering) resetTilt(false);
+      },
+      { signal },
+    );
+  }
+
+  book.addEventListener(
+    'pointerdown',
+    (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const target = e.target as Element | null;
+      const startedOnInteractive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+
+      dragState = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        startTime: performance.now(),
+        startedOnInteractive,
+        dragging: false,
+        direction: null,
+        activeSheet: null,
+        progress: 0,
+      };
+    },
+    { signal },
+  );
+
+  book.addEventListener(
+    'pointermove',
+    (e: PointerEvent) => {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+
+      if (!dragState.dragging) {
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+        // Require intentional horizontal drag (> 12px and more horizontal than vertical)
+        if (absX < 12) return;
+        if (absY > absX * 1.15) {
+          dragState = null;
+          return;
+        }
+        // Don't hijack drag starting on buttons/links on desktop
+        if (dragState.startedOnInteractive && !isMobile) {
+          dragState = null;
+          return;
+        }
+
+        const dir: 'next' | 'prev' = dx < 0 ? 'next' : 'prev';
+
+        if (isMobile) {
+          if ((dir === 'next' && currentFace >= FACE_COUNT - 1) || (dir === 'prev' && currentFace <= 0)) {
+            return;
+          }
+          dragState.dragging = true;
+          dragState.direction = dir;
+          book.classList.add('is-dragging');
+          const curFaceEl = faces[currentFace];
+          if (curFaceEl) curFaceEl.classList.add('is-swiping');
+        } else {
+          if (reducedMotionMq.matches) return;
+          if ((dir === 'next' && currentSpread >= MAX_SPREAD) || (dir === 'prev' && currentSpread <= 0)) {
+            return;
+          }
+          const sheetIdx = dir === 'next' ? currentSpread : currentSpread - 1;
+          const sheetEl = sheets[sheetIdx];
+          if (!sheetEl) return;
+
+          dragState.dragging = true;
+          dragState.direction = dir;
+          dragState.activeSheet = sheetEl;
+          resetTilt(true);
+          book.classList.add('is-dragging');
+          mountCurveRig(sheetIdx, dir);
+        }
+
+        try {
+          book.setPointerCapture(e.pointerId);
+        } catch {}
+      }
+
+      const bookWidth = Math.max(240, book.getBoundingClientRect().width);
+
+      if (isMobile) {
+        const clampedDx = Math.max(-bookWidth, Math.min(bookWidth, dx));
+        dragState.progress = Math.abs(clampedDx) / bookWidth;
+        const curFaceEl = faces[currentFace];
+        if (curFaceEl) {
+          curFaceEl.style.setProperty('--swipe-x', `${clampedDx}px`);
+        }
+      } else if (dragState.activeSheet) {
+        const pageW = bookWidth / 2;
+        const rawProgress = dragState.direction === 'next' ? -dx / pageW : dx / pageW;
+        const p = Math.max(0, Math.min(1, rawProgress));
+        dragState.progress = p;
+        const curveP = dragState.direction === 'next' ? p : 1 - p;
+        renderCurveRig(curveP);
+      }
+    },
+    { signal },
+  );
+
+  const handlePointerEnd = (e: PointerEvent) => {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    const state = dragState;
+    const dx = e.clientX - state.startX;
+    const dt = Math.max(1, performance.now() - state.startTime);
+    const velocity = Math.abs(dx) / dt; // px/ms
+
+    if (state.dragging) {
+      const shouldCommit = state.progress > 0.22 || (state.progress > 0.08 && velocity > 0.45);
+      const dir = state.direction;
+      const curP = curveRig?.progress ?? (dir === 'next' ? state.progress : 1 - state.progress);
+      const sheetIdx = curveRig?.sheetIdx ?? (dir === 'next' ? currentSpread : currentSpread - 1);
+      resetDrag();
+      if (shouldCommit && dir === 'next') {
+        if (isMobile) next();
+        else goToSpread(currentSpread + 1, { fromDragP: curP });
+      } else if (shouldCommit && dir === 'prev') {
+        if (isMobile) prev();
+        else goToSpread(currentSpread - 1, { fromDragP: curP });
+      } else if (!isMobile && curveRig && dir) {
+        // Spring curved sheet back flat to origin
+        const restP = dir === 'next' ? 0 : 1;
+        animateCurveFlip(
+          sheetIdx,
+          dir,
+          curP,
+          restP,
+          () => applyDesktopSheetTransforms(currentSpread, currentSpread, true),
+          380,
+        );
+      } else if (!isMobile) {
+        destroyCurveRig();
+        applyDesktopSheetTransforms(currentSpread, currentSpread, true);
+      } else {
+        applyMobileFacePositions(false);
+      }
+      return;
+    }
+
+    // Simple click (no drag) on non-interactive book surface
+    const target = e.target as Element | null;
+    dragState = null;
+
+    if (state.startedOnInteractive || target?.closest(INTERACTIVE_SELECTOR)) return;
+    if (Math.abs(dx) > 10) return;
+
+    // Clicking front cover opens passport
+    if (!isMobile && currentSpread === 0) {
+      goToSpread(1);
+      return;
+    }
+    // Clicking back cover returns one spread back
+    if (!isMobile && currentSpread === MAX_SPREAD) {
+      prev();
+      return;
+    }
+    // Clicking outer 18% left/right edge zone on open desktop spread turns pages
+    if (!isMobile && currentSpread > 0 && currentSpread < MAX_SPREAD) {
+      const rect = book.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width;
+      if (relX < 0.16) prev();
+      else if (relX > 0.84) next();
+    }
+  };
+
+  book.addEventListener('pointerup', handlePointerEnd, { signal });
+  book.addEventListener('pointercancel', resetDrag, { signal });
+
+  /* ── Delegated UI Controls (Topbar, Pager, IndexFlap, Sound, Mobile Drawer) ── */
+  const closeMobileDrawer = () => {
+    if (!mobileDrawer) return;
+    mobileDrawer.hidden = true;
+    desk.querySelectorAll<HTMLButtonElement>('[data-pp-drawer-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  };
+
+  const toggleMobileDrawer = () => {
+    if (!mobileDrawer) return;
+    const nextOpen = mobileDrawer.hidden;
+    mobileDrawer.hidden = !nextOpen;
+    desk.querySelectorAll<HTMLButtonElement>('[data-pp-drawer-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-expanded', String(nextOpen));
+    });
+  };
+
+  desk.addEventListener(
+    'click',
+    (e) => {
+      const target = e.target as Element | null;
+      if (!target) return;
+
+      if (target.closest('[data-pp-prev]')) {
+        prev();
+        return;
+      }
+      if (target.closest('[data-pp-next]')) {
+        next();
+        return;
+      }
+      const gotoBtn = target.closest<HTMLElement>('[data-pp-goto]');
+      if (gotoBtn) {
+        const dest = gotoBtn.dataset.ppGoto ?? '0';
+        goToSpread(dest);
+        closeMobileDrawer();
+        indexFlap?.classList.remove('is-pinned');
+        return;
+      }
+      if (target.closest('[data-pp-sound-toggle]')) {
+        sfx.toggle();
+        return;
+      }
+      if (target.closest('[data-pp-drawer-toggle]')) {
+        toggleMobileDrawer();
+        return;
+      }
+      if (target.closest('[data-pp-drawer-close]') || target === mobileDrawer) {
+        closeMobileDrawer();
+        return;
+      }
+      if (target.closest('[data-pp-flap-toggle]')) {
+        indexFlap?.classList.toggle('is-pinned');
+        return;
+      }
+      if (target.closest('[data-open-case][data-passport-entry="true"]')) {
+        sfx.play('stamp');
+        return;
+      }
+    },
+    { signal },
+  );
+
+  // Subtle paper rustle when hovering index items (only when Sound ON)
+  indexFlap?.addEventListener(
+    'pointerenter',
+    (e) => {
+      if ((e.target as Element | null)?.closest('.pp-flap-item')) {
+        sfx.play('hover');
+      }
+    },
+    { capture: true, signal },
+  );
+
+  // Allow any spread/primitive to trigger SFX via CustomEvent('pp:sfx', { detail: { type } })
+  window.addEventListener(
+    'pp:sfx',
+    ((e: CustomEvent<{ type?: PassportSfxEvent }>) => {
+      const type = e.detail?.type;
+      if (type) sfx.play(type);
+    }) as EventListener,
+    { signal },
+  );
+
+  /* ── Keyboard Navigation ── */
+  window.addEventListener(
+    'keydown',
+    (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      // Do not intercept if any modal dialog (CaseStudyReaders / Lightbox) is open
+      if (document.querySelector('dialog[open]')) return;
+      const active = document.activeElement;
+      if (
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          (active as HTMLElement).isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        next();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prev();
+      } else if (e.key === 'Escape') {
+        closeMobileDrawer();
+        indexFlap?.classList.remove('is-pinned');
+      }
+    },
+    { signal },
+  );
+
+  /* ── Deep-Link Hash Sync ── */
+  window.addEventListener(
+    'hashchange',
+    () => {
+      const target = parseHashSpread();
+      if (target !== null && target !== currentSpread) {
+        goToSpread(target);
+      }
+    },
+    { signal },
+  );
+
+  /* ── Case Study Integration (`cs:closed`) ── */
+  window.addEventListener(
+    'cs:closed',
+    ((e: CustomEvent<{ slug?: string }>) => {
+      const slug = e.detail?.slug;
+      if (!slug) return;
+      markSlugVisited(slug, visitedSlugs);
+      const targetSpread = PROJECT_TO_SPREAD[slug];
+      if (typeof targetSpread === 'number') {
+        if (isMobile) {
+          // On mobile, jump to the spread's first face (or specific face if 3rd/4th card)
+          const rightSideSlugs = new Set(['thumbnails-posters', 'visual-content', 'sybil-husky']);
+          const face = rightSideSlugs.has(slug) ? targetSpread * 2 : targetSpread * 2 - 1;
+          goToFace(face);
+        } else if (currentSpread !== targetSpread) {
+          goToSpread(targetSpread);
+        }
+      }
+      sfx.play('stamp');
+    }) as EventListener,
+    { signal },
+  );
+
+  /* ── Language Change Observer (keeps pager title synced with LangToggle) ── */
+  const langObserver = new MutationObserver(() => {
+    syncA11yAndUi(false);
+  });
+  langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+
+  /* ── Media Queries & Visibility Listeners ── */
+  const onMobileChange = () => {
+    const nextMobile = mobileMq.matches;
+    if (nextMobile === isMobile) return;
+    isMobile = nextMobile;
+    resetDrag();
+    if (isMobile) {
+      currentFace = spreadToFirstFace(currentSpread);
+      applyMobileFacePositions(true);
+    } else {
+      currentSpread = faceToSpread(currentFace);
+      applyDesktopSheetTransforms(currentSpread, currentSpread, true);
+    }
+    syncA11yAndUi(false);
+  };
+
+  mobileMq.addEventListener('change', onMobileChange, { signal });
+  reducedMotionMq.addEventListener('change', syncReducedMotion, { signal });
+  document.addEventListener('visibilitychange', syncVisibility, { signal });
+
+  /* ── Initial Render ── */
+  syncReducedMotion();
+  syncVisibility();
+
+  const initialSpread = parseHashSpread() ?? 0;
+  currentSpread = initialSpread;
+  currentFace = spreadToFirstFace(initialSpread);
+
+  if (isMobile) {
+    applyMobileFacePositions(true);
+  } else {
+    applyDesktopSheetTransforms(initialSpread, initialSpread, true);
+  }
+  syncA11yAndUi(false);
+
+  const controller: PassportEngineController = {
+    goToSpread,
+    goToFace,
+    next,
+    prev,
+    getSpread: () => currentSpread,
+    getFace: () => currentFace,
+    isMobile: () => isMobile,
+    sfx,
+    destroy() {
+      clearFlipTimers();
+      destroyCurveRig();
+      resetTilt(true);
+      abortController.abort();
+      langObserver.disconnect();
+      if (window.__passportEngine === controller) {
+        delete window.__passportEngine;
+      }
+      delete window.__passportSetFlipProgress;
+    },
+  };
+
+  window.__passportGoTo = (spreadIdOrIndex: string | number) => controller.goToSpread(spreadIdOrIndex);
+  window.__passportEngine = controller;
+  window.__passportSetFlipProgress = (
+    fromSpread: number,
+    toSpread: number,
+    progress: number | null,
+  ) => {
+    if (progress === null) {
+      destroyCurveRig();
+      applyDesktopSheetTransforms(currentSpread, currentSpread, true);
+      return;
+    }
+    if (isMobile) return;
+    const fromIdx = resolveSpreadIndex(fromSpread);
+    const toIdx = resolveSpreadIndex(toSpread);
+    if (fromIdx === toIdx) return;
+    const forward = toIdx > fromIdx;
+    const turningIdx = forward ? fromIdx : toIdx;
+    currentSpread = fromIdx;
+    currentFace = spreadToFirstFace(fromIdx);
+    applyDesktopSheetTransforms(fromIdx, fromIdx, true);
+    syncA11yAndUi(false);
+    // Show open book position if flipping away from cover
+    if (fromIdx === 0 || toIdx === 0 || fromIdx === MAX_SPREAD || toIdx === MAX_SPREAD) {
+      book.dataset.bookState = 'open';
+    }
+    mountCurveRig(turningIdx, forward ? 'next' : 'prev');
+    renderCurveRig(forward ? progress : 1 - progress);
+  };
+
+  return controller;
+}

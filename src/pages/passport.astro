@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import PassportDesk from '../components/passport/PassportDesk.astro';
+import PassportBook from '../components/passport/PassportBook.astro';
+import Spread00Cover from '../components/passport/spreads/Spread00Cover.astro';
+import Spread01Profile from '../components/passport/spreads/Spread01Profile.astro';
+import Spread02WorkA from '../components/passport/spreads/Spread02WorkA.astro';
+import Spread03WorkB from '../components/passport/spreads/Spread03WorkB.astro';
+import Spread04Experience from '../components/passport/spreads/Spread04Experience.astro';
+import Spread05Skills from '../components/passport/spreads/Spread05Skills.astro';
+import Spread06Contact from '../components/passport/spreads/Spread06Contact.astro';
+import Spread07Back from '../components/passport/spreads/Spread07Back.astro';
+import CaseStudyReaders from '../components/CaseStudyReaders.astro';
+import Lightbox from '../components/Lightbox.astro';
+import CurvedCurtain from '../components/CurvedCurtain.astro';
+---
+
+<Base
+  title="Tutphong Mungkalakul — Designer Passport 2026"
+  description="Interactive Designer Passport portfolio of Tutphong Mungkalakul — Graphic & Visual Designer in Bangkok."
+>
+  <script is:inline>
+    document.body.dataset.csReturnLabel = 'Passport';
+    document.body.dataset.csReturnTarget = '.pp-desk';
+  </script>
+
+  <PassportDesk>
+    <PassportBook>
+      <Spread00Cover slot="s0-cover" />
+
+      <Spread01Profile slot="s1-left" side="left" />
+      <Spread01Profile slot="s1-right" side="right" />
+
+      <Spread02WorkA slot="s2-left" side="left" />
+      <Spread02WorkA slot="s2-right" side="right" />
+
+      <Spread03WorkB slot="s3-left" side="left" />
+      <Spread03WorkB slot="s3-right" side="right" />
+
+      <Spread04Experience slot="s4-left" side="left" />
+      <Spread04Experience slot="s4-right" side="right" />
+
+      <Spread05Skills slot="s5-left" side="left" />
+      <Spread05Skills slot="s5-right" side="right" />
+
+      <Spread06Contact slot="s6-left" side="left" />
+      <Spread06Contact slot="s6-right" side="right" />
+
+      <Spread07Back slot="s7-back" />
+    </PassportBook>
+  </PassportDesk>
+
+  <CaseStudyReaders />
+  <Lightbox />
+  <CurvedCurtain />
+</Base>
+
+<style>
+  :global(html),
+  :global(body) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+</style>

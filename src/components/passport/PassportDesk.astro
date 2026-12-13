@@ -1,0 +1,989 @@
+---
+import LangToggle from '../LangToggle.astro';
+import ThemeToggle from '../ThemeToggle.astro';
+import { PASSPORT_SPREADS } from '../../lib/passport-engine';
+
+const cols = Array.from({ length: 21 }, (_, i) => i + 1);
+const rows = Array.from({ length: 11 }, (_, i) => i + 1);
+---
+
+<div class="pp-desk" data-pp-desk id="main">
+  <!-- Matte Self-Healing PVC/Vinyl Cutting Mat Micro-Grain Texture -->
+  <div class="pp-mat-grain" aria-hidden="true"></div>
+
+  <!-- Architectural Sunlit Emerald Cutting Mat SVG Layer (1..21 x 1..11 + millimeter outer ruler ticks) -->
+  <div class="pp-mat" aria-hidden="true">
+    <svg
+      class="pp-mat-svg"
+      viewBox="0 0 2200 1200"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <!-- 100x100 major square with 20x20 subtle grid & centered micro-crosshair -->
+        <pattern id="pp-mat-minor" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" stroke-width="0.45" opacity="0.14" />
+        </pattern>
+        <pattern id="pp-mat-major" width="100" height="100" patternUnits="userSpaceOnUse">
+          <rect width="100" height="100" fill="url(#pp-mat-minor)" />
+          <path d="M 100 0 L 0 0 0 100" fill="none" stroke="currentColor" stroke-width="0.95" opacity="0.34" />
+          <path d="M 46 50 H 54 M 50 46 V 54" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.28" />
+        </pattern>
+
+        <!-- Fine millimeter ruler ticks along top/bottom (10 sub-ticks per 100u) -->
+        <pattern id="pp-ticks-top" width="100" height="12" patternUnits="userSpaceOnUse">
+          <path
+            d="M0 12V2 M10 12V7 M20 12V7 M30 12V7 M40 12V7 M50 12V4 M60 12V7 M70 12V7 M80 12V7 M90 12V7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="0.9"
+            opacity="0.68"
+          />
+        </pattern>
+        <pattern id="pp-ticks-bottom" width="100" height="12" patternUnits="userSpaceOnUse">
+          <path
+            d="M0 0V10 M10 0V5 M20 0V5 M30 0V5 M40 0V5 M50 0V8 M60 0V5 M70 0V5 M80 0V5 M90 0V5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="0.9"
+            opacity="0.68"
+          />
+        </pattern>
+        <!-- Fine millimeter ruler ticks along left/right -->
+        <pattern id="pp-ticks-left" width="12" height="100" patternUnits="userSpaceOnUse">
+          <path
+            d="M12 0H2 M12 10H7 M12 20H7 M12 30H7 M12 40H7 M12 50H4 M12 60H7 M12 70H7 M12 80H7 M12 90H7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="0.9"
+            opacity="0.68"
+          />
+        </pattern>
+        <pattern id="pp-ticks-right" width="12" height="100" patternUnits="userSpaceOnUse">
+          <path
+            d="M0 0H10 M0 10H5 M0 20H5 M0 30H5 M0 40H5 M0 50H8 M0 60H5 M0 70H5 M0 80H5 M0 90H5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="0.9"
+            opacity="0.68"
+          />
+        </pattern>
+      </defs>
+
+      <!-- Main 21x11 architectural grid -->
+      <rect x="50" y="50" width="2100" height="1100" fill="url(#pp-mat-major)" stroke="currentColor" stroke-width="1.25" opacity="0.92" />
+
+      <!-- Perimeter millimeter ruler strips -->
+      <rect x="50" y="38" width="2100" height="12" fill="url(#pp-ticks-top)" />
+      <rect x="50" y="1150" width="2100" height="12" fill="url(#pp-ticks-bottom)" />
+      <rect x="38" y="50" width="12" height="1100" fill="url(#pp-ticks-left)" />
+      <rect x="2150" y="50" width="12" height="1100" fill="url(#pp-ticks-right)" />
+
+      <!-- Top & Bottom Ruler Numbers (1..21) -->
+      <g class="pp-mat-num" fill="currentColor" font-size="12.5" font-weight="600" text-anchor="middle" opacity="0.72">
+        {cols.map((n) => (
+          <>
+            <text x={50 + (n - 0.5) * 100} y="30">{n}</text>
+            <text x={50 + (n - 0.5) * 100} y="1179">{n}</text>
+          </>
+        ))}
+      </g>
+
+      <!-- Left & Right Ruler Numbers (1..11) -->
+      <g class="pp-mat-num" fill="currentColor" font-size="12.5" font-weight="600" text-anchor="middle" dominant-baseline="central" opacity="0.72">
+        {rows.map((n) => (
+          <>
+            <text x="24" y={50 + (n - 0.5) * 100}>{n}</text>
+            <text x="2176" y={50 + (n - 0.5) * 100}>{n}</text>
+          </>
+        ))}
+      </g>
+
+      <!-- Corner Registration Marks -->
+      <g stroke="currentColor" stroke-width="1.15" fill="none" opacity="0.56">
+        {[
+          [24, 24],
+          [2176, 24],
+          [24, 1176],
+          [2176, 1176],
+        ].map(([cx, cy]) => (
+          <g>
+            <circle cx={cx} cy={cy} r="5.5" />
+            <line x1={cx - 10} y1={cy} x2={cx + 10} y2={cy} />
+            <line x1={cx} y1={cy - 10} x2={cx} y2={cy + 10} />
+          </g>
+        ))}
+      </g>
+    </svg>
+  </div>
+
+  <!-- Dappled Sunlit Leaf Shadows ABOVE Book & Mat (mix-blend-mode: multiply, paused on hidden/reduced-motion) -->
+  <div class="pp-leaves pp-leaves--a" aria-hidden="true">
+    <img
+      class="pp-leaf-img"
+      src="/media/passport/leaf-shadow-a.webp"
+      alt=""
+      loading="eager"
+      decoding="async"
+      onload="this.parentElement?.classList.add('has-leaf-img')"
+      onerror="this.style.display='none'"
+    />
+  </div>
+  <div class="pp-leaves pp-leaves--b" aria-hidden="true">
+    <img
+      class="pp-leaf-img"
+      src="/media/passport/leaf-shadow-b.webp"
+      alt=""
+      loading="eager"
+      decoding="async"
+      onload="this.parentElement?.classList.add('has-leaf-img')"
+      onerror="this.style.display='none'"
+    />
+  </div>
+
+  <!-- Night Desk Lamp Radial Spotlight (Active in html[data-theme="dark"]) -->
+  <div class="pp-lamp" aria-hidden="true"></div>
+
+  <!-- Minimal Floating Top Bar -->
+  <header class="pp-topbar">
+    <div class="pp-topbar-left">
+      <button
+        type="button"
+        class="pp-brand"
+        data-pp-goto="0"
+        title="Return to Passport Cover"
+      >
+        <span class="pp-brand-dot" aria-hidden="true"></span>
+        <span>tutphong</span>
+      </button>
+    </div>
+
+    <nav class="pp-topbar-nav" aria-label="Passport utilities">
+      <button
+        type="button"
+        class="pp-nav-btn"
+        data-pp-goto="2"
+        data-pp-nav-group="work"
+      >
+        <span data-lang-text="en">Work</span>
+        <span data-lang-text="th">ผลงาน</span>
+      </button>
+
+      <a
+        href="/"
+        class="pp-nav-link"
+        title="Switch to v2.0 Horizontal Gallery View"
+      >
+        <span data-lang-text="en">Gallery View</span>
+        <span data-lang-text="th">มุมมองแกลเลอรี</span>
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+          <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+
+      <span class="pp-nav-sep" aria-hidden="true"></span>
+
+      <button
+        type="button"
+        class="pp-icon-btn pp-sound-btn"
+        data-pp-sound-toggle
+        data-sound="off"
+        aria-pressed="false"
+        aria-label="Enable tactile sound effects"
+        title="Sound: OFF"
+      >
+        <!-- Speaker OFF -->
+        <svg class="i-sound-off" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <!-- Speaker ON -->
+        <svg class="i-sound-on" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <div class="pp-control-wrap">
+        <LangToggle variant="compact" />
+      </div>
+
+      <div class="pp-control-wrap">
+        <ThemeToggle compact />
+      </div>
+    </nav>
+  </header>
+
+  <!-- Book Stage Slot -->
+  <main class="pp-main">
+    <slot />
+  </main>
+
+  <!-- Desktop Floating Index Flap (White Pull-Out Paper Tab on Right Edge) -->
+  <aside class="pp-index-flap" data-pp-index-flap aria-label="Passport spread index">
+    <button
+      type="button"
+      class="pp-flap-handle"
+      data-pp-flap-toggle
+      aria-label="Toggle Passport Index"
+    >
+      <span class="pp-flap-handle-text">INDEX</span>
+    </button>
+    <div class="pp-flap-panel">
+      <div class="pp-flap-head">
+        <span data-lang-text="en">PASSPORT INDEX</span>
+        <span data-lang-text="th">สารบัญพาสปอร์ต</span>
+      </div>
+      <ol class="pp-flap-list" role="list">
+        {PASSPORT_SPREADS.map((spread) => (
+          <li>
+            <button
+              type="button"
+              class="pp-flap-item"
+              data-pp-goto={spread.id}
+              aria-current={spread.index === 0 ? 'page' : 'false'}
+            >
+              <span class="pp-flap-num">{String(spread.index).padStart(2, '0')}</span>
+              <span class="pp-flap-label" data-lang-text="en">{spread.labelEn}</span>
+              <span class="pp-flap-label" data-lang-text="th">{spread.labelTh}</span>
+              <span class="pp-flap-dot" aria-hidden="true"></span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </aside>
+
+  <!-- Subtle Bottom Pager (Desktop + Mobile) -->
+  <footer class="pp-pager" aria-label="Page navigation">
+    <button type="button" class="pp-pager-btn" data-pp-prev aria-label="Previous spread">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M10 3.5 5.5 8 10 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span class="pp-pager-btn-label" data-lang-text="en">Prev</span>
+      <span class="pp-pager-btn-label" data-lang-text="th">ก่อนหน้า</span>
+    </button>
+
+    <div class="pp-pager-status">
+      <span class="pp-pager-num" data-pp-pager-num>00 · 07</span>
+      <span class="pp-pager-sep" aria-hidden="true">/</span>
+      <span class="pp-pager-title" data-pp-pager-title>Cover</span>
+    </div>
+
+    <button type="button" class="pp-pager-btn" data-pp-next aria-label="Next spread">
+      <span class="pp-pager-btn-label" data-lang-text="en">Next</span>
+      <span class="pp-pager-btn-label" data-lang-text="th">ถัดไป</span>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <!-- Mobile Index Drawer Trigger -->
+    <button
+      type="button"
+      class="pp-mobile-index-btn"
+      data-pp-drawer-toggle
+      aria-expanded="false"
+      aria-controls="pp-mobile-drawer"
+    >
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M2.5 4h11M2.5 8h11M2.5 12h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <span data-lang-text="en">Index</span>
+      <span data-lang-text="th">สารบัญ</span>
+    </button>
+
+    <span class="pp-kbd-hint" aria-hidden="true">← →</span>
+  </footer>
+
+  <!-- Mobile Bottom Sheet Index Drawer -->
+  <div id="pp-mobile-drawer" class="pp-mobile-drawer" data-pp-mobile-drawer hidden>
+    <div class="pp-drawer-sheet" role="dialog" aria-label="Passport spreads">
+      <div class="pp-drawer-head">
+        <span data-lang-text="en">Jump to Spread</span>
+        <span data-lang-text="th">ข้ามไปยังหน้า</span>
+        <button type="button" class="pp-drawer-close" data-pp-drawer-close aria-label="Close index">
+          ✕
+        </button>
+      </div>
+      <ol class="pp-drawer-grid" role="list">
+        {PASSPORT_SPREADS.map((spread) => (
+          <li>
+            <button type="button" class="pp-drawer-item" data-pp-goto={spread.id}>
+              <span class="pp-drawer-num">{String(spread.index).padStart(2, '0')}</span>
+              <span data-lang-text="en">{spread.labelEn}</span>
+              <span data-lang-text="th">{spread.labelTh}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div class="pp-drawer-foot">
+        <a href="/" class="pp-drawer-gallery-link">
+          <span data-lang-text="en">Switch to Gallery View ↗</span>
+          <span data-lang-text="th">สลับไปมุมมองแกลเลอรี ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen Reader Spread Announcer -->
+  <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-pp-announcer></div>
+</div>
+
+<script>
+  import { initPassportEngine } from '../../lib/passport-engine';
+
+  const boot = () => {
+    const desk = document.querySelector<HTMLElement>('[data-pp-desk]');
+    if (desk) initPassportEngine(desk);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+</script>
+
+<style>
+  .pp-desk {
+    --mat-bg-center: #499a67;
+    --mat-bg-mid: #3f8b5b;
+    --mat-bg-edge: #2c6842;
+    --mat-line: #ebf8ef;
+    --ui-glass: rgb(248 245 238 / 0.88);
+    --ui-glass-border: rgb(255 255 255 / 0.48);
+    --ui-ink: #17211c;
+    --ui-muted: #4b5d54;
+
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: radial-gradient(
+      ellipse 78% 72% at 50% 46%,
+      var(--mat-bg-center) 0%,
+      var(--mat-bg-mid) 56%,
+      var(--mat-bg-edge) 100%
+    );
+    color: var(--ui-ink);
+    transition: background 0.45s ease;
+  }
+
+  /* Night Desk Lamp Theme (reads existing html[data-theme="dark"]) */
+  :global(:root[data-theme='dark']) .pp-desk {
+    --mat-bg-center: #162a23;
+    --mat-bg-mid: #10201a;
+    --mat-bg-edge: #07100d;
+    --mat-line: #769a8a;
+    --ui-glass: rgb(18 24 22 / 0.84);
+    --ui-glass-border: rgb(255 245 225 / 0.14);
+    --ui-ink: #f3ede2;
+    --ui-muted: #a6b2ab;
+  }
+
+  /* Matte PVC/Vinyl Cutting Mat Micro-Grain Layer */
+  .pp-mat-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image: url('/media/passport/mat-grain.webp');
+    background-repeat: repeat;
+    background-size: 384px 384px;
+    opacity: 0.34;
+    mix-blend-mode: soft-light;
+    transition: opacity 0.45s ease;
+  }
+  :global(:root[data-theme='dark']) .pp-mat-grain {
+    opacity: 0.24;
+  }
+
+  /* Architectural Cutting Mat SVG */
+  .pp-mat {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    color: var(--mat-line);
+    opacity: 0.82;
+    transition: opacity 0.45s ease, color 0.45s ease;
+  }
+  :global(:root[data-theme='dark']) .pp-mat {
+    opacity: 0.34;
+  }
+  .pp-mat-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    font-family: var(--f-body);
+  }
+
+  /* Dappled Sunlit Leaf Shadows falling over BOTH cutting mat & passport pages (ref-1..ref-8) */
+  .pp-leaves {
+    position: absolute;
+    inset: -6%;
+    pointer-events: none;
+    z-index: 25;
+    mix-blend-mode: multiply;
+    opacity: 0.54;
+    transition: opacity 0.55s ease;
+  }
+  .pp-leaves--a {
+    background:
+      radial-gradient(ellipse 26% 14% at 14% 18%, rgb(8 32 20 / 0.32), transparent 72%),
+      radial-gradient(ellipse 30% 16% at 84% 22%, rgb(8 32 20 / 0.3), transparent 72%),
+      radial-gradient(ellipse 28% 15% at 78% 82%, rgb(8 32 20 / 0.28), transparent 72%);
+    animation: pp-leaf-sway-a 20s ease-in-out infinite alternate;
+  }
+  .pp-leaves--b {
+    opacity: 0.42;
+    background:
+      radial-gradient(ellipse 24% 14% at 24% 76%, rgb(8 32 20 / 0.26), transparent 72%),
+      radial-gradient(ellipse 22% 13% at 68% 12%, rgb(8 32 20 / 0.24), transparent 72%);
+    animation: pp-leaf-sway-b 28s ease-in-out infinite alternate;
+  }
+  .pp-leaves.has-leaf-img {
+    background: none;
+  }
+  .pp-leaf-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  :global(:root[data-theme='dark']) .pp-leaves {
+    opacity: 0.14;
+  }
+  .pp-desk.is-doc-hidden .pp-leaves,
+  .pp-desk[data-reduced-motion='true'] .pp-leaves {
+    animation-play-state: paused !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pp-leaves {
+      animation: none !important;
+    }
+  }
+
+  @keyframes pp-leaf-sway-a {
+    0% {
+      transform: translate3d(-1.5%, -1%, 0) rotate(-1.2deg);
+    }
+    100% {
+      transform: translate3d(2%, 1.5%, 0) rotate(1.4deg);
+    }
+  }
+  @keyframes pp-leaf-sway-b {
+    0% {
+      transform: translate3d(1.8%, 1%, 0) rotate(1deg);
+    }
+    100% {
+      transform: translate3d(-1.6%, -1.4%, 0) rotate(-1.3deg);
+    }
+  }
+
+  /* Warm Overhead Desk Lamp Spotlight (Dark Mode) */
+  .pp-lamp {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 0.55s ease;
+    background:
+      radial-gradient(
+        ellipse 56% 62% at 50% 48%,
+        rgb(255 216 154 / 0.22) 0%,
+        rgb(255 198 122 / 0.08) 42%,
+        rgb(4 8 7 / 0.54) 100%
+      );
+  }
+  :global(:root[data-theme='dark']) .pp-lamp {
+    opacity: 1;
+  }
+
+  /* Floating Top Bar */
+  .pp-topbar {
+    position: relative;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px 6px;
+    pointer-events: none;
+  }
+  .pp-topbar-left,
+  .pp-topbar-nav {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: var(--ui-glass);
+    border: 1px solid var(--ui-glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px rgb(4 18 12 / 0.16);
+  }
+
+  .pp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ui-ink);
+    font: 700 14.5px / 1 var(--f-display);
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    transition: background-color 0.18s ease;
+  }
+  .pp-brand:hover {
+    background: rgb(128 128 128 / 0.12);
+  }
+  .pp-brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d8a94c;
+    box-shadow: 0 0 0 2px rgb(216 169 76 / 0.26);
+  }
+
+  .pp-nav-btn,
+  .pp-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ui-ink);
+    font: 600 12.5px / 1 var(--f-body);
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+  .pp-nav-btn:hover,
+  .pp-nav-link:hover {
+    background: rgb(128 128 128 / 0.13);
+  }
+  .pp-nav-btn.is-active {
+    background: var(--ui-ink);
+    color: #faf7f0;
+  }
+  :global(:root[data-theme='dark']) .pp-nav-btn.is-active {
+    background: #f3ede2;
+    color: #121816;
+  }
+
+  .pp-nav-sep {
+    width: 1px;
+    height: 18px;
+    background: color-mix(in srgb, var(--ui-ink) 16%, transparent);
+    margin-inline: 2px;
+  }
+
+  .pp-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ui-muted);
+    cursor: pointer;
+    transition:
+      color 0.18s ease,
+      background-color 0.18s ease;
+  }
+  .pp-icon-btn:hover {
+    color: var(--ui-ink);
+    background: rgb(128 128 128 / 0.14);
+  }
+  .pp-sound-btn svg {
+    grid-area: 1 / 1;
+    transition: opacity 0.18s ease;
+  }
+  .pp-sound-btn[data-sound='off'] .i-sound-on,
+  .pp-sound-btn[data-sound='on'] .i-sound-off {
+    opacity: 0;
+  }
+  .pp-sound-btn[data-sound='on'] {
+    color: var(--ui-ink);
+  }
+
+  .pp-control-wrap {
+    display: inline-flex;
+    align-items: center;
+  }
+  .pp-control-wrap :global(.theme-toggle.is-compact) {
+    min-height: 32px;
+    min-width: 32px;
+  }
+  .pp-control-wrap :global(.theme-toggle.is-compact .compact-ico) {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+  }
+
+  /* Main Stage */
+  .pp-main {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    width: 100%;
+    padding-inline: 16px;
+  }
+
+  /* Desktop Floating Index Flap (Tactile Warm-White Rounded Fold-Out Card, ref-3) */
+  .pp-index-flap {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    z-index: 35;
+    transform: translateY(-50%) translateX(calc(100% - 36px));
+    display: flex;
+    align-items: stretch;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pp-index-flap:hover,
+  .pp-index-flap:focus-within,
+  .pp-index-flap.is-pinned {
+    transform: translateY(-50%) translateX(0);
+  }
+
+  .pp-flap-handle {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    padding: 18px 0;
+    border: 1px solid rgb(20 20 18 / 0.1);
+    border-right: 0;
+    border-radius: 14px 0 0 14px;
+    background: #f4f0e8;
+    color: #192028;
+    cursor: pointer;
+    box-shadow: -8px 8px 22px rgb(4 22 14 / 0.22);
+  }
+  .pp-flap-handle-text {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font: 700 10.5px / 1 var(--f-body);
+    letter-spacing: 0.22em;
+  }
+
+  .pp-flap-panel {
+    width: 204px;
+    padding: 16px 14px;
+    background: #f4f0e8;
+    color: #192028;
+    border-top: 1px solid rgb(20 20 18 / 0.1);
+    border-bottom: 1px solid rgb(20 20 18 / 0.1);
+    box-shadow: -10px 12px 30px rgb(4 22 14 / 0.24);
+  }
+  :global(:root[data-theme='dark']) .pp-flap-handle,
+  :global(:root[data-theme='dark']) .pp-flap-panel {
+    background: #1a211e;
+    color: #f3ede2;
+    border-color: rgb(255 245 225 / 0.14);
+  }
+
+  .pp-flap-head {
+    padding: 0 8px 9px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid rgb(20 20 18 / 0.12);
+    font: 700 10px / 1 var(--f-body);
+    letter-spacing: 0.16em;
+    opacity: 0.58;
+  }
+
+  .pp-flap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .pp-flap-item {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    align-items: center;
+    gap: 6px;
+    padding: 7.5px 9px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: 500 12.5px / 1.1 var(--f-body);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .pp-flap-item:hover {
+    background: rgb(44 63 134 / 0.1);
+  }
+  .pp-flap-item.is-active {
+    background: #2c3f86;
+    color: #f4f6fc;
+    font-weight: 700;
+  }
+  :global(:root[data-theme='dark']) .pp-flap-item.is-active {
+    background: #f3ede2;
+    color: #192028;
+  }
+  .pp-flap-num {
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.62;
+  }
+  .pp-flap-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  .pp-flap-item.is-active .pp-flap-dot {
+    opacity: 1;
+  }
+
+  /* Bottom Pager */
+  .pp-pager {
+    position: relative;
+    z-index: 30;
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--ui-glass);
+    border: 1px solid var(--ui-glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 22px rgb(4 18 12 / 0.18);
+  }
+
+  .pp-pager-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ui-ink);
+    font: 600 12.5px / 1 var(--f-body);
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      opacity 0.16s ease;
+  }
+  .pp-pager-btn:hover:not(:disabled) {
+    background: rgb(128 128 128 / 0.14);
+  }
+  .pp-pager-btn:disabled {
+    opacity: 0.34;
+    cursor: default;
+  }
+
+  .pp-pager-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding-inline: 8px;
+    font: 600 12px / 1 var(--f-body);
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-ink);
+  }
+  .pp-pager-sep {
+    opacity: 0.35;
+  }
+  .pp-pager-title {
+    color: var(--ui-muted);
+    min-width: 64px;
+    text-align: center;
+  }
+
+  .pp-kbd-hint {
+    margin-left: 4px;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: rgb(128 128 128 / 0.13);
+    color: var(--ui-muted);
+    font: 600 10.5px / 1 var(--f-body);
+    letter-spacing: 0.06em;
+  }
+
+  .pp-mobile-index-btn {
+    display: none;
+  }
+
+  /* Mobile Bottom Sheet Index Drawer */
+  .pp-mobile-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(4 12 9 / 0.56);
+    backdrop-filter: blur(4px);
+    display: grid;
+    align-items: end;
+  }
+  .pp-mobile-drawer[hidden] {
+    display: none;
+  }
+  .pp-drawer-sheet {
+    background: #fcfaf4;
+    color: #17211c;
+    border-radius: 20px 20px 0 0;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -12px 32px rgb(0 0 0 / 0.28);
+  }
+  :global(:root[data-theme='dark']) .pp-drawer-sheet {
+    background: #17201d;
+    color: #f3ede2;
+  }
+  .pp-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font: 700 13px / 1 var(--f-body);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .pp-drawer-close {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(128 128 128 / 0.14);
+    color: inherit;
+    cursor: pointer;
+  }
+  .pp-drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .pp-drawer-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid rgb(128 128 128 / 0.2);
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: 600 13px / 1.1 var(--f-body);
+    cursor: pointer;
+  }
+  .pp-drawer-item.is-active {
+    background: #14223b;
+    border-color: #14223b;
+    color: #f6e7c1;
+  }
+  :global(:root[data-theme='dark']) .pp-drawer-item.is-active {
+    background: #f3ede2;
+    border-color: #f3ede2;
+    color: #14223b;
+  }
+  .pp-drawer-num {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.65;
+  }
+  .pp-drawer-foot {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgb(128 128 128 / 0.18);
+    text-align: center;
+  }
+  .pp-drawer-gallery-link {
+    display: inline-block;
+    padding: 6px 12px;
+    font: 600 12.5px / 1 var(--f-body);
+    text-decoration: none;
+    opacity: 0.8;
+  }
+
+  /* Mobile Responsive Adjustments */
+  @media (max-width: 767px) {
+    .pp-topbar {
+      padding: 10px 12px 4px;
+      gap: 6px;
+    }
+    .pp-topbar-left,
+    .pp-topbar-nav {
+      padding: 4px 6px;
+      gap: 3px;
+    }
+    .pp-brand {
+      padding: 6px 8px;
+      font-size: 13.5px;
+    }
+    .pp-nav-link {
+      display: none;
+    }
+    .pp-nav-btn {
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    .pp-nav-sep {
+      display: none;
+    }
+
+    .pp-index-flap,
+    .pp-kbd-hint,
+    .pp-pager-btn-label {
+      display: none;
+    }
+
+    .pp-pager {
+      margin-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      padding: 5px 8px;
+      gap: 4px;
+    }
+    .pp-pager-title {
+      min-width: auto;
+      max-width: 84px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pp-mobile-index-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 4px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 999px;
+      background: #14223b;
+      color: #f6e7c1;
+      font: 600 12px / 1 var(--f-body);
+      cursor: pointer;
+    }
+    :global(:root[data-theme='dark']) .pp-mobile-index-btn {
+      background: #f3ede2;
+      color: #14223b;
+    }
+  }
+</style>

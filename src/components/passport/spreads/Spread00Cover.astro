@@ -1,0 +1,340 @@
+---
+// Spread 00 — Front Cover (Cobalt Pebbled Leather + Silver-Pearl Foil + Peeking Bangkok Postcard & Sticker)
+import { assetUrl } from '../../../lib/media';
+
+const leatherUrl = assetUrl('media/passport/leather-cobalt.webp');
+const postcardUrl = assetUrl('media/passport/postcard-bangkok.webp');
+
+// Dense halftone dot-matrix 't' emblem matching ref-1.png's silver-pearl dotted foil aesthetic
+const T_GRID = [
+  '....1111........',
+  '....1111........',
+  '....1111........',
+  '.111111111111...',
+  '.111111111111...',
+  '.111111111111...',
+  '....1111........',
+  '....1111........',
+  '....1111........',
+  '....1111........',
+  '....1111....11..',
+  '....11111..111..',
+  '.....11111111...',
+  '......111111....',
+];
+
+const tDots: Array<{ cx: number; cy: number; r: number }> = [];
+const spacing = 8.4;
+T_GRID.forEach((row, ry) => {
+  for (let cx = 0; cx < row.length; cx++) {
+    if (row[cx] === '1') {
+      // Subtle halftone radius modulation for diagonal foil sheen feel
+      const diag = (cx + ry) / (row.length + T_GRID.length);
+      const r = 2.6 + Math.sin(diag * Math.PI) * 0.7;
+      tDots.push({ cx: cx * spacing + 8, cy: ry * spacing + 8, r: Number(r.toFixed(2)) });
+    }
+  }
+});
+---
+
+<div class="pp-cover-wrap">
+  <!-- Peeking Bangkok Postcard tucked behind top edge (ref-1.png) -->
+  <div class="pp-peek-postcard" aria-hidden="true">
+    <img src={postcardUrl} alt="" loading="eager" decoding="async" />
+  </div>
+
+  <!-- Peeking red HELLO sticker edge on the right side (ref-1.png) -->
+  <div class="pp-peek-hello" aria-hidden="true">
+    <div class="pp-peek-hello-top"></div>
+    <div class="pp-peek-hello-bot">G</div>
+  </div>
+
+  <!-- Clipped cobalt pebbled leather cover surface -->
+  <div class="pp-cover-surface" style={`--leather-url: url('${leatherUrl}');`}>
+    <!-- Dynamic metallic hover specular glint -->
+    <div class="pp-cover-glint" aria-hidden="true"></div>
+    <!-- Pressed vertical spine crease on left edge -->
+    <div class="pp-spine-crease" aria-hidden="true"></div>
+    <!-- Subtle stitched perimeter -->
+    <div class="pp-leather-stitch" aria-hidden="true"></div>
+
+    <div class="pp-cover-content">
+      <div class="pp-cover-top">
+        <span class="pp-foil-meta">TUTPHONG</span>
+        <span class="pp-foil-meta">2026</span>
+      </div>
+
+      <div class="pp-cover-hero">
+        <h1 class="pp-cover-title">
+          <span class="pp-silver-foil">DESIGNER</span>
+          <span class="pp-silver-foil">PASSPORT</span>
+        </h1>
+
+        <svg
+          class="pp-halftone-t"
+          viewBox="0 0 148 134"
+          fill="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="pp-silver-foil-grad" x1="0" y1="0" x2="148" y2="134" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#C8D3E8" />
+              <stop offset="32%" stop-color="#F7FAFF" />
+              <stop offset="56%" stop-color="#A6B7D9" />
+              <stop offset="78%" stop-color="#E7EFFC" />
+              <stop offset="100%" stop-color="#8A9EC4" />
+            </linearGradient>
+          </defs>
+          {tDots.map((d) => (
+            <circle cx={d.cx} cy={d.cy} r={d.r} fill="url(#pp-silver-foil-grad)" />
+          ))}
+        </svg>
+      </div>
+
+      <div class="pp-cover-bottom">
+        <p class="pp-cover-holder">TUTPHONG MUNGKALAKUL</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pp-cover-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    user-select: none;
+  }
+
+  /* Peeking Bangkok Postcard above top edge (ref-1.png) */
+  .pp-peek-postcard {
+    position: absolute;
+    top: -44px;
+    left: 14%;
+    width: 37%;
+    height: 36%;
+    border-radius: 6px;
+    background: #fcf8ef;
+    padding: 3px;
+    box-shadow: 0 4px 12px rgb(10 18 32 / 0.34);
+    transform: rotate(-3.5deg);
+    z-index: 0;
+    pointer-events: none;
+    transition: transform 300ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+
+  .pp-peek-postcard img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 3px;
+    display: block;
+  }
+
+  .pp-cover-wrap:hover .pp-peek-postcard {
+    transform: rotate(-4.5deg) translateY(-4px);
+  }
+
+  /* Peeking red HELLO sticker on right edge */
+  .pp-peek-hello {
+    position: absolute;
+    right: -18px;
+    bottom: 12%;
+    width: 44px;
+    height: 68px;
+    border-radius: 7px;
+    border: 3px solid #ffffff;
+    background: #fffdf9;
+    overflow: hidden;
+    box-shadow: 2px 4px 10px rgb(10 18 32 / 0.28);
+    transform: rotate(7deg);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .pp-peek-hello-top {
+    height: 36%;
+    background: #e54949;
+  }
+
+  .pp-peek-hello-bot {
+    height: 64%;
+    display: grid;
+    place-items: center;
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: 1rem;
+    color: #181c26;
+    border-bottom: 4px solid #e54949;
+  }
+
+  /* Main cobalt pebbled leather cover — asymmetric rounded outer corners (book-1.jpg) */
+  .pp-cover-surface {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    container-type: inline-size;
+    overflow: hidden;
+    border-radius: 3px 26px 26px 3px;
+    background-color: #2f4389;
+    background-image:
+      linear-gradient(135deg, rgb(92 122 214 / 0.26) 0%, transparent 45%, rgb(14 24 58 / 0.42) 100%),
+      var(--leather-url);
+    background-size: 100% 100%, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-blend-mode: overlay, normal;
+    box-shadow:
+      inset 14px 0 24px rgb(10 18 45 / 0.42),
+      inset -2px 0 4px rgb(255 255 255 / 0.14),
+      inset 0 1px 2px rgb(255 255 255 / 0.18);
+  }
+
+  /* Subtle specular sheen reacting to --tilt-x / --tilt-y from PassportBook hover tilt */
+  .pp-cover-glint {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      62% 52% at calc(50% + var(--tilt-x, 0) * 36%) calc(45% + var(--tilt-y, 0) * 36%),
+      rgb(235 245 255 / 0.2),
+      rgb(190 214 255 / 0.06) 42%,
+      transparent 72%
+    );
+    mix-blend-mode: screen;
+    transition: opacity 220ms ease;
+  }
+
+  .pp-spine-crease {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: clamp(14px, 4.5cqi, 22px);
+    width: 5px;
+    background: linear-gradient(
+      90deg,
+      rgb(10 18 48 / 0.5) 0%,
+      rgb(10 18 48 / 0.18) 45%,
+      rgb(255 255 255 / 0.16) 75%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .pp-leather-stitch {
+    position: absolute;
+    inset: clamp(8px, 2.4cqi, 12px);
+    border: 1px dashed rgb(212 224 248 / 0.24);
+    border-radius: 2px 21px 21px 2px;
+    pointer-events: none;
+  }
+
+  .pp-cover-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: clamp(20px, 6cqi, 32px) clamp(22px, 6.5cqi, 36px) clamp(56px, 14.5cqi, 76px);
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .pp-cover-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: clamp(10px, 3cqi, 16px);
+  }
+
+  .pp-foil-meta {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.52rem, 1.6cqi, 0.68rem);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #d8e3f8;
+    text-shadow: 0 1px 2px rgb(8 14 34 / 0.6);
+  }
+
+  .pp-cover-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(16px, 5cqi, 28px);
+    padding-left: clamp(6px, 1.8cqi, 10px);
+  }
+
+  .pp-cover-title {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-family: var(--f-display);
+    font-size: clamp(1.35rem, 6.4cqi, 2.35rem);
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .pp-silver-foil {
+    background: linear-gradient(
+      125deg,
+      #aebcd6 0%,
+      #ffffff 28%,
+      #a8badb 48%,
+      #f5f9ff 68%,
+      #8b9dc2 100%
+    );
+    background-size: 220% 220%;
+    background-position: calc(50% + var(--tilt-x, 0) * 44%) calc(50% + var(--tilt-y, 0) * 44%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 2px rgb(8 14 34 / 0.65));
+  }
+
+  .pp-halftone-t {
+    width: clamp(118px, 42cqi, 188px);
+    height: auto;
+    filter:
+      drop-shadow(0 2px 4px rgb(8 14 34 / 0.42))
+      brightness(calc(1 + var(--tilt-y, 0) * -0.06 + var(--tilt-x, 0) * 0.05));
+    transition: filter 120ms linear;
+  }
+
+  .pp-cover-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-left: clamp(6px, 1.8cqi, 10px);
+  }
+
+  .pp-cover-holder {
+    margin: 0;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: clamp(0.56rem, 1.75cqi, 0.74rem);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: #dfe8fa;
+    text-shadow: 0 1px 2px rgb(8 14 34 / 0.55);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pp-peek-postcard {
+      transition: none;
+    }
+    .pp-cover-wrap:hover .pp-peek-postcard {
+      transform: rotate(-3.5deg);
+    }
+  }
+</style>
