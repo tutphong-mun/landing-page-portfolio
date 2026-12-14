@@ -117,17 +117,13 @@ export async function createCuttingMatTexture(
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  const grain = await loadImage('/media/passport/mat-grain.webp');
+  const grain = await loadImage('/media/passport/mat-grain-overlay.webp');
   if (grain) {
-    const pat = ctx.createPattern(grain, 'repeat');
-    if (pat) {
-      ctx.save();
-      ctx.globalAlpha = darkMode ? 0.28 : 0.42;
-      ctx.globalCompositeOperation = 'soft-light';
-      ctx.fillStyle = pat;
-      ctx.fillRect(0, 0, W, H);
-      ctx.restore();
-    }
+    ctx.save();
+    ctx.globalAlpha = darkMode ? 0.35 : 0.5;
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.drawImage(grain, 0, 0, W, H);
+    ctx.restore();
   }
 
   const padX = 116;
@@ -243,76 +239,76 @@ export const PASSPORT_COVER_THEMES: readonly CoverThemeSpec[] = [
     id: 'cobalt',
     labelEn: 'Cobalt Blue',
     labelTh: 'น้ำเงินโคบอลต์',
-    swatch: '#1e3e99',
-    leatherTop: '#2649aa',
-    leatherMid: '#18327c',
-    leatherDeep: '#0d1b4a',
-    rimHex: '#132459',
-    spineBase: '#152b6c',
-    stitchRgba: 'rgba(205, 224, 255, 0.22)',
-    debossDark: 'rgba(6, 12, 34, 0.66)',
-    backTextRgba: 'rgba(218, 232, 255, 0.78)',
-    foilStops: ['#c8d8f2', '#ffffff', '#9eb4db', '#eff5ff', '#8ea6cf'],
+    swatch: '#2a52de',
+    leatherTop: '#3b67f5',
+    leatherMid: '#264dd4',
+    leatherDeep: '#1a37a6',
+    rimHex: '#1f3eb3',
+    spineBase: '#2346c4',
+    stitchRgba: 'rgba(220, 236, 255, 0.28)',
+    debossDark: 'rgba(8, 16, 48, 0.58)',
+    backTextRgba: 'rgba(230, 240, 255, 0.86)',
+    foilStops: ['#d4e2fa', '#ffffff', '#b0c4e8', '#f5f9ff', '#9cb4de'],
   },
   {
     id: 'burgundy',
     labelEn: 'Oxblood Burgundy',
     labelTh: 'แดงเบอร์กันดี',
-    swatch: '#751c2d',
-    leatherTop: '#872235',
-    leatherMid: '#5e1423',
-    leatherDeep: '#320810',
-    rimHex: '#430d18',
-    spineBase: '#50111e',
-    stitchRgba: 'rgba(255, 218, 198, 0.20)',
-    debossDark: 'rgba(24, 3, 7, 0.70)',
-    backTextRgba: 'rgba(248, 226, 184, 0.78)',
-    foilStops: ['#e7cb8f', '#fff7df', '#bfa05c', '#f8e6b9', '#a98744'],
+    swatch: '#a6263f',
+    leatherTop: '#c4324f',
+    leatherMid: '#9a2039',
+    leatherDeep: '#6f1427',
+    rimHex: '#821a2f',
+    spineBase: '#8d1d34',
+    stitchRgba: 'rgba(255, 226, 210, 0.26)',
+    debossDark: 'rgba(32, 4, 10, 0.62)',
+    backTextRgba: 'rgba(255, 236, 198, 0.86)',
+    foilStops: ['#f0d69c', '#fff9e6', '#ccad68', '#faebc2', '#b5934c'],
   },
   {
     id: 'forest',
-    labelEn: 'British Racing Green',
-    labelTh: 'เขียวเข้มไพน์',
-    swatch: '#164a37',
-    leatherTop: '#1d5d46',
-    leatherMid: '#113c2c',
-    leatherDeep: '#071d15',
-    rimHex: '#0c2a1f',
-    spineBase: '#0f3326',
-    stitchRgba: 'rgba(220, 245, 226, 0.20)',
-    debossDark: 'rgba(3, 14, 9, 0.70)',
-    backTextRgba: 'rgba(242, 224, 178, 0.78)',
-    foilStops: ['#e4c989', '#fff6dc', '#ba9b56', '#f4e2b0', '#a4833f'],
+    labelEn: 'Emerald Pine',
+    labelTh: 'เขียวมรกต',
+    swatch: '#1c7351',
+    leatherTop: '#268c64',
+    leatherMid: '#186b4a',
+    leatherDeep: '#0f4c34',
+    rimHex: '#14593e',
+    spineBase: '#166143',
+    stitchRgba: 'rgba(226, 250, 234, 0.26)',
+    debossDark: 'rgba(4, 20, 13, 0.62)',
+    backTextRgba: 'rgba(248, 232, 188, 0.86)',
+    foilStops: ['#edd394', '#fff8e2', '#c7a860', '#f8e8ba', '#b08e48'],
   },
   {
     id: 'cognac',
     labelEn: 'Saddle Cognac',
     labelTh: 'น้ำตาลคอนญัก',
-    swatch: '#8b4423',
-    leatherTop: '#a1522b',
-    leatherMid: '#723519',
-    leatherDeep: '#3c1808',
-    rimHex: '#50230f',
-    spineBase: '#632d14',
-    stitchRgba: 'rgba(255, 232, 196, 0.26)',
-    debossDark: 'rgba(28, 10, 3, 0.68)',
-    backTextRgba: 'rgba(252, 234, 200, 0.80)',
-    foilStops: ['#edd39c', '#fff9e6', '#c6a260', '#fae9c2', '#ad8746'],
+    swatch: '#bf5a28',
+    leatherTop: '#da6f36',
+    leatherMid: '#b55422',
+    leatherDeep: '#873a15',
+    rimHex: '#9a441a',
+    spineBase: '#a84b1e',
+    stitchRgba: 'rgba(255, 238, 206, 0.32)',
+    debossDark: 'rgba(36, 12, 4, 0.58)',
+    backTextRgba: 'rgba(255, 240, 210, 0.88)',
+    foilStops: ['#f4dca6', '#fffbeb', '#d1ae6c', '#fceec9', '#b89250'],
   },
   {
     id: 'obsidian',
-    labelEn: 'Obsidian Charcoal',
-    labelTh: 'ดำชาร์โคล',
-    swatch: '#22262f',
-    leatherTop: '#313642',
-    leatherMid: '#1d2028',
-    leatherDeep: '#0d0f13',
-    rimHex: '#15181e',
-    spineBase: '#181b22',
-    stitchRgba: 'rgba(220, 228, 240, 0.18)',
-    debossDark: 'rgba(0, 0, 0, 0.74)',
-    backTextRgba: 'rgba(222, 230, 242, 0.76)',
-    foilStops: ['#cdd6e3', '#ffffff', '#9aa6b8', '#eef3fa', '#8693a6'],
+    labelEn: 'Slate Graphite',
+    labelTh: 'เทากราไฟต์',
+    swatch: '#3a4252',
+    leatherTop: '#4e586c',
+    leatherMid: '#373e4d',
+    leatherDeep: '#242934',
+    rimHex: '#2e3442',
+    spineBase: '#313847',
+    stitchRgba: 'rgba(226, 234, 246, 0.24)',
+    debossDark: 'rgba(4, 6, 10, 0.68)',
+    backTextRgba: 'rgba(232, 238, 248, 0.84)',
+    foilStops: ['#d6dfec', '#ffffff', '#a8b4c6', '#f2f6fc', '#94a2b6'],
   },
 ] as const;
 
@@ -430,22 +426,22 @@ export async function createCoverPbrTextures(
     ctx.fillStyle = baseG;
     ctx.fillRect(0, 0, W, H);
 
-    // High-relief grayscale pebble overlay + subtle crevice darkening
+    // High-relief grayscale pebble overlay (preserves vibrant leather brightness without muddying)
     ctx.save();
     ctx.globalCompositeOperation = 'overlay';
-    ctx.globalAlpha = 0.72;
+    ctx.globalAlpha = 0.58;
     ctx.drawImage(grainC, 0, 0, W, H);
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.globalAlpha = 0.28;
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.globalAlpha = 0.24;
     ctx.drawImage(grainC, 0, 0, W, H);
     ctx.restore();
 
-    // Subtle edge bevel vignette & top-left rim sheen
+    // Gentle directional sheen without over-darkening bottom-right corner
     const bevelG = ctx.createLinearGradient(0, 0, W, H);
-    bevelG.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
-    bevelG.addColorStop(0.24, 'rgba(255, 255, 255, 0.02)');
-    bevelG.addColorStop(0.76, 'rgba(0, 0, 0, 0.04)');
-    bevelG.addColorStop(1, 'rgba(0, 0, 0, 0.30)');
+    bevelG.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+    bevelG.addColorStop(0.32, 'rgba(255, 255, 255, 0.03)');
+    bevelG.addColorStop(0.78, 'rgba(0, 0, 0, 0.02)');
+    bevelG.addColorStop(1, 'rgba(0, 0, 0, 0.12)');
     ctx.fillStyle = bevelG;
     ctx.fillRect(0, 0, W, H);
 
@@ -639,7 +635,7 @@ export function createPageAlphaMap(side: 'right' | 'left' = 'right'): THREE.Canv
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   const radii: [number, number, number, number] =
-    side === 'right' ? [4, 46, 46, 4] : [46, 4, 4, 46];
+    side === 'right' ? [0, 46, 46, 0] : [46, 0, 0, 46];
   ctx.roundRect(0, 0, W, H, radii);
   ctx.fill();
   return toTexture(c, false, 4);

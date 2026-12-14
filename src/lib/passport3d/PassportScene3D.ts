@@ -593,6 +593,47 @@ export async function mountPassportScene3D(
   spineMesh.receiveShadow = true;
   bookGroup.add(spineMesh);
 
+  /* ── 5b. Center Saddle-Stitch Binding Staples ("mag เย็บ") + Top/Bottom Headband Tabs ── */
+  const bindingStaplesGroup = new THREE.Group();
+  const stapleMetalMat = new THREE.MeshStandardMaterial({
+    color: '#dfe5f0',
+    roughness: 0.28,
+    metalness: 0.55,
+  });
+  const stapleHoleMat = new THREE.MeshBasicMaterial({ color: '#1a1e28' });
+  const stapleGeo = new THREE.BoxGeometry(0.022, 0.01, 0.33);
+  const holeGeo = new THREE.CylinderGeometry(0.014, 0.014, 0.006, 10);
+
+  [-0.34, -0.17, 0, 0.17, 0.34].forEach((zRatio) => {
+    const zPos = zRatio * PAGE_H;
+    const wire = new THREE.Mesh(stapleGeo, stapleMetalMat);
+    wire.position.set(0, 0.004, zPos);
+    bindingStaplesGroup.add(wire);
+
+    const holeTop = new THREE.Mesh(holeGeo, stapleHoleMat);
+    holeTop.position.set(0, 0.001, zPos - 0.168);
+    const holeBot = new THREE.Mesh(holeGeo, stapleHoleMat);
+    holeBot.position.set(0, 0.001, zPos + 0.168);
+    bindingStaplesGroup.add(holeTop, holeBot);
+  });
+
+  // Subtle woven headband cloth tabs peeking at top & bottom center seam
+  const headbandMat = new THREE.MeshStandardMaterial({
+    color: '#e8edf5',
+    roughness: 0.72,
+    metalness: 0.04,
+  });
+  const headbandGeo = new THREE.BoxGeometry(0.095, 0.014, 0.055);
+  const topTab = new THREE.Mesh(headbandGeo, headbandMat);
+  topTab.position.set(0, -0.003, -PAGE_H * 0.5 - 0.012);
+  const botTab = new THREE.Mesh(headbandGeo, headbandMat);
+  botTab.position.set(0, -0.003, PAGE_H * 0.5 + 0.012);
+  bindingStaplesGroup.add(topTab, botTab);
+
+  bindingStaplesGroup.position.set(0, PAPER_BASE_Y + 5 * SHEET_STEP_Y + 0.006, 0);
+  bindingStaplesGroup.visible = false;
+  bookGroup.add(bindingStaplesGroup);
+
   if (postcardTex) {
     const pcGeo = new THREE.PlaneGeometry(1.16, 1.58);
     pcGeo.rotateX(-Math.PI / 2);
@@ -1237,15 +1278,15 @@ export async function mountPassportScene3D(
     const openOnly = clamp(frontCoverP - backCoverP, 0, 1);
 
     frontCoverPivot.rotation.z = Math.PI * frontCoverP;
-    frontCoverPivot.position.x = -0.048 * openOnly;
+    frontCoverPivot.position.x = 0;
     frontCoverPivot.position.y = lerp(BOOK_STACK_TOP, BOARD_TOTAL_THICK + 0.004, frontCoverP);
 
     backCoverPivot.rotation.z = Math.PI * backCoverP;
-    backCoverPivot.position.x = 0.048 * openOnly;
+    backCoverPivot.position.x = 0;
     backCoverPivot.position.y = lerp(0.004, BOOK_STACK_TOP + BOARD_TOTAL_THICK + 0.004, backCoverP);
 
-    const spineY = lerp((BOOK_STACK_TOP + BOARD_TOTAL_THICK) * 0.5, BOARD_TOTAL_THICK * 0.45, openOnly);
-    const spineScaleY = lerp(1, 0.28, openOnly);
+    const spineY = lerp((BOOK_STACK_TOP + BOARD_TOTAL_THICK) * 0.5, BOARD_TOTAL_THICK * 0.34, openOnly);
+    const spineScaleY = lerp(1, 0.22, openOnly);
     const spineScaleX = lerp(1, 1.8, openOnly);
     spineMesh.position.set(
       lerp(-0.042, 0.042, backCoverP) * (1 - openOnly),
@@ -1253,6 +1294,9 @@ export async function mountPassportScene3D(
       0,
     );
     spineMesh.scale.set(spineScaleX, spineScaleY, 1);
+
+    // Show center saddle-stitch staples & binding tabs cleanly once book is open
+    bindingStaplesGroup.visible = openOnly > 0.65;
 
     let sheetsMoving = false;
     paperSheets.forEach((sheet) => {
@@ -1275,7 +1319,7 @@ export async function mountPassportScene3D(
       const rightStackY = PAPER_BASE_Y + (5 - sheet.index) * SHEET_STEP_Y;
       const leftStackY = PAPER_BASE_Y + sheet.index * SHEET_STEP_Y;
       const liftArc = Math.sin(Math.PI * sheet.progress) * 0.026;
-      sheet.group.position.x = lerp(0.032 * openOnly, -0.032 * openOnly, sheet.progress);
+      sheet.group.position.x = 0;
       sheet.group.position.y = lerp(rightStackY, leftStackY, sheet.progress) + liftArc;
 
       deformPaperSheet(sheet, openOnly);
