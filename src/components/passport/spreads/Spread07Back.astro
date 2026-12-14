@@ -20,7 +20,7 @@ const leatherUrl = assetUrl('media/passport/leather-cobalt.webp');
       <svg class="pp-debossed-t" viewBox="0 0 96 112" fill="none" aria-hidden="true">
         <path
           d="M36 14 C36 10, 48 10, 48 14 L48 34 L68 34 C72 34, 72 46, 68 46 L48 46 L48 76 C48 84, 54 88, 62 86 L68 85 C72 84, 74 96, 68 98 C52 103, 36 96, 36 78 L36 46 L24 46 C20 46, 20 34, 24 34 L36 34 Z"
-          fill="#1b2859"
+          fill="#111e42"
         />
       </svg>
     </div>
@@ -59,17 +59,19 @@ const leatherUrl = assetUrl('media/passport/leather-cobalt.webp');
     overflow: hidden;
     border-radius: 26px 3px 3px 26px;
     color: #d8e3f8;
-    background-color: #2f4389;
+    background-color: #253763;
     background-image:
-      linear-gradient(225deg, rgb(92 122 214 / 0.24) 0%, transparent 45%, rgb(14 24 58 / 0.42) 100%),
+      linear-gradient(225deg, rgb(155 176 231 / 0.22), transparent 46%, rgb(8 13 35 / 0.46)),
       var(--leather-url);
-    background-size: 100% 100%, cover;
-    background-position: center, center;
-    background-repeat: no-repeat, no-repeat;
-    background-blend-mode: overlay, normal;
+    background-size: 100% 100%, auto 122%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-blend-mode: normal;
     box-shadow:
-      inset -14px 0 24px rgb(10 18 45 / 0.42),
-      inset 2px 0 4px rgb(255 255 255 / 0.14);
+      inset -12px 0 18px rgb(8 14 35 / 0.38),
+      inset 2px 0 3px rgb(226 233 255 / 0.23),
+      inset 0 1px 2px rgb(226 233 255 / 0.24),
+      inset 0 -2px 3px rgb(8 14 35 / 0.42);
     user-select: none;
   }
 
@@ -86,7 +88,7 @@ const leatherUrl = assetUrl('media/passport/leather-cobalt.webp');
       transparent 72%
     );
     mix-blend-mode: screen;
-    opacity: calc(0.22 + var(--spot-opacity, 0) * 0.72);
+    opacity: calc(0.16 + var(--spot-opacity, 0) * 0.54);
     transition: opacity 220ms ease;
   }
 
@@ -94,8 +96,8 @@ const leatherUrl = assetUrl('media/passport/leather-cobalt.webp');
     position: absolute;
     top: 0;
     bottom: 0;
-    right: clamp(14px, 4.5cqi, 22px);
-    width: 5px;
+    right: 6.5%;
+    width: clamp(7px, 2.4cqi, 12px);
     background: linear-gradient(
       270deg,
       rgb(10 18 48 / 0.5) 0%,
@@ -137,7 +139,7 @@ const leatherUrl = assetUrl('media/passport/leather-cobalt.webp');
   .pp-debossed-t {
     width: clamp(58px, 19cqi, 88px);
     height: auto;
-    opacity: 0.78;
+    opacity: 0.84;
     filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.12));
   }
 

@@ -361,11 +361,10 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
 
 <style>
   .pp-desk {
-    /* +10% brightness & contrast boosted sunlit emerald cutting mat */
-    --mat-bg-center: #52ad74;
-    --mat-bg-mid: #449a64;
-    --mat-bg-edge: #2d7247;
-    --mat-line: #f2fff6;
+    --mat-bg-center: #5a956f;
+    --mat-bg-mid: #457b5b;
+    --mat-bg-edge: #2a5440;
+    --mat-line: #dceee2;
     --ui-glass: rgb(252 250 245 / 0.92);
     --ui-glass-border: rgb(255 255 255 / 0.56);
     --ui-ink: #121b17;
@@ -374,11 +373,11 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     position: relative;
     width: 100%;
     height: 100dvh;
-    overflow: hidden;
+    overflow: clip;
     display: grid;
     grid-template-rows: 1fr;
     background: radial-gradient(
-      ellipse 78% 72% at 50% 46%,
+      ellipse 82% 85% at 36% 34%,
       var(--mat-bg-center) 0%,
       var(--mat-bg-mid) 56%,
       var(--mat-bg-edge) 100%
@@ -423,8 +422,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     pointer-events: none;
     z-index: 2;
     color: var(--mat-line);
-    opacity: 0.9;
-    filter: brightness(1.1) contrast(1.1);
+    opacity: 0.72;
     transition: opacity 0.45s ease, color 0.45s ease;
   }
   :global(:root[data-theme='dark']) .pp-mat {
@@ -437,69 +435,42 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     font-family: var(--f-body);
   }
 
-  /* Real Photographic Leaf Shadow Overlay ON TOP OF ENTIRE DESK & UI (mix-blend-mode: multiply) */
+  /* Sunlight moves across the desk and book, below the controls. */
   .pp-leaves {
-    position: fixed;
+    position: absolute;
     inset: -4%;
     pointer-events: none;
-    z-index: 60;
+    z-index: 20;
     mix-blend-mode: multiply;
-    opacity: 0.78;
+    opacity: 0.66;
     transition: opacity 0.55s ease;
-    animation: pp-leaf-sway-a 22s ease-in-out infinite alternate;
   }
   .pp-leaf-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 54% 44%;
+    filter: contrast(1.48) brightness(1.14);
     display: block;
   }
   :global(:root[data-theme='dark']) .pp-leaves {
-    opacity: 0.22;
-  }
-  .pp-desk.is-doc-hidden .pp-leaves,
-  .pp-desk[data-reduced-motion='true'] .pp-leaves {
-    animation-play-state: paused !important;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pp-leaves {
-      animation: none !important;
-    }
+    opacity: 0.18;
   }
 
-  @keyframes pp-leaf-sway-a {
-    0% {
-      transform: translate3d(-1.5%, -1%, 0) rotate(-1.2deg);
-    }
-    100% {
-      transform: translate3d(2%, 1.5%, 0) rotate(1.4deg);
-    }
-  }
-  @keyframes pp-leaf-sway-b {
-    0% {
-      transform: translate3d(1.8%, 1%, 0) rotate(1deg);
-    }
-    100% {
-      transform: translate3d(-1.6%, -1.4%, 0) rotate(-1.3deg);
-    }
-  }
-
-  /* Brighter Sunlit Center Glow (Daylight) */
+  /* Daylight from the upper-left corner of the desk. */
   .pp-sun-glow {
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 3;
-    mix-blend-mode: screen;
     opacity: 1;
     transition: opacity 0.55s ease;
-    background:
-      radial-gradient(
-        ellipse 58% 64% at 50% 46%,
-        rgb(255 252 240 / 0.24) 0%,
-        rgb(225 255 235 / 0.1) 46%,
-        transparent 76%
-      );
+    background: radial-gradient(
+      ellipse 68% 66% at 26% 12%,
+      rgb(255 241 216 / 0.17) 0%,
+      rgb(246 250 220 / 0.055) 54%,
+      transparent 100%
+    );
   }
   :global(:root[data-theme='dark']) .pp-sun-glow {
     opacity: 0;
@@ -1028,7 +999,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
   }
   @media (max-width: 767px) {
     .pp-topbar {
-      padding: 10px 12px;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
       gap: 6px;
     }
     .pp-topbar-left,
@@ -1047,18 +1018,23 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
       display: none;
     }
 
+    .pp-leaves,
     .pp-index-flap,
     .pp-pager-btn-label {
       display: none;
     }
 
     .pp-pager {
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      box-sizing: border-box;
+      width: min(calc(100% - 24px), 460px);
+      justify-content: space-between;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       padding: 5px 8px;
       gap: 4px;
     }
+    .pp-pager-status { min-width: 0; }
     .pp-pager-title {
-      min-width: auto;
+      min-width: 0;
       max-width: 84px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1083,4 +1059,47 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
       color: #14223b;
     }
   }
+
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .pp-leaves {
+      animation: pp-daylight 16s ease-in-out both;
+    }
+    .pp-desk.is-doc-hidden .pp-leaves,
+    :global(body:has(dialog[open])) .pp-leaves {
+      animation-play-state: paused;
+    }
+    @keyframes pp-daylight {
+      from { transform: translate(-1.8%, -1%) rotate(-1deg); }
+      to { transform: translate(1.4%, 1%) rotate(1deg); }
+    }
+  }
+  @media (max-width: 767px) {
+    .pp-main {
+      padding: 0;
+    }
+    .pp-mat, .pp-mat-grain, .pp-sun-glow, .pp-lamp {
+      display: none;
+    }
+    .pp-desk {
+      --story-top: calc(68px + env(safe-area-inset-top));
+      --story-bottom: calc(72px + env(safe-area-inset-bottom));
+      background: #182444;
+    }
+    .pp-pager-btn[data-pp-next] { order: 1; }
+    .pp-pager-btn {
+      justify-content: center;
+      font-size: 20px;
+      min-width: 40px;
+      min-height: 36px;
+    }
+  }
+  @media (max-width: 380px) {
+    .pp-topbar-left {
+      display: none;
+    }
+    .pp-topbar {
+      justify-content: center;
+    }
+  }
+
 </style>

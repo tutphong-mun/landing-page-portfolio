@@ -184,7 +184,7 @@
 
 <style>
   .pp-stage {
-    --book-h: min(calc(100dvh - 168px), 630px);
+    --book-h: min(calc(100dvh - 148px), 650px);
     --page-w: min(calc(var(--book-h) * 0.72), calc((100vw - 148px) / 2));
     --book-w: calc(var(--page-w) * 2);
 
@@ -236,13 +236,16 @@
     transition: none;
   }
 
-  /* Ambient desk shadow beneath passport (reacts opposite to closed-cover tilt light) */
+  /* Contact and ambient shadows follow the closed-cover tilt. */
   .pp-book-shadow {
     position: absolute;
-    inset: 14px 4px -18px 4px;
-    border-radius: 26px;
-    background: rgb(5 18 12 / 0.38);
-    filter: blur(24px);
+    --contact-shadow: rgb(10 28 22 / 0.44);
+    --ambient-shadow: rgb(10 28 22 / 0.25);
+    inset: 4px;
+    border-radius: 24px;
+    box-shadow:
+      3px 6px 9px var(--contact-shadow),
+      10px 20px 30px var(--ambient-shadow);
     transform: translate3d(var(--shadow-ox, 0px), var(--shadow-oy, 0px), -2px);
     pointer-events: none;
     transition:
@@ -250,13 +253,14 @@
       opacity 0.4s ease;
   }
   .pp-book[data-layout='desktop'][data-book-state='closed-front'] .pp-book-shadow {
-    inset: 14px 4px -18px calc(50% + 4px);
+    inset-inline-start: calc(50% + 4px);
   }
   .pp-book[data-layout='desktop'][data-book-state='closed-back'] .pp-book-shadow {
-    inset: 14px calc(50% + 4px) -18px 4px;
+    inset-inline-end: calc(50% + 4px);
   }
   :global(:root[data-theme='dark']) .pp-book-shadow {
-    background: rgb(0 0 0 / 0.68);
+    --contact-shadow: rgb(0 0 0 / 0.66);
+    --ambient-shadow: rgb(0 0 0 / 0.47);
   }
 
   /* Outer Cobalt Leather Cover Rim framing open 2-page spreads (book-1/book-2 asymmetric 26px outer radius) */
@@ -267,9 +271,7 @@
     background: linear-gradient(135deg, #344a9c 0%, #283b80 48%, #20306b 100%);
     box-shadow:
       inset 0 0 0 1px rgb(255 255 255 / 0.16),
-      inset 0 -2px 4px rgb(8 14 38 / 0.35),
-      0 14px 32px rgb(6 26 16 / 0.34);
-    filter: brightness(1.1) contrast(1.1);
+      inset 0 -2px 4px rgb(8 14 38 / 0.35);
     transform: translateZ(-1px);
     pointer-events: none;
     opacity: 0;
@@ -419,65 +421,49 @@
     cursor: pointer;
     box-shadow:
       inset 0 0 0 1px rgb(255 255 255 / 0.16),
-      2px 1px 0 0 #20316e,
-      4px 2px 0 0 #182556,
-      5px 3px 0 0 rgb(10 18 44 / 0.72),
-      0 18px 36px rgb(6 14 28 / 0.42);
+      2px 1px 0 0 #24346b,
+      4px 2px 0 0 #1b274e,
+      5px 3px 0 0 rgb(9 16 36 / 0.76);
   }
   .pp-face--cover.pp-face--back {
     border-radius: 26px 3px 3px 26px;
     box-shadow:
       inset 0 0 0 1px rgb(255 255 255 / 0.16),
-      -2px 1px 0 0 #20316e,
-      -4px 2px 0 0 #182556,
-      -5px 3px 0 0 rgb(10 18 44 / 0.72),
-      0 18px 36px rgb(6 14 28 / 0.42);
+      -2px 1px 0 0 #24346b,
+      -4px 2px 0 0 #1b274e,
+      -5px 3px 0 0 rgb(9 16 36 / 0.76);
   }
 
-  /* 3D-safe +10% brightness & contrast boost on 2D page/cover content (never breaks preserve-3d!) */
   .pp-face-inner {
     position: relative;
     width: 100%;
     height: 100%;
     border-radius: inherit;
     overflow: visible;
-    filter: brightness(1.1) contrast(1.1);
-    transition: filter 0.45s ease;
-  }
-  :global(:root[data-theme='dark']) .pp-face-inner {
-    filter: brightness(0.98) contrast(1.08) saturate(0.96);
   }
 
-  /* Soft concave spine gutter curve shadow + gentle highlight dip (book-2 & page-flip.mov) */
+  /* The narrow binding crease fades into the paper without veiling printed content. */
   .pp-spine-gutter {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 48px;
+    inset-block: 0;
+    width: clamp(16px, 8%, 34px);
     pointer-events: none;
     z-index: 8;
+    background: linear-gradient(
+      var(--gutter-direction),
+      rgb(28 24 25 / 0.24),
+      rgb(31 25 23 / 0.09) 26%,
+      rgb(255 247 228 / 0.08) 68%,
+      transparent
+    );
   }
   .pp-spine-gutter--left {
+    --gutter-direction: 90deg;
     left: 0;
-    background: linear-gradient(
-      90deg,
-      rgb(12 14 22 / 0.28) 0%,
-      rgb(12 14 22 / 0.14) 14%,
-      rgb(12 14 22 / 0.05) 36%,
-      rgb(255 255 255 / 0.14) 68%,
-      rgb(255 255 255 / 0) 100%
-    );
   }
   .pp-spine-gutter--right {
+    --gutter-direction: 270deg;
     right: 0;
-    background: linear-gradient(
-      270deg,
-      rgb(12 14 22 / 0.28) 0%,
-      rgb(12 14 22 / 0.14) 14%,
-      rgb(12 14 22 / 0.05) 36%,
-      rgb(255 255 255 / 0.12) 68%,
-      rgb(255 255 255 / 0) 100%
-    );
   }
 
   /* Dynamic fold shading overlay during flips & drag */
@@ -674,11 +660,18 @@
     transform: rotateY(0deg);
   }
 
+  @media (min-width: 768px) and (max-height: 686px) {
+    .pp-stage {
+      --book-h: 550px;
+      zoom: min(1, tan(atan2(calc(100dvh - 132px), 550px)));
+    }
+  }
+
   /* Mobile (< 768px): Single-Page Booklet Mode */
   @media (max-width: 767px) {
     .pp-stage {
-      --page-w: min(calc(100vw - 28px), 410px);
-      --book-h: min(calc(100dvh - 154px), calc(var(--page-w) / 0.69));
+      --page-w: 100vw;
+      --book-h: 100dvh;
       --book-w: var(--page-w);
       perspective: none;
     }
@@ -689,8 +682,7 @@
       transform: none !important;
       transform-style: flat;
       overflow: hidden;
-      border-radius: 16px;
-      box-shadow: 0 18px 36px rgb(4 16 10 / 0.36);
+      background: #f4f0e8;
     }
 
     .pp-book-shadow,
@@ -710,11 +702,13 @@
     .pp-face {
       position: absolute;
       inset: 0;
-      overflow: hidden;
-      border-radius: 16px !important;
+      overflow-x: hidden;
+      border-radius: 0 !important;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       backface-visibility: visible;
       -webkit-backface-visibility: visible;
-      transform: translate3d(105%, 0, 0);
+      transform: translate3d(100%, 0, 0);
       opacity: 0;
       transition:
         transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
@@ -723,7 +717,7 @@
     }
 
     .pp-face[data-mobile-pos='prev'] {
-      transform: translate3d(-105%, 0, 0);
+      transform: translate3d(-100%, 0, 0);
       opacity: 0;
     }
 
@@ -735,10 +729,40 @@
     }
 
     .pp-face[data-mobile-pos='next'] {
-      transform: translate3d(105%, 0, 0);
+      transform: translate3d(100%, 0, 0);
       opacity: 0;
     }
 
+    .pp-face-inner {
+      min-height: calc(var(--story-top) + var(--story-bottom) + min(125vw, 540px));
+    }
+    .pp-face-inner :global(.pp-page) {
+      border-radius: 0;
+      padding-block: var(--story-top) var(--story-bottom);
+      padding-inline: 6vw;
+      overflow: hidden;
+    }
+    .pp-face-inner :global(.pp-page:has(.pp-visa-list)) {
+      min-height: 100%;
+      height: auto;
+    }
+    .pp-face-inner :global(.pp-cover-surface),
+    .pp-face-inner :global(.pp-cover-back) {
+      border-radius: 0;
+    }
+    .pp-face-inner :global(.pp-cover-content) {
+      padding-block: var(--story-top) calc(var(--story-bottom) + 56px);
+    }
+    .pp-face-inner :global(.pp-back-content) {
+      padding-block: var(--story-top) var(--story-bottom);
+    }
+    .pp-cover-pill {
+      bottom: var(--story-bottom);
+    }
+    .pp-face-inner :global(.pp-peek-postcard),
+    .pp-face-inner :global(.pp-peek-hello) {
+      display: none;
+    }
     .pp-face.is-swiping,
     .pp-book.is-instant .pp-face {
       transition: none !important;

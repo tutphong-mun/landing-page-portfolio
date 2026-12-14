@@ -72,7 +72,7 @@ T_GRID.forEach((row, ry) => {
 
         <svg
           class="pp-halftone-t"
-          viewBox="0 0 148 134"
+          viewBox="10 0 122 126"
           fill="none"
           aria-hidden="true"
         >
@@ -179,18 +179,19 @@ T_GRID.forEach((row, ry) => {
     container-type: inline-size;
     overflow: hidden;
     border-radius: 3px 26px 26px 3px;
-    background-color: #2f4389;
+    background-color: #253763;
     background-image:
-      linear-gradient(135deg, rgb(92 122 214 / 0.26) 0%, transparent 45%, rgb(14 24 58 / 0.42) 100%),
+      linear-gradient(135deg, rgb(155 176 231 / 0.22), transparent 46%, rgb(8 13 35 / 0.46)),
       var(--leather-url);
-    background-size: 100% 100%, cover;
-    background-position: center, center;
-    background-repeat: no-repeat, no-repeat;
-    background-blend-mode: overlay, normal;
+    background-size: 100% 100%, auto 122%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-blend-mode: normal;
     box-shadow:
-      inset 14px 0 24px rgb(10 18 45 / 0.42),
-      inset -2px 0 4px rgb(255 255 255 / 0.14),
-      inset 0 1px 2px rgb(255 255 255 / 0.18);
+      inset 12px 0 18px rgb(8 14 35 / 0.38),
+      inset -2px 0 3px rgb(226 233 255 / 0.23),
+      inset 0 1px 2px rgb(226 233 255 / 0.24),
+      inset 0 -2px 3px rgb(8 14 35 / 0.42);
   }
 
   /* Brighter Motion-Primitives Spotlight Glow reacting to --spot-x / --spot-y / --spot-opacity */
@@ -208,7 +209,7 @@ T_GRID.forEach((row, ry) => {
         transparent 72%
       );
     mix-blend-mode: screen;
-    opacity: calc(0.28 + var(--spot-opacity, 0) * 0.72);
+    opacity: calc(0.17 + var(--spot-opacity, 0) * 0.53);
     transition: opacity 220ms ease;
   }
 
@@ -216,8 +217,8 @@ T_GRID.forEach((row, ry) => {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: clamp(14px, 4.5cqi, 22px);
-    width: 5px;
+    left: 6.5%;
+    width: clamp(7px, 2.4cqi, 12px);
     background: linear-gradient(
       90deg,
       rgb(10 18 48 / 0.5) 0%,
@@ -271,7 +272,7 @@ T_GRID.forEach((row, ry) => {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(16px, 5cqi, 28px);
+    gap: clamp(26px, 10cqi, 56px);
     padding-left: clamp(6px, 1.8cqi, 10px);
   }
 
@@ -281,10 +282,10 @@ T_GRID.forEach((row, ry) => {
     flex-direction: column;
     gap: 1px;
     font-family: var(--f-display);
-    font-size: clamp(1.35rem, 6.4cqi, 2.35rem);
+    font-size: clamp(1.35rem, 8cqi, 2.5rem);
     font-weight: 800;
     line-height: 0.96;
-    letter-spacing: 0.08em;
+    letter-spacing: -0.035em;
     text-transform: uppercase;
   }
 
@@ -297,16 +298,16 @@ T_GRID.forEach((row, ry) => {
       #f5f9ff 68%,
       #8b9dc2 100%
     );
-    background-size: 220% 220%;
+    background-size: 170% 170%;
     background-position: calc(50% + var(--tilt-x, 0) * 44%) calc(50% + var(--tilt-y, 0) * 44%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 1px 2px rgb(8 14 34 / 0.65));
+    filter: drop-shadow(0 1px 0 rgb(5 12 29 / 0.85));
   }
 
   .pp-halftone-t {
-    width: clamp(118px, 42cqi, 188px);
+    width: min(47cqi, 28dvh, 220px);
     height: auto;
     filter:
       drop-shadow(0 2px 4px rgb(8 14 34 / 0.42))

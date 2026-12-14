@@ -247,7 +247,7 @@ const rightJobs = [
   .pp-visa-role {
     margin: 0;
     font-family: var(--f-display);
-    font-size: clamp(0.7rem, 2.15cqi, 0.86rem);
+    font-size: clamp(0.76rem, 3.6cqi, 1rem);
     font-weight: 700;
     color: #16181f;
     line-height: 1.15;
@@ -255,7 +255,7 @@ const rightJobs = [
 
   .pp-visa-desc {
     margin: 0;
-    font-size: clamp(0.58rem, 1.75cqi, 0.72rem);
+    font-size: clamp(0.66rem, 3.15cqi, 0.88rem);
     line-height: 1.4;
     color: #3d485a;
   }
@@ -326,4 +326,20 @@ const rightJobs = [
     font-size: clamp(0.54rem, 1.55cqi, 0.66rem);
     color: #4c586b;
   }
+
+  .pp-visa-entry:nth-child(even) .pp-visa-stamp-col {
+    justify-content: flex-end;
+  }
+  @media (min-width: 768px) and (max-width: 880px) {
+    .pp-page { padding: 14px; }
+    .pp-visa-list { gap: 5px; padding-block: 4px; }
+    .pp-visa-entry { gap: 3px; padding-bottom: 3px; }
+    .pp-visa-stamp-col :global(.pp-visa-stamp) { max-width: 148px; }
+    .pp-visa-desc { font-size: 10px; }
+  }
+  @media (max-width: 767px) {
+    .pp-visa-desc { font-size: 13px; }
+    .pp-visa-stamp-col :global(.pp-visa-stamp) { max-width: min(64cqi, 180px); }
+  }
+
 </style>

@@ -235,9 +235,8 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     const active = stepTiltSpring(tilt, dt);
     applyTiltVars();
 
-    if (!active && tilt.tHover === 0) {
-      applyTiltVars();
-      book.classList.remove('is-tilting');
+    if (!active) {
+      if (tilt.tHover === 0) book.classList.remove('is-tilting');
       tiltRaf = 0;
       tiltLastTime = 0;
       return;
@@ -319,8 +318,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     const backFace = sheetEl.querySelector<HTMLElement>('.pp-face--back');
     if (!frontFace || !backFace) return null;
 
-    const bookRect = book.getBoundingClientRect();
-    const pageW = Math.max(120, bookRect.width / 2);
+    const pageW = Math.max(120, parseFloat(getComputedStyle(book).width) / 2);
     const stripW = pageW / STRIP_COUNT;
     const isCover = sheetIdx === 0 || sheetIdx === SHEET_COUNT - 1;
 
@@ -405,7 +403,9 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     const arch = Math.sin(Math.PI * p);
     const sign = curveRig.dir === 'next' ? 1 : -1;
     const baseAngle = -180 * p;
-    const rootAngle = baseAngle - sign * 24 * arch;
+    // The spine leads the turn and the free edge follows with a softer curl.
+    const travel = sign > 0 ? p : 1 - p;
+    const curl = sign * arch * (42 + 12 * Math.sin(2 * Math.PI * travel));
 
     const lightColor = (angleDeg: number, isBack: boolean): string => {
       const rad = (angleDeg * Math.PI) / 180;
@@ -417,20 +417,16 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
         : `rgb(10 14 24 / ${shade.toFixed(3)})`;
     };
 
-    // Precompute smooth cumulative angles per strip edge so gradients are continuous across seams
-    const edgeAngles: number[] = [rootAngle];
-    let cumAngle = rootAngle;
+    // Sample the tangent at each strip centre and share lighting at the joints.
+    const edgeAngles = Array.from({ length: STRIP_COUNT + 1 }, (_, index) => {
+      const u = index / STRIP_COUNT;
+      return baseAngle + curl * (u * (0.72 + 0.28 * u) - 0.45);
+    });
+    let previousAngle = 0;
     for (let i = 0; i < STRIP_COUNT; i++) {
-      const localAngle =
-        i === 0 ? rootAngle : sign * (5.2 + 3.6 * (i / (STRIP_COUNT - 1))) * arch;
-      if (i > 0) cumAngle += localAngle;
-      curveRig.segs[i].style.transform = `rotateY(${localAngle.toFixed(2)}deg)`;
-      const nextDelta =
-        i + 1 < STRIP_COUNT ? sign * (5.2 + 3.6 * ((i + 1) / (STRIP_COUNT - 1))) * arch : 0;
-      edgeAngles.push(cumAngle + nextDelta * 0.5);
-    }
-
-    for (let i = 0; i < STRIP_COUNT; i++) {
+      const angle = (edgeAngles[i] + edgeAngles[i + 1]) / 2;
+      curveRig.segs[i].style.transform = `rotateY(${(angle - previousAngle).toFixed(3)}deg)`;
+      previousAngle = angle;
       const f0 = lightColor(edgeAngles[i], false);
       const f1 = lightColor(edgeAngles[i + 1], false);
       curveRig.frontLights[i].style.background = `linear-gradient(90deg, ${f0}, ${f1})`;
@@ -442,10 +438,13 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     }
 
     // Dynamic cast shadow across underlying spread
-    const castCenter = (1 - p) * 100;
-    const castOpacity = (arch * 0.28).toFixed(3);
-    curveRig.cast.style.opacity = castOpacity;
-    curveRig.cast.style.background = `linear-gradient(90deg, transparent ${Math.max(0, castCenter - 26).toFixed(1)}%, rgb(8 14 22 / 0.85) ${castCenter.toFixed(1)}%, transparent ${Math.min(100, castCenter + 24).toFixed(1)}%)`;
+    const castCenter = 50 + 44 * Math.cos(Math.PI * p);
+    const penumbra = 8 + 17 * arch;
+    curveRig.cast.style.opacity = String(arch * 0.25);
+    curveRig.cast.style.background = `linear-gradient(90deg,
+      transparent ${castCenter - penumbra}%,
+      rgba(18, 14, 25, 0.88) ${castCenter}%,
+      transparent ${castCenter + penumbra * 1.25}%)`;
   };
 
   const animateCurveFlip = (
@@ -469,13 +468,10 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     const totalMs = Math.max(160, durationMs * Math.max(0.35, dist));
     const startTime = performance.now();
 
-    const easeInOutCubic = (t: number) =>
-      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
     const tick = (now: number) => {
       if (!curveRig || curveRig !== rig) return;
-      const t = Math.min(1, (now - startTime) / totalMs);
-      const eased = easeInOutCubic(t);
+      const t = Math.max(0, Math.min(1, (now - startTime) / totalMs));
+      const eased = t * t * (3 - 2 * t);
       const p = fromP + (toP - fromP) * eased;
       renderCurveRig(p);
 
@@ -757,6 +753,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     faces.forEach((faceEl) => {
       const idx = Number(faceEl.dataset.ppFace);
       const offset = idx - currentFace;
+      if (offset === 0) faceEl.scrollTop = 0;
       faceEl.dataset.mobilePos = offset === 0 ? 'current' : offset < 0 ? 'prev' : 'next';
       faceEl.style.removeProperty('--swipe-x');
     });
@@ -994,7 +991,9 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
       const bookWidth = Math.max(240, book.getBoundingClientRect().width);
 
       if (isMobile) {
-        const clampedDx = Math.max(-bookWidth, Math.min(bookWidth, dx));
+        const clampedDx = dragState.direction === 'next'
+          ? Math.max(-bookWidth, Math.min(0, dx))
+          : Math.min(bookWidth, Math.max(0, dx));
         dragState.progress = Math.abs(clampedDx) / bookWidth;
         const curFaceEl = faces[currentFace];
         if (curFaceEl) {
@@ -1107,7 +1106,12 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
   };
 
   book.addEventListener('pointerup', handlePointerEnd, { signal });
-  book.addEventListener('pointercancel', resetDrag, { signal });
+  book.addEventListener('pointercancel', (event) => {
+    if (event.pointerId !== dragState?.pointerId) return;
+    const sheet = dragState.activeSheet;
+    resetDrag();
+    if (sheet) applyDesktopSheetTransforms(currentSpread, currentSpread, true);
+  }, { signal });
 
   /* ── Delegated UI Controls (Topbar, Pager, IndexFlap, Sound, Mobile Drawer) ── */
   const closeMobileDrawer = () => {
@@ -1271,8 +1275,10 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
   const onMobileChange = () => {
     const nextMobile = mobileMq.matches;
     if (nextMobile === isMobile) return;
-    isMobile = nextMobile;
     resetDrag();
+    destroyCurveRig(true);
+    resetTilt(true);
+    isMobile = nextMobile;
     if (isMobile) {
       currentFace = spreadToFirstFace(currentSpread);
       applyMobileFacePositions(true);
