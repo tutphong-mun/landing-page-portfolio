@@ -1,26 +1,23 @@
 ---
-import Base from '../layouts/Base.astro';
-import FullscreenStage from '../components/FullscreenStage.astro';
-import CurvedCurtain from '../components/CurvedCurtain.astro';
-import Lightbox from '../components/Lightbox.astro';
-import CaseStudyReaders from '../components/CaseStudyReaders.astro';
+const target = '/passport-3d';
+const canonical = new URL(target, Astro.site);
 ---
 
-<Base>
-  {/* Portfolio 2.0: Full-Screen Horizontal Exhibition (Landscape, Bounded 01 -> 07) */}
-  <FullscreenStage />
-
-  {/* Shared v1.0 Case Study Readers, Lightbox & Curved Curtain Transition */}
-  <CaseStudyReaders />
-  <Lightbox />
-  <CurvedCurtain />
-</Base>
-
-<style>
-  :global(html),
-  :global(body) {
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
-</style>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tutphong Mungkalakul — Designer Passport 2026</title>
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target + window.location.search + window.location.hash);
+    </script>
+  </head>
+  <body style="margin:0;min-height:100dvh;display:grid;place-items:center;font:500 14px/1.5 system-ui,sans-serif;color:#55615c;background:#f4efe4;">
+    <p>
+      Redirecting to <a href={target} style="color:inherit;">Designer Passport 3D</a>…
+    </p>
+  </body>
+</html>

@@ -200,17 +200,6 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
       <div class="pp-control-wrap">
         <ThemeToggle compact />
       </div>
-
-      <span class="pp-nav-sep pp-hide-sm" aria-hidden="true"></span>
-
-      <a
-        href="/"
-        class="pp-nav-link pp-hide-sm"
-        title="Switch to v2.0 Horizontal Gallery View"
-      >
-        <span data-lang-text="en">Gallery ↗</span>
-        <span data-lang-text="th">แกลเลอรี ↗</span>
-      </a>
     </nav>
   </header>
 
@@ -336,10 +325,6 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
         <a href="/passport-3d" class="pp-drawer-gallery-link" data-pp-switch-3d>
           <span data-lang-text="en">Switch to 3D WebGPU ↗</span>
           <span data-lang-text="th">สลับไปโหมด 3D WebGPU ↗</span>
-        </a>
-        <a href="/" class="pp-drawer-gallery-link">
-          <span data-lang-text="en">Switch to Gallery View ↗</span>
-          <span data-lang-text="th">สลับไปมุมมองแกลเลอรี ↗</span>
         </a>
       </div>
     </div>
@@ -594,8 +579,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     box-shadow: 0 0 0 2px rgb(216 169 76 / 0.26);
   }
 
-  .pp-nav-btn,
-  .pp-nav-link {
+  .pp-nav-btn {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -612,8 +596,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
       background-color 0.18s ease,
       color 0.18s ease;
   }
-  .pp-nav-btn:hover,
-  .pp-nav-link:hover {
+  .pp-nav-btn:hover {
     background: rgb(128 128 128 / 0.13);
   }
   .pp-nav-btn.is-active {
