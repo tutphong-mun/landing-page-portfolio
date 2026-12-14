@@ -331,14 +331,18 @@ function deformPaperSheet(sheet: PaperSheet3D, openAmount: number) {
 
       if (i < SEG_X) {
         const uMid = (i + 0.5) / SEG_X;
+        // Monotonic heavy-paper sweep: spine leads smoothly out of binding, outer half trails cleanly (zero S-kink)
+        const monotonicCurve = 0.24 - 0.56 * Math.pow(uMid, 0.68);
         const flipCurl =
-          -dirSign * 0.58 * arch * Math.sin(Math.PI * 0.88 * uMid) +
-          dirSign * 0.11 * arch * zNorm * uMid;
+          dirSign * arch * monotonicCurve +
+          dirSign * 0.022 * arch * zNorm * uMid;
+        // Subtle binding gutter pillowing when resting flat; fades out rapidly during active flip
+        const restWeight = (1 - arch) * (1 - arch);
         const restArch =
-          (1 - arch) *
+          restWeight *
           open *
-          0.11 *
-          Math.sin(Math.PI * clamp(uMid / 0.42, 0, 1)) *
+          0.075 *
+          Math.sin(Math.PI * clamp(uMid / 0.38, 0, 1)) *
           (p < 0.5 ? 1 : -1);
 
         const phi = thetaBase + flipCurl + restArch;
@@ -419,22 +423,23 @@ export async function mountPassportScene3D(
     camera.updateProjectionMatrix();
   };
 
-  // Controlled ambient fill preserves deep shadows & crisp pebbled leather relief
-  const hemiLight = new THREE.HemisphereLight('#f2f6ff', '#163824', isDarkInit ? 0.24 : 0.42);
+  // Controlled ambient fill preserves deep shadows & crisp pebbled leather relief without harsh black page slabs
+  const hemiLight = new THREE.HemisphereLight('#f2f6ff', '#163824', isDarkInit ? 0.28 : 0.54);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight('#fff6e5', isDarkInit ? 1.25 : 2.65);
-  keyLight.position.set(-5.6, 10.2, 4.2);
+  const keyLight = new THREE.DirectionalLight('#fff6e5', isDarkInit ? 1.25 : 2.45);
+  keyLight.position.set(-3.4, 13.5, 2.8);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.radius = 6;
   keyLight.shadow.camera.near = 2;
-  keyLight.shadow.camera.far = 26;
+  keyLight.shadow.camera.far = 28;
   keyLight.shadow.camera.left = -6.2;
   keyLight.shadow.camera.right = 6.2;
   keyLight.shadow.camera.top = 5.2;
   keyLight.shadow.camera.bottom = -5.2;
   keyLight.shadow.bias = -0.0004;
-  keyLight.shadow.normalBias = 0.022;
+  keyLight.shadow.normalBias = 0.024;
   scene.add(keyLight);
 
   // Subtle edge rim kicker without flattening the shadow side
@@ -1269,7 +1274,7 @@ export async function mountPassportScene3D(
 
       const rightStackY = PAPER_BASE_Y + (5 - sheet.index) * SHEET_STEP_Y;
       const leftStackY = PAPER_BASE_Y + sheet.index * SHEET_STEP_Y;
-      const liftArc = Math.sin(Math.PI * sheet.progress) * 0.045;
+      const liftArc = Math.sin(Math.PI * sheet.progress) * 0.026;
       sheet.group.position.x = lerp(0.032 * openOnly, -0.032 * openOnly, sheet.progress);
       sheet.group.position.y = lerp(rightStackY, leftStackY, sheet.progress) + liftArc;
 
@@ -1382,8 +1387,8 @@ export async function mountPassportScene3D(
       matMaterial.needsUpdate = true;
       contactShadowMat.opacity = isDark ? 0.82 : 0.72;
       renderer.toneMappingExposure = isDark ? 0.98 : 1.04;
-      hemiLight.intensity = isDark ? 0.24 : 0.42;
-      keyLight.intensity = isDark ? 1.25 : 2.65;
+      hemiLight.intensity = isDark ? 0.28 : 0.54;
+      keyLight.intensity = isDark ? 1.25 : 2.45;
       rimLight.intensity = isDark ? 0.4 : 0.5;
       lampLight.intensity = isDark ? 56 : 0;
       invalidate();
