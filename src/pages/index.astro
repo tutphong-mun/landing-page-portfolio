@@ -5,7 +5,10 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 import CaseStudyReaders from '../components/CaseStudyReaders.astro';
 import Lightbox from '../components/Lightbox.astro';
 import CurvedCurtain from '../components/CurvedCurtain.astro';
-import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
+import {
+  PASSPORT_3D_SPREADS,
+  PASSPORT_COVER_THEMES,
+} from '../lib/passport3d/PassportScene3D';
 ---
 
 <Base
@@ -53,6 +56,28 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
           >
             CSS v3
           </a>
+        </div>
+      </div>
+
+      <!-- 5-Color Leather Cover Picker -->
+      <div class="pp3d-cover-picker" role="radiogroup" aria-label="Passport cover color">
+        <span class="pp3d-picker-label" data-lang-text="en">Cover</span>
+        <span class="pp3d-picker-label" data-lang-text="th">ปก</span>
+        <div class="pp3d-swatches">
+          {PASSPORT_COVER_THEMES.map((theme, idx) => (
+            <button
+              type="button"
+              role="radio"
+              class:list={['pp3d-swatch', { 'is-active': idx === 0 }]}
+              style={`--swatch: ${theme.swatch};`}
+              data-pp3d-cover={theme.id}
+              data-label-en={theme.labelEn}
+              data-label-th={theme.labelTh}
+              aria-checked={idx === 0 ? 'true' : 'false'}
+              aria-label={theme.labelEn}
+              title={theme.labelEn}
+            />
+          ))}
         </div>
       </div>
 
@@ -154,7 +179,11 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
 </Base>
 
 <script>
-  import { mountPassportScene3D, type Passport3dController } from '../lib/passport3d/PassportScene3D';
+  import {
+    mountPassportScene3D,
+    type CoverColorId,
+    type Passport3dController,
+  } from '../lib/passport3d/PassportScene3D';
 
   document.body.dataset.csReturnLabel = 'Passport';
   document.body.dataset.csReturnTarget = '[data-pp3d-root]';
@@ -178,6 +207,21 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     const caseTrigger = document.querySelector<HTMLButtonElement>('[data-pp3d-case-trigger]');
     const switchCss = document.querySelector<HTMLAnchorElement>('[data-pp3d-switch-css]');
     const dotBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pp3d-goto]')];
+    const swatchBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pp3d-cover]')];
+
+    const syncSwatchUI = (activeId: CoverColorId) => {
+      const isTh = document.documentElement.dataset.lang === 'th';
+      swatchBtns.forEach((btn) => {
+        const isActive = btn.dataset.pp3dCover === activeId;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
+        const label = isTh ? btn.dataset.labelTh : btn.dataset.labelEn;
+        if (label) {
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+        }
+      });
+    };
 
     controller = await mountPassportScene3D(host, {
       onReady({ backendName }) {
@@ -252,6 +296,18 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
       controller?.sfx.toggle();
     });
 
+    if (controller) {
+      syncSwatchUI(controller.getCoverColor());
+    }
+    swatchBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const colorId = btn.dataset.pp3dCover as CoverColorId | undefined;
+        if (!colorId || !controller) return;
+        const theme = controller.setCoverColor(colorId);
+        syncSwatchUI(theme.id);
+      });
+    });
+
     window.addEventListener('cs:closed', ((e: CustomEvent<{ slug?: string }>) => {
       const slug = e.detail?.slug;
       controller?.clearEntryStamp();
@@ -270,6 +326,7 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
         } else if (m.attributeName === 'data-lang') {
           const lang = document.documentElement.dataset.lang === 'th' ? 'th' : 'en';
           controller?.setLang(lang);
+          if (controller) syncSwatchUI(controller.getCoverColor());
         }
       }
     });
@@ -311,7 +368,7 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     width: 100%;
     height: 100dvh;
     overflow: hidden;
-    background: #2c6842;
+    background: #1b472d;
     color: var(--ink);
   }
 
@@ -320,7 +377,7 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     --glass-border: rgb(255 245 225 / 0.18);
     --ink: #f7f2e8;
     --muted: #b0bdb6;
-    background: #0a1511;
+    background: #08120e;
   }
 
   .pp3d-canvas-host {
@@ -358,29 +415,29 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     }
   }
 
-  /* Brighter Sunlit Center Glow (Daylight) & Warm Desk Lamp Glow (Dark Mode) */
+  /* Natural Studio Framing Vignette (Daylight) & Warm Desk Lamp Pool (Dark Mode) */
   .pp3d-sun-glow {
     position: fixed;
     inset: 0;
     z-index: 5;
     pointer-events: none;
-    mix-blend-mode: screen;
+    mix-blend-mode: normal;
     background:
       radial-gradient(
-        ellipse 56% 62% at 50% 46%,
-        rgb(255 252 242 / 0.24) 0%,
-        rgb(228 255 236 / 0.1) 46%,
-        transparent 74%
+        ellipse 74% 72% at 50% 48%,
+        transparent 52%,
+        rgb(6 20 12 / 0.24) 100%
       );
     transition: opacity 0.55s ease, background 0.55s ease;
   }
   :global(:root[data-theme='dark']) .pp3d-sun-glow {
+    mix-blend-mode: screen;
     background:
       radial-gradient(
-        ellipse 56% 62% at 50% 48%,
-        rgb(255 218 158 / 0.28) 0%,
-        rgb(255 198 122 / 0.1) 44%,
-        transparent 74%
+        ellipse 52% 58% at 50% 48%,
+        rgb(255 210 142 / 0.14) 0%,
+        rgb(255 190 110 / 0.04) 44%,
+        transparent 72%
       );
   }
 
@@ -391,7 +448,7 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     z-index: 20;
     pointer-events: none;
     mix-blend-mode: multiply;
-    opacity: 0.78;
+    opacity: 0.68;
     transition: opacity 0.5s ease;
     animation: pp3d-sway 22s ease-in-out infinite alternate;
   }
@@ -433,6 +490,7 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     pointer-events: none;
   }
   .pp3d-topbar-left,
+  .pp3d-cover-picker,
   .pp3d-topbar-nav {
     pointer-events: auto;
     display: inline-flex;
@@ -444,7 +502,46 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     border: 1px solid var(--glass-border);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 8px 24px rgb(4 18 12 / 0.16);
+    box-shadow: 0 8px 24px rgb(4 18 12 / 0.18);
+  }
+  .pp3d-cover-picker {
+    gap: 8px;
+    padding: 6px 11px;
+  }
+  .pp3d-picker-label {
+    font: 600 11px / 1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    user-select: none;
+  }
+  .pp3d-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pp3d-swatch {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgb(255 255 255 / 0.65);
+    background: var(--swatch);
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 2px rgb(255 255 255 / 0.3),
+      0 1px 3px rgb(0 0 0 / 0.25);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .pp3d-swatch:hover {
+    transform: scale(1.16);
+  }
+  .pp3d-swatch.is-active {
+    transform: scale(1.12);
+    border-color: var(--ink);
+    box-shadow:
+      0 0 0 2px var(--glass-bg),
+      0 0 0 3.5px var(--swatch);
   }
 
   .pp3d-brand {
@@ -700,7 +797,8 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
   @media (max-width: 960px) {
     .pp3d-dots,
     .pp3d-hint,
-    .pp3d-hide-sm {
+    .pp3d-hide-sm,
+    .pp3d-picker-label {
       display: none;
     }
   }
@@ -708,6 +806,12 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     .pp3d-topbar {
       padding: 10px 12px;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pp3d-cover-picker {
+      order: 3;
+      margin: 0 auto;
+      padding: 5px 9px;
     }
     .pp3d-topbar-left,
     .pp3d-topbar-nav {

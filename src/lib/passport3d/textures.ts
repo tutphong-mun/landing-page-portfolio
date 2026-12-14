@@ -104,15 +104,15 @@ export async function createCuttingMatTexture(
   const H = 1280;
   const [c, ctx] = makeCanvas(W, H);
 
-  const grad = ctx.createRadialGradient(W * 0.5, H * 0.46, 120, W * 0.5, H * 0.5, W * 0.72);
+  const grad = ctx.createRadialGradient(W * 0.48, H * 0.44, 140, W * 0.5, H * 0.5, W * 0.74);
   if (darkMode) {
-    grad.addColorStop(0, '#1f3b31');
-    grad.addColorStop(0.58, '#142922');
-    grad.addColorStop(1, '#091410');
+    grad.addColorStop(0, '#1c372d');
+    grad.addColorStop(0.55, '#11241d');
+    grad.addColorStop(1, '#07100c');
   } else {
-    grad.addColorStop(0, '#4fa870');
-    grad.addColorStop(0.55, '#41925f');
-    grad.addColorStop(1, '#2b6b43');
+    grad.addColorStop(0, '#368254');
+    grad.addColorStop(0.52, '#286842');
+    grad.addColorStop(1, '#184229');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
@@ -122,7 +122,7 @@ export async function createCuttingMatTexture(
     const pat = ctx.createPattern(grain, 'repeat');
     if (pat) {
       ctx.save();
-      ctx.globalAlpha = darkMode ? 0.22 : 0.34;
+      ctx.globalAlpha = darkMode ? 0.28 : 0.42;
       ctx.globalCompositeOperation = 'soft-light';
       ctx.fillStyle = pat;
       ctx.fillRect(0, 0, W, H);
@@ -219,7 +219,107 @@ export async function createCuttingMatTexture(
   return toTexture(c, true, maxAniso);
 }
 
-/* ── 2. PBR Cobalt Leather Cover Maps ── */
+/* ── 2. PBR Multi-Color Leather Cover Maps (5 Editorial Themes) ── */
+export type CoverColorId = 'cobalt' | 'burgundy' | 'forest' | 'cognac' | 'obsidian';
+
+export interface CoverThemeSpec {
+  id: CoverColorId;
+  labelEn: string;
+  labelTh: string;
+  swatch: string;
+  leatherTop: string;
+  leatherMid: string;
+  leatherDeep: string;
+  rimHex: string;
+  spineBase: string;
+  stitchRgba: string;
+  debossDark: string;
+  backTextRgba: string;
+  foilStops: readonly [string, string, string, string, string];
+}
+
+export const PASSPORT_COVER_THEMES: readonly CoverThemeSpec[] = [
+  {
+    id: 'cobalt',
+    labelEn: 'Cobalt Blue',
+    labelTh: 'น้ำเงินโคบอลต์',
+    swatch: '#1e3e99',
+    leatherTop: '#2649aa',
+    leatherMid: '#18327c',
+    leatherDeep: '#0d1b4a',
+    rimHex: '#132459',
+    spineBase: '#152b6c',
+    stitchRgba: 'rgba(205, 224, 255, 0.22)',
+    debossDark: 'rgba(6, 12, 34, 0.66)',
+    backTextRgba: 'rgba(218, 232, 255, 0.78)',
+    foilStops: ['#c8d8f2', '#ffffff', '#9eb4db', '#eff5ff', '#8ea6cf'],
+  },
+  {
+    id: 'burgundy',
+    labelEn: 'Oxblood Burgundy',
+    labelTh: 'แดงเบอร์กันดี',
+    swatch: '#751c2d',
+    leatherTop: '#872235',
+    leatherMid: '#5e1423',
+    leatherDeep: '#320810',
+    rimHex: '#430d18',
+    spineBase: '#50111e',
+    stitchRgba: 'rgba(255, 218, 198, 0.20)',
+    debossDark: 'rgba(24, 3, 7, 0.70)',
+    backTextRgba: 'rgba(248, 226, 184, 0.78)',
+    foilStops: ['#e7cb8f', '#fff7df', '#bfa05c', '#f8e6b9', '#a98744'],
+  },
+  {
+    id: 'forest',
+    labelEn: 'British Racing Green',
+    labelTh: 'เขียวเข้มไพน์',
+    swatch: '#164a37',
+    leatherTop: '#1d5d46',
+    leatherMid: '#113c2c',
+    leatherDeep: '#071d15',
+    rimHex: '#0c2a1f',
+    spineBase: '#0f3326',
+    stitchRgba: 'rgba(220, 245, 226, 0.20)',
+    debossDark: 'rgba(3, 14, 9, 0.70)',
+    backTextRgba: 'rgba(242, 224, 178, 0.78)',
+    foilStops: ['#e4c989', '#fff6dc', '#ba9b56', '#f4e2b0', '#a4833f'],
+  },
+  {
+    id: 'cognac',
+    labelEn: 'Saddle Cognac',
+    labelTh: 'น้ำตาลคอนญัก',
+    swatch: '#8b4423',
+    leatherTop: '#a1522b',
+    leatherMid: '#723519',
+    leatherDeep: '#3c1808',
+    rimHex: '#50230f',
+    spineBase: '#632d14',
+    stitchRgba: 'rgba(255, 232, 196, 0.26)',
+    debossDark: 'rgba(28, 10, 3, 0.68)',
+    backTextRgba: 'rgba(252, 234, 200, 0.80)',
+    foilStops: ['#edd39c', '#fff9e6', '#c6a260', '#fae9c2', '#ad8746'],
+  },
+  {
+    id: 'obsidian',
+    labelEn: 'Obsidian Charcoal',
+    labelTh: 'ดำชาร์โคล',
+    swatch: '#22262f',
+    leatherTop: '#313642',
+    leatherMid: '#1d2028',
+    leatherDeep: '#0d0f13',
+    rimHex: '#15181e',
+    spineBase: '#181b22',
+    stitchRgba: 'rgba(220, 228, 240, 0.18)',
+    debossDark: 'rgba(0, 0, 0, 0.74)',
+    backTextRgba: 'rgba(222, 230, 242, 0.76)',
+    foilStops: ['#cdd6e3', '#ffffff', '#9aa6b8', '#eef3fa', '#8693a6'],
+  },
+] as const;
+
+export function getCoverTheme(id: string | null | undefined): CoverThemeSpec {
+  return PASSPORT_COVER_THEMES.find((t) => t.id === id) ?? PASSPORT_COVER_THEMES[0];
+}
+
 export interface CoverPbrTextures {
   frontMap: THREE.CanvasTexture;
   frontBump: THREE.CanvasTexture;
@@ -229,6 +329,22 @@ export interface CoverPbrTextures {
   backBump: THREE.CanvasTexture;
   spineMap: THREE.CanvasTexture;
   spineBump: THREE.CanvasTexture;
+  setColor: (colorId: CoverColorId) => CoverThemeSpec;
+}
+
+export function createContactShadowTexture(): THREE.CanvasTexture {
+  const W = 512;
+  const H = 512;
+  const [c, ctx] = makeCanvas(W, H);
+  ctx.clearRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.12, W * 0.5, H * 0.5, W * 0.5);
+  g.addColorStop(0, 'rgba(4, 14, 9, 0.56)');
+  g.addColorStop(0.55, 'rgba(4, 14, 9, 0.30)');
+  g.addColorStop(0.82, 'rgba(4, 14, 9, 0.08)');
+  g.addColorStop(1, 'rgba(4, 14, 9, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  return toTexture(c, false, 4);
 }
 
 function drawDottedT(
@@ -274,40 +390,81 @@ function drawDottedT(
   }
 }
 
-export async function createCoverPbrTextures(maxAniso = 8): Promise<CoverPbrTextures> {
+export async function createCoverPbrTextures(
+  initialColor: CoverColorId = 'cobalt',
+  maxAniso = 8,
+): Promise<CoverPbrTextures> {
   const W = PAGE_W_PX;
   const H = PAGE_H_PX;
   const leatherImg = await loadImage('/media/passport/leather-cobalt.webp');
 
-  const drawLeatherBase = (ctx: CanvasRenderingContext2D, spineSide: 'left' | 'right') => {
-    ctx.fillStyle = '#2d418c';
+  // Pre-build a neutral high-contrast grayscale pebble grain canvas so all 5 leather colors render cleanly
+  const [grainC, grainCtx] = makeCanvas(W, H);
+  grainCtx.fillStyle = '#808080';
+  grainCtx.fillRect(0, 0, W, H);
+  if (leatherImg) {
+    // Slight 1.18x zoom for larger, crisper pebbled leather cells like the reference
+    const scale = Math.max(W / leatherImg.width, H / leatherImg.height) * 1.18;
+    const dw = leatherImg.width * scale;
+    const dh = leatherImg.height * scale;
+    grainCtx.save();
+    grainCtx.filter = 'grayscale(1) contrast(1.65) brightness(1.04)';
+    grainCtx.drawImage(leatherImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    grainCtx.restore();
+  }
+
+  const [fMapC, fMap] = makeCanvas(W, H);
+  const [bMapC, bMap] = makeCanvas(W, H);
+  const [spMapC, spMap] = makeCanvas(256, 1024);
+
+  const drawLeatherBase = (
+    ctx: CanvasRenderingContext2D,
+    spineSide: 'left' | 'right',
+    theme: CoverThemeSpec,
+  ) => {
+    // Rich directional studio leather gradient (top-left catchlight -> deep bottom-right body)
+    const baseG = ctx.createLinearGradient(0, 0, W, H);
+    baseG.addColorStop(0, theme.leatherTop);
+    baseG.addColorStop(0.46, theme.leatherMid);
+    baseG.addColorStop(1, theme.leatherDeep);
+    ctx.fillStyle = baseG;
     ctx.fillRect(0, 0, W, H);
-    if (leatherImg) {
-      const scale = Math.max(W / leatherImg.width, H / leatherImg.height);
-      const dw = leatherImg.width * scale;
-      const dh = leatherImg.height * scale;
-      ctx.drawImage(leatherImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    }
 
-    const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, 'rgba(98, 132, 232, 0.16)');
-    g.addColorStop(0.5, 'rgba(42, 62, 132, 0.04)');
-    g.addColorStop(1, 'rgba(14, 24, 62, 0.24)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-
-    const grooveX = spineSide === 'left' ? 54 : W - 54;
-    const gr = ctx.createLinearGradient(grooveX - 10, 0, grooveX + 12, 0);
-    gr.addColorStop(0, 'rgba(10, 16, 44, 0.0)');
-    gr.addColorStop(0.35, 'rgba(8, 14, 42, 0.56)');
-    gr.addColorStop(0.62, 'rgba(255, 255, 255, 0.14)');
-    gr.addColorStop(1, 'rgba(10, 16, 44, 0.0)');
-    ctx.fillStyle = gr;
-    ctx.fillRect(grooveX - 10, 0, 22, H);
-
+    // High-relief grayscale pebble overlay + subtle crevice darkening
     ctx.save();
-    ctx.strokeStyle = 'rgba(218, 230, 255, 0.22)';
-    ctx.lineWidth = 2;
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.globalAlpha = 0.72;
+    ctx.drawImage(grainC, 0, 0, W, H);
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.28;
+    ctx.drawImage(grainC, 0, 0, W, H);
+    ctx.restore();
+
+    // Subtle edge bevel vignette & top-left rim sheen
+    const bevelG = ctx.createLinearGradient(0, 0, W, H);
+    bevelG.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+    bevelG.addColorStop(0.24, 'rgba(255, 255, 255, 0.02)');
+    bevelG.addColorStop(0.76, 'rgba(0, 0, 0, 0.04)');
+    bevelG.addColorStop(1, 'rgba(0, 0, 0, 0.30)');
+    ctx.fillStyle = bevelG;
+    ctx.fillRect(0, 0, W, H);
+
+    // Tactile recessed hinge crease groove along spine edge
+    const grooveX = spineSide === 'left' ? 56 : W - 56;
+    const gr = ctx.createLinearGradient(grooveX - 14, 0, grooveX + 16, 0);
+    gr.addColorStop(0, 'rgba(0, 0, 0, 0.0)');
+    gr.addColorStop(0.26, 'rgba(0, 0, 0, 0.42)');
+    gr.addColorStop(0.46, 'rgba(0, 0, 0, 0.74)');
+    gr.addColorStop(0.68, 'rgba(255, 255, 255, 0.22)');
+    gr.addColorStop(0.84, 'rgba(255, 255, 255, 0.05)');
+    gr.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
+    ctx.fillStyle = gr;
+    ctx.fillRect(grooveX - 14, 0, 30, H);
+
+    // Perimeter recessed leather stitching
+    ctx.save();
+    ctx.strokeStyle = theme.stitchRgba;
+    ctx.lineWidth = 2.2;
     ctx.setLineDash([7, 6]);
     const pad = 26;
     const rOuter = 62;
@@ -322,58 +479,93 @@ export async function createCoverPbrTextures(maxAniso = 8): Promise<CoverPbrText
     ctx.restore();
   };
 
-  const [fMapC, fMap] = makeCanvas(W, H);
-  drawLeatherBase(fMap, 'left');
+  const paintCoverMaps = (theme: CoverThemeSpec) => {
+    // 1. Front cover color map with crisp hot-stamped foil & subtle deboss impression
+    drawLeatherBase(fMap, 'left', theme);
 
-  const foilGrad = fMap.createLinearGradient(W * 0.2, H * 0.12, W * 0.82, H * 0.82);
-  foilGrad.addColorStop(0, '#c8d6ef');
-  foilGrad.addColorStop(0.32, '#f7faff');
-  foilGrad.addColorStop(0.58, '#a6b9dc');
-  foilGrad.addColorStop(0.82, '#edf3ff');
-  foilGrad.addColorStop(1, '#92a8cf');
+    const foilGrad = fMap.createLinearGradient(W * 0.14, H * 0.08, W * 0.88, H * 0.88);
+    foilGrad.addColorStop(0, theme.foilStops[0]);
+    foilGrad.addColorStop(0.28, theme.foilStops[1]);
+    foilGrad.addColorStop(0.54, theme.foilStops[2]);
+    foilGrad.addColorStop(0.78, theme.foilStops[3]);
+    foilGrad.addColorStop(1, theme.foilStops[4]);
 
-  fMap.fillStyle = foilGrad;
-  fMap.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';
-  fMap.textAlign = 'left';
-  fMap.fillText('TUTPHONG', 92, 92);
-  fMap.textAlign = 'right';
-  fMap.fillText('2026', W - 64, 92);
+    const drawFrontFoilPass = (offsetX: number, offsetY: number, fill: string | CanvasGradient) => {
+      fMap.save();
+      fMap.translate(offsetX, offsetY);
+      fMap.fillStyle = fill;
+      fMap.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      fMap.textAlign = 'left';
+      fMap.fillText('TUTPHONG', 92, 92);
+      fMap.textAlign = 'right';
+      fMap.fillText('2026', W - 64, 92);
 
-  fMap.textAlign = 'center';
-  fMap.font = '800 84px "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif';
-  fMap.fillText('DESIGNER', W * 0.52, 300);
-  fMap.fillText('PASSPORT', W * 0.52, 386);
+      fMap.textAlign = 'center';
+      fMap.font = '800 84px "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif';
+      fMap.fillText('DESIGNER', W * 0.52, 300);
+      fMap.fillText('PASSPORT', W * 0.52, 386);
 
-  drawDottedT(fMap, W * 0.52, H * 0.57, 360, foilGrad);
+      drawDottedT(fMap, W * 0.52, H * 0.57, 360, fill);
 
-  fMap.font = '600 24px ui-monospace, SFMono-Regular, Menlo, monospace';
-  fMap.fillText('TUTPHONG MUNGKALAKUL', W * 0.52, H - 108);
+      fMap.font = '600 24px ui-monospace, SFMono-Regular, Menlo, monospace';
+      fMap.fillText('TUTPHONG MUNGKALAKUL', W * 0.52, H - 108);
+      fMap.restore();
+    };
+
+    // Recessed hot-stamp shadow first, then luminous metallic foil on top
+    drawFrontFoilPass(0, -2.5, theme.debossDark);
+    drawFrontFoilPass(0, 0, foilGrad);
+
+    // 2. Back cover color map with blind-debossed dotted 't'
+    drawLeatherBase(bMap, 'right', theme);
+    drawDottedT(bMap, W * 0.48, H * 0.48 + 3, 224, 'rgba(255, 255, 255, 0.10)');
+    drawDottedT(bMap, W * 0.48, H * 0.48, 224, theme.debossDark);
+    bMap.fillStyle = theme.backTextRgba;
+    bMap.textAlign = 'center';
+    bMap.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+    bMap.fillText('TUTPHONG  ·  DESIGNER PASSPORT', W * 0.48, H - 96);
+
+    // 3. Spine color map
+    spMap.fillStyle = theme.spineBase;
+    spMap.fillRect(0, 0, 256, 1024);
+    spMap.save();
+    spMap.globalCompositeOperation = 'overlay';
+    spMap.globalAlpha = 0.68;
+    spMap.drawImage(grainC, 0, 0, 256, 1024);
+    spMap.restore();
+    const spGrad = spMap.createLinearGradient(0, 0, 256, 0);
+    spGrad.addColorStop(0, 'rgba(0, 0, 0, 0.56)');
+    spGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.14)');
+    spGrad.addColorStop(1, 'rgba(0, 0, 0, 0.56)');
+    spMap.fillStyle = spGrad;
+    spMap.fillRect(0, 0, 256, 1024);
+  };
+
+  const initialTheme = getCoverTheme(initialColor);
+  paintCoverMaps(initialTheme);
 
   const [fBumpC, fBump] = makeCanvas(W, H);
-  fBump.fillStyle = '#808080';
-  fBump.fillRect(0, 0, W, H);
-  if (leatherImg) {
-    const scale = Math.max(W / leatherImg.width, H / leatherImg.height);
-    const dw = leatherImg.width * scale;
-    const dh = leatherImg.height * scale;
-    fBump.save();
-    fBump.filter = 'grayscale(1) contrast(1.45)';
-    fBump.drawImage(leatherImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    fBump.restore();
-  }
-  fBump.fillStyle = '#202020';
-  fBump.fillRect(50, 0, 8, H);
-  fBump.fillStyle = '#505050';
+  fBump.drawImage(grainC, 0, 0, W, H);
+  fBump.fillStyle = '#141414';
+  fBump.fillRect(50, 0, 12, H);
+  fBump.fillStyle = '#383838';
+  fBump.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+  fBump.textAlign = 'left';
+  fBump.fillText('TUTPHONG', 92, 92);
+  fBump.textAlign = 'right';
+  fBump.fillText('2026', W - 64, 92);
   fBump.textAlign = 'center';
   fBump.font = '800 84px "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif';
   fBump.fillText('DESIGNER', W * 0.52, 300);
   fBump.fillText('PASSPORT', W * 0.52, 386);
-  drawDottedT(fBump, W * 0.52, H * 0.57, 360, '#545454');
+  drawDottedT(fBump, W * 0.52, H * 0.57, 360, '#363636');
+  fBump.font = '600 24px ui-monospace, SFMono-Regular, Menlo, monospace';
+  fBump.fillText('TUTPHONG MUNGKALAKUL', W * 0.52, H - 108);
 
   const [fMetC, fMet] = makeCanvas(W, H);
-  fMet.fillStyle = '#0c0c0c';
+  fMet.fillStyle = '#0a0a0a';
   fMet.fillRect(0, 0, W, H);
-  fMet.fillStyle = '#ececec';
+  fMet.fillStyle = '#d8d8d8';
   fMet.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';
   fMet.textAlign = 'left';
   fMet.fillText('TUTPHONG', 92, 92);
@@ -383,14 +575,14 @@ export async function createCoverPbrTextures(maxAniso = 8): Promise<CoverPbrText
   fMet.font = '800 84px "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif';
   fMet.fillText('DESIGNER', W * 0.52, 300);
   fMet.fillText('PASSPORT', W * 0.52, 386);
-  drawDottedT(fMet, W * 0.52, H * 0.57, 360, '#f0f0f0');
+  drawDottedT(fMet, W * 0.52, H * 0.57, 360, '#dcdcdc');
   fMet.font = '600 24px ui-monospace, SFMono-Regular, Menlo, monospace';
   fMet.fillText('TUTPHONG MUNGKALAKUL', W * 0.52, H - 108);
 
   const [fRghC, fRgh] = makeCanvas(W, H);
-  fRgh.fillStyle = '#c8c8c8';
+  fRgh.fillStyle = '#c4c4c4';
   fRgh.fillRect(0, 0, W, H);
-  fRgh.fillStyle = '#303030';
+  fRgh.fillStyle = '#2c2c2c';
   fRgh.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';
   fRgh.textAlign = 'left';
   fRgh.fillText('TUTPHONG', 92, 92);
@@ -400,66 +592,40 @@ export async function createCoverPbrTextures(maxAniso = 8): Promise<CoverPbrText
   fRgh.font = '800 84px "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif';
   fRgh.fillText('DESIGNER', W * 0.52, 300);
   fRgh.fillText('PASSPORT', W * 0.52, 386);
-  drawDottedT(fRgh, W * 0.52, H * 0.57, 360, '#2e2e2e');
+  drawDottedT(fRgh, W * 0.52, H * 0.57, 360, '#2a2a2a');
   fRgh.font = '600 24px ui-monospace, SFMono-Regular, Menlo, monospace';
   fRgh.fillText('TUTPHONG MUNGKALAKUL', W * 0.52, H - 108);
 
-  const [bMapC, bMap] = makeCanvas(W, H);
-  drawLeatherBase(bMap, 'right');
-  drawDottedT(bMap, W * 0.48, H * 0.48, 220, 'rgba(14, 24, 62, 0.55)');
-  bMap.fillStyle = 'rgba(218, 230, 255, 0.72)';
-  bMap.textAlign = 'center';
-  bMap.font = '600 22px ui-monospace, SFMono-Regular, Menlo, monospace';
-  bMap.fillText('TUTPHONG  ·  DESIGNER PASSPORT', W * 0.48, H - 96);
-
   const [bBumpC, bBump] = makeCanvas(W, H);
-  bBump.fillStyle = '#808080';
-  bBump.fillRect(0, 0, W, H);
-  if (leatherImg) {
-    const scale = Math.max(W / leatherImg.width, H / leatherImg.height);
-    const dw = leatherImg.width * scale;
-    const dh = leatherImg.height * scale;
-    bBump.save();
-    bBump.filter = 'grayscale(1) contrast(1.45)';
-    bBump.drawImage(leatherImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    bBump.restore();
-  }
-  bBump.fillStyle = '#202020';
-  bBump.fillRect(W - 58, 0, 8, H);
-  drawDottedT(bBump, W * 0.48, H * 0.48, 220, '#181818');
-
-  const [spMapC, spMap] = makeCanvas(256, 1024);
-  spMap.fillStyle = '#26387b';
-  spMap.fillRect(0, 0, 256, 1024);
-  if (leatherImg) {
-    spMap.drawImage(leatherImg, 0, 0, 256, 1024);
-  }
-  const spGrad = spMap.createLinearGradient(0, 0, 256, 0);
-  spGrad.addColorStop(0, 'rgba(10, 18, 48, 0.45)');
-  spGrad.addColorStop(0.5, 'rgba(120, 152, 242, 0.14)');
-  spGrad.addColorStop(1, 'rgba(10, 18, 48, 0.45)');
-  spMap.fillStyle = spGrad;
-  spMap.fillRect(0, 0, 256, 1024);
+  bBump.drawImage(grainC, 0, 0, W, H);
+  bBump.fillStyle = '#141414';
+  bBump.fillRect(W - 62, 0, 12, H);
+  drawDottedT(bBump, W * 0.48, H * 0.48, 224, '#121212');
 
   const [spBumpC, spBump] = makeCanvas(256, 1024);
-  spBump.fillStyle = '#808080';
-  spBump.fillRect(0, 0, 256, 1024);
-  if (leatherImg) {
-    spBump.save();
-    spBump.filter = 'grayscale(1) contrast(1.4)';
-    spBump.drawImage(leatherImg, 0, 0, 256, 1024);
-    spBump.restore();
-  }
+  spBump.drawImage(grainC, 0, 0, 256, 1024);
+
+  const frontMap = toTexture(fMapC, true, maxAniso);
+  const backMap = toTexture(bMapC, true, maxAniso);
+  const spineMap = toTexture(spMapC, true, maxAniso);
 
   return {
-    frontMap: toTexture(fMapC, true, maxAniso),
+    frontMap,
     frontBump: toTexture(fBumpC, false, maxAniso),
     frontMetalness: toTexture(fMetC, false, maxAniso),
     frontRoughness: toTexture(fRghC, false, maxAniso),
-    backMap: toTexture(bMapC, true, maxAniso),
+    backMap,
     backBump: toTexture(bBumpC, false, maxAniso),
-    spineMap: toTexture(spMapC, true, maxAniso),
+    spineMap,
     spineBump: toTexture(spBumpC, false, maxAniso),
+    setColor(colorId: CoverColorId) {
+      const nextTheme = getCoverTheme(colorId);
+      paintCoverMaps(nextTheme);
+      frontMap.needsUpdate = true;
+      backMap.needsUpdate = true;
+      spineMap.needsUpdate = true;
+      return nextTheme;
+    },
   };
 }
 
@@ -682,7 +848,7 @@ function drawPaperBase(
     const pat = ctx.createPattern(grain, 'repeat');
     if (pat) {
       ctx.save();
-      ctx.globalAlpha = 0.16;
+      ctx.globalAlpha = 0.24;
       ctx.globalCompositeOperation = 'multiply';
       ctx.fillStyle = pat;
       ctx.fillRect(0, 0, W, H);
@@ -690,15 +856,28 @@ function drawPaperBase(
     }
   }
 
+  // Deep realistic spine binding gutter shadow + subtle page arch highlight
+  const gutterW = 132;
   const gX0 = side === 'left' ? W : 0;
-  const gX1 = side === 'left' ? W - 108 : 108;
+  const gX1 = side === 'left' ? W - gutterW : gutterW;
   const g = ctx.createLinearGradient(gX0, 0, gX1, 0);
-  g.addColorStop(0, 'rgba(18, 22, 34, 0.22)');
-  g.addColorStop(0.28, 'rgba(18, 22, 34, 0.08)');
-  g.addColorStop(0.75, 'rgba(255, 255, 255, 0.06)');
+  g.addColorStop(0, 'rgba(12, 16, 26, 0.36)');
+  g.addColorStop(0.22, 'rgba(12, 16, 26, 0.16)');
+  g.addColorStop(0.55, 'rgba(12, 16, 26, 0.04)');
+  g.addColorStop(0.82, 'rgba(255, 255, 255, 0.07)');
   g.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = g;
-  ctx.fillRect(side === 'left' ? W - 108 : 0, 0, 108, H);
+  ctx.fillRect(side === 'left' ? W - gutterW : 0, 0, gutterW, H);
+
+  // Subtle fore-edge shading so page edges read with tangible depth
+  const edgeW = 22;
+  const eX0 = side === 'left' ? 0 : W;
+  const eX1 = side === 'left' ? edgeW : W - edgeW;
+  const eg = ctx.createLinearGradient(eX0, 0, eX1, 0);
+  eg.addColorStop(0, 'rgba(14, 16, 24, 0.11)');
+  eg.addColorStop(1, 'rgba(14, 16, 24, 0)');
+  ctx.fillStyle = eg;
+  ctx.fillRect(side === 'left' ? 0 : W - edgeW, 0, edgeW, H);
 
   if (side === 'right') {
     ctx.save();
@@ -1107,7 +1286,7 @@ export async function createInnerPageTextureStore(
       }
 
       case 's2Left': {
-        drawPaperBase(ctx, W, H, '#f26a5b', grain, 'left');
+        drawPaperBase(ctx, W, H, '#e85a53', grain, 'left');
         drawPillBadge(ctx, '02', isTh ? 'ผลงานคัดสรร I' : 'SELECTED WORK I');
         drawProjectCard(ctx, 'k2o', 490, 440, 780, 520, -1.6, state);
         drawProjectCard(ctx, 'startup-standup', 490, 1020, 780, 520, 1.4, state);
@@ -1115,7 +1294,7 @@ export async function createInnerPageTextureStore(
       }
 
       case 's2Right': {
-        drawPaperBase(ctx, W, H, '#f26a5b', grain, 'right');
+        drawPaperBase(ctx, W, H, '#e85a53', grain, 'right');
         drawProjectCard(ctx, 'thumbnails-posters', 520, 440, 780, 520, 1.5, state);
         drawProjectCard(ctx, 'visual-content', 520, 1020, 780, 520, -1.3, state);
         break;
