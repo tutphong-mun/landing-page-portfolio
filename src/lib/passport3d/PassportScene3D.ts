@@ -1,0 +1,1336 @@
+/**
+ * Real 3D WebGPU (auto-fallback WebGL2) Passport Engine for Web Portfolio 3.0
+ * Features:
+ *  - Motion-Primitives Spring Tilt on Closed Hardcover (`tilt-spring.ts`)
+ *  - Pointer-following Specular Luminous Glow + Bright Studio PBR Exposure
+ *  - Real-time Pointer Drag-to-Flip (Hardcovers & Curved 3D Subdivided Pages)
+ *  - Raycast Case Studies (`ENTRY`/`VISITED`), Copy Email, Social Links, EN/TH, #passport-*
+ *
+ * Strictly imports all Three.js symbols from 'three/webgpu'.
+ */
+import * as THREE from 'three/webgpu';
+import { contact } from '../../data/site';
+import { createPassportSfx, type PassportSfxApi } from '../passport-sfx';
+import {
+  createTiltSpring,
+  resetTiltSpring,
+  stepTiltSpring,
+} from '../tilt-spring';
+import {
+  createCoverPbrTextures,
+  createCuttingMatTexture,
+  createInnerPageTextureStore,
+  createPageAlphaMap,
+  loadStickerTexture,
+  PAGE_HIT_REGIONS,
+  type HitRegion,
+  type PageKey,
+  type PageRenderState,
+} from './textures';
+
+export interface Passport3dSpreadMeta {
+  index: number;
+  id: string;
+  labelEn: string;
+  labelTh: string;
+}
+
+export const PASSPORT_3D_SPREADS: readonly Passport3dSpreadMeta[] = [
+  { index: 0, id: 'cover', labelEn: 'Cover', labelTh: 'หน้าปก' },
+  { index: 1, id: 'profile', labelEn: 'Profile', labelTh: 'ประวัติ' },
+  { index: 2, id: 'work-a', labelEn: 'Work I', labelTh: 'ผลงาน I' },
+  { index: 3, id: 'work-b', labelEn: 'Work II', labelTh: 'ผลงาน II' },
+  { index: 4, id: 'experience', labelEn: 'Experience', labelTh: 'ประสบการณ์' },
+  { index: 5, id: 'skills', labelEn: 'Skills', labelTh: 'ทักษะ' },
+  { index: 6, id: 'contact', labelEn: 'Contact', labelTh: 'ติดต่อ' },
+  { index: 7, id: 'back', labelEn: 'Back', labelTh: 'ปกหลัง' },
+] as const;
+
+export const PROJECT_TO_SPREAD: Record<string, number> = {
+  k2o: 2,
+  'startup-standup': 2,
+  'thumbnails-posters': 2,
+  'visual-content': 2,
+  infographic: 3,
+  '16-personalities': 3,
+  'sybil-husky': 3,
+};
+
+const PROJECT_TO_PAGE_KEY: Record<string, PageKey> = {
+  k2o: 's2Left',
+  'startup-standup': 's2Left',
+  'thumbnails-posters': 's2Right',
+  'visual-content': 's2Right',
+  infographic: 's3Left',
+  '16-personalities': 's3Left',
+  'sybil-husky': 's3Right',
+};
+
+const VISITED_STORAGE_KEY = 'pp-visited-projects';
+const HASH_PREFIX = '#passport-';
+
+export interface Passport3dCallbacks {
+  onReady?: (info: { backendName: 'WebGPU' | 'WebGL2' }) => void;
+  onSpreadChange?: (spread: number, meta: Passport3dSpreadMeta) => void;
+  onOpenProject?: (slug: string) => void;
+  onHoverChange?: (label: string | null) => void;
+  onEmailCopied?: () => void;
+}
+
+export interface Passport3dController {
+  goToSpread(index: number, instant?: boolean): void;
+  next(): void;
+  prev(): void;
+  setDarkMode(isDark: boolean): Promise<void>;
+  setLang(lang: 'en' | 'th'): void;
+  markVisited(slug: string): void;
+  goToProjectSpread(slug: string): void;
+  clearEntryStamp(): void;
+  getSpread(): number;
+  sfx: PassportSfxApi;
+  destroy(): void;
+}
+
+/* ── Physical Passport Dimensions (World Units) ── */
+const PAGE_W = 3.12;
+const PAGE_H = 4.34;
+const COVER_OVERHANG = 0.095;
+const COVER_W = PAGE_W + COVER_OVERHANG;
+const COVER_H = PAGE_H + COVER_OVERHANG * 2;
+const COVER_THICK = 0.068;
+const BOARD_TOTAL_THICK = COVER_THICK + 0.016;
+const BOOK_STACK_TOP = 0.185;
+const SHEET_STEP_Y = 0.014;
+const PAPER_BASE_Y = BOARD_TOTAL_THICK + 0.014;
+const SEG_X = 40;
+const SEG_Z = 20;
+const MAX_SPREAD = 7;
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function loadVisitedSlugs(): Set<string> {
+  try {
+    const raw = localStorage.getItem(VISITED_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((s): s is string => typeof s === 'string'));
+    }
+  } catch {}
+  return new Set();
+}
+
+function saveVisitedSlugs(set: Set<string>) {
+  try {
+    localStorage.setItem(VISITED_STORAGE_KEY, JSON.stringify([...set]));
+  } catch {}
+}
+
+function parseHashSpread(): number | null {
+  const hash = window.location.hash;
+  if (!hash || !hash.startsWith(HASH_PREFIX)) return null;
+  const id = hash.slice(HASH_PREFIX.length).trim().toLowerCase();
+  const found = PASSPORT_3D_SPREADS.find((s) => s.id === id);
+  return found ? found.index : null;
+}
+
+function createCoverBoardGeometry(
+  w: number,
+  h: number,
+  thick: number,
+  isFront: boolean,
+): THREE.ExtrudeGeometry {
+  const rSpine = 0.024;
+  const rOuter = 0.28;
+  const halfH = h / 2;
+
+  const shape = new THREE.Shape();
+  shape.moveTo(0, halfH - rSpine);
+  shape.quadraticCurveTo(0, halfH, rSpine, halfH);
+  shape.lineTo(w - rOuter, halfH);
+  shape.quadraticCurveTo(w, halfH, w, halfH - rOuter);
+  shape.lineTo(w, -halfH + rOuter);
+  shape.quadraticCurveTo(w, -halfH, w - rOuter, -halfH);
+  shape.lineTo(rSpine, -halfH);
+  shape.quadraticCurveTo(0, -halfH, 0, -halfH + rSpine);
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: thick,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.008,
+    bevelSegments: 2,
+    curveSegments: 16,
+  });
+
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, 0.008, 0);
+  geo.computeVertexNormals();
+
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const norm = geo.attributes.normal as THREE.BufferAttribute;
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const ny = norm.getY(i);
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    if (Math.abs(ny) > 0.65) {
+      const uRaw = clamp(x / w, 0, 1);
+      const u = isFront ? uRaw : 1 - uRaw;
+      const v = clamp(0.5 - z / h, 0, 1);
+      uv.setXY(i, u, v);
+    } else {
+      uv.setXY(i, clamp((z + halfH) / h, 0, 1), clamp(pos.getY(i) / (thick + 0.016), 0, 1));
+    }
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+interface PaperSheet3D {
+  index: number; // 1..5
+  dirHint: number;
+  progress: number;
+  targetProgress: number;
+  startProgress: number;
+  animStartTime: number;
+  animDuration: number;
+  group: THREE.Group;
+  frontGeo: THREE.BufferGeometry;
+  backGeo: THREE.BufferGeometry;
+  frontMesh: THREE.Mesh;
+  backMesh: THREE.Mesh;
+}
+
+function createDeformableSheetGeometry(flipBackUv: boolean): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  const cols = SEG_X + 1;
+  const rows = SEG_Z + 1;
+  const vCount = cols * rows;
+
+  const positions = new Float32Array(vCount * 3);
+  const normals = new Float32Array(vCount * 3);
+  const uvs = new Float32Array(vCount * 2);
+
+  for (let j = 0; j <= SEG_Z; j++) {
+    const vRatio = 1 - j / SEG_Z;
+    const z = -PAGE_H * 0.5 + (j / SEG_Z) * PAGE_H;
+    for (let i = 0; i <= SEG_X; i++) {
+      const uRatio = i / SEG_X;
+      const idx = j * cols + i;
+      positions[idx * 3] = uRatio * PAGE_W;
+      positions[idx * 3 + 1] = 0;
+      positions[idx * 3 + 2] = z;
+      normals[idx * 3 + 1] = flipBackUv ? -1 : 1;
+      uvs[idx * 2] = flipBackUv ? 1 - uRatio : uRatio;
+      uvs[idx * 2 + 1] = vRatio;
+    }
+  }
+
+  const indices: number[] = [];
+  for (let j = 0; j < SEG_Z; j++) {
+    for (let i = 0; i < SEG_X; i++) {
+      const v00 = j * cols + i;
+      const v01 = (j + 1) * cols + i;
+      const v10 = j * cols + (i + 1);
+      const v11 = (j + 1) * cols + (i + 1);
+      if (!flipBackUv) {
+        indices.push(v00, v01, v10);
+        indices.push(v10, v01, v11);
+      } else {
+        indices.push(v00, v10, v01);
+        indices.push(v10, v11, v01);
+      }
+    }
+  }
+
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  return geo;
+}
+
+function deformPaperSheet(sheet: PaperSheet3D, openAmount: number) {
+  const p = clamp(sheet.progress, 0, 1);
+  const arch = Math.sin(Math.PI * p);
+  const du = PAGE_W / SEG_X;
+  const cols = SEG_X + 1;
+  const dirSign = sheet.dirHint >= 0 ? 1 : -1;
+  const thetaBase = Math.PI * p;
+
+  const frontPos = sheet.frontGeo.attributes.position as THREE.BufferAttribute;
+  const backPos = sheet.backGeo.attributes.position as THREE.BufferAttribute;
+
+  for (let j = 0; j <= SEG_Z; j++) {
+    const zNorm = j / SEG_Z - 0.5;
+    const z = -PAGE_H * 0.5 + (j / SEG_Z) * PAGE_H;
+
+    let x = 0;
+    let y = 0;
+
+    for (let i = 0; i <= SEG_X; i++) {
+      const idx = j * cols + i;
+      frontPos.setXYZ(idx, x, y, z);
+      backPos.setXYZ(idx, x, y, z);
+
+      if (i < SEG_X) {
+        const uMid = (i + 0.5) / SEG_X;
+        const flipCurl =
+          -dirSign * 0.58 * arch * Math.sin(Math.PI * 0.88 * uMid) +
+          dirSign * 0.11 * arch * zNorm * uMid;
+        const restArch =
+          (1 - arch) *
+          openAmount *
+          0.11 *
+          Math.sin(Math.PI * clamp(uMid / 0.42, 0, 1)) *
+          (p < 0.5 ? 1 : -1);
+
+        const phi = thetaBase + flipCurl + restArch;
+        x += Math.cos(phi) * du;
+        y += Math.sin(phi) * du;
+      }
+    }
+  }
+
+  frontPos.needsUpdate = true;
+  sheet.frontGeo.computeVertexNormals();
+
+  const fNorm = sheet.frontGeo.attributes.normal as THREE.BufferAttribute;
+  for (let k = 0; k < frontPos.count; k++) {
+    const bx = frontPos.getX(k) - fNorm.getX(k) * 0.0032;
+    const by = frontPos.getY(k) - fNorm.getY(k) * 0.0032;
+    const bz = frontPos.getZ(k) - fNorm.getZ(k) * 0.0032;
+    backPos.setXYZ(k, bx, by, bz);
+  }
+  backPos.needsUpdate = true;
+  sheet.backGeo.computeVertexNormals();
+}
+
+export async function mountPassportScene3D(
+  host: HTMLElement,
+  callbacks: Passport3dCallbacks = {},
+): Promise<Passport3dController> {
+  const sfx = createPassportSfx();
+  const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointerMq = window.matchMedia('(pointer: fine)');
+
+  /* ── 1. Initialize WebGPURenderer (with automatic WebGL2 fallback) ── */
+  let renderer: THREE.WebGPURenderer;
+  try {
+    renderer = new THREE.WebGPURenderer({ antialias: true, alpha: false });
+    await renderer.init();
+  } catch {
+    renderer = new THREE.WebGPURenderer({ antialias: true, alpha: false, forceWebGL: true });
+    await renderer.init();
+  }
+
+  const backend = renderer.backend as unknown as { isWebGPUBackend?: boolean };
+  const backendName: 'WebGPU' | 'WebGL2' = backend?.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
+
+  const isDarkInit = document.documentElement.dataset.theme === 'dark';
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = isDarkInit ? 1.12 : 1.3;
+
+  renderer.domElement.style.display = 'block';
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+  renderer.domElement.style.touchAction = 'none';
+  renderer.domElement.style.cursor = 'grab';
+  host.replaceChildren(renderer.domElement);
+
+  const maxAniso = Math.min(8, renderer.getMaxAnisotropy?.() ?? 4);
+
+  /* ── 2. Scene, Camera & Brighter Studio Lighting ── */
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(isDarkInit ? '#0a1511' : '#2c6842');
+
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
+
+  const updateCameraFit = (w: number, h: number) => {
+    const aspect = Math.max(0.4, w / Math.max(1, h));
+    camera.aspect = aspect;
+    const targetHalfW = 4.15;
+    const targetHalfH = 2.85;
+    const vFovRad = (camera.fov * Math.PI) / 180;
+    const distH = targetHalfH / Math.tan(vFovRad * 0.5);
+    const distW = targetHalfW / (Math.tan(vFovRad * 0.5) * aspect);
+    const dist = Math.max(distH, distW, 9.6);
+    camera.position.set(0, dist * 0.992, dist * 0.125);
+    camera.lookAt(0, 0.12, 0);
+    camera.updateProjectionMatrix();
+  };
+
+  const hemiLight = new THREE.HemisphereLight('#f8fcff', '#2a5a3d', isDarkInit ? 0.68 : 1.35);
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight('#fff8eb', isDarkInit ? 1.75 : 2.75);
+  keyLight.position.set(-5.2, 11.2, 4.4);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 2;
+  keyLight.shadow.camera.far = 26;
+  keyLight.shadow.camera.left = -6.2;
+  keyLight.shadow.camera.right = 6.2;
+  keyLight.shadow.camera.top = 5.2;
+  keyLight.shadow.camera.bottom = -5.2;
+  keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.normalBias = 0.022;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight('#dfeaff', isDarkInit ? 0.85 : 1.35);
+  rimLight.position.set(6.5, 6.2, -5.2);
+  scene.add(rimLight);
+
+  const lampLight = new THREE.SpotLight('#ffcf8a', isDarkInit ? 64 : 0, 26, Math.PI * 0.28, 0.58, 1.4);
+  lampLight.position.set(0, 9.5, 0.8);
+  lampLight.target.position.set(0, 0, 0);
+  scene.add(lampLight, lampLight.target);
+
+  // Pointer-following luminous specular glow light above the passport
+  const hoverGlowLight = new THREE.PointLight('#f2f7ff', 0, 9.5, 1.5);
+  hoverGlowLight.position.set(0, 2.1, 0);
+  scene.add(hoverGlowLight);
+
+  /* ── 3. Interactive State + Stateful Textures ── */
+  const visitedSlugs = loadVisitedSlugs();
+  const renderState: PageRenderState = {
+    lang: document.documentElement.dataset.lang === 'th' ? 'th' : 'en',
+    visited: visitedSlugs,
+    hoveredId: null,
+    entrySlug: null,
+    copiedEmail: false,
+  };
+
+  const [matDayTex, matDarkTex, coverPbr, pageStore, postcardTex, craftStickerTex] = await Promise.all([
+    createCuttingMatTexture(false, maxAniso),
+    createCuttingMatTexture(true, maxAniso),
+    createCoverPbrTextures(maxAniso),
+    createInnerPageTextureStore(renderState, maxAniso),
+    loadStickerTexture('/media/passport/postcard-bangkok.webp', maxAniso),
+    loadStickerTexture('/media/passport/sticker-bkk-craft.webp', maxAniso),
+  ]);
+  const pageAlphaRight = createPageAlphaMap('right');
+  const pageAlphaLeft = createPageAlphaMap('left');
+
+  /* ── 4. Cutting Mat Floor Mesh ── */
+  const matGeo = new THREE.PlaneGeometry(24, 15);
+  matGeo.rotateX(-Math.PI / 2);
+  const matMaterial = new THREE.MeshStandardMaterial({
+    map: isDarkInit ? matDarkTex : matDayTex,
+    roughness: 0.9,
+    metalness: 0.02,
+  });
+  const matMesh = new THREE.Mesh(matGeo, matMaterial);
+  matMesh.position.y = 0;
+  matMesh.receiveShadow = true;
+  scene.add(matMesh);
+
+  /* ── 5. Extruded 3D Hardcover Passport Assembly (`tiltGroup -> bookPivot -> bookGroup`) ── */
+  const tiltGroup = new THREE.Group();
+  const bookPivot = new THREE.Group();
+  const bookGroup = new THREE.Group();
+  bookPivot.add(bookGroup);
+  tiltGroup.add(bookPivot);
+  scene.add(tiltGroup);
+
+  const sideRimMat = new THREE.MeshStandardMaterial({
+    color: '#1e2f6e',
+    roughness: 0.72,
+    metalness: 0.06,
+  });
+
+  const frontCoverPivot = new THREE.Group();
+  frontCoverPivot.position.set(0, BOOK_STACK_TOP, 0);
+  bookGroup.add(frontCoverPivot);
+
+  const frontBoardGeo = createCoverBoardGeometry(COVER_W, COVER_H, COVER_THICK, true);
+  const frontFaceMat = new THREE.MeshStandardMaterial({
+    map: coverPbr.frontMap,
+    bumpMap: coverPbr.frontBump,
+    bumpScale: 0.032,
+    metalnessMap: coverPbr.frontMetalness,
+    roughnessMap: coverPbr.frontRoughness,
+    metalness: 0.92,
+    roughness: 0.9,
+  });
+  const frontBoardMesh = new THREE.Mesh(frontBoardGeo, [frontFaceMat, sideRimMat]);
+  frontBoardMesh.castShadow = true;
+  frontBoardMesh.receiveShadow = true;
+  frontCoverPivot.add(frontBoardMesh);
+
+  const endpaperLeftGeo = createDeformableSheetGeometry(true);
+  const endpaperLeftMat = new THREE.MeshStandardMaterial({
+    map: pageStore.textures.s1Left,
+    alphaMap: pageAlphaLeft,
+    alphaTest: 0.5,
+    roughness: 0.88,
+    metalness: 0.01,
+  });
+  const endpaperLeftMesh = new THREE.Mesh(endpaperLeftGeo, endpaperLeftMat);
+  endpaperLeftMesh.position.set(0, -0.002, 0);
+  endpaperLeftMesh.receiveShadow = true;
+  endpaperLeftMesh.userData.pageKey = 's1Left' satisfies PageKey;
+  frontCoverPivot.add(endpaperLeftMesh);
+
+  const backCoverPivot = new THREE.Group();
+  backCoverPivot.position.set(0, 0.004, 0);
+  bookGroup.add(backCoverPivot);
+
+  const backBoardGeo = createCoverBoardGeometry(COVER_W, COVER_H, COVER_THICK, false);
+  const backFaceMat = new THREE.MeshStandardMaterial({
+    map: coverPbr.backMap,
+    bumpMap: coverPbr.backBump,
+    bumpScale: 0.032,
+    roughness: 0.78,
+    metalness: 0.04,
+  });
+  const backBoardMesh = new THREE.Mesh(backBoardGeo, [backFaceMat, sideRimMat]);
+  backBoardMesh.castShadow = true;
+  backBoardMesh.receiveShadow = true;
+  backCoverPivot.add(backBoardMesh);
+
+  const endpaperRightGeo = createDeformableSheetGeometry(false);
+  const endpaperRightMat = new THREE.MeshStandardMaterial({
+    map: pageStore.textures.s6Right,
+    alphaMap: pageAlphaRight,
+    alphaTest: 0.5,
+    roughness: 0.88,
+    metalness: 0.01,
+  });
+  const endpaperRightMesh = new THREE.Mesh(endpaperRightGeo, endpaperRightMat);
+  endpaperRightMesh.position.set(0, BOARD_TOTAL_THICK + 0.002, 0);
+  endpaperRightMesh.receiveShadow = true;
+  endpaperRightMesh.userData.pageKey = 's6Right' satisfies PageKey;
+  backCoverPivot.add(endpaperRightMesh);
+
+  const spineGeo = new THREE.BoxGeometry(0.11, BOOK_STACK_TOP + BOARD_TOTAL_THICK, COVER_H);
+  const spineMat = new THREE.MeshStandardMaterial({
+    map: coverPbr.spineMap,
+    bumpMap: coverPbr.spineBump,
+    bumpScale: 0.025,
+    roughness: 0.76,
+    metalness: 0.04,
+  });
+  const spineMesh = new THREE.Mesh(spineGeo, spineMat);
+  spineMesh.position.set(-0.045, (BOOK_STACK_TOP + BOARD_TOTAL_THICK) * 0.5, 0);
+  spineMesh.castShadow = true;
+  spineMesh.receiveShadow = true;
+  bookGroup.add(spineMesh);
+
+  if (postcardTex) {
+    const pcGeo = new THREE.PlaneGeometry(1.16, 1.58);
+    pcGeo.rotateX(-Math.PI / 2);
+    const pcMat = new THREE.MeshStandardMaterial({
+      map: postcardTex,
+      roughness: 0.78,
+      metalness: 0.02,
+      side: THREE.DoubleSide,
+    });
+    const postcardMesh = new THREE.Mesh(pcGeo, pcMat);
+    postcardMesh.position.set(1.06, BOARD_TOTAL_THICK + 0.004, -PAGE_H * 0.5 + 0.24);
+    postcardMesh.rotation.y = 0.065;
+    postcardMesh.castShadow = true;
+    postcardMesh.receiveShadow = true;
+    backCoverPivot.add(postcardMesh);
+  }
+
+  let stickerMesh: THREE.Mesh | null = null;
+  if (craftStickerTex) {
+    const stGeo = new THREE.PlaneGeometry(0.95, 0.95);
+    stGeo.rotateX(-Math.PI / 2);
+    const stMat = new THREE.MeshStandardMaterial({
+      map: craftStickerTex,
+      alphaTest: 0.15,
+      transparent: false,
+      roughness: 0.42,
+      metalness: 0.04,
+      side: THREE.DoubleSide,
+    });
+    stickerMesh = new THREE.Mesh(stGeo, stMat);
+    stickerMesh.position.set(PAGE_W - 0.16, 0.008, 0.12);
+    stickerMesh.rotation.y = -0.14;
+    stickerMesh.castShadow = true;
+  }
+
+  /* ── 6. Five Real 3D Subdivided Curved Paper Sheets ── */
+  const sheetPagePairs: Array<[PageKey, PageKey]> = [
+    ['s1Right', 's2Left'],
+    ['s2Right', 's3Left'],
+    ['s3Right', 's4Left'],
+    ['s4Right', 's5Left'],
+    ['s5Right', 's6Left'],
+  ];
+
+  const paperSheets: PaperSheet3D[] = sheetPagePairs.map(([frontKey, backKey], idx) => {
+    const sheetNumber = idx + 1;
+    const group = new THREE.Group();
+    const frontGeo = createDeformableSheetGeometry(false);
+    const backGeo = createDeformableSheetGeometry(true);
+
+    const frontMat = new THREE.MeshStandardMaterial({
+      map: pageStore.textures[frontKey],
+      alphaMap: pageAlphaRight,
+      alphaTest: 0.5,
+      roughness: 0.86,
+      metalness: 0.01,
+    });
+    const backMat = new THREE.MeshStandardMaterial({
+      map: pageStore.textures[backKey],
+      alphaMap: pageAlphaLeft,
+      alphaTest: 0.5,
+      roughness: 0.86,
+      metalness: 0.01,
+    });
+
+    const frontMesh = new THREE.Mesh(frontGeo, frontMat);
+    frontMesh.castShadow = true;
+    frontMesh.receiveShadow = true;
+    frontMesh.userData.pageKey = frontKey;
+
+    const backMesh = new THREE.Mesh(backGeo, backMat);
+    backMesh.castShadow = true;
+    backMesh.receiveShadow = true;
+    backMesh.userData.pageKey = backKey;
+
+    if (sheetNumber === 5 && stickerMesh) {
+      frontMesh.add(stickerMesh);
+    }
+
+    group.add(frontMesh, backMesh);
+    bookGroup.add(group);
+
+    return {
+      index: sheetNumber,
+      dirHint: 1,
+      progress: 0,
+      targetProgress: 0,
+      startProgress: 0,
+      animStartTime: 0,
+      animDuration: 680,
+      group,
+      frontGeo,
+      backGeo,
+      frontMesh,
+      backMesh,
+    };
+  });
+
+  /* ── 7. Cover Hinge, Spring Tilt, Glow & Drag-to-Flip State ── */
+  let currentSpread = 0;
+  let frontCoverP = 0;
+  let frontCoverTarget = 0;
+  let frontCoverStart = 0;
+  let frontAnimStart = 0;
+
+  let backCoverP = 0;
+  let backCoverTarget = 0;
+  let backCoverStart = 0;
+  let backAnimStart = 0;
+
+  let bookCenterX = -PAGE_W * 0.5;
+  let bookTargetX = -PAGE_W * 0.5;
+
+  const tiltSpring = createTiltSpring();
+  let pointerInside = false;
+  let glowTargetX = 0;
+  let glowTargetZ = 0;
+  let glowTargetIntensity = 0;
+
+  interface DragFlipState {
+    kind: 'front-cover' | 'back-cover' | 'sheet';
+    dir: 'next' | 'prev';
+    sheet?: PaperSheet3D;
+    rawP: number;
+  }
+
+  let pointerDown = false;
+  let pointerId = -1;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragStartTime = 0;
+  let dragMoved = false;
+  let dragFlip: DragFlipState | null = null;
+
+  let hoveredPageKey: PageKey | null = null;
+  let entryTimer = 0;
+  let copyTimer = 0;
+  let disposed = false;
+
+  const updateHash = (spread: number) => {
+    if (document.querySelector('dialog[open]')) return;
+    const hash = window.location.hash;
+    if (hash && !hash.startsWith(HASH_PREFIX)) return;
+    const meta = PASSPORT_3D_SPREADS[spread];
+    if (!meta) return;
+    const targetHash = spread === 0 ? '' : `${HASH_PREFIX}${meta.id}`;
+    if (hash !== targetHash) {
+      try {
+        const url = targetHash
+          ? `${window.location.pathname}${window.location.search}${targetHash}`
+          : `${window.location.pathname}${window.location.search}`;
+        window.history.replaceState(null, '', url);
+      } catch {}
+    }
+  };
+
+  const emitSpread = () => {
+    const meta = PASSPORT_3D_SPREADS[currentSpread] ?? PASSPORT_3D_SPREADS[0];
+    callbacks.onSpreadChange?.(currentSpread, meta);
+  };
+
+  const clearHover = () => {
+    if (renderState.hoveredId || hoveredPageKey) {
+      const prevKey = hoveredPageKey;
+      renderState.hoveredId = null;
+      hoveredPageKey = null;
+      if (prevKey) pageStore.redrawPage(prevKey, renderState);
+      callbacks.onHoverChange?.(null);
+    }
+    renderer.domElement.style.cursor = 'grab';
+  };
+
+  const goToSpread = (targetInput: number, forceInstant = false) => {
+    const target = clamp(Math.round(targetInput), 0, MAX_SPREAD);
+    const sameSpread = target === currentSpread;
+    const needsCoverSnap =
+      (target >= 1 ? 1 : 0) !== frontCoverTarget ||
+      (target >= MAX_SPREAD ? 1 : 0) !== backCoverTarget;
+    if (sameSpread && !forceInstant && !needsCoverSnap) return;
+
+    clearHover();
+    resetTiltSpring(tiltSpring, forceInstant);
+
+    const prev = currentSpread;
+    currentSpread = target;
+    const now = performance.now();
+    const instant = forceInstant || reducedMotionMq.matches;
+    const forward = target >= prev;
+
+    const nextFrontTarget = target >= 1 ? 1 : 0;
+    if (nextFrontTarget !== frontCoverTarget || instant) {
+      frontCoverStart = frontCoverP;
+      frontCoverTarget = nextFrontTarget;
+      frontAnimStart = now;
+      if (instant) frontCoverP = nextFrontTarget;
+    }
+
+    const nextBackTarget = target >= MAX_SPREAD ? 1 : 0;
+    if (nextBackTarget !== backCoverTarget || instant) {
+      backCoverStart = backCoverP;
+      backCoverTarget = nextBackTarget;
+      backAnimStart = now;
+      if (instant) backCoverP = nextBackTarget;
+    }
+
+    bookTargetX = target === 0 ? -PAGE_W * 0.5 : target === MAX_SPREAD ? PAGE_W * 0.5 : 0;
+    if (instant) bookCenterX = bookTargetX;
+
+    let staggerIndex = 0;
+    const orderedSheets = forward ? paperSheets : [...paperSheets].reverse();
+    orderedSheets.forEach((sheet) => {
+      const shouldFlip = sheet.index < target ? 1 : 0;
+      if (shouldFlip !== sheet.targetProgress || instant) {
+        sheet.dirHint = shouldFlip > sheet.progress ? 1 : -1;
+        sheet.startProgress = sheet.progress;
+        sheet.targetProgress = shouldFlip;
+        sheet.animStartTime = now + staggerIndex * 85;
+        sheet.animDuration = 680;
+        if (instant) sheet.progress = shouldFlip;
+        staggerIndex++;
+      }
+    });
+
+    if (!forceInstant && prev !== target) {
+      sfx.play('flip');
+    }
+    emitSpread();
+    updateHash(currentSpread);
+  };
+
+  const next = () => {
+    if (currentSpread < MAX_SPREAD) goToSpread(currentSpread + 1);
+  };
+
+  const prev = () => {
+    if (currentSpread > 0) goToSpread(currentSpread - 1);
+  };
+
+  /* ── 8. Active-Spread Three.js Raycaster (Hover, Tilt, Click) ── */
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+
+  const isAnimatingBook = () =>
+    frontCoverP !== frontCoverTarget ||
+    backCoverP !== backCoverTarget ||
+    paperSheets.some((s) => s.progress !== s.targetProgress);
+
+  const getActiveInteractiveMeshes = (): THREE.Mesh[] => {
+    if (document.querySelector('dialog[open]') || isAnimatingBook() || dragFlip) return [];
+    if (currentSpread === 1) return [endpaperLeftMesh, paperSheets[0].frontMesh];
+    if (currentSpread >= 2 && currentSpread <= 5) {
+      const leftSheet = paperSheets[currentSpread - 2];
+      const rightSheet = paperSheets[currentSpread - 1];
+      return [leftSheet.backMesh, rightSheet.frontMesh];
+    }
+    if (currentSpread === 6) return [paperSheets[4].backMesh, endpaperRightMesh];
+    return [];
+  };
+
+  const hitTestPointer = (
+    clientX: number,
+    clientY: number,
+  ): { pageKey: PageKey; region: HitRegion } | null => {
+    const meshes = getActiveInteractiveMeshes();
+    if (!meshes.length) return null;
+
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hits = raycaster.intersectObjects(meshes, false);
+    for (const hit of hits) {
+      const pageKey = hit.object.userData.pageKey as PageKey | undefined;
+      if (!pageKey || !hit.uv) continue;
+      const regions = PAGE_HIT_REGIONS[pageKey];
+      if (!regions) continue;
+      const px = hit.uv.x * 1024;
+      const py = (1 - hit.uv.y) * 1424;
+      for (const region of regions) {
+        if (px >= region.x && px <= region.x + region.w && py >= region.y && py <= region.y + region.h) {
+          return { pageKey, region };
+        }
+      }
+    }
+    return null;
+  };
+
+  const updateClosedCoverHoverTilt = (clientX: number, clientY: number) => {
+    if (
+      !finePointerMq.matches ||
+      reducedMotionMq.matches ||
+      dragFlip ||
+      isAnimatingBook() ||
+      document.querySelector('dialog[open]') ||
+      (currentSpread !== 0 && currentSpread !== MAX_SPREAD)
+    ) {
+      if (tiltSpring.tHover !== 0) resetTiltSpring(tiltSpring, false);
+      return;
+    }
+
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+    const coverMesh = currentSpread === 0 ? frontBoardMesh : backBoardMesh;
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hits = raycaster.intersectObject(coverMesh, false);
+    if (hits.length > 0 && hits[0].uv) {
+      const nx = clamp(hits[0].uv.x * 2 - 1, -1, 1);
+      const ny = clamp((1 - hits[0].uv.y) * 2 - 1, -1, 1);
+      tiltSpring.tx = nx;
+      tiltSpring.ty = ny;
+      tiltSpring.tHover = 1;
+      renderer.domElement.style.cursor = 'pointer';
+    } else {
+      resetTiltSpring(tiltSpring, false);
+      renderer.domElement.style.cursor = 'grab';
+    }
+  };
+
+  /* ── 9. Pointer Drag-to-Flip, Hover Tilt & Click ── */
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    pointerDown = true;
+    dragMoved = false;
+    dragFlip = null;
+    pointerId = e.pointerId;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    dragStartTime = performance.now();
+    try {
+      renderer.domElement.setPointerCapture(e.pointerId);
+    } catch {}
+  };
+
+  const onPointerMove = (e: PointerEvent) => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ndcY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      pointerInside = true;
+      glowTargetX = ndcX * 4.6;
+      glowTargetZ = -ndcY * 3.1;
+    }
+
+    if (!pointerDown) {
+      if (currentSpread === 0 || currentSpread === MAX_SPREAD) {
+        updateClosedCoverHoverTilt(e.clientX, e.clientY);
+        glowTargetIntensity = tiltSpring.tHover > 0 ? 18 : 6;
+      } else {
+        if (tiltSpring.tHover !== 0) resetTiltSpring(tiltSpring, false);
+        glowTargetIntensity = 8;
+        const hit = hitTestPointer(e.clientX, e.clientY);
+        const nextId = hit?.region.id ?? null;
+        const nextKey = hit?.pageKey ?? null;
+        if (nextId !== renderState.hoveredId) {
+          const prevKey = hoveredPageKey;
+          renderState.hoveredId = nextId;
+          hoveredPageKey = nextKey;
+          if (prevKey && prevKey !== nextKey) pageStore.redrawPage(prevKey, renderState);
+          if (nextKey) pageStore.redrawPage(nextKey, renderState);
+          renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
+          callbacks.onHoverChange?.(
+            hit ? (renderState.lang === 'th' ? hit.region.labelTh : hit.region.labelEn) : null,
+          );
+        }
+      }
+      return;
+    }
+
+    if (e.pointerId !== pointerId) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (Math.hypot(dx, dy) > 6) dragMoved = true;
+
+    if (!dragFlip) {
+      if (
+        Math.abs(dx) < 10 ||
+        Math.abs(dy) > Math.abs(dx) * 1.15 ||
+        reducedMotionMq.matches ||
+        document.querySelector('dialog[open]')
+      ) {
+        return;
+      }
+
+      const dir: 'next' | 'prev' = dx < 0 ? 'next' : 'prev';
+      if ((dir === 'next' && currentSpread >= MAX_SPREAD) || (dir === 'prev' && currentSpread <= 0)) {
+        return;
+      }
+
+      if (dir === 'next') {
+        if (currentSpread === 0) {
+          dragFlip = { kind: 'front-cover', dir, rawP: 0 };
+        } else if (currentSpread === 6) {
+          dragFlip = { kind: 'back-cover', dir, rawP: 0 };
+        } else {
+          dragFlip = { kind: 'sheet', dir, sheet: paperSheets[currentSpread - 1], rawP: 0 };
+        }
+      } else {
+        if (currentSpread === MAX_SPREAD) {
+          dragFlip = { kind: 'back-cover', dir, rawP: 0 };
+        } else if (currentSpread === 1) {
+          dragFlip = { kind: 'front-cover', dir, rawP: 0 };
+        } else {
+          dragFlip = { kind: 'sheet', dir, sheet: paperSheets[currentSpread - 2], rawP: 0 };
+        }
+      }
+
+      resetTiltSpring(tiltSpring, false);
+      clearHover();
+      renderer.domElement.style.cursor = 'grabbing';
+    }
+
+    if (dragFlip) {
+      const dragSpan = Math.max(180, rect.width * 0.34);
+      const rawP = clamp(dragFlip.dir === 'next' ? -dx / dragSpan : dx / dragSpan, 0, 1);
+      dragFlip.rawP = rawP;
+      const val = dragFlip.dir === 'next' ? rawP : 1 - rawP;
+
+      if (dragFlip.kind === 'front-cover') {
+        frontCoverP = val;
+        frontCoverTarget = val;
+        frontCoverStart = val;
+        bookTargetX = lerp(-PAGE_W * 0.5, 0, val);
+      } else if (dragFlip.kind === 'back-cover') {
+        backCoverP = val;
+        backCoverTarget = val;
+        backCoverStart = val;
+        bookTargetX = lerp(0, PAGE_W * 0.5, val);
+      } else if (dragFlip.sheet) {
+        dragFlip.sheet.dirHint = dragFlip.dir === 'next' ? 1 : -1;
+        dragFlip.sheet.progress = val;
+        dragFlip.sheet.targetProgress = val;
+        dragFlip.sheet.startProgress = val;
+      }
+    }
+  };
+
+  const finishDragOrClick = (e: PointerEvent, cancelled = false) => {
+    if (!pointerDown || e.pointerId !== pointerId) return;
+    pointerDown = false;
+    pointerId = -1;
+    renderer.domElement.style.cursor = 'grab';
+
+    const dx = e.clientX - dragStartX;
+    const dt = Math.max(1, performance.now() - dragStartTime);
+    const velocity = Math.abs(dx) / dt;
+
+    if (dragFlip) {
+      const activeDrag = dragFlip;
+      dragFlip = null;
+      const shouldCommit =
+        !cancelled &&
+        (activeDrag.rawP > 0.22 || (activeDrag.rawP > 0.08 && velocity > 0.42));
+
+      if (shouldCommit) {
+        goToSpread(activeDrag.dir === 'next' ? currentSpread + 1 : currentSpread - 1);
+      } else {
+        const now = performance.now();
+        if (activeDrag.kind === 'front-cover') {
+          frontCoverStart = frontCoverP;
+          frontCoverTarget = currentSpread >= 1 ? 1 : 0;
+          frontAnimStart = now;
+          bookTargetX = currentSpread === 0 ? -PAGE_W * 0.5 : 0;
+        } else if (activeDrag.kind === 'back-cover') {
+          backCoverStart = backCoverP;
+          backCoverTarget = currentSpread >= MAX_SPREAD ? 1 : 0;
+          backAnimStart = now;
+          bookTargetX = currentSpread >= MAX_SPREAD ? PAGE_W * 0.5 : 0;
+        } else if (activeDrag.sheet) {
+          const s = activeDrag.sheet;
+          s.startProgress = s.progress;
+          s.targetProgress = s.index < currentSpread ? 1 : 0;
+          s.animStartTime = now;
+          s.animDuration = 320;
+        }
+      }
+      return;
+    }
+
+    if (cancelled || dragMoved) return;
+
+    const hit = hitTestPointer(e.clientX, e.clientY);
+    if (hit) {
+      const { pageKey, region } = hit;
+      if (region.kind === 'project' && region.slug) {
+        if (renderState.entrySlug) return;
+        const slug = region.slug;
+        sfx.play('stamp');
+        renderState.entrySlug = slug;
+        pageStore.redrawPage(pageKey, renderState);
+        const delay = reducedMotionMq.matches ? 0 : 340;
+        window.clearTimeout(entryTimer);
+        entryTimer = window.setTimeout(() => {
+          callbacks.onOpenProject?.(slug);
+        }, delay);
+        return;
+      }
+      if (region.kind === 'email') {
+        navigator.clipboard?.writeText(contact.email).catch(() => {});
+        sfx.play('copy');
+        renderState.copiedEmail = true;
+        pageStore.redrawPage('s6Right', renderState);
+        callbacks.onEmailCopied?.();
+        window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          renderState.copiedEmail = false;
+          if (!disposed) pageStore.redrawPage('s6Right', renderState);
+        }, 2400);
+        return;
+      }
+      if (region.kind === 'link' && region.href) {
+        window.open(region.href, '_blank', 'noopener,noreferrer');
+        return;
+      }
+    }
+
+    const rect = renderer.domElement.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+    if (currentSpread === 0) {
+      goToSpread(1);
+    } else if (currentSpread === MAX_SPREAD) {
+      goToSpread(MAX_SPREAD - 1);
+    } else if (relX < 0.45) {
+      prev();
+    } else if (relX > 0.55) {
+      next();
+    }
+  };
+
+  const onPointerUp = (e: PointerEvent) => finishDragOrClick(e, false);
+  const onPointerCancel = (e: PointerEvent) => finishDragOrClick(e, true);
+  const onPointerLeave = () => {
+    pointerInside = false;
+    glowTargetIntensity = 0;
+    resetTiltSpring(tiltSpring, false);
+    clearHover();
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
+    const active = document.activeElement;
+    if (
+      active &&
+      (active.tagName === 'INPUT' ||
+        active.tagName === 'TEXTAREA' ||
+        active.tagName === 'SELECT' ||
+        (active as HTMLElement).isContentEditable)
+    ) {
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      next();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      prev();
+    }
+  };
+
+  renderer.domElement.addEventListener('pointerdown', onPointerDown);
+  renderer.domElement.addEventListener('pointermove', onPointerMove);
+  renderer.domElement.addEventListener('pointerup', onPointerUp);
+  renderer.domElement.addEventListener('pointercancel', onPointerCancel);
+  renderer.domElement.addEventListener('pointerleave', onPointerLeave);
+  window.addEventListener('keydown', onKeyDown);
+
+  const onHashChange = () => {
+    const target = parseHashSpread();
+    if (target !== null && target !== currentSpread) {
+      goToSpread(target);
+    }
+  };
+  window.addEventListener('hashchange', onHashChange);
+
+  /* ── 10. Resize & Frame Animation Loop ── */
+  const resize = () => {
+    const rect = host.getBoundingClientRect();
+    const w = Math.max(320, Math.round(rect.width));
+    const h = Math.max(240, Math.round(rect.height));
+    renderer.setSize(w, h, false);
+    updateCameraFit(w, h);
+  };
+  resize();
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(host);
+
+  let rafId = 0;
+  let lastNow = performance.now();
+
+  const renderFrame = (now: number) => {
+    if (disposed) return;
+    const dtSec = (now - lastNow) / 1000;
+    lastNow = now;
+
+    if (!document.querySelector('dialog[open]')) {
+      if (frontCoverP !== frontCoverTarget) {
+        const dur = dragFlip ? 320 : 720;
+        const t = clamp((now - frontAnimStart) / dur, 0, 1);
+        frontCoverP = lerp(frontCoverStart, frontCoverTarget, easeInOutCubic(t));
+        if (t >= 1) frontCoverP = frontCoverTarget;
+      }
+
+      if (backCoverP !== backCoverTarget) {
+        const dur = dragFlip ? 320 : 720;
+        const t = clamp((now - backAnimStart) / dur, 0, 1);
+        backCoverP = lerp(backCoverStart, backCoverTarget, easeInOutCubic(t));
+        if (t >= 1) backCoverP = backCoverTarget;
+      }
+
+      const openOnly = clamp(frontCoverP - backCoverP, 0, 1);
+
+      frontCoverPivot.rotation.z = Math.PI * frontCoverP;
+      frontCoverPivot.position.x = -0.048 * openOnly;
+      frontCoverPivot.position.y = lerp(BOOK_STACK_TOP, BOARD_TOTAL_THICK + 0.004, frontCoverP);
+
+      backCoverPivot.rotation.z = Math.PI * backCoverP;
+      backCoverPivot.position.x = 0.048 * openOnly;
+      backCoverPivot.position.y = lerp(0.004, BOOK_STACK_TOP + BOARD_TOTAL_THICK + 0.004, backCoverP);
+
+      const spineY = lerp((BOOK_STACK_TOP + BOARD_TOTAL_THICK) * 0.5, BOARD_TOTAL_THICK * 0.45, openOnly);
+      const spineScaleY = lerp(1, 0.28, openOnly);
+      const spineScaleX = lerp(1, 1.8, openOnly);
+      spineMesh.position.set(
+        lerp(-0.042, 0.042, backCoverP) * (1 - openOnly),
+        spineY,
+        0,
+      );
+      spineMesh.scale.set(spineScaleX, spineScaleY, 1);
+
+      paperSheets.forEach((sheet) => {
+        if (sheet.progress !== sheet.targetProgress) {
+          const elapsed = now - sheet.animStartTime;
+          if (elapsed >= 0) {
+            const t = clamp(elapsed / sheet.animDuration, 0, 1);
+            sheet.progress = lerp(sheet.startProgress, sheet.targetProgress, easeInOutCubic(t));
+            if (t >= 1) sheet.progress = sheet.targetProgress;
+          }
+        }
+
+        const rightStackY = PAPER_BASE_Y + (5 - sheet.index) * SHEET_STEP_Y;
+        const leftStackY = PAPER_BASE_Y + sheet.index * SHEET_STEP_Y;
+        const liftArc = Math.sin(Math.PI * sheet.progress) * 0.045;
+        sheet.group.position.x = lerp(0.032 * openOnly, -0.032 * openOnly, sheet.progress);
+        sheet.group.position.y = lerp(rightStackY, leftStackY, sheet.progress) + liftArc;
+
+        deformPaperSheet(sheet, openOnly);
+      });
+
+      // Center passport smoothly
+      if (dragFlip && (dragFlip.kind === 'front-cover' || dragFlip.kind === 'back-cover')) {
+        bookCenterX += (bookTargetX - bookCenterX) * 0.35;
+      } else {
+        bookCenterX += (bookTargetX - bookCenterX) * 0.14;
+      }
+      bookPivot.position.x = bookCenterX;
+
+      // Motion-Primitives Spring Tilt on Closed Hardcover (`rotationFactor = 9.5`, `isReverse = true`)
+      stepTiltSpring(tiltSpring, dtSec);
+      const maxRad = (9.5 * Math.PI) / 180;
+      tiltGroup.rotation.x = tiltSpring.y * maxRad;
+      tiltGroup.rotation.z = -tiltSpring.x * maxRad;
+      tiltGroup.position.y = tiltSpring.hover * 0.42;
+
+      // Pointer-following luminous specular glow
+      const targetGlow = pointerInside ? glowTargetIntensity : 0;
+      hoverGlowLight.intensity += (targetGlow - hoverGlowLight.intensity) * 0.14;
+      hoverGlowLight.position.x += (glowTargetX - hoverGlowLight.position.x) * 0.16;
+      hoverGlowLight.position.z += (glowTargetZ - hoverGlowLight.position.z) * 0.16;
+
+      renderer.render(scene, camera);
+    }
+
+    if (!document.hidden) {
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+  };
+
+  const startLoop = () => {
+    if (!disposed && !rafId) {
+      lastNow = performance.now();
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+  };
+  const onVisibility = () => {
+    if (document.hidden) {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    } else {
+      startLoop();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+
+  document.fonts?.ready.then(() => {
+    if (!disposed) pageStore.redrawAll(renderState);
+  });
+
+  const initialHashSpread = parseHashSpread();
+  if (initialHashSpread !== null && initialHashSpread !== 0) {
+    goToSpread(initialHashSpread, true);
+  } else {
+    paperSheets.forEach((s) => deformPaperSheet(s, 0));
+    emitSpread();
+  }
+
+  startLoop();
+  callbacks.onReady?.({ backendName });
+
+  return {
+    goToSpread,
+    next,
+    prev,
+    async setDarkMode(isDark: boolean) {
+      scene.background = new THREE.Color(isDark ? '#0a1511' : '#2c6842');
+      matMaterial.map = isDark ? matDarkTex : matDayTex;
+      matMaterial.needsUpdate = true;
+      renderer.toneMappingExposure = isDark ? 1.12 : 1.3;
+      hemiLight.intensity = isDark ? 0.68 : 1.35;
+      keyLight.intensity = isDark ? 1.75 : 2.75;
+      rimLight.intensity = isDark ? 0.85 : 1.35;
+      lampLight.intensity = isDark ? 64 : 0;
+    },
+    setLang(lang: 'en' | 'th') {
+      if (renderState.lang === lang) return;
+      renderState.lang = lang;
+      pageStore.redrawAll(renderState);
+      emitSpread();
+    },
+    markVisited(slug: string) {
+      if (!slug) return;
+      visitedSlugs.add(slug);
+      saveVisitedSlugs(visitedSlugs);
+      const key = PROJECT_TO_PAGE_KEY[slug];
+      if (key) pageStore.redrawPage(key, renderState);
+    },
+    goToProjectSpread(slug: string) {
+      const targetSpread = PROJECT_TO_SPREAD[slug];
+      if (typeof targetSpread === 'number' && targetSpread !== currentSpread) {
+        goToSpread(targetSpread);
+      }
+    },
+    clearEntryStamp() {
+      if (!renderState.entrySlug) return;
+      const slug = renderState.entrySlug;
+      renderState.entrySlug = null;
+      const key = PROJECT_TO_PAGE_KEY[slug];
+      if (key) pageStore.redrawPage(key, renderState);
+    },
+    getSpread: () => currentSpread,
+    sfx,
+    destroy() {
+      disposed = true;
+      window.clearTimeout(entryTimer);
+      window.clearTimeout(copyTimer);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('hashchange', onHashChange);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerup', onPointerUp);
+      renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
+      renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
+
+      scene.traverse((obj: THREE.Object3D) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.geometry) mesh.geometry.dispose();
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach((m) => m.dispose());
+        } else if (mesh.material) {
+          mesh.material.dispose();
+        }
+      });
+      pageStore.dispose();
+      [
+        matDayTex,
+        matDarkTex,
+        coverPbr.frontMap,
+        coverPbr.frontBump,
+        coverPbr.frontMetalness,
+        coverPbr.frontRoughness,
+        coverPbr.backMap,
+        coverPbr.backBump,
+        coverPbr.spineMap,
+        coverPbr.spineBump,
+        pageAlphaRight,
+        pageAlphaLeft,
+        postcardTex,
+        craftStickerTex,
+      ].forEach((t) => t?.dispose());
+      renderer.dispose();
+    },
+  };
+}

@@ -64,6 +64,16 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
 
+- **`2026-12-14` — Web Portfolio 3.0 (`dev-3.0` — WebGPU 3D Passport at `/passport-3d` & Unified HUD)**
+  - **WebGPU 3D Passport (`src/pages/passport-3d.astro`, `src/lib/passport3d/PassportScene3D.ts`, `src/lib/passport3d/textures.ts`, `src/types/three-webgpu.d.ts`):** Built real-time 3D hardcover passport using `three/webgpu` (`WebGPURenderer` with automatic `WebGL2` fallback, `PCFSoftShadowMap`, `ACESFilmicToneMapping`), extruded cobalt leather boards, curved 5-sheet paper stack, and bilingual (`EN/TH`) `InnerPageTextureStore` canvas textures.
+  - **Phase B Interactivity & Physics (`src/lib/tilt-spring.ts`):** Added Motion-Primitives spring tilt (`stiffness: 26.7`, `damping: 4.1`, `mass: 0.2`) on closed cover hover, pointer-following `hoverGlowLight`, real-time drag-to-flip, active-spread raycasting (`CaseStudyReaders`, click-to-copy email, social links), `VISITED ✓` / `ENTRY · CLEARED` stamps, and `#passport-*` URL hash sync.
+  - **Unified HUD & CSS Parity (`src/components/passport/PassportDesk.astro`, `PassportBook.astro`, `src/lib/passport-engine.ts`):** Unified `/passport-3d` and `/passport` HUD with a `3D WebGPU | CSS v3` switcher, spring tilt, brighter glow, and photographic leaf shadow (`public/media/passport/leaf-shadow-real.webp`).
+  - **Rules for AI Collaborators:**
+    1. Always import Three.js from `'three/webgpu'` in `src/lib/passport3d/*` — never mix `'three'` and `'three/webgpu'`.
+    2. Never put CSS `filter` on `.pp-book` (breaks `transform-style: preserve-3d` in `/passport`).
+    3. Never modify `/` (`v2.0` production) files (`FullscreenStage.astro`, `ParallaxSlider.*`) when working on `dev-3.0`.
+    4. Run `npm run build` before committing or pushing.
+
 - **`2026-12-13` — Web Portfolio 3.0 (`dev-3.0` — Designer Passport WIP at `/passport`)**
   - **Branched `dev-3.0` from `dev-2.0`** and removed legacy `src/pages/v3/` preview route.
   - **Data & MRZ (`src/data/passport.ts`, `src/lib/mrz.ts`):** 8-spread typed model (`cover`, `profile`, `work-a`, `work-b`, `experience`, `skills`, `contact`, `back`) + ICAO 9303 TD3 2×44 MRZ generator with real check digits.

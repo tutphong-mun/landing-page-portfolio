@@ -6,6 +6,8 @@ const leatherUrl = assetUrl('media/passport/leather-cobalt.webp');
 ---
 
 <div class="pp-cover-back" style={`--leather-url: url('${leatherUrl}');`}>
+  <!-- Brighter Motion-Primitives Spotlight Glow -->
+  <div class="pp-back-glint" aria-hidden="true"></div>
   <!-- Pressed vertical spine crease on right edge (ref-8.png) -->
   <div class="pp-spine-crease-right" aria-hidden="true"></div>
   <div class="pp-leather-stitch" aria-hidden="true"></div>
@@ -69,6 +71,23 @@ const leatherUrl = assetUrl('media/passport/leather-cobalt.webp');
       inset -14px 0 24px rgb(10 18 45 / 0.42),
       inset 2px 0 4px rgb(255 255 255 / 0.14);
     user-select: none;
+  }
+
+  .pp-back-glint {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      68% 58% at var(--spot-x, 50%) var(--spot-y, 44%),
+      rgb(255 255 255 / 0.4) 0%,
+      rgb(212 232 255 / 0.18) 38%,
+      transparent 72%
+    );
+    mix-blend-mode: screen;
+    opacity: calc(0.22 + var(--spot-opacity, 0) * 0.72);
+    transition: opacity 220ms ease;
   }
 
   .pp-spine-crease-right {

@@ -205,14 +205,13 @@
     width: var(--book-w);
     height: var(--book-h);
     transform-style: preserve-3d;
-    transition:
-      transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.45s ease;
+    transition: transform 0.72s cubic-bezier(0.32, 0.72, 0.24, 1);
     touch-action: pan-y;
   }
 
-  /* Center single closed cover horizontally on desktop + 3D mouse-hover tilt */
+  /* Center single closed cover horizontally on desktop + Motion-Primitives centered 3D spring tilt */
   .pp-book[data-layout='desktop'][data-book-state='closed-front'] {
+    transform-origin: 75% 50%;
     transform:
       translateX(calc(var(--page-w) * -0.5))
       translateY(var(--tilt-lift, 0px))
@@ -221,6 +220,7 @@
       scale(var(--tilt-scale, 1));
   }
   .pp-book[data-layout='desktop'][data-book-state='closed-back'] {
+    transform-origin: 25% 50%;
     transform:
       translateX(calc(var(--page-w) * 0.5))
       translateY(var(--tilt-lift, 0px))
@@ -229,15 +229,11 @@
       scale(var(--tilt-scale, 1));
   }
   .pp-book[data-layout='desktop'][data-book-state='open'] {
+    transform-origin: 50% 50%;
     transform: translateX(0);
   }
   .pp-book.is-tilting {
-    transition: filter 0.45s ease;
-  }
-
-  /* Subtle warm night-lamp paper dimming in dark mode */
-  :global(:root[data-theme='dark']) .pp-book {
-    filter: brightness(0.92) contrast(1.03) saturate(0.96);
+    transition: none;
   }
 
   /* Ambient desk shadow beneath passport (reacts opposite to closed-cover tilt light) */
@@ -273,6 +269,7 @@
       inset 0 0 0 1px rgb(255 255 255 / 0.16),
       inset 0 -2px 4px rgb(8 14 38 / 0.35),
       0 14px 32px rgb(6 26 16 / 0.34);
+    filter: brightness(1.1) contrast(1.1);
     transform: translateZ(-1px);
     pointer-events: none;
     opacity: 0;
@@ -349,7 +346,7 @@
     opacity: 0;
   }
 
-  /* Rigid Hinge Sheet */
+  /* Rigid Hinge Sheet (Hardcover turns use sturdy weighty ease; inner paper turns use CurveFlipRig) */
   .pp-sheet {
     position: absolute;
     top: 0;
@@ -361,6 +358,10 @@
     transform: rotateY(var(--drag-angle, 0deg));
     transition: transform 0.66s cubic-bezier(0.26, 0.86, 0.32, 1);
     will-change: transform;
+  }
+
+  .pp-sheet.is-hardcover-turn {
+    transition: transform 0.72s cubic-bezier(0.32, 0.72, 0.24, 1);
   }
 
   .pp-sheet.is-flipped {
@@ -377,22 +378,14 @@
     transition: none !important;
   }
 
-  /* Separate 3D Z-planes on closed covers so hover-tilt never Z-fights with underlying sheets */
-  .pp-book[data-layout='desktop'][data-book-state='closed-front']:not(.is-dragging):not(.is-curve-flipping)
-    .pp-sheet[data-pp-sheet='0'] {
-    transform: translateZ(4px) rotateY(0deg);
-  }
-  .pp-book[data-layout='desktop'][data-book-state='closed-front']:not(.is-dragging):not(.is-curve-flipping)
+  /* Hide inactive inner sheets ONLY when closed at rest so there is zero Z-fighting and zero open/close snap */
+  .pp-book[data-layout='desktop'][data-book-state='closed-front']:not(.is-dragging):not(.is-curve-flipping):not(.is-hardcover-animating)
     .pp-sheet:not([data-pp-sheet='0']) {
-    transform: translateZ(-2px) rotateY(0deg);
+    visibility: hidden;
   }
-  .pp-book[data-layout='desktop'][data-book-state='closed-back']:not(.is-dragging):not(.is-curve-flipping)
-    .pp-sheet[data-pp-sheet='6'] {
-    transform: translateZ(4px) rotateY(-180deg);
-  }
-  .pp-book[data-layout='desktop'][data-book-state='closed-back']:not(.is-dragging):not(.is-curve-flipping)
+  .pp-book[data-layout='desktop'][data-book-state='closed-back']:not(.is-dragging):not(.is-curve-flipping):not(.is-hardcover-animating)
     .pp-sheet:not([data-pp-sheet='6']) {
-    transform: translateZ(-2px) rotateY(-180deg);
+    visibility: hidden;
   }
 
   /* Individual Face (Page) — asymmetric rounded outer corners (book-1/book-2) + physical bleed on desktop */
@@ -416,27 +409,43 @@
     border-radius: 20px 2px 2px 20px;
   }
 
+  /* Thick, sturdy leather-wrapped hardcover board (visible physical edge depth) */
   .pp-face--cover {
     background: #2c3f86;
     color: #eef2fa;
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.12),
-      0 14px 32px rgb(6 14 28 / 0.34);
   }
   .pp-face--cover.pp-face--front {
     border-radius: 3px 26px 26px 3px;
     cursor: pointer;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      2px 1px 0 0 #20316e,
+      4px 2px 0 0 #182556,
+      5px 3px 0 0 rgb(10 18 44 / 0.72),
+      0 18px 36px rgb(6 14 28 / 0.42);
   }
   .pp-face--cover.pp-face--back {
     border-radius: 26px 3px 3px 26px;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      -2px 1px 0 0 #20316e,
+      -4px 2px 0 0 #182556,
+      -5px 3px 0 0 rgb(10 18 44 / 0.72),
+      0 18px 36px rgb(6 14 28 / 0.42);
   }
 
+  /* 3D-safe +10% brightness & contrast boost on 2D page/cover content (never breaks preserve-3d!) */
   .pp-face-inner {
     position: relative;
     width: 100%;
     height: 100%;
     border-radius: inherit;
     overflow: visible;
+    filter: brightness(1.1) contrast(1.1);
+    transition: filter 0.45s ease;
+  }
+  :global(:root[data-theme='dark']) .pp-face-inner {
+    filter: brightness(0.98) contrast(1.08) saturate(0.96);
   }
 
   /* Soft concave spine gutter curve shadow + gentle highlight dip (book-2 & page-flip.mov) */

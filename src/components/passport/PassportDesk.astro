@@ -117,34 +117,22 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     </svg>
   </div>
 
-  <!-- Dappled Sunlit Leaf Shadows ABOVE Book & Mat (mix-blend-mode: multiply, paused on hidden/reduced-motion) -->
-  <div class="pp-leaves pp-leaves--a" aria-hidden="true">
+  <!-- Real Photographic Leaf Shadow Overlay ON TOP OF EVERYTHING (mix-blend-mode: multiply) -->
+  <div class="pp-leaves pp-leaves--real" aria-hidden="true">
     <img
       class="pp-leaf-img"
-      src="/media/passport/leaf-shadow-a.webp"
+      src="/media/passport/leaf-shadow-real.webp"
       alt=""
       loading="eager"
       decoding="async"
-      onload="this.parentElement?.classList.add('has-leaf-img')"
-      onerror="this.style.display='none'"
-    />
-  </div>
-  <div class="pp-leaves pp-leaves--b" aria-hidden="true">
-    <img
-      class="pp-leaf-img"
-      src="/media/passport/leaf-shadow-b.webp"
-      alt=""
-      loading="eager"
-      decoding="async"
-      onload="this.parentElement?.classList.add('has-leaf-img')"
-      onerror="this.style.display='none'"
     />
   </div>
 
-  <!-- Night Desk Lamp Radial Spotlight (Active in html[data-theme="dark"]) -->
+  <!-- Sunlit Center Glow (Daylight) & Warm Desk Lamp Spotlight (Dark Mode) -->
+  <div class="pp-sun-glow" aria-hidden="true"></div>
   <div class="pp-lamp" aria-hidden="true"></div>
 
-  <!-- Minimal Floating Top Bar -->
+  <!-- Minimal Floating Top Bar (Unified HUD across CSS v3 & 3D WebGPU) -->
   <header class="pp-topbar">
     <div class="pp-topbar-left">
       <button
@@ -156,6 +144,19 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
         <span class="pp-brand-dot" aria-hidden="true"></span>
         <span>tutphong</span>
       </button>
+
+      <!-- 2-Segment Mode Switcher: 3D WebGPU <-> CSS v3 (active) -->
+      <div class="pp-mode-switch" role="group" aria-label="Passport renderer mode">
+        <a
+          href="/passport-3d"
+          class="pp-mode-pill"
+          data-pp-switch-3d
+          title="Switch to Real-Time 3D WebGPU Passport"
+        >
+          3D WebGPU
+        </a>
+        <span class="pp-mode-pill is-active">CSS v3</span>
+      </div>
     </div>
 
     <nav class="pp-topbar-nav" aria-label="Passport utilities">
@@ -168,18 +169,6 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
         <span data-lang-text="en">Work</span>
         <span data-lang-text="th">ผลงาน</span>
       </button>
-
-      <a
-        href="/"
-        class="pp-nav-link"
-        title="Switch to v2.0 Horizontal Gallery View"
-      >
-        <span data-lang-text="en">Gallery View</span>
-        <span data-lang-text="th">มุมมองแกลเลอรี</span>
-        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-          <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </a>
 
       <span class="pp-nav-sep" aria-hidden="true"></span>
 
@@ -211,6 +200,17 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
       <div class="pp-control-wrap">
         <ThemeToggle compact />
       </div>
+
+      <span class="pp-nav-sep pp-hide-sm" aria-hidden="true"></span>
+
+      <a
+        href="/"
+        class="pp-nav-link pp-hide-sm"
+        title="Switch to v2.0 Horizontal Gallery View"
+      >
+        <span data-lang-text="en">Gallery ↗</span>
+        <span data-lang-text="th">แกลเลอรี ↗</span>
+      </a>
     </nav>
   </header>
 
@@ -254,12 +254,10 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     </div>
   </aside>
 
-  <!-- Subtle Bottom Pager (Desktop + Mobile) -->
+  <!-- Unified Floating Bottom Pager (Desktop + Mobile) -->
   <footer class="pp-pager" aria-label="Page navigation">
     <button type="button" class="pp-pager-btn" data-pp-prev aria-label="Previous spread">
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <path d="M10 3.5 5.5 8 10 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
+      <span aria-hidden="true">‹</span>
       <span class="pp-pager-btn-label" data-lang-text="en">Prev</span>
       <span class="pp-pager-btn-label" data-lang-text="th">ก่อนหน้า</span>
     </button>
@@ -270,12 +268,26 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
       <span class="pp-pager-title" data-pp-pager-title>Cover</span>
     </div>
 
+    <ol class="pp-dots" role="list" aria-label="Jump to spread">
+      {PASSPORT_SPREADS.map((spread) => (
+        <li>
+          <button
+            type="button"
+            class="pp-dot"
+            data-pp-goto={spread.index}
+            title={`${String(spread.index).padStart(2, '0')} · ${spread.labelEn}`}
+            aria-label={`Spread ${spread.index}: ${spread.labelEn}`}
+          >
+            {String(spread.index).padStart(2, '0')}
+          </button>
+        </li>
+      ))}
+    </ol>
+
     <button type="button" class="pp-pager-btn" data-pp-next aria-label="Next spread">
       <span class="pp-pager-btn-label" data-lang-text="en">Next</span>
       <span class="pp-pager-btn-label" data-lang-text="th">ถัดไป</span>
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
+      <span aria-hidden="true">›</span>
     </button>
 
     <!-- Mobile Index Drawer Trigger -->
@@ -293,7 +305,10 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
       <span data-lang-text="th">สารบัญ</span>
     </button>
 
-    <span class="pp-kbd-hint" aria-hidden="true">← →</span>
+    <span class="pp-kbd-hint" aria-hidden="true">
+      <span data-lang-text="en">Drag to flip · ← →</span>
+      <span data-lang-text="th">ลากเพื่อพลิก · ← →</span>
+    </span>
   </footer>
 
   <!-- Mobile Bottom Sheet Index Drawer -->
@@ -318,6 +333,10 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
         ))}
       </ol>
       <div class="pp-drawer-foot">
+        <a href="/passport-3d" class="pp-drawer-gallery-link" data-pp-switch-3d>
+          <span data-lang-text="en">Switch to 3D WebGPU ↗</span>
+          <span data-lang-text="th">สลับไปโหมด 3D WebGPU ↗</span>
+        </a>
         <a href="/" class="pp-drawer-gallery-link">
           <span data-lang-text="en">Switch to Gallery View ↗</span>
           <span data-lang-text="th">สลับไปมุมมองแกลเลอรี ↗</span>
@@ -336,6 +355,16 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
   const boot = () => {
     const desk = document.querySelector<HTMLElement>('[data-pp-desk]');
     if (desk) initPassportEngine(desk);
+
+    // Carry current #passport-* spread hash when switching to 3D WebGPU mode
+    document.querySelectorAll<HTMLAnchorElement>('[data-pp-switch-3d]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const hash = window.location.hash;
+        if (hash.startsWith('#passport-')) {
+          link.href = `/passport-3d${hash}`;
+        }
+      });
+    });
   };
 
   if (document.readyState === 'loading') {
@@ -347,21 +376,22 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
 
 <style>
   .pp-desk {
-    --mat-bg-center: #499a67;
-    --mat-bg-mid: #3f8b5b;
-    --mat-bg-edge: #2c6842;
-    --mat-line: #ebf8ef;
-    --ui-glass: rgb(248 245 238 / 0.88);
-    --ui-glass-border: rgb(255 255 255 / 0.48);
-    --ui-ink: #17211c;
-    --ui-muted: #4b5d54;
+    /* +10% brightness & contrast boosted sunlit emerald cutting mat */
+    --mat-bg-center: #52ad74;
+    --mat-bg-mid: #449a64;
+    --mat-bg-edge: #2d7247;
+    --mat-line: #f2fff6;
+    --ui-glass: rgb(252 250 245 / 0.92);
+    --ui-glass-border: rgb(255 255 255 / 0.56);
+    --ui-ink: #121b17;
+    --ui-muted: #42544b;
 
     position: relative;
     width: 100%;
     height: 100dvh;
     overflow: hidden;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: 1fr;
     background: radial-gradient(
       ellipse 78% 72% at 50% 46%,
       var(--mat-bg-center) 0%,
@@ -374,14 +404,14 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
 
   /* Night Desk Lamp Theme (reads existing html[data-theme="dark"]) */
   :global(:root[data-theme='dark']) .pp-desk {
-    --mat-bg-center: #162a23;
-    --mat-bg-mid: #10201a;
-    --mat-bg-edge: #07100d;
-    --mat-line: #769a8a;
-    --ui-glass: rgb(18 24 22 / 0.84);
-    --ui-glass-border: rgb(255 245 225 / 0.14);
-    --ui-ink: #f3ede2;
-    --ui-muted: #a6b2ab;
+    --mat-bg-center: #1b342b;
+    --mat-bg-mid: #132720;
+    --mat-bg-edge: #081310;
+    --mat-line: #84ab9a;
+    --ui-glass: rgb(20 27 25 / 0.88);
+    --ui-glass-border: rgb(255 245 225 / 0.18);
+    --ui-ink: #f7f2e8;
+    --ui-muted: #b0bdb6;
   }
 
   /* Matte PVC/Vinyl Cutting Mat Micro-Grain Layer */
@@ -408,7 +438,8 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     pointer-events: none;
     z-index: 2;
     color: var(--mat-line);
-    opacity: 0.82;
+    opacity: 0.9;
+    filter: brightness(1.1) contrast(1.1);
     transition: opacity 0.45s ease, color 0.45s ease;
   }
   :global(:root[data-theme='dark']) .pp-mat {
@@ -421,32 +452,16 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     font-family: var(--f-body);
   }
 
-  /* Dappled Sunlit Leaf Shadows falling over BOTH cutting mat & passport pages (ref-1..ref-8) */
+  /* Real Photographic Leaf Shadow Overlay ON TOP OF ENTIRE DESK & UI (mix-blend-mode: multiply) */
   .pp-leaves {
-    position: absolute;
-    inset: -6%;
+    position: fixed;
+    inset: -4%;
     pointer-events: none;
-    z-index: 25;
+    z-index: 60;
     mix-blend-mode: multiply;
-    opacity: 0.54;
+    opacity: 0.78;
     transition: opacity 0.55s ease;
-  }
-  .pp-leaves--a {
-    background:
-      radial-gradient(ellipse 26% 14% at 14% 18%, rgb(8 32 20 / 0.32), transparent 72%),
-      radial-gradient(ellipse 30% 16% at 84% 22%, rgb(8 32 20 / 0.3), transparent 72%),
-      radial-gradient(ellipse 28% 15% at 78% 82%, rgb(8 32 20 / 0.28), transparent 72%);
-    animation: pp-leaf-sway-a 20s ease-in-out infinite alternate;
-  }
-  .pp-leaves--b {
-    opacity: 0.42;
-    background:
-      radial-gradient(ellipse 24% 14% at 24% 76%, rgb(8 32 20 / 0.26), transparent 72%),
-      radial-gradient(ellipse 22% 13% at 68% 12%, rgb(8 32 20 / 0.24), transparent 72%);
-    animation: pp-leaf-sway-b 28s ease-in-out infinite alternate;
-  }
-  .pp-leaves.has-leaf-img {
-    background: none;
+    animation: pp-leaf-sway-a 22s ease-in-out infinite alternate;
   }
   .pp-leaf-img {
     width: 100%;
@@ -455,7 +470,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     display: block;
   }
   :global(:root[data-theme='dark']) .pp-leaves {
-    opacity: 0.14;
+    opacity: 0.22;
   }
   .pp-desk.is-doc-hidden .pp-leaves,
   .pp-desk[data-reduced-motion='true'] .pp-leaves {
@@ -484,7 +499,28 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     }
   }
 
-  /* Warm Overhead Desk Lamp Spotlight (Dark Mode) */
+  /* Brighter Sunlit Center Glow (Daylight) */
+  .pp-sun-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    mix-blend-mode: screen;
+    opacity: 1;
+    transition: opacity 0.55s ease;
+    background:
+      radial-gradient(
+        ellipse 58% 64% at 50% 46%,
+        rgb(255 252 240 / 0.24) 0%,
+        rgb(225 255 235 / 0.1) 46%,
+        transparent 76%
+      );
+  }
+  :global(:root[data-theme='dark']) .pp-sun-glow {
+    opacity: 0;
+  }
+
+  /* Warm Overhead Desk Lamp Spotlight (Dark Mode — Brighter Pool) */
   .pp-lamp {
     position: absolute;
     inset: 0;
@@ -494,25 +530,28 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     transition: opacity 0.55s ease;
     background:
       radial-gradient(
-        ellipse 56% 62% at 50% 48%,
-        rgb(255 216 154 / 0.22) 0%,
-        rgb(255 198 122 / 0.08) 42%,
-        rgb(4 8 7 / 0.54) 100%
+        ellipse 58% 64% at 50% 48%,
+        rgb(255 218 158 / 0.34) 0%,
+        rgb(255 198 122 / 0.14) 44%,
+        rgb(4 8 7 / 0.52) 100%
       );
   }
   :global(:root[data-theme='dark']) .pp-lamp {
     opacity: 1;
   }
 
-  /* Floating Top Bar */
+  /* Floating Top Bar (Matches 3D WebGPU HUD pixel-for-pixel) */
   .pp-topbar {
-    position: relative;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
     z-index: 40;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 14px 20px 6px;
+    gap: 10px;
+    padding: 14px 20px;
     pointer-events: none;
   }
   .pp-topbar-left,
@@ -520,8 +559,8 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 8px;
+    gap: 5px;
+    padding: 5px 7px;
     border-radius: 999px;
     background: var(--ui-glass);
     border: 1px solid var(--ui-glass-border);
@@ -584,6 +623,40 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
   :global(:root[data-theme='dark']) .pp-nav-btn.is-active {
     background: #f3ede2;
     color: #121816;
+  }
+
+  /* Unified 2-Segment 3D WebGPU <-> CSS v3 Mode Switcher */
+  .pp-mode-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgb(120 140 130 / 0.14);
+    gap: 2px;
+  }
+  .pp-mode-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font: 700 11px / 1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.03em;
+    color: var(--ui-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .pp-mode-pill:hover:not(.is-active) {
+    color: var(--ui-ink);
+    background: rgb(120 140 130 / 0.16);
+  }
+  .pp-mode-pill.is-active {
+    background: #2c4396;
+    color: #ffffff;
+  }
+  :global(:root[data-theme='dark']) .pp-mode-pill.is-active {
+    background: #4e6cd6;
+    color: #ffffff;
   }
 
   .pp-nav-sep {
@@ -761,35 +834,38 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     opacity: 1;
   }
 
-  /* Bottom Pager */
+  /* Unified Bottom Pager (Fixed Bottom Center matching 3D WebGPU HUD) */
   .pp-pager {
-    position: relative;
-    z-index: 30;
-    justify-self: center;
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 40;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-    padding: 5px 10px;
+    gap: 10px;
+    padding: 6px 12px;
     border-radius: 999px;
     background: var(--ui-glass);
     border: 1px solid var(--ui-glass-border);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 8px 22px rgb(4 18 12 / 0.18);
+    box-shadow: 0 10px 28px rgb(4 18 12 / 0.2);
+    max-width: calc(100vw - 24px);
   }
 
   .pp-pager-btn {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 6px 11px;
+    padding: 6px 10px;
     border: 0;
     border-radius: 999px;
     background: transparent;
     color: var(--ui-ink);
     font: 600 12.5px / 1 var(--f-body);
     cursor: pointer;
+    white-space: nowrap;
     transition:
       background-color 0.16s ease,
       opacity 0.16s ease;
@@ -805,29 +881,61 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
   .pp-pager-status {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding-inline: 8px;
-    font: 600 12px / 1 var(--f-body);
+    gap: 6px;
+    font: 600 12.5px / 1 var(--f-body);
     font-variant-numeric: tabular-nums;
     color: var(--ui-ink);
+    white-space: nowrap;
+  }
+  .pp-pager-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   .pp-pager-sep {
-    opacity: 0.35;
+    opacity: 0.4;
   }
   .pp-pager-title {
     color: var(--ui-muted);
-    min-width: 64px;
+    min-width: 56px;
     text-align: center;
   }
 
-  .pp-kbd-hint {
-    margin-left: 4px;
-    padding: 4px 7px;
-    border-radius: 6px;
-    background: rgb(128 128 128 / 0.13);
+  .pp-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pp-dot {
+    border: 0;
+    background: transparent;
     color: var(--ui-muted);
-    font: 600 10.5px / 1 var(--f-body);
-    letter-spacing: 0.06em;
+    font: 600 11px / 1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 5px 6px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .pp-dot:hover {
+    background: rgb(128 128 128 / 0.16);
+    color: var(--ui-ink);
+  }
+  .pp-dot.is-active {
+    background: #2c4396;
+    color: #ffffff;
+  }
+  :global(:root[data-theme='dark']) .pp-dot.is-active {
+    background: #4e6cd6;
+    color: #ffffff;
+  }
+
+  .pp-kbd-hint {
+    padding-left: 8px;
+    border-left: 1px solid color-mix(in srgb, var(--ui-ink) 18%, transparent);
+    color: var(--ui-muted);
+    font: 500 11px / 1 var(--f-body);
+    white-space: nowrap;
   }
 
   .pp-mobile-index-btn {
@@ -913,6 +1021,10 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid rgb(128 128 128 / 0.18);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 14px;
     text-align: center;
   }
   .pp-drawer-gallery-link {
@@ -923,10 +1035,17 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     opacity: 0.8;
   }
 
-  /* Mobile Responsive Adjustments */
+  /* Unified Responsive Adjustments */
+  @media (max-width: 960px) {
+    .pp-dots,
+    .pp-kbd-hint,
+    .pp-hide-sm {
+      display: none;
+    }
+  }
   @media (max-width: 767px) {
     .pp-topbar {
-      padding: 10px 12px 4px;
+      padding: 10px 12px;
       gap: 6px;
     }
     .pp-topbar-left,
@@ -935,10 +1054,6 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
       gap: 3px;
     }
     .pp-brand {
-      padding: 6px 8px;
-      font-size: 13.5px;
-    }
-    .pp-nav-link {
       display: none;
     }
     .pp-nav-btn {
@@ -950,13 +1065,12 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     }
 
     .pp-index-flap,
-    .pp-kbd-hint,
     .pp-pager-btn-label {
       display: none;
     }
 
     .pp-pager {
-      margin-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       padding: 5px 8px;
       gap: 4px;
     }

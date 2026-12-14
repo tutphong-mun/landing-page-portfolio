@@ -1,0 +1,745 @@
+---
+import Base from '../layouts/Base.astro';
+import LangToggle from '../components/LangToggle.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import CaseStudyReaders from '../components/CaseStudyReaders.astro';
+import Lightbox from '../components/Lightbox.astro';
+import CurvedCurtain from '../components/CurvedCurtain.astro';
+import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
+---
+
+<Base
+  title="Tutphong Mungkalakul — Designer Passport 3D (WebGPU)"
+  description="Interactive real-time 3D WebGPU Designer Passport by Tutphong Mungkalakul."
+>
+  <div class="pp3d-root" data-pp3d-root>
+    <!-- Real-time 3D WebGPU / WebGL2 Canvas -->
+    <div id="pp3d-canvas-host" class="pp3d-canvas-host" data-pp3d-host>
+      <div class="pp3d-loading" data-pp3d-loading>
+        <span class="pp3d-spinner" aria-hidden="true"></span>
+        <span>Initializing 3D Passport…</span>
+      </div>
+    </div>
+
+    <!-- Sunlit Center Glow (Daylight) & Warm Desk Lamp Glow (Dark Mode) -->
+    <div class="pp3d-sun-glow" aria-hidden="true"></div>
+
+    <!-- Raw Photographic Leaf Shadow Overlay (mix-blend-mode: multiply) -->
+    <div class="pp3d-leaves" aria-hidden="true">
+      <img
+        src="/media/passport/leaf-shadow-real.webp"
+        alt=""
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+
+    <!-- Unified Floating Top Bar (Matches CSS v3 HUD pixel-for-pixel) -->
+    <header class="pp3d-topbar">
+      <div class="pp3d-topbar-left">
+        <button type="button" class="pp3d-brand" data-pp3d-home title="Return to Passport Cover">
+          <span class="pp3d-brand-dot" aria-hidden="true"></span>
+          <span>tutphong</span>
+        </button>
+
+        <!-- 2-Segment Mode Switcher: 3D WebGPU (active) <-> CSS v3 -->
+        <div class="pp3d-mode-switch" role="group" aria-label="Passport renderer mode">
+          <span class="pp3d-mode-pill is-active" data-pp3d-backend>3D WebGPU</span>
+          <a
+            href="/passport"
+            class="pp3d-mode-pill"
+            data-pp3d-switch-css
+            title="Switch to CSS 3D Passport"
+          >
+            CSS v3
+          </a>
+        </div>
+      </div>
+
+      <nav class="pp3d-topbar-nav" aria-label="Passport utilities">
+        <button
+          type="button"
+          class="pp3d-btn"
+          data-pp3d-work
+          title="Jump to Selected Work"
+        >
+          <span data-lang-text="en">Work</span>
+          <span data-lang-text="th">ผลงาน</span>
+        </button>
+
+        <span class="pp3d-sep" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          class="pp3d-icon-btn pp-sound-btn"
+          data-pp-sound-toggle
+          data-sound="off"
+          aria-pressed="false"
+          aria-label="Enable tactile sound effects"
+          title="Sound: OFF"
+        >
+          <svg class="i-sound-off" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <svg class="i-sound-on" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <div class="pp3d-control-wrap">
+          <LangToggle variant="compact" />
+        </div>
+
+        <div class="pp3d-control-wrap">
+          <ThemeToggle compact />
+        </div>
+
+        <span class="pp3d-sep pp3d-hide-sm" aria-hidden="true"></span>
+
+        <a href="/" class="pp3d-link pp3d-hide-sm" title="Switch to v2.0 Horizontal Gallery">
+          <span data-lang-text="en">Gallery ↗</span>
+          <span data-lang-text="th">แกลเลอรี ↗</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Floating Raycast Hover Caption Pill -->
+    <div class="pp3d-hover-pill" data-pp3d-hover-pill hidden aria-live="polite"></div>
+
+    <!-- Unified Floating Bottom Pager (Matches CSS v3 HUD pixel-for-pixel) -->
+    <footer class="pp3d-pager" aria-label="Page navigation">
+      <button type="button" class="pp3d-pager-btn" data-pp3d-prev aria-label="Previous spread">
+        <span aria-hidden="true">‹</span>
+        <span class="pp3d-pager-btn-label" data-lang-text="en">Prev</span>
+        <span class="pp3d-pager-btn-label" data-lang-text="th">ก่อนหน้า</span>
+      </button>
+
+      <div class="pp3d-pager-readout">
+        <span class="pp3d-pager-num" data-pp3d-num>00 · 07</span>
+        <span class="pp3d-pager-sep" aria-hidden="true">/</span>
+        <span class="pp3d-pager-title" data-pp3d-title>Cover</span>
+      </div>
+
+      <ol class="pp3d-dots" role="list" aria-label="Jump to spread">
+        {PASSPORT_3D_SPREADS.map((s) => (
+          <li>
+            <button
+              type="button"
+              class="pp3d-dot"
+              data-pp3d-goto={s.index}
+              title={`${String(s.index).padStart(2, '0')} · ${s.labelEn}`}
+              aria-label={`Spread ${s.index}: ${s.labelEn}`}
+            >
+              {String(s.index).padStart(2, '0')}
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <button type="button" class="pp3d-pager-btn" data-pp3d-next aria-label="Next spread">
+        <span class="pp3d-pager-btn-label" data-lang-text="en">Next</span>
+        <span class="pp3d-pager-btn-label" data-lang-text="th">ถัดไป</span>
+        <span aria-hidden="true">›</span>
+      </button>
+
+      <span class="pp3d-hint" aria-hidden="true">
+        <span data-lang-text="en">Drag to flip · ← →</span>
+        <span data-lang-text="th">ลากเพื่อพลิก · ← →</span>
+      </span>
+    </footer>
+
+    <!-- Hidden Case Study Trigger (CaseStudyReaders global click delegation) -->
+    <button type="button" data-pp3d-case-trigger data-open-case="" hidden></button>
+  </div>
+
+  <!-- Shared v1.0 Case Study Readers, Lightbox & Curved Curtain Transition -->
+  <CaseStudyReaders />
+  <Lightbox />
+  <CurvedCurtain />
+</Base>
+
+<script>
+  import { mountPassportScene3D, type Passport3dController } from '../lib/passport3d/PassportScene3D';
+
+  document.body.dataset.csReturnLabel = 'Passport';
+  document.body.dataset.csReturnTarget = '[data-pp3d-root]';
+
+  let controller: Passport3dController | null = null;
+  let rootObserver: MutationObserver | null = null;
+  let clearEntryTimeout = 0;
+
+  const init = async () => {
+    const host = document.querySelector<HTMLElement>('[data-pp3d-host]');
+    if (!host) return;
+
+    const badge = document.querySelector<HTMLElement>('[data-pp3d-backend]');
+    const numEl = document.querySelector<HTMLElement>('[data-pp3d-num]');
+    const titleEl = document.querySelector<HTMLElement>('[data-pp3d-title]');
+    const prevBtn = document.querySelector<HTMLButtonElement>('[data-pp3d-prev]');
+    const nextBtn = document.querySelector<HTMLButtonElement>('[data-pp3d-next]');
+    const workBtn = document.querySelector<HTMLButtonElement>('[data-pp3d-work]');
+    const soundBtn = document.querySelector<HTMLButtonElement>('[data-pp-sound-toggle]');
+    const hoverPill = document.querySelector<HTMLElement>('[data-pp3d-hover-pill]');
+    const caseTrigger = document.querySelector<HTMLButtonElement>('[data-pp3d-case-trigger]');
+    const switchCss = document.querySelector<HTMLAnchorElement>('[data-pp3d-switch-css]');
+    const dotBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pp3d-goto]')];
+
+    controller = await mountPassportScene3D(host, {
+      onReady({ backendName }) {
+        if (badge) {
+          badge.textContent = `3D ${backendName}`;
+          badge.dataset.backend = backendName.toLowerCase();
+        }
+      },
+      onSpreadChange(spread, meta) {
+        const lang = document.documentElement.dataset.lang === 'th' ? 'th' : 'en';
+        if (numEl) numEl.textContent = `${String(spread).padStart(2, '0')} · 07`;
+        if (titleEl) titleEl.textContent = lang === 'th' ? meta.labelTh : meta.labelEn;
+        if (prevBtn) prevBtn.disabled = spread <= 0;
+        if (nextBtn) nextBtn.disabled = spread >= 7;
+        workBtn?.classList.toggle('is-active', spread === 2 || spread === 3);
+        dotBtns.forEach((btn) => {
+          const idx = Number(btn.dataset.pp3dGoto);
+          const active = idx === spread;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-current', active ? 'page' : 'false');
+        });
+      },
+      onHoverChange(label) {
+        if (!hoverPill) return;
+        if (label) {
+          hoverPill.textContent = label;
+          hoverPill.hidden = false;
+        } else {
+          hoverPill.hidden = true;
+        }
+      },
+      onOpenProject(slug) {
+        if (!caseTrigger) return;
+        caseTrigger.dataset.openCase = slug;
+        caseTrigger.click();
+        window.clearTimeout(clearEntryTimeout);
+        clearEntryTimeout = window.setTimeout(() => {
+          controller?.clearEntryStamp();
+        }, 500);
+      },
+      onEmailCopied() {
+        if (!hoverPill) return;
+        const isTh = document.documentElement.dataset.lang === 'th';
+        hoverPill.textContent = isTh ? 'คัดลอกอีเมลแล้ว ✓' : 'Copied tutphong.mun@gmail.com ✓';
+        hoverPill.hidden = false;
+      },
+    });
+
+    document.querySelector('[data-pp3d-home]')?.addEventListener('click', () => {
+      controller?.goToSpread(0);
+    });
+    workBtn?.addEventListener('click', () => {
+      controller?.goToSpread(2);
+    });
+    prevBtn?.addEventListener('click', () => controller?.prev());
+    nextBtn?.addEventListener('click', () => controller?.next());
+    dotBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.pp3dGoto);
+        if (Number.isFinite(idx)) controller?.goToSpread(idx);
+      });
+    });
+
+    switchCss?.addEventListener('click', () => {
+      const hash = window.location.hash;
+      if (hash.startsWith('#passport-')) {
+        switchCss.href = `/passport${hash}`;
+      }
+    });
+
+    soundBtn?.addEventListener('click', () => {
+      controller?.sfx.toggle();
+    });
+
+    window.addEventListener('cs:closed', ((e: CustomEvent<{ slug?: string }>) => {
+      const slug = e.detail?.slug;
+      controller?.clearEntryStamp();
+      if (slug) {
+        controller?.markVisited(slug);
+        controller?.goToProjectSpread(slug);
+      }
+      controller?.sfx.play('stamp');
+    }) as EventListener);
+
+    rootObserver = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.attributeName === 'data-theme') {
+          const isDark = document.documentElement.dataset.theme === 'dark';
+          void controller?.setDarkMode(isDark);
+        } else if (m.attributeName === 'data-lang') {
+          const lang = document.documentElement.dataset.lang === 'th' ? 'th' : 'en';
+          controller?.setLang(lang);
+        }
+      }
+    });
+    rootObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-lang'],
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => void init(), { once: true });
+  } else {
+    void init();
+  }
+
+  window.addEventListener('pagehide', () => {
+    window.clearTimeout(clearEntryTimeout);
+    rootObserver?.disconnect();
+    controller?.destroy();
+    controller = null;
+  });
+</script>
+
+<style>
+  :global(html),
+  :global(body) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .pp3d-root {
+    --glass-bg: rgb(252 250 245 / 0.92);
+    --glass-border: rgb(255 255 255 / 0.56);
+    --ink: #121b17;
+    --muted: #42544b;
+
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #2c6842;
+    color: var(--ink);
+  }
+
+  :global(:root[data-theme='dark']) .pp3d-root {
+    --glass-bg: rgb(20 27 25 / 0.88);
+    --glass-border: rgb(255 245 225 / 0.18);
+    --ink: #f7f2e8;
+    --muted: #b0bdb6;
+    background: #0a1511;
+  }
+
+  .pp3d-canvas-host {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: grab;
+  }
+  .pp3d-canvas-host:active {
+    cursor: grabbing;
+  }
+
+  .pp3d-loading {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #eef8f1;
+    font: 600 13px / 1 var(--f-body);
+    letter-spacing: 0.03em;
+  }
+  .pp3d-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgb(238 248 241 / 0.3);
+    border-top-color: #eef8f1;
+    border-radius: 50%;
+    animation: pp3d-spin 0.8s linear infinite;
+  }
+  @keyframes pp3d-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Brighter Sunlit Center Glow (Daylight) & Warm Desk Lamp Glow (Dark Mode) */
+  .pp3d-sun-glow {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background:
+      radial-gradient(
+        ellipse 56% 62% at 50% 46%,
+        rgb(255 252 242 / 0.24) 0%,
+        rgb(228 255 236 / 0.1) 46%,
+        transparent 74%
+      );
+    transition: opacity 0.55s ease, background 0.55s ease;
+  }
+  :global(:root[data-theme='dark']) .pp3d-sun-glow {
+    background:
+      radial-gradient(
+        ellipse 56% 62% at 50% 48%,
+        rgb(255 218 158 / 0.28) 0%,
+        rgb(255 198 122 / 0.1) 44%,
+        transparent 74%
+      );
+  }
+
+  /* Raw Photographic Leaf Shadow Overlay (mix-blend-mode: multiply) */
+  .pp3d-leaves {
+    position: fixed;
+    inset: -4%;
+    z-index: 20;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    opacity: 0.78;
+    transition: opacity 0.5s ease;
+    animation: pp3d-sway 22s ease-in-out infinite alternate;
+  }
+  .pp3d-leaves img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  :global(:root[data-theme='dark']) .pp3d-leaves {
+    opacity: 0.22;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pp3d-leaves {
+      animation: none;
+    }
+  }
+  @keyframes pp3d-sway {
+    from {
+      transform: translate3d(-1.2%, -0.8%, 0) rotate(-1deg);
+    }
+    to {
+      transform: translate3d(1.6%, 1.2%, 0) rotate(1.1deg);
+    }
+  }
+
+  /* Unified Floating Top Bar */
+  .pp3d-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 20px;
+    pointer-events: none;
+  }
+  .pp3d-topbar-left,
+  .pp3d-topbar-nav {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 7px;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px rgb(4 18 12 / 0.16);
+  }
+
+  .pp3d-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 700 14.5px / 1 var(--f-display);
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    transition: background-color 0.18s ease;
+  }
+  .pp3d-brand:hover {
+    background: rgb(128 128 128 / 0.12);
+  }
+  .pp3d-brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d8a94c;
+    box-shadow: 0 0 0 2px rgb(216 169 76 / 0.26);
+  }
+
+  .pp3d-btn,
+  .pp3d-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 600 12.5px / 1 var(--f-body);
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .pp3d-btn:hover,
+  .pp3d-link:hover {
+    background: rgb(128 128 128 / 0.13);
+  }
+  .pp3d-btn.is-active {
+    background: var(--ink);
+    color: #faf7f0;
+  }
+  :global(:root[data-theme='dark']) .pp3d-btn.is-active {
+    background: #f3ede2;
+    color: #121816;
+  }
+
+  .pp3d-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.18s ease, background-color 0.18s ease;
+  }
+  .pp3d-icon-btn:hover {
+    color: var(--ink);
+    background: rgb(128 128 128 / 0.14);
+  }
+  .pp3d-sound-btn svg {
+    grid-area: 1 / 1;
+    transition: opacity 0.18s ease;
+  }
+  .pp3d-sound-btn[data-sound='off'] .i-sound-on,
+  .pp3d-sound-btn[data-sound='on'] .i-sound-off {
+    opacity: 0;
+  }
+  .pp3d-sound-btn[data-sound='on'] {
+    color: var(--ink);
+  }
+
+  /* 2-Segment 3D WebGPU <-> CSS v3 Mode Switcher */
+  .pp3d-mode-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgb(120 140 130 / 0.14);
+    gap: 2px;
+  }
+  .pp3d-mode-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font: 700 11px / 1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .pp3d-mode-pill:hover:not(.is-active) {
+    color: var(--ink);
+    background: rgb(120 140 130 / 0.16);
+  }
+  .pp3d-mode-pill.is-active {
+    background: #2c4396;
+    color: #ffffff;
+  }
+  :global(:root[data-theme='dark']) .pp3d-mode-pill.is-active {
+    background: #4e6cd6;
+    color: #ffffff;
+  }
+
+  .pp3d-sep {
+    width: 1px;
+    height: 18px;
+    background: color-mix(in srgb, var(--ink) 16%, transparent);
+    margin-inline: 2px;
+  }
+  .pp3d-control-wrap {
+    display: inline-flex;
+    align-items: center;
+  }
+  .pp3d-control-wrap :global(.theme-toggle.is-compact) {
+    min-height: 32px;
+    min-width: 32px;
+  }
+  .pp3d-control-wrap :global(.theme-toggle.is-compact .compact-ico) {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+  }
+
+  /* Floating Raycast Hover Caption Pill */
+  .pp3d-hover-pill {
+    position: fixed;
+    left: 50%;
+    bottom: 66px;
+    transform: translateX(-50%);
+    z-index: 40;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #141b2c;
+    color: #f6f8ff;
+    font: 600 12px / 1 var(--f-body);
+    letter-spacing: 0.02em;
+    box-shadow: 0 8px 22px rgb(6 14 28 / 0.28);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Unified Bottom Pager */
+  .pp3d-pager {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 28px rgb(4 18 12 / 0.2);
+    max-width: calc(100vw - 24px);
+  }
+  .pp3d-pager-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 600 12.5px / 1 var(--f-body);
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.16s ease, opacity 0.16s ease;
+  }
+  .pp3d-pager-btn:hover:not(:disabled) {
+    background: rgb(128 128 128 / 0.14);
+  }
+  .pp3d-pager-btn:disabled {
+    opacity: 0.34;
+    cursor: default;
+  }
+  .pp3d-pager-readout {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 600 12.5px / 1 var(--f-body);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pp3d-pager-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .pp3d-pager-sep {
+    opacity: 0.4;
+  }
+  .pp3d-pager-title {
+    color: var(--muted);
+    min-width: 56px;
+    text-align: center;
+  }
+  .pp3d-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pp3d-dot {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 600 11px / 1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 5px 6px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .pp3d-dot:hover {
+    background: rgb(128 128 128 / 0.16);
+    color: var(--ink);
+  }
+  .pp3d-dot.is-active {
+    background: #2c4396;
+    color: #ffffff;
+  }
+  :global(:root[data-theme='dark']) .pp3d-dot.is-active {
+    background: #4e6cd6;
+    color: #ffffff;
+  }
+  .pp3d-hint {
+    font: 500 11px / 1 var(--f-body);
+    color: var(--muted);
+    padding-left: 8px;
+    border-left: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 960px) {
+    .pp3d-dots,
+    .pp3d-hint,
+    .pp3d-hide-sm {
+      display: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .pp3d-topbar {
+      padding: 10px 12px;
+      gap: 6px;
+    }
+    .pp3d-topbar-left,
+    .pp3d-topbar-nav {
+      padding: 4px 6px;
+      gap: 3px;
+    }
+    .pp3d-brand {
+      display: none;
+    }
+    .pp3d-btn {
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    .pp3d-sep {
+      display: none;
+    }
+    .pp3d-pager-btn-label {
+      display: none;
+    }
+    .pp3d-pager {
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      padding: 5px 8px;
+      gap: 4px;
+    }
+  }
+</style>

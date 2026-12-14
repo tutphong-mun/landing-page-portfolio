@@ -19,6 +19,11 @@ import {
   type PassportSfxApi,
   type PassportSfxEvent,
 } from './passport-sfx';
+import {
+  createTiltSpring,
+  resetTiltSpring,
+  stepTiltSpring,
+} from './tilt-spring';
 
 export type { PassportSfxApi, PassportSfxEvent };
 
@@ -196,71 +201,70 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
   const abortController = new AbortController();
   const { signal } = abortController;
 
-  /* ── Closed-Cover 3D Mouse-Hover Tilt (Desktop Fine Pointer) ── */
-  let tiltTargetX = 0;
-  let tiltTargetY = 0;
-  let tiltCurX = 0;
-  let tiltCurY = 0;
-  let tiltHovering = false;
+  /* ── Closed-Cover Motion-Primitives Spring Tilt & Spotlight Tracking ── */
+  const tilt = createTiltSpring();
   let tiltRaf = 0;
+  let tiltLastTime = 0;
 
   const applyTiltVars = () => {
-    const rx = (-tiltCurY * 5.5).toFixed(3);
-    const ry = (tiltCurX * 6.5).toFixed(3);
-    const mag = Math.min(1, Math.hypot(tiltCurX, tiltCurY));
-    const lift = tiltHovering ? (-4 * Math.max(0.35, mag)).toFixed(2) : '0';
-    const scale = tiltHovering ? (1 + 0.012 * Math.max(0.35, mag)).toFixed(4) : '1';
-    const shX = (-tiltCurX * 14).toFixed(2);
-    const shY = (8 - tiltCurY * 10).toFixed(2);
+    const rx = (tilt.y * 9).toFixed(3);
+    const ry = (-tilt.x * 9).toFixed(3);
+    const lift = (-4 * tilt.hover).toFixed(2);
+    const scale = (1 + 0.014 * tilt.hover).toFixed(4);
+    const spotX = (50 + tilt.x * 46).toFixed(2);
+    const spotY = (50 + tilt.y * 46).toFixed(2);
+    const shX = (-tilt.x * 16).toFixed(2);
+    const shY = (10 - tilt.y * 12).toFixed(2);
 
-    book.style.setProperty('--tilt-x', tiltCurX.toFixed(4));
-    book.style.setProperty('--tilt-y', tiltCurY.toFixed(4));
+    book.style.setProperty('--tilt-x', tilt.x.toFixed(4));
+    book.style.setProperty('--tilt-y', tilt.y.toFixed(4));
     book.style.setProperty('--tilt-rx', `${rx}deg`);
     book.style.setProperty('--tilt-ry', `${ry}deg`);
     book.style.setProperty('--tilt-lift', `${lift}px`);
     book.style.setProperty('--tilt-scale', scale);
+    book.style.setProperty('--spot-x', `${spotX}%`);
+    book.style.setProperty('--spot-y', `${spotY}%`);
+    book.style.setProperty('--spot-opacity', tilt.hover.toFixed(3));
     book.style.setProperty('--shadow-ox', `${shX}px`);
     book.style.setProperty('--shadow-oy', `${shY}px`);
   };
 
-  const stepTilt = () => {
-    tiltCurX += (tiltTargetX - tiltCurX) * 0.14;
-    tiltCurY += (tiltTargetY - tiltCurY) * 0.14;
+  const stepTilt = (now: number) => {
+    const dt = tiltLastTime ? (now - tiltLastTime) / 1000 : 1 / 60;
+    tiltLastTime = now;
+    const active = stepTiltSpring(tilt, dt);
     applyTiltVars();
 
-    const settled =
-      !tiltHovering && Math.abs(tiltCurX) < 0.002 && Math.abs(tiltCurY) < 0.002;
-    if (settled) {
-      tiltCurX = 0;
-      tiltCurY = 0;
+    if (!active && tilt.tHover === 0) {
       applyTiltVars();
       book.classList.remove('is-tilting');
       tiltRaf = 0;
+      tiltLastTime = 0;
       return;
     }
     tiltRaf = window.requestAnimationFrame(stepTilt);
   };
 
   const resetTilt = (immediate = false) => {
-    tiltHovering = false;
-    tiltTargetX = 0;
-    tiltTargetY = 0;
+    resetTiltSpring(tilt, immediate);
     if (immediate) {
       if (tiltRaf) {
         window.cancelAnimationFrame(tiltRaf);
         tiltRaf = 0;
       }
-      tiltCurX = 0;
-      tiltCurY = 0;
+      tiltLastTime = 0;
       applyTiltVars();
       book.classList.remove('is-tilting');
     } else if (!tiltRaf) {
+      tiltLastTime = performance.now();
       tiltRaf = window.requestAnimationFrame(stepTilt);
     }
   };
 
-  /* ── Ephemeral 8-Strip Chained 3D Curved Page-Flip Rig (Desktop) ── */
+  /* ── Ephemeral 8-Strip Chained 3D Curved Page-Flip Rig (Inner Paper Sheets 1..5 Only) ── */
   const STRIP_COUNT = 8;
+  const isCoverSheet = (sheetIdx: number) => sheetIdx === 0 || sheetIdx === SHEET_COUNT - 1;
+
   interface CurveRigState {
     sheetIdx: number;
     dir: 'next' | 'prev';
@@ -271,6 +275,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     backLights: HTMLElement[];
     rafId: number;
     progress: number;
+    onCommit?: () => void;
   }
   let curveRig: CurveRigState | null = null;
 
@@ -285,19 +290,29 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     return clone;
   };
 
-  const destroyCurveRig = () => {
+  const destroyCurveRig = (commit = false) => {
     if (!curveRig) return;
-    if (curveRig.rafId) window.cancelAnimationFrame(curveRig.rafId);
-    curveRig.overlay.remove();
-    curveRig.cast.remove();
-    const sheetEl = sheets[curveRig.sheetIdx];
+    const rig = curveRig;
+    curveRig = null;
+    if (rig.rafId) window.cancelAnimationFrame(rig.rafId);
+
+    // Commit final real-sheet transform WHILE `.is-curve-hidden` (`transition: none !important`)
+    // is still applied, then force reflow so CSS NEVER plays a second (double) flip transition!
+    const sheetEl = sheets[rig.sheetIdx];
+    if (commit && rig.onCommit) {
+      rig.onCommit();
+      if (sheetEl) void sheetEl.offsetWidth;
+    }
+
+    rig.overlay.remove();
+    rig.cast.remove();
     if (sheetEl) sheetEl.classList.remove('is-curve-hidden');
     book.classList.remove('is-curve-flipping');
-    curveRig = null;
   };
 
   const mountCurveRig = (sheetIdx: number, dir: 'next' | 'prev'): CurveRigState | null => {
-    destroyCurveRig();
+    destroyCurveRig(true);
+    if (isCoverSheet(sheetIdx)) return null;
     const sheetEl = sheets[sheetIdx];
     if (!sheetEl) return null;
     const frontFace = sheetEl.querySelector<HTMLElement>('.pp-face--front');
@@ -438,15 +453,16 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     dir: 'next' | 'prev',
     fromP: number,
     toP: number,
-    onDone: () => void,
-    durationMs = 680,
+    onCommit: () => void,
+    durationMs = 640,
   ) => {
     const rig = curveRig && curveRig.sheetIdx === sheetIdx ? curveRig : mountCurveRig(sheetIdx, dir);
     if (!rig) {
-      onDone();
+      onCommit();
       return;
     }
     rig.dir = dir;
+    rig.onCommit = onCommit;
     if (rig.rafId) window.cancelAnimationFrame(rig.rafId);
 
     const dist = Math.abs(toP - fromP);
@@ -457,17 +473,16 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
     const tick = (now: number) => {
-      if (!curveRig) return;
+      if (!curveRig || curveRig !== rig) return;
       const t = Math.min(1, (now - startTime) / totalMs);
       const eased = easeInOutCubic(t);
       const p = fromP + (toP - fromP) * eased;
       renderCurveRig(p);
 
       if (t < 1) {
-        curveRig.rafId = window.requestAnimationFrame(tick);
+        rig.rafId = window.requestAnimationFrame(tick);
       } else {
-        destroyCurveRig();
-        onDone();
+        destroyCurveRig(true);
       }
     };
 
@@ -599,58 +614,104 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     const reduced = reducedMotionMq.matches || instant;
     const delta = Math.abs(targetSpread - prevSpread);
 
-    // Single-sheet desktop flip: use smooth 8-strip chained 3D curved paper bend!
+    // Single-sheet inner paper flip (sheets 1..5): 8-strip chained 3D curved paper bend!
     if (!reduced && delta === 1) {
       const forward = targetSpread > prevSpread;
       const turningIdx = forward ? prevSpread : targetSpread;
-      const startP = typeof fromDragP === 'number' ? fromDragP : forward ? 0 : 1;
-      const endP = forward ? 1 : 0;
 
-      // Keep all non-turning sheets at their exact resting transforms & z-indices
+      if (!isCoverSheet(turningIdx)) {
+        const startP = typeof fromDragP === 'number' ? fromDragP : forward ? 0 : 1;
+        const endP = forward ? 1 : 0;
+
+        // If another curve flip was mid-flight, commit it cleanly first
+        if (curveRig && curveRig.sheetIdx !== turningIdx) {
+          destroyCurveRig(true);
+        }
+        book.classList.remove('is-hardcover-animating');
+
+        // Keep all non-turning sheets at their exact resting transforms & z-indices
+        sheets.forEach((sheet, i) => {
+          if (i === turningIdx) return;
+          const flipped = i < targetSpread;
+          sheet.classList.remove('is-dragging', 'is-turning', 'is-hardcover-turn', 'is-curve-hidden');
+          sheet.style.removeProperty('--drag-angle');
+          sheet.style.removeProperty('--fold-opacity');
+          sheet.style.transitionDelay = '0ms';
+          sheet.classList.toggle('is-flipped', flipped);
+          sheet.style.zIndex = String(flipped ? i + 1 : SHEET_COUNT - i);
+        });
+
+        const turningSheet = sheets[turningIdx];
+        if (turningSheet) {
+          turningSheet.classList.remove('is-dragging', 'is-turning', 'is-hardcover-turn');
+          turningSheet.style.removeProperty('--drag-angle');
+          turningSheet.style.removeProperty('--fold-opacity');
+          turningSheet.style.transitionDelay = '0ms';
+        }
+
+        animateCurveFlip(
+          turningIdx,
+          forward ? 'next' : 'prev',
+          startP,
+          endP,
+          () => {
+            if (turningSheet) {
+              turningSheet.classList.toggle('is-flipped', forward);
+              turningSheet.style.zIndex = String(forward ? turningIdx + 1 : SHEET_COUNT - turningIdx);
+            }
+          },
+          640,
+        );
+        return;
+      }
+
+      // Single-sheet HARDCOVER flip (sheet-0 Front Cover or sheet-6 Back Cover):
+      // Rigid, thick, straight 1-piece hardcover board turn (never bends like paper!).
+      destroyCurveRig(true);
+      book.classList.add('is-hardcover-animating');
+
       sheets.forEach((sheet, i) => {
-        if (i === turningIdx) return;
         const flipped = i < targetSpread;
-        sheet.classList.remove('is-dragging', 'is-turning', 'is-curve-hidden');
+        sheet.classList.remove('is-dragging', 'is-curve-hidden');
         sheet.style.removeProperty('--drag-angle');
         sheet.style.removeProperty('--fold-opacity');
         sheet.style.transitionDelay = '0ms';
+
+        if (i !== turningIdx) {
+          sheet.classList.remove('is-turning', 'is-hardcover-turn');
+          sheet.classList.toggle('is-flipped', flipped);
+          sheet.style.zIndex = String(flipped ? i + 1 : SHEET_COUNT - i);
+          return;
+        }
+
+        sheet.classList.add('is-turning', 'is-hardcover-turn');
+        sheet.style.zIndex = '28';
         sheet.classList.toggle('is-flipped', flipped);
-        sheet.style.zIndex = String(flipped ? i + 1 : SHEET_COUNT - i);
+
+        const settle = window.setTimeout(() => {
+          sheet.classList.remove('is-turning', 'is-hardcover-turn');
+          sheet.style.zIndex = String(flipped ? i + 1 : SHEET_COUNT - i);
+          book.classList.remove('is-hardcover-animating');
+        }, 740);
+        flipTimers.push(settle);
       });
-
-      const turningSheet = sheets[turningIdx];
-      if (turningSheet) {
-        turningSheet.classList.remove('is-dragging', 'is-turning');
-        turningSheet.style.removeProperty('--drag-angle');
-        turningSheet.style.removeProperty('--fold-opacity');
-        turningSheet.style.transitionDelay = '0ms';
-      }
-
-      animateCurveFlip(
-        turningIdx,
-        forward ? 'next' : 'prev',
-        startP,
-        endP,
-        () => {
-          if (turningSheet) {
-            turningSheet.classList.toggle('is-flipped', forward);
-            turningSheet.style.zIndex = String(forward ? turningIdx + 1 : SHEET_COUNT - turningIdx);
-          }
-        },
-        680,
-      );
       return;
     }
 
     // Immediate or multi-spread staggered flip
-    destroyCurveRig();
+    destroyCurveRig(true);
+    const touchesCover =
+      !reduced &&
+      (prevSpread === 0 || targetSpread === 0 || prevSpread === MAX_SPREAD || targetSpread === MAX_SPREAD);
+    book.classList.toggle('is-hardcover-animating', touchesCover);
 
+    let maxSettleMs = 0;
     sheets.forEach((sheet, i) => {
       const shouldBeFlipped = i < targetSpread;
       const wasFlipped = i < prevSpread;
       const isChanging = shouldBeFlipped !== wasFlipped;
 
-      sheet.classList.remove('is-dragging', 'is-curve-hidden');
+      sheet.classList.remove('is-dragging', 'is-curve-hidden', 'is-hardcover-turn');
       sheet.style.removeProperty('--drag-angle');
       sheet.style.removeProperty('--fold-opacity');
 
@@ -668,17 +729,27 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
       const delay = Math.max(0, order) * 65;
 
       sheet.classList.add('is-turning');
+      if (isCoverSheet(i)) sheet.classList.add('is-hardcover-turn');
       sheet.style.zIndex = String(20 + (SHEET_COUNT - order));
       sheet.style.transitionDelay = `${delay}ms`;
       sheet.classList.toggle('is-flipped', shouldBeFlipped);
 
+      const settleMs = delay + 720;
+      if (settleMs > maxSettleMs) maxSettleMs = settleMs;
       const settle = window.setTimeout(() => {
-        sheet.classList.remove('is-turning');
+        sheet.classList.remove('is-turning', 'is-hardcover-turn');
         sheet.style.transitionDelay = '0ms';
         sheet.style.zIndex = String(shouldBeFlipped ? i + 1 : SHEET_COUNT - i);
-      }, delay + 680);
+      }, settleMs);
       flipTimers.push(settle);
     });
+
+    if (touchesCover && maxSettleMs > 0) {
+      const coverDone = window.setTimeout(() => {
+        book.classList.remove('is-hardcover-animating');
+      }, maxSettleMs + 20);
+      flipTimers.push(coverDone);
+    }
   };
 
   const applyMobileFacePositions = (instant = false) => {
@@ -812,16 +883,17 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
           e.clientY < rect.top - 36 ||
           e.clientY > rect.bottom + 36
         ) {
-          if (tiltHovering) resetTilt(false);
+          if (tilt.tHover > 0) resetTilt(false);
           return;
         }
         const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
         const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
-        tiltTargetX = Math.max(-1, Math.min(1, nx));
-        tiltTargetY = Math.max(-1, Math.min(1, ny));
-        tiltHovering = true;
+        tilt.tx = Math.max(-1, Math.min(1, nx));
+        tilt.ty = Math.max(-1, Math.min(1, ny));
+        tilt.tHover = 1;
         book.classList.add('is-tilting');
         if (!tiltRaf) {
+          tiltLastTime = performance.now();
           tiltRaf = window.requestAnimationFrame(stepTilt);
         }
       },
@@ -831,7 +903,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     stage.addEventListener(
       'pointerleave',
       () => {
-        if (tiltHovering) resetTilt(false);
+        if (tilt.tHover > 0) resetTilt(false);
       },
       { signal },
     );
@@ -906,7 +978,12 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
           dragState.activeSheet = sheetEl;
           resetTilt(true);
           book.classList.add('is-dragging');
-          mountCurveRig(sheetIdx, dir);
+          if (isCoverSheet(sheetIdx)) {
+            sheetEl.classList.add('is-dragging');
+            sheetEl.style.zIndex = '28';
+          } else {
+            mountCurveRig(sheetIdx, dir);
+          }
         }
 
         try {
@@ -929,7 +1006,17 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
         const p = Math.max(0, Math.min(1, rawProgress));
         dragState.progress = p;
         const curveP = dragState.direction === 'next' ? p : 1 - p;
-        renderCurveRig(curveP);
+        if (curveRig) {
+          renderCurveRig(curveP);
+        } else {
+          // Rigid hardcover drag
+          const angle = -180 * curveP;
+          dragState.activeSheet.style.setProperty('--drag-angle', `${angle.toFixed(2)}deg`);
+          dragState.activeSheet.style.setProperty(
+            '--fold-opacity',
+            (Math.sin(Math.PI * curveP) * 0.24).toFixed(3),
+          );
+        }
       }
     },
     { signal },
@@ -962,12 +1049,31 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
           dir,
           curP,
           restP,
-          () => applyDesktopSheetTransforms(currentSpread, currentSpread, true),
-          380,
+          () => {
+            const sheetEl = sheets[sheetIdx];
+            if (sheetEl) {
+              const flipped = sheetIdx < currentSpread;
+              sheetEl.classList.toggle('is-flipped', flipped);
+              sheetEl.style.zIndex = String(flipped ? sheetIdx + 1 : SHEET_COUNT - sheetIdx);
+            }
+          },
+          340,
         );
       } else if (!isMobile) {
-        destroyCurveRig();
-        applyDesktopSheetTransforms(currentSpread, currentSpread, true);
+        destroyCurveRig(true);
+        // Smoothly release rigid hardcover drag back to resting state
+        const sheetEl = sheets[sheetIdx];
+        if (sheetEl) {
+          const flipped = sheetIdx < currentSpread;
+          sheetEl.classList.remove('is-dragging');
+          sheetEl.style.removeProperty('--drag-angle');
+          sheetEl.style.removeProperty('--fold-opacity');
+          sheetEl.classList.toggle('is-flipped', flipped);
+          const settle = window.setTimeout(() => {
+            sheetEl.style.zIndex = String(flipped ? sheetIdx + 1 : SHEET_COUNT - sheetIdx);
+          }, 500);
+          flipTimers.push(settle);
+        }
       } else {
         applyMobileFacePositions(false);
       }
