@@ -148,7 +148,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
       <!-- 2-Segment Mode Switcher: 3D WebGPU <-> CSS v3 (active) -->
       <div class="pp-mode-switch" role="group" aria-label="Passport renderer mode">
         <a
-          href="/passport-3d"
+          href="/"
           class="pp-mode-pill"
           data-pp-switch-3d
           title="Switch to Real-Time 3D WebGPU Passport"
@@ -322,7 +322,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
         ))}
       </ol>
       <div class="pp-drawer-foot">
-        <a href="/passport-3d" class="pp-drawer-gallery-link" data-pp-switch-3d>
+        <a href="/" class="pp-drawer-gallery-link" data-pp-switch-3d>
           <span data-lang-text="en">Switch to 3D WebGPU ↗</span>
           <span data-lang-text="th">สลับไปโหมด 3D WebGPU ↗</span>
         </a>
@@ -346,7 +346,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
       link.addEventListener('click', () => {
         const hash = window.location.hash;
         if (hash.startsWith('#passport-')) {
-          link.href = `/passport-3d${hash}`;
+          link.href = `/${hash}`;
         }
       });
     });
