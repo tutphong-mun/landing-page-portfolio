@@ -105,6 +105,8 @@ const PAPER_BASE_Y = BOARD_TOTAL_THICK + 0.014;
 const SEG_X = 40;
 const SEG_Z = 20;
 const MAX_SPREAD = 7;
+// ~60 FPS cap on 120Hz ProMotion displays without dropping frames on 60Hz screens
+const MIN_FRAME_INTERVAL_MS = 14.5;
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -206,6 +208,9 @@ interface PaperSheet3D {
   startProgress: number;
   animStartTime: number;
   animDuration: number;
+  lastDeformP: number;
+  lastDeformOpen: number;
+  lastDeformDir: number;
   group: THREE.Group;
   frontGeo: THREE.BufferGeometry;
   backGeo: THREE.BufferGeometry;
@@ -264,10 +269,24 @@ function createDeformableSheetGeometry(flipBackUv: boolean): THREE.BufferGeometr
 
 function deformPaperSheet(sheet: PaperSheet3D, openAmount: number) {
   const p = clamp(sheet.progress, 0, 1);
+  const open = clamp(openAmount, 0, 1);
+  const dirSign = sheet.dirHint >= 0 ? 1 : -1;
+
+  // Geometry caching: skip expensive vertex & normal rebuild when sheet shape has not changed
+  if (
+    Math.abs(p - sheet.lastDeformP) < 1e-5 &&
+    Math.abs(open - sheet.lastDeformOpen) < 1e-5 &&
+    dirSign === sheet.lastDeformDir
+  ) {
+    return;
+  }
+  sheet.lastDeformP = p;
+  sheet.lastDeformOpen = open;
+  sheet.lastDeformDir = dirSign;
+
   const arch = Math.sin(Math.PI * p);
   const du = PAGE_W / SEG_X;
   const cols = SEG_X + 1;
-  const dirSign = sheet.dirHint >= 0 ? 1 : -1;
   const thetaBase = Math.PI * p;
 
   const frontPos = sheet.frontGeo.attributes.position as THREE.BufferAttribute;
@@ -292,7 +311,7 @@ function deformPaperSheet(sheet: PaperSheet3D, openAmount: number) {
           dirSign * 0.11 * arch * zNorm * uMid;
         const restArch =
           (1 - arch) *
-          openAmount *
+          open *
           0.11 *
           Math.sin(Math.PI * clamp(uMid / 0.42, 0, 1)) *
           (p < 0.5 ? 1 : -1);
@@ -622,6 +641,9 @@ export async function mountPassportScene3D(
       startProgress: 0,
       animStartTime: 0,
       animDuration: 680,
+      lastDeformP: Number.NaN,
+      lastDeformOpen: Number.NaN,
+      lastDeformDir: Number.NaN,
       group,
       frontGeo,
       backGeo,
@@ -671,6 +693,17 @@ export async function mountPassportScene3D(
   let copyTimer = 0;
   let disposed = false;
 
+  // Render-on-demand loop handle (declared here so interaction/API handlers can call invalidate())
+  let rafId = 0;
+  let lastPhysicsNow = 0;
+  let lastRenderNow = 0;
+  let scheduleRenderFn: () => void = () => {};
+
+  const invalidate = () => {
+    if (disposed || document.hidden) return;
+    scheduleRenderFn();
+  };
+
   const updateHash = (spread: number) => {
     if (document.querySelector('dialog[open]')) return;
     const hash = window.location.hash;
@@ -698,7 +731,10 @@ export async function mountPassportScene3D(
       const prevKey = hoveredPageKey;
       renderState.hoveredId = null;
       hoveredPageKey = null;
-      if (prevKey) pageStore.redrawPage(prevKey, renderState);
+      if (prevKey) {
+        pageStore.redrawPage(prevKey, renderState);
+        invalidate();
+      }
       callbacks.onHoverChange?.(null);
     }
     renderer.domElement.style.cursor = 'grab';
@@ -760,6 +796,7 @@ export async function mountPassportScene3D(
     }
     emitSpread();
     updateHash(currentSpread);
+    invalidate();
   };
 
   const next = () => {
@@ -849,8 +886,12 @@ export async function mountPassportScene3D(
       tiltSpring.ty = ny;
       tiltSpring.tHover = 1;
       renderer.domElement.style.cursor = 'pointer';
+      invalidate();
     } else {
-      resetTiltSpring(tiltSpring, false);
+      if (tiltSpring.tHover !== 0 || tiltSpring.tx !== 0 || tiltSpring.ty !== 0) {
+        resetTiltSpring(tiltSpring, false);
+        invalidate();
+      }
       renderer.domElement.style.cursor = 'grab';
     }
   };
@@ -878,6 +919,7 @@ export async function mountPassportScene3D(
       pointerInside = true;
       glowTargetX = ndcX * 4.6;
       glowTargetZ = -ndcY * 3.1;
+      invalidate();
     }
 
     if (!pointerDown) {
@@ -900,6 +942,7 @@ export async function mountPassportScene3D(
           callbacks.onHoverChange?.(
             hit ? (renderState.lang === 'th' ? hit.region.labelTh : hit.region.labelEn) : null,
           );
+          invalidate();
         }
       }
       return;
@@ -970,6 +1013,7 @@ export async function mountPassportScene3D(
         dragFlip.sheet.targetProgress = val;
         dragFlip.sheet.startProgress = val;
       }
+      invalidate();
     }
   };
 
@@ -1011,6 +1055,7 @@ export async function mountPassportScene3D(
           s.animStartTime = now;
           s.animDuration = 320;
         }
+        invalidate();
       }
       return;
     }
@@ -1026,6 +1071,7 @@ export async function mountPassportScene3D(
         sfx.play('stamp');
         renderState.entrySlug = slug;
         pageStore.redrawPage(pageKey, renderState);
+        invalidate();
         const delay = reducedMotionMq.matches ? 0 : 340;
         window.clearTimeout(entryTimer);
         entryTimer = window.setTimeout(() => {
@@ -1038,11 +1084,15 @@ export async function mountPassportScene3D(
         sfx.play('copy');
         renderState.copiedEmail = true;
         pageStore.redrawPage('s6Right', renderState);
+        invalidate();
         callbacks.onEmailCopied?.();
         window.clearTimeout(copyTimer);
         copyTimer = window.setTimeout(() => {
           renderState.copiedEmail = false;
-          if (!disposed) pageStore.redrawPage('s6Right', renderState);
+          if (!disposed) {
+            pageStore.redrawPage('s6Right', renderState);
+            invalidate();
+          }
         }, 2400);
         return;
       }
@@ -1072,6 +1122,7 @@ export async function mountPassportScene3D(
     glowTargetIntensity = 0;
     resetTiltSpring(tiltSpring, false);
     clearHover();
+    invalidate();
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -1111,129 +1162,205 @@ export async function mountPassportScene3D(
   };
   window.addEventListener('hashchange', onHashChange);
 
-  /* ── 10. Resize & Frame Animation Loop ── */
+  /* ── 10. Resize & Render-on-Demand Animation Loop (0 FPS Idle, <=60 FPS Active) ── */
+  const renderFrame = (now: number) => {
+    rafId = 0;
+    if (disposed || document.hidden || document.querySelector('dialog[open]')) {
+      return;
+    }
+
+    // Strict <=60 FPS cap on 120Hz ProMotion displays (idle wake renders immediately since elapsed >= 14.5ms)
+    if (lastRenderNow > 0 && now - lastRenderNow < MIN_FRAME_INTERVAL_MS) {
+      rafId = window.requestAnimationFrame(renderFrame);
+      return;
+    }
+    lastRenderNow = now;
+
+    const dtSec = lastPhysicsNow > 0 ? clamp((now - lastPhysicsNow) / 1000, 0.001, 0.05) : 1 / 60;
+    lastPhysicsNow = now;
+
+    let frontMoving = false;
+    if (frontCoverP !== frontCoverTarget) {
+      const dur = dragFlip ? 320 : 720;
+      const t = clamp((now - frontAnimStart) / dur, 0, 1);
+      frontCoverP = lerp(frontCoverStart, frontCoverTarget, easeInOutCubic(t));
+      if (t >= 1) {
+        frontCoverP = frontCoverTarget;
+      } else {
+        frontMoving = true;
+      }
+    }
+
+    let backMoving = false;
+    if (backCoverP !== backCoverTarget) {
+      const dur = dragFlip ? 320 : 720;
+      const t = clamp((now - backAnimStart) / dur, 0, 1);
+      backCoverP = lerp(backCoverStart, backCoverTarget, easeInOutCubic(t));
+      if (t >= 1) {
+        backCoverP = backCoverTarget;
+      } else {
+        backMoving = true;
+      }
+    }
+
+    const openOnly = clamp(frontCoverP - backCoverP, 0, 1);
+
+    frontCoverPivot.rotation.z = Math.PI * frontCoverP;
+    frontCoverPivot.position.x = -0.048 * openOnly;
+    frontCoverPivot.position.y = lerp(BOOK_STACK_TOP, BOARD_TOTAL_THICK + 0.004, frontCoverP);
+
+    backCoverPivot.rotation.z = Math.PI * backCoverP;
+    backCoverPivot.position.x = 0.048 * openOnly;
+    backCoverPivot.position.y = lerp(0.004, BOOK_STACK_TOP + BOARD_TOTAL_THICK + 0.004, backCoverP);
+
+    const spineY = lerp((BOOK_STACK_TOP + BOARD_TOTAL_THICK) * 0.5, BOARD_TOTAL_THICK * 0.45, openOnly);
+    const spineScaleY = lerp(1, 0.28, openOnly);
+    const spineScaleX = lerp(1, 1.8, openOnly);
+    spineMesh.position.set(
+      lerp(-0.042, 0.042, backCoverP) * (1 - openOnly),
+      spineY,
+      0,
+    );
+    spineMesh.scale.set(spineScaleX, spineScaleY, 1);
+
+    let sheetsMoving = false;
+    paperSheets.forEach((sheet) => {
+      if (sheet.progress !== sheet.targetProgress) {
+        const elapsed = now - sheet.animStartTime;
+        if (elapsed >= 0) {
+          const t = clamp(elapsed / sheet.animDuration, 0, 1);
+          sheet.progress = lerp(sheet.startProgress, sheet.targetProgress, easeInOutCubic(t));
+          if (t >= 1) {
+            sheet.progress = sheet.targetProgress;
+          } else {
+            sheetsMoving = true;
+          }
+        } else {
+          // Staggered sheet waiting for its start delay
+          sheetsMoving = true;
+        }
+      }
+
+      const rightStackY = PAPER_BASE_Y + (5 - sheet.index) * SHEET_STEP_Y;
+      const leftStackY = PAPER_BASE_Y + sheet.index * SHEET_STEP_Y;
+      const liftArc = Math.sin(Math.PI * sheet.progress) * 0.045;
+      sheet.group.position.x = lerp(0.032 * openOnly, -0.032 * openOnly, sheet.progress);
+      sheet.group.position.y = lerp(rightStackY, leftStackY, sheet.progress) + liftArc;
+
+      deformPaperSheet(sheet, openOnly);
+    });
+
+    // Center passport smoothly (frame-rate independent)
+    const centerRate =
+      dragFlip && (dragFlip.kind === 'front-cover' || dragFlip.kind === 'back-cover') ? 25.8 : 9.05;
+    if (Math.abs(bookTargetX - bookCenterX) < 0.0005) {
+      bookCenterX = bookTargetX;
+    } else {
+      bookCenterX += (bookTargetX - bookCenterX) * (1 - Math.exp(-centerRate * dtSec));
+      if (Math.abs(bookTargetX - bookCenterX) < 0.0005) bookCenterX = bookTargetX;
+    }
+    bookPivot.position.x = bookCenterX;
+    const centerMoving = bookCenterX !== bookTargetX;
+
+    // Motion-Primitives Spring Tilt on Closed Hardcover (`rotationFactor = 9.5`, `isReverse = true`)
+    const tiltMoving = stepTiltSpring(tiltSpring, dtSec);
+    const maxRad = (9.5 * Math.PI) / 180;
+    tiltGroup.rotation.x = tiltSpring.y * maxRad;
+    tiltGroup.rotation.z = -tiltSpring.x * maxRad;
+    tiltGroup.position.y = tiltSpring.hover * 0.42;
+
+    // Pointer-following luminous specular glow (frame-rate independent with clean settle)
+    const targetGlow = pointerInside ? glowTargetIntensity : 0;
+    const glowIntAlpha = 1 - Math.exp(-9.1 * dtSec);
+    const glowPosAlpha = 1 - Math.exp(-10.5 * dtSec);
+    if (Math.abs(targetGlow - hoverGlowLight.intensity) < 0.02) {
+      hoverGlowLight.intensity = targetGlow;
+    } else {
+      hoverGlowLight.intensity += (targetGlow - hoverGlowLight.intensity) * glowIntAlpha;
+      if (Math.abs(targetGlow - hoverGlowLight.intensity) < 0.02) {
+        hoverGlowLight.intensity = targetGlow;
+      }
+    }
+
+    const glowVisible = targetGlow > 0 || hoverGlowLight.intensity > 0;
+    if (glowVisible) {
+      if (Math.abs(glowTargetX - hoverGlowLight.position.x) < 0.003) {
+        hoverGlowLight.position.x = glowTargetX;
+      } else {
+        hoverGlowLight.position.x += (glowTargetX - hoverGlowLight.position.x) * glowPosAlpha;
+        if (Math.abs(glowTargetX - hoverGlowLight.position.x) < 0.003) {
+          hoverGlowLight.position.x = glowTargetX;
+        }
+      }
+      if (Math.abs(glowTargetZ - hoverGlowLight.position.z) < 0.003) {
+        hoverGlowLight.position.z = glowTargetZ;
+      } else {
+        hoverGlowLight.position.z += (glowTargetZ - hoverGlowLight.position.z) * glowPosAlpha;
+        if (Math.abs(glowTargetZ - hoverGlowLight.position.z) < 0.003) {
+          hoverGlowLight.position.z = glowTargetZ;
+        }
+      }
+    }
+    const glowMoving =
+      hoverGlowLight.intensity !== targetGlow ||
+      (glowVisible &&
+        (hoverGlowLight.position.x !== glowTargetX || hoverGlowLight.position.z !== glowTargetZ));
+
+    renderer.render(scene, camera);
+
+    const needsMoreFrames =
+      frontMoving || backMoving || sheetsMoving || centerMoving || tiltMoving || glowMoving;
+    if (needsMoreFrames && !document.hidden && !document.querySelector('dialog[open]')) {
+      rafId = window.requestAnimationFrame(renderFrame);
+    } else {
+      // Loop goes completely idle (0 FPS) until next invalidate()
+      lastPhysicsNow = 0;
+    }
+  };
+
+  scheduleRenderFn = () => {
+    if (disposed || document.hidden || document.querySelector('dialog[open]')) return;
+    if (!rafId) {
+      lastPhysicsNow = performance.now();
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+  };
+
   const resize = () => {
     const rect = host.getBoundingClientRect();
     const w = Math.max(320, Math.round(rect.width));
     const h = Math.max(240, Math.round(rect.height));
     renderer.setSize(w, h, false);
     updateCameraFit(w, h);
+    invalidate();
   };
   resize();
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(host);
 
-  let rafId = 0;
-  let lastNow = performance.now();
-
-  const renderFrame = (now: number) => {
-    if (disposed) return;
-    const dtSec = (now - lastNow) / 1000;
-    lastNow = now;
-
-    if (!document.querySelector('dialog[open]')) {
-      if (frontCoverP !== frontCoverTarget) {
-        const dur = dragFlip ? 320 : 720;
-        const t = clamp((now - frontAnimStart) / dur, 0, 1);
-        frontCoverP = lerp(frontCoverStart, frontCoverTarget, easeInOutCubic(t));
-        if (t >= 1) frontCoverP = frontCoverTarget;
-      }
-
-      if (backCoverP !== backCoverTarget) {
-        const dur = dragFlip ? 320 : 720;
-        const t = clamp((now - backAnimStart) / dur, 0, 1);
-        backCoverP = lerp(backCoverStart, backCoverTarget, easeInOutCubic(t));
-        if (t >= 1) backCoverP = backCoverTarget;
-      }
-
-      const openOnly = clamp(frontCoverP - backCoverP, 0, 1);
-
-      frontCoverPivot.rotation.z = Math.PI * frontCoverP;
-      frontCoverPivot.position.x = -0.048 * openOnly;
-      frontCoverPivot.position.y = lerp(BOOK_STACK_TOP, BOARD_TOTAL_THICK + 0.004, frontCoverP);
-
-      backCoverPivot.rotation.z = Math.PI * backCoverP;
-      backCoverPivot.position.x = 0.048 * openOnly;
-      backCoverPivot.position.y = lerp(0.004, BOOK_STACK_TOP + BOARD_TOTAL_THICK + 0.004, backCoverP);
-
-      const spineY = lerp((BOOK_STACK_TOP + BOARD_TOTAL_THICK) * 0.5, BOARD_TOTAL_THICK * 0.45, openOnly);
-      const spineScaleY = lerp(1, 0.28, openOnly);
-      const spineScaleX = lerp(1, 1.8, openOnly);
-      spineMesh.position.set(
-        lerp(-0.042, 0.042, backCoverP) * (1 - openOnly),
-        spineY,
-        0,
-      );
-      spineMesh.scale.set(spineScaleX, spineScaleY, 1);
-
-      paperSheets.forEach((sheet) => {
-        if (sheet.progress !== sheet.targetProgress) {
-          const elapsed = now - sheet.animStartTime;
-          if (elapsed >= 0) {
-            const t = clamp(elapsed / sheet.animDuration, 0, 1);
-            sheet.progress = lerp(sheet.startProgress, sheet.targetProgress, easeInOutCubic(t));
-            if (t >= 1) sheet.progress = sheet.targetProgress;
-          }
-        }
-
-        const rightStackY = PAPER_BASE_Y + (5 - sheet.index) * SHEET_STEP_Y;
-        const leftStackY = PAPER_BASE_Y + sheet.index * SHEET_STEP_Y;
-        const liftArc = Math.sin(Math.PI * sheet.progress) * 0.045;
-        sheet.group.position.x = lerp(0.032 * openOnly, -0.032 * openOnly, sheet.progress);
-        sheet.group.position.y = lerp(rightStackY, leftStackY, sheet.progress) + liftArc;
-
-        deformPaperSheet(sheet, openOnly);
-      });
-
-      // Center passport smoothly
-      if (dragFlip && (dragFlip.kind === 'front-cover' || dragFlip.kind === 'back-cover')) {
-        bookCenterX += (bookTargetX - bookCenterX) * 0.35;
-      } else {
-        bookCenterX += (bookTargetX - bookCenterX) * 0.14;
-      }
-      bookPivot.position.x = bookCenterX;
-
-      // Motion-Primitives Spring Tilt on Closed Hardcover (`rotationFactor = 9.5`, `isReverse = true`)
-      stepTiltSpring(tiltSpring, dtSec);
-      const maxRad = (9.5 * Math.PI) / 180;
-      tiltGroup.rotation.x = tiltSpring.y * maxRad;
-      tiltGroup.rotation.z = -tiltSpring.x * maxRad;
-      tiltGroup.position.y = tiltSpring.hover * 0.42;
-
-      // Pointer-following luminous specular glow
-      const targetGlow = pointerInside ? glowTargetIntensity : 0;
-      hoverGlowLight.intensity += (targetGlow - hoverGlowLight.intensity) * 0.14;
-      hoverGlowLight.position.x += (glowTargetX - hoverGlowLight.position.x) * 0.16;
-      hoverGlowLight.position.z += (glowTargetZ - hoverGlowLight.position.z) * 0.16;
-
-      renderer.render(scene, camera);
-    }
-
-    if (!document.hidden) {
-      rafId = window.requestAnimationFrame(renderFrame);
-    }
-  };
-
-  const startLoop = () => {
-    if (!disposed && !rafId) {
-      lastNow = performance.now();
-      rafId = window.requestAnimationFrame(renderFrame);
-    }
-  };
   const onVisibility = () => {
     if (document.hidden) {
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
       }
+      lastPhysicsNow = 0;
     } else {
-      startLoop();
+      invalidate();
     }
   };
   document.addEventListener('visibilitychange', onVisibility);
 
+  const onDialogClose = () => {
+    invalidate();
+  };
+  document.addEventListener('close', onDialogClose, true);
+
   document.fonts?.ready.then(() => {
-    if (!disposed) pageStore.redrawAll(renderState);
+    if (!disposed) {
+      pageStore.redrawAll(renderState);
+      invalidate();
+    }
   });
 
   const initialHashSpread = parseHashSpread();
@@ -1242,9 +1369,9 @@ export async function mountPassportScene3D(
   } else {
     paperSheets.forEach((s) => deformPaperSheet(s, 0));
     emitSpread();
+    invalidate();
   }
 
-  startLoop();
   callbacks.onReady?.({ backendName });
 
   return {
@@ -1260,19 +1387,24 @@ export async function mountPassportScene3D(
       keyLight.intensity = isDark ? 1.75 : 2.75;
       rimLight.intensity = isDark ? 0.85 : 1.35;
       lampLight.intensity = isDark ? 64 : 0;
+      invalidate();
     },
     setLang(lang: 'en' | 'th') {
       if (renderState.lang === lang) return;
       renderState.lang = lang;
       pageStore.redrawAll(renderState);
       emitSpread();
+      invalidate();
     },
     markVisited(slug: string) {
       if (!slug) return;
       visitedSlugs.add(slug);
       saveVisitedSlugs(visitedSlugs);
       const key = PROJECT_TO_PAGE_KEY[slug];
-      if (key) pageStore.redrawPage(key, renderState);
+      if (key) {
+        pageStore.redrawPage(key, renderState);
+        invalidate();
+      }
     },
     goToProjectSpread(slug: string) {
       const targetSpread = PROJECT_TO_SPREAD[slug];
@@ -1285,7 +1417,10 @@ export async function mountPassportScene3D(
       const slug = renderState.entrySlug;
       renderState.entrySlug = null;
       const key = PROJECT_TO_PAGE_KEY[slug];
-      if (key) pageStore.redrawPage(key, renderState);
+      if (key) {
+        pageStore.redrawPage(key, renderState);
+        invalidate();
+      }
     },
     getSpread: () => currentSpread,
     sfx,
@@ -1293,9 +1428,13 @@ export async function mountPassportScene3D(
       disposed = true;
       window.clearTimeout(entryTimer);
       window.clearTimeout(copyTimer);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('close', onDialogClose, true);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('hashchange', onHashChange);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
