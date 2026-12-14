@@ -374,13 +374,22 @@ export async function mountPassportScene3D(
   const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointerMq = window.matchMedia('(pointer: fine)');
 
-  /* ── 1. Initialize WebGPURenderer (with automatic WebGL2 fallback) ── */
+  /* ── 1. Initialize WebGPURenderer (low-power preference, automatic WebGL2 fallback) ── */
   let renderer: THREE.WebGPURenderer;
   try {
-    renderer = new THREE.WebGPURenderer({ antialias: true, alpha: false });
+    renderer = new THREE.WebGPURenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: 'low-power',
+    });
     await renderer.init();
   } catch {
-    renderer = new THREE.WebGPURenderer({ antialias: true, alpha: false, forceWebGL: true });
+    renderer = new THREE.WebGPURenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: 'low-power',
+      forceWebGL: true,
+    });
     await renderer.init();
   }
 
@@ -388,7 +397,7 @@ export async function mountPassportScene3D(
   const backendName: 'WebGPU' | 'WebGL2' = backend?.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
 
   const isDarkInit = document.documentElement.dataset.theme === 'dark';
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -430,7 +439,7 @@ export async function mountPassportScene3D(
   const keyLight = new THREE.DirectionalLight('#fff6e5', isDarkInit ? 1.25 : 2.45);
   keyLight.position.set(-3.4, 13.5, 2.8);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.radius = 6;
   keyLight.shadow.camera.near = 2;
   keyLight.shadow.camera.far = 28;
