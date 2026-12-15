@@ -1,4 +1,6 @@
 ---
+import CoverEdge from './primitives/CoverEdge.astro';
+
 /**
  * PassportBook.astro
  * 3D Rigid Hinge 7-sheet book stage (14 named slots = 8 spreads).
@@ -30,9 +32,6 @@
     <!-- Ambient drop shadow beneath the passport on the cutting mat -->
     <div class="pp-book-shadow" aria-hidden="true"></div>
 
-    <!-- Outer Cobalt Leather Cover Rim (frames open 2-page spreads 1..6) -->
-    <div class="pp-leather-rim" aria-hidden="true"></div>
-
     <!-- Center Stitched Binding Thread Dashes (visible on open spreads 1..6) -->
     <div class="pp-spine-stitches" aria-hidden="true">
       <span class="pp-stitch"></span>
@@ -47,7 +46,8 @@
     <div class="pp-stack pp-stack--right" aria-hidden="true"></div>
 
     <!-- Sheet 0: Front Cover (0) / Spread 01 Left (1) -->
-    <div class="pp-sheet" data-pp-sheet="0" style="z-index: 7;">
+    <div class="pp-sheet pp-board" data-pp-sheet="0" style="z-index: 7;">
+      <CoverEdge />
       <section class="pp-face pp-face--front pp-face--cover" data-pp-face="0" data-slot="s0-cover" aria-label="Front Cover">
         <div class="pp-face-inner">
           <slot name="s0-cover" />
@@ -164,7 +164,8 @@
     </div>
 
     <!-- Sheet 6: Spread 06 Right (12) / Back Cover (13) -->
-    <div class="pp-sheet" data-pp-sheet="6" style="z-index: 1;">
+    <div class="pp-sheet pp-board" data-pp-sheet="6" style="z-index: 1;">
+      <CoverEdge />
       <section class="pp-face pp-face--front" data-pp-face="12" data-slot="s6-right" aria-label="Contact Right Page">
         <div class="pp-face-inner">
           <slot name="s6-right" />
@@ -268,33 +269,15 @@
       inset 0.62s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.4s ease;
   }
-  .pp-book[data-layout='desktop'][data-book-state='closed-front'] .pp-book-shadow {
+  .pp-book[data-layout='desktop']:is([data-spread='0'], [data-spread='1']) .pp-book-shadow {
     inset-inline-start: calc(50% + 4px);
   }
-  .pp-book[data-layout='desktop'][data-book-state='closed-back'] .pp-book-shadow {
+  .pp-book[data-layout='desktop']:is([data-spread='6'], [data-spread='7']) .pp-book-shadow {
     inset-inline-end: calc(50% + 4px);
   }
   :global(:root[data-theme='dark']) .pp-book-shadow {
     --contact-shadow: rgb(0 0 0 / 0.66);
     --ambient-shadow: rgb(0 0 0 / 0.47);
-  }
-
-  /* Outer Cobalt Leather Cover Rim framing open 2-page spreads (book-1/book-2 asymmetric 26px outer radius) */
-  .pp-leather-rim {
-    position: absolute;
-    inset: -5px;
-    border-radius: 26px;
-    background: linear-gradient(135deg, #2d4167 0%, #192d51 48%, #101d3a 100%);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.16),
-      inset 0 -2px 4px rgb(8 14 38 / 0.35);
-    transform: translateZ(-1px);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.36s ease;
-  }
-  .pp-book[data-layout='desktop'][data-book-state='open'] .pp-leather-rim {
-    opacity: 1;
   }
 
   /* Authentic Stitched Binding Thread Dashes along center spine (ref-2..ref-7) */
@@ -314,7 +297,7 @@
     opacity: 0;
     transition: opacity 0.3s ease;
   }
-  .pp-book[data-layout='desktop'][data-book-state='open']:not(.is-dragging) .pp-spine-stitches {
+  .pp-book[data-layout='desktop'][data-book-state='open']:not(.is-dragging, .is-hardcover-animating) .pp-spine-stitches {
     opacity: 1;
   }
   .pp-stitch {
@@ -347,14 +330,14 @@
   }
   .pp-stack--right {
     right: -1px;
-    width: calc(var(--right-pages, 7) * 1.15px);
+    width: calc(var(--right-pages, 5) * 1.6px);
     transform: translateX(100%);
     border-radius: 0 12px 12px 0;
     opacity: clamp(0, var(--right-pages, 7), 1);
   }
   .pp-stack--left {
     left: -1px;
-    width: calc(var(--left-pages, 0) * 1.15px);
+    width: calc(var(--left-pages, 0) * 1.6px);
     transform: translateX(-100%);
     border-radius: 12px 0 0 12px;
     opacity: clamp(0, var(--left-pages, 0), 1);
@@ -395,13 +378,14 @@
     transition: none !important;
   }
 
-  /* Hide inactive inner sheets ONLY when closed at rest so there is zero Z-fighting and zero open/close snap */
+  /* Keep the first paper sheet behind each closed cover. It is exposed
+     while an incomplete drag springs back, even after pointerup. */
   .pp-book[data-layout='desktop'][data-book-state='closed-front']:not(.is-dragging):not(.is-curve-flipping):not(.is-hardcover-animating)
-    .pp-sheet:not([data-pp-sheet='0']) {
+    .pp-sheet:not([data-pp-sheet='0'], [data-pp-sheet='1']) {
     visibility: hidden;
   }
   .pp-book[data-layout='desktop'][data-book-state='closed-back']:not(.is-dragging):not(.is-curve-flipping):not(.is-hardcover-animating)
-    .pp-sheet:not([data-pp-sheet='6']) {
+    .pp-sheet:not([data-pp-sheet='5'], [data-pp-sheet='6']) {
     visibility: hidden;
   }
 
@@ -426,27 +410,37 @@
     border-radius: 20px 2px 2px 20px;
   }
 
-  /* Thick, sturdy leather-wrapped hardcover board (visible physical edge depth) */
   .pp-face--cover {
-    background: #2c3f86;
+    background: #142449;
     color: #eef2fa;
-  }
-  .pp-face--cover.pp-face--front {
-    border-radius: 3px 26px 26px 3px;
     cursor: pointer;
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.16),
-      2px 1px 0 0 #24346b,
-      4px 2px 0 0 #1b274e,
-      5px 3px 0 0 rgb(9 16 36 / 0.76);
   }
-  .pp-face--cover.pp-face--back {
-    border-radius: 26px 3px 3px 26px;
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.16),
-      -2px 1px 0 0 #24346b,
-      -4px 2px 0 0 #1b274e,
-      -5px 3px 0 0 rgb(9 16 36 / 0.76);
+
+  @media (min-width: 768px) {
+    /* The liner stays at z=0 with the pages. Leather and cut edges rotate on
+       the same hinge, extending outward in opposite directions on each board. */
+    .pp-board {
+      --board-depth: clamp(7px, calc(var(--page-w) * 0.02), 10px);
+      --board-lip: 4px;
+      --board-inset: calc(-1 * var(--board-lip)) calc(-1 * var(--board-lip)) calc(-1 * var(--board-lip)) 0;
+    }
+    .pp-board[data-pp-sheet='6'] {
+      --edge-z: calc(-1 * var(--board-depth));
+    }
+    .pp-board .pp-face--cover {
+      inset: var(--board-inset);
+    }
+    .pp-face--cover.pp-face--front {
+      border-radius: 3px 26px 26px 3px;
+      transform: translateZ(var(--board-depth));
+    }
+    .pp-face--cover.pp-face--back {
+      border-radius: 26px 3px 3px 26px;
+      transform: rotateY(180deg) translateZ(var(--board-depth));
+    }
+    .pp-board .pp-face:not(.pp-face--cover) {
+      box-shadow: 0 0 0 var(--board-lip) #192e54, 5px 10px 18px 3px rgb(5 18 20 / 0.32);
+    }
   }
 
   .pp-face-inner {
@@ -701,7 +695,6 @@
     }
 
     .pp-book-shadow,
-    .pp-leather-rim,
     .pp-spine-stitches,
     .pp-stack,
     .pp-spine-gutter,

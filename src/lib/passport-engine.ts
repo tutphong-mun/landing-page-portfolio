@@ -526,9 +526,11 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     book.dataset.face = String(currentFace);
     book.dataset.bookState = bookState;
 
-    // Fore-edge stack thickness CSS vars
-    book.style.setProperty('--left-pages', String(currentSpread));
-    book.style.setProperty('--right-pages', String(SHEET_COUNT - currentSpread));
+    // Only paper contributes to the stacks. Each leather edge travels with its board.
+    const paperCount = SHEET_COUNT - 2;
+    const leftPages = Math.min(paperCount, Math.max(0, currentSpread - 1));
+    book.style.setProperty('--left-pages', String(leftPages));
+    book.style.setProperty('--right-pages', String(paperCount - leftPages));
 
     // Visible faces + inert management
     const visibleFaces = new Set<number>();

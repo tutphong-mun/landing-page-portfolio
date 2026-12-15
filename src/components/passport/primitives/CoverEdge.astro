@@ -1,0 +1,75 @@
+---
+// The two outside corners follow the 26px leather radius. Short chord
+// planes bridge the skins even when the cover is viewed exactly edge-on.
+const radius = 26;
+const segments = 5;
+const step = Math.PI / (2 * segments);
+const length = 2 * radius * Math.sin(step / 2);
+const corners = Array.from({ length: segments }, (_, i) => ({
+  x: radius * (1 - Math.sin(i * step)),
+  y: radius * (1 - Math.cos(i * step)),
+  angle: (i + 0.5) * 90 / segments,
+}));
+---
+
+<div class="edge" aria-hidden="true" style={`--radius:${radius}px`}>
+  <span class="fore"></span>
+  <span class="hinge"></span>
+  {corners.map(({ x, y, angle }) => (
+    <span class="corner" style={`right:${x}px; --offset:${y}px; --angle:${angle}deg; --length:${length}px`}></span>
+  ))}
+</div>
+
+<style>
+  .edge {
+    position: absolute;
+    inset: var(--board-inset);
+    pointer-events: none;
+    transform-style: preserve-3d;
+    transform: translateZ(var(--edge-z, 0px));
+    --leather: #0c1934, #334976 18%, #1a3058 46%, #122340 80%, #53658a;
+  }
+  .edge::before, .edge::after, .corner::before, .corner::after {
+    content: '';
+    position: absolute;
+    height: var(--board-depth);
+    background: linear-gradient(var(--leather));
+    transform-origin: 0 0;
+    transform: rotateZ(var(--angle, 0deg)) rotateX(90deg);
+  }
+  .edge::before, .edge::after {
+    left: 0;
+    right: calc(var(--radius) - 0.5px);
+  }
+  .edge::before { top: 0; }
+  .edge::after { top: 100%; }
+  .corner {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 0;
+    transform-style: preserve-3d;
+  }
+  .corner::before, .corner::after {
+    left: 0;
+    width: calc(var(--length) + 0.6px);
+  }
+  .corner::before { top: var(--offset); }
+  .corner::after {
+    top: calc(100% - var(--offset));
+    transform: rotateZ(calc(-1 * var(--angle))) rotateX(90deg);
+  }
+  .fore, .hinge {
+    position: absolute;
+    inset-block: var(--radius);
+    left: 100%;
+    width: var(--board-depth);
+    transform-origin: 0 0;
+    transform: rotateY(-90deg);
+    background: linear-gradient(90deg, var(--leather));
+  }
+  .hinge { left: 0; inset-block: 3px; }
+  @media (max-width: 767px) {
+    .edge { display: none; }
+  }
+</style>
