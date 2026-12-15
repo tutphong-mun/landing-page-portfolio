@@ -52,19 +52,25 @@ const {
     width: 100%;
     aspect-ratio: 4 / 4.7;
     padding: 6px;
-    background: #fbf7ee;
+    background: transparent;
     transform: rotate(var(--ps-rot, 0deg));
     filter: drop-shadow(0 2px 3px rgb(20 20 15 / 0.18));
     transition: transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1), filter 240ms ease;
-    /* Perforated postage stamp edge via radial-gradient mask */
-    --perf: 4px;
-    -webkit-mask:
-      radial-gradient(var(--perf) at var(--perf) 50%, #0000 94%, #000) calc(-1 * var(--perf)) 0 / 100% 12px repeat-y,
-      radial-gradient(var(--perf) at 50% var(--perf), #0000 94%, #000) 0 calc(-1 * var(--perf)) / 12px 100% repeat-x;
-    -webkit-mask-composite: source-in;
+  }
+
+  /* Put the perforations on paper only so the shadow follows the cut edge. */
+  .pp-postage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #fffef8;
+    --holes-x: radial-gradient(circle at 50% 0, transparent 2px, #000 2.6px);
+    --holes-y: radial-gradient(circle at 0 50%, transparent 2px, #000 2.6px);
     mask:
-      radial-gradient(var(--perf) at var(--perf) 50%, #0000 94%, #000) calc(-1 * var(--perf)) 0 / 100% 12px repeat-y,
-      radial-gradient(var(--perf) at 50% var(--perf), #0000 94%, #000) 0 calc(-1 * var(--perf)) / 12px 100% repeat-x;
+      var(--holes-x) top / 9px 100% round no-repeat,
+      radial-gradient(circle at 50% 100%, transparent 2px, #000 2.6px) bottom / 9px 100% round no-repeat,
+      var(--holes-y) left / 100% 9px no-repeat round,
+      radial-gradient(circle at 100% 50%, transparent 2px, #000 2.6px) right / 100% 9px no-repeat round;
     mask-composite: intersect;
   }
 
@@ -81,8 +87,8 @@ const {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 6px 6px 5px;
-    background: var(--ps-bg);
+    padding: 5px 3px;
+    background: repeating-linear-gradient(60deg, #ffffff0a 0 1px, transparent 1px 3px), var(--ps-bg);
     color: var(--ps-accent);
     border: 1px solid rgb(255 255 255 / 0.25);
     overflow: hidden;
@@ -111,7 +117,7 @@ const {
 
   .pp-postage-abbr {
     font-family: var(--f-display);
-    font-size: clamp(1rem, 3.6cqi, 1.45rem);
+    font-size: clamp(1rem, 5.4cqi, 1.8rem);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1;
@@ -121,7 +127,7 @@ const {
     font-family: var(--f-body);
     font-size: clamp(0.46rem, 1.35cqi, 0.6rem);
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
     text-transform: uppercase;
     text-align: center;
     white-space: nowrap;

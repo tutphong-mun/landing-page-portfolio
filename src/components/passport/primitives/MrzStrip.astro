@@ -31,10 +31,10 @@ const { line1 = mrz.line1, line2 = mrz.line2, class: className = '' } = Astro.pr
   .pp-mrz-line {
     display: block;
     font-family: 'OCR B', 'OCRB', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-    font-size: clamp(0.48rem, 1.95cqi, 0.72rem);
+    font-size: min(3cqi, 15px);
     font-weight: 600;
     line-height: 1.3;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.055em;
     color: #1c283d;
     white-space: nowrap;
     overflow: hidden;

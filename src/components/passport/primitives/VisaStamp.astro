@@ -88,7 +88,7 @@ const {
     /* Subtle ink-grain distress mask so stamps feel pressed into cotton paper */
     -webkit-mask-image: radial-gradient(circle at 22% 35%, rgb(0 0 0 / 0.86) 0%, #000 32%, rgb(0 0 0 / 0.9) 68%, rgb(0 0 0 / 0.78) 100%);
     mask-image: radial-gradient(circle at 22% 35%, rgb(0 0 0 / 0.86) 0%, #000 32%, rgb(0 0 0 / 0.9) 68%, rgb(0 0 0 / 0.78) 100%);
-    filter: contrast(1.08);
+    filter: contrast(1.14);
   }
 
   .pp-visa-stamp.is-circle {
@@ -117,6 +117,10 @@ const {
     width: 100%;
     height: 100%;
     pointer-events: none;
+    /* Let ink break up on the rim without degrading the small type. */
+    mask-image: repeating-linear-gradient(111deg, #000 0 6px, #0006 7px, #000 8px 15px),
+      radial-gradient(ellipse, #000 45%, #0009 85%);
+    mask-composite: intersect;
   }
 
   .pp-stamp-content {

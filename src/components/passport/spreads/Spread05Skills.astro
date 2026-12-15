@@ -253,6 +253,10 @@ const stampSpec: Array<{ id: ToolId; color: string; value: string; rot: number }
     z-index: 8;
   }
 
+  :global(.pp-face[aria-hidden="true"]) .pp-craft-sticker {
+    visibility: hidden;
+  }
+
   .pp-craft-sticker img {
     width: 100%;
     height: auto;
@@ -260,9 +264,12 @@ const stampSpec: Array<{ id: ToolId; color: string; value: string; rot: number }
   }
 
   @media (max-width: 767px) {
+    .pp-tools-head { padding-right: 54px; }
+    .pp-stamp-grid { width: min(100%, 63dvh); align-self: center; }
     .pp-craft-sticker {
-      right: 8px;
-      width: 68px;
+      right: 5vw;
+      top: var(--story-top);
+      width: 48px;
     }
   }
 </style>

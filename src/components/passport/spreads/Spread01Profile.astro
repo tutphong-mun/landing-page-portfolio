@@ -199,12 +199,15 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
     aspect-ratio: 640 / 760;
     overflow: hidden;
     background: #354ce6;
+    border: 3px solid #fffaf2;
+    box-shadow: 0 2px 4px #10255038;
   }
 
   .pp-portrait-box img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: contrast(1.12) saturate(1.16);
     display: block;
   }
 
@@ -255,6 +258,8 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
   /* 2-tone cobalt + coral offset display nameplate (ref-2.png) */
   .pp-nameplate {
     margin-block: 5cqi auto;
+    padding-block: 2cqi;
+    border-block: 1px solid #354ce641;
   }
 
   .pp-nameplate-text {
@@ -273,7 +278,7 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
     flex-shrink: 0;
     border-radius: 3px;
     overflow: hidden;
-    background: rgb(212 204 188 / 0.42);
+    background: repeating-linear-gradient(125deg, #3048a709 0 1px, transparent 1px 4px), #dce2eb99;
   }
 
   .pp-mrz-box :global(.pp-mrz) {

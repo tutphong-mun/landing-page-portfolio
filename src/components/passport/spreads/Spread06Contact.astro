@@ -341,7 +341,8 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
     justify-content: space-between;
     gap: 10px;
     width: 100%;
-    padding: 9px 11px;
+    min-height: 48px;
+    padding: 10px;
     border: 1.5px solid #16181f;
     border-radius: 6px;
     background: #fffdf8;
@@ -384,7 +385,7 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
     background: #16181f;
     color: #f4f0e8;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-    font-size: clamp(0.5rem, 1.4cqi, 0.62rem);
+    font-size: clamp(0.65rem, 2.5cqi, 0.8rem);
     font-weight: 700;
     letter-spacing: 0.06em;
   }
@@ -394,11 +395,16 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
   }
 
   .pp-mailto-link {
-    font-size: clamp(0.58rem, 1.65cqi, 0.7rem);
+    font-size: clamp(0.78rem, 3cqi, 0.91rem);
     font-weight: 600;
     color: #5b6475;
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  .pp-copy-email:focus-visible, .pp-mailto-link:focus-visible {
+    outline: 3px solid #244bc4;
+    outline-offset: 4px;
   }
 
   .pp-mailto-link:hover {
