@@ -511,21 +511,34 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
         if (!reduce) {
           let mapInView = false;
-          new IntersectionObserver(
-            (entries) => {
-              mapInView = entries.some((e) => e.isIntersecting) || root.classList.contains('is-full');
-            },
-            { rootMargin: '150px 0px' },
-          ).observe(stage);
+          let rippleRaf = 0;
 
           const loop = (now: number) => {
-            requestAnimationFrame(loop);
+            rippleRaf = 0;
             if (!mapInView && !root.classList.contains('is-full')) return;
             // 1 cycle every 2.4 seconds -> continuous outward water ripple loop
             const phase = (now * 0.00042) % 1;
             drawWetRipples(phase);
+            rippleRaf = requestAnimationFrame(loop);
           };
-          requestAnimationFrame(loop);
+
+          const syncRippleLoop = () => {
+            const active = mapInView || root.classList.contains('is-full');
+            if (active && !rippleRaf) {
+              rippleRaf = requestAnimationFrame(loop);
+            } else if (!active && rippleRaf) {
+              cancelAnimationFrame(rippleRaf);
+              rippleRaf = 0;
+            }
+          };
+
+          new IntersectionObserver(
+            (entries) => {
+              mapInView = entries.some((e) => e.isIntersecting) || root.classList.contains('is-full');
+              syncRippleLoop();
+            },
+            { rootMargin: '150px 0px' },
+          ).observe(stage);
         }
       }
     }

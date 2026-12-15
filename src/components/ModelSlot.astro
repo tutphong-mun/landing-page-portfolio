@@ -362,18 +362,12 @@ const modelSrc = assetUrl(`media/${name}.glb`);
     expandBtn?.addEventListener('click', openFull);
     closeBtn?.addEventListener('click', closeFull);
 
-    // Pause render loop when off-screen
+    // Pause render loop completely (0 FPS) when off-screen or dialog is closed
     let inView = true;
-    const visIo = new IntersectionObserver(
-      (entries) => {
-        inView = entries.some((e) => e.isIntersecting) || slot.classList.contains('is-full');
-      },
-      { rootMargin: '150px 0px' },
-    );
-    visIo.observe(slot);
+    let animRaf = 0;
 
     function animate(now: number) {
-      requestAnimationFrame(animate);
+      animRaf = 0;
       if (!inView && !slot.classList.contains('is-full')) return;
 
       if (!reduceMotion && modelRoot) {
@@ -405,8 +399,29 @@ const modelSrc = assetUrl(`media/${name}.glb`);
         nonBloomMats.clear();
       }
       finalComposer.render();
+
+      animRaf = requestAnimationFrame(animate);
     }
-    requestAnimationFrame(animate);
+
+    const syncAnimLoop = () => {
+      const active = inView || slot.classList.contains('is-full');
+      if (active && !animRaf) {
+        animRaf = requestAnimationFrame(animate);
+      } else if (!active && animRaf) {
+        cancelAnimationFrame(animRaf);
+        animRaf = 0;
+      }
+    };
+
+    const visIo = new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((e) => e.isIntersecting) || slot.classList.contains('is-full');
+        syncAnimLoop();
+      },
+      { rootMargin: '150px 0px' },
+    );
+    visIo.observe(slot);
+    syncAnimLoop();
   }
 
   if (slots.length) {

@@ -5,7 +5,48 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 import CaseStudyReaders from '../components/CaseStudyReaders.astro';
 import Lightbox from '../components/Lightbox.astro';
 import CurvedCurtain from '../components/CurvedCurtain.astro';
-import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
+import {
+  PASSPORT_3D_SPREADS,
+  PASSPORT_COVER_THEMES,
+} from '../lib/passport3d/PassportScene3D';
+import { contact, education, experience, profile, skills, tools } from '../data/site';
+import { projects } from '../data/projects';
+
+const workISlugs = new Set(['k2o', 'startup-standup', 'thumbnails-posters', 'visual-content']);
+const workIISlugs = new Set(['infographic', '16-personalities', 'sybil-husky']);
+const workIProjects = projects.filter((p) => workISlugs.has(p.slug));
+const workIIProjects = projects.filter((p) => workIISlugs.has(p.slug));
+
+const SHADOW_OVERLAYS = [
+  {
+    id: 'tree',
+    src: '/media/passport/shadow-tree.webp',
+    labelEn: 'Tree Canopy',
+    labelTh: 'เงาร่มไม้',
+    sway: true,
+  },
+  {
+    id: 'monstera',
+    src: '/media/passport/shadow-monstera.webp',
+    labelEn: 'Tropical Leaves',
+    labelTh: 'เงาใบไม้',
+    sway: true,
+  },
+  {
+    id: 'dappled',
+    src: '/media/passport/shadow-dappled.webp',
+    labelEn: 'Soft Foliage',
+    labelTh: 'เงาแสงลอดใบ',
+    sway: true,
+  },
+  {
+    id: 'window',
+    src: '/media/passport/shadow-window.webp',
+    labelEn: 'Window Light',
+    labelTh: 'เงาหน้าต่าง',
+    sway: false,
+  },
+] as const;
 ---
 
 <Base
@@ -24,10 +65,17 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     <!-- Sunlit Center Glow (Daylight) & Warm Desk Lamp Glow (Dark Mode) -->
     <div class="pp3d-sun-glow" aria-hidden="true"></div>
 
-    <!-- Raw Photographic Leaf Shadow Overlay (mix-blend-mode: multiply) -->
-    <div class="pp3d-leaves" aria-hidden="true">
+    <!-- Topmost Raw Photographic Shadow Overlay (mix-blend-mode: multiply, switchable + opacity slider) -->
+    <div
+      class="pp3d-leaves"
+      data-pp3d-shadow-layer
+      data-sway="on"
+      style="--shadow-opacity: 0.72;"
+      aria-hidden="true"
+    >
       <img
-        src="/media/passport/leaf-shadow-real.webp"
+        data-pp3d-shadow-img
+        src={SHADOW_OVERLAYS[0].src}
         alt=""
         loading="eager"
         decoding="async"
@@ -53,6 +101,93 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
           >
             CSS v3
           </a>
+        </div>
+      </div>
+
+      <!-- Center Studio Bar: 5-Color Cover Picker + 4-Preset Shadow Overlay & Opacity Slider -->
+      <div class="pp3d-studio-bar">
+        <div class="pp3d-picker-group" role="radiogroup" aria-label="Passport cover color">
+          <span class="pp3d-picker-label" data-lang-text="en">Cover</span>
+          <span class="pp3d-picker-label" data-lang-text="th">ปก</span>
+          <div class="pp3d-swatches">
+            {PASSPORT_COVER_THEMES.map((theme, idx) => (
+              <button
+                type="button"
+                role="radio"
+                class:list={['pp3d-swatch', { 'is-active': idx === 0 }]}
+                style={`--swatch: ${theme.swatch};`}
+                data-pp3d-cover={theme.id}
+                data-label-en={theme.labelEn}
+                data-label-th={theme.labelTh}
+                aria-checked={idx === 0 ? 'true' : 'false'}
+                aria-label={theme.labelEn}
+                title={theme.labelEn}
+              />
+            ))}
+          </div>
+        </div>
+
+        <span class="pp3d-sep" aria-hidden="true"></span>
+
+        <div class="pp3d-picker-group pp3d-shadow-group" role="group" aria-label="Shadow overlay controls">
+          <span class="pp3d-picker-label" data-lang-text="en">Shadow</span>
+          <span class="pp3d-picker-label" data-lang-text="th">เงา</span>
+          <div class="pp3d-shadow-btns" role="radiogroup" aria-label="Shadow preset">
+            {SHADOW_OVERLAYS.map((sh, idx) => (
+              <button
+                type="button"
+                role="radio"
+                class:list={['pp3d-shadow-btn', { 'is-active': idx === 0 }]}
+                data-pp3d-shadow-btn={sh.id}
+                data-shadow-src={sh.src}
+                data-shadow-sway={sh.sway ? 'on' : 'off'}
+                data-label-en={sh.labelEn}
+                data-label-th={sh.labelTh}
+                aria-checked={idx === 0 ? 'true' : 'false'}
+                aria-label={sh.labelEn}
+                title={sh.labelEn}
+              >
+                {sh.id === 'tree' && (
+                  <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true">
+                    <path d="M10 17v-5m0 0c-3.2 0-5.5-2-5.5-4.7 0-2.1 1.6-3.8 3.8-4.1.6-1 1.6-1.7 2.8-1.7 1.8 0 3.2 1.3 3.4 3 1.5.6 2.5 2 2.5 3.6 0 2.2-1.8 3.9-4.1 3.9H10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                )}
+                {sh.id === 'monstera' && (
+                  <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true">
+                    <path d="M4 16C5 9.5 9.5 4.8 16 4c-.7 6.5-5.3 11-12 12Zm0 0 7.5-7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                )}
+                {sh.id === 'dappled' && (
+                  <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true">
+                    <circle cx="6.5" cy="7" r="2.6" fill="currentColor" opacity="0.85" />
+                    <circle cx="13.5" cy="6.5" r="2.1" fill="currentColor" opacity="0.65" />
+                    <circle cx="11.5" cy="13.2" r="2.8" fill="currentColor" opacity="0.85" />
+                    <circle cx="5.8" cy="13.8" r="1.6" fill="currentColor" opacity="0.55" />
+                  </svg>
+                )}
+                {sh.id === 'window' && (
+                  <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true">
+                    <rect x="3.2" y="3.2" width="13.6" height="13.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M10 3.2v13.6M3.2 10h13.6" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <label class="pp3d-opacity-wrap" title="Shadow opacity">
+            <input
+              type="range"
+              class="pp3d-opacity-slider"
+              data-pp3d-shadow-opacity
+              min="0"
+              max="100"
+              step="1"
+              value="72"
+              aria-label="Shadow opacity"
+            />
+            <span class="pp3d-opacity-val" data-pp3d-shadow-val>72%</span>
+          </label>
         </div>
       </div>
 
@@ -138,10 +273,140 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
       </button>
 
       <span class="pp3d-hint" aria-hidden="true">
-        <span data-lang-text="en">Drag to flip · ← →</span>
-        <span data-lang-text="th">ลากเพื่อพลิก · ← →</span>
+        <span data-lang-text="en">Drag / Scroll · ← →</span>
+        <span data-lang-text="th">ลาก / เลื่อน · ← →</span>
       </span>
     </footer>
+
+    <!-- WCAG 2.2 Keyboard + Screen-Reader Accessibility Mirror (syncs focus with 3D canvas cards & links) -->
+    <section
+      id="main"
+      class="pp3d-a11y-region"
+      role="region"
+      aria-label="Designer Passport interactive content"
+    >
+      <div class="pp3d-sr-live" aria-live="polite" aria-atomic="true" data-pp3d-a11y-status></div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="0">
+        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-open>
+          Open Designer Passport — {profile.fullName} (2026)
+        </button>
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="1" hidden>
+        <div class="pp3d-sr-only">
+          <h1>{profile.fullName} — {profile.role}</h1>
+          <p>4+ years experience · 07 case studies · Base: Bangkok, Thailand</p>
+          {profile.about.map((para) => <p>{para}</p>)}
+        </div>
+        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="2">
+          Continue to Selected Work I (01–04) →
+        </button>
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="2" hidden>
+        <h2 class="pp3d-sr-only">Selected Work I (Projects 01 to 04)</h2>
+        {workIProjects.map((p) => (
+          <button
+            type="button"
+            class="pp3d-a11y-action"
+            data-pp3d-a11y-project={p.slug}
+            data-pp3d-a11y-region={p.slug}
+          >
+            Open Case Study {p.no}: {p.title} ↗
+          </button>
+        ))}
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="3" hidden>
+        <h2 class="pp3d-sr-only">Selected Work II (Projects 05 to 07)</h2>
+        {workIIProjects.map((p) => (
+          <button
+            type="button"
+            class="pp3d-a11y-action"
+            data-pp3d-a11y-project={p.slug}
+            data-pp3d-a11y-region={p.slug}
+          >
+            Open Case Study {p.no}: {p.title} ↗
+          </button>
+        ))}
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="4" hidden>
+        <div class="pp3d-sr-only">
+          <h2>Experience & Education</h2>
+          <ul>
+            {experience.map((job) => (
+              <li>{job.company} — {job.title} ({job.period}): {job.summary}</li>
+            ))}
+          </ul>
+          <ul>
+            {education.map((ed) => (
+              <li>{ed.school} — {ed.program} ({ed.period})</li>
+            ))}
+          </ul>
+        </div>
+        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="5">
+          Continue to Skills & Tools →
+        </button>
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="5" hidden>
+        <div class="pp3d-sr-only">
+          <h2>Skills & Design Tools</h2>
+          <p>Core skills: {skills.join(', ')}.</p>
+          <p>Tools: {Object.values(tools).map((t) => t.name).join(', ')}.</p>
+        </div>
+        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="6">
+          Continue to Contact & Links →
+        </button>
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="6" hidden>
+        <h2 class="pp3d-sr-only">Contact & Social Links</h2>
+        <button
+          type="button"
+          class="pp3d-a11y-action"
+          data-pp3d-a11y-copy-email
+          data-pp3d-a11y-region="copy-email"
+        >
+          Copy Direct Email: {contact.email}
+        </button>
+        <a
+          href={contact.linkedin.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pp3d-a11y-action"
+          data-pp3d-a11y-region="link-linkedin"
+        >
+          Open LinkedIn ({contact.linkedin.label}) ↗
+        </a>
+        <a
+          href={contact.behance.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pp3d-a11y-action"
+          data-pp3d-a11y-region="link-behance"
+        >
+          Open Behance ({contact.behance.label}) ↗
+        </a>
+        <a
+          href={contact.github.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pp3d-a11y-action"
+          data-pp3d-a11y-region="link-github"
+        >
+          Open GitHub ({contact.github.label}) ↗
+        </a>
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="7" hidden>
+        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="0">
+          Return to Front Cover ↺
+        </button>
+      </div>
+    </section>
 
     <!-- Hidden Case Study Trigger (CaseStudyReaders global click delegation) -->
     <button type="button" data-pp3d-case-trigger data-open-case="" hidden></button>
@@ -154,7 +419,11 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
 </Base>
 
 <script>
-  import { mountPassportScene3D, type Passport3dController } from '../lib/passport3d/PassportScene3D';
+  import {
+    mountPassportScene3D,
+    type CoverColorId,
+    type Passport3dController,
+  } from '../lib/passport3d/PassportScene3D';
 
   document.body.dataset.csReturnLabel = 'Passport';
   document.body.dataset.csReturnTarget = '[data-pp3d-root]';
@@ -178,6 +447,99 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     const caseTrigger = document.querySelector<HTMLButtonElement>('[data-pp3d-case-trigger]');
     const switchCss = document.querySelector<HTMLAnchorElement>('[data-pp3d-switch-css]');
     const dotBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pp3d-goto]')];
+    const swatchBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pp3d-cover]')];
+    const shadowLayer = document.querySelector<HTMLElement>('[data-pp3d-shadow-layer]');
+    const shadowImg = document.querySelector<HTMLImageElement>('[data-pp3d-shadow-img]');
+    const shadowBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pp3d-shadow-btn]')];
+    const shadowSlider = document.querySelector<HTMLInputElement>('[data-pp3d-shadow-opacity]');
+    const shadowVal = document.querySelector<HTMLElement>('[data-pp3d-shadow-val]');
+    const a11yStatus = document.querySelector<HTMLElement>('[data-pp3d-a11y-status]');
+    const a11ySpreads = [...document.querySelectorAll<HTMLElement>('[data-pp3d-a11y-spread]')];
+
+    const SHADOW_PRESET_KEY = 'pp-shadow-preset';
+    const SHADOW_OPACITY_KEY = 'pp-shadow-opacity';
+    let currentShadowId = 'tree';
+
+    const applyShadowPreset = (id: string, persist = true) => {
+      const targetBtn = shadowBtns.find((b) => b.dataset.pp3dShadowBtn === id) ?? shadowBtns[0];
+      if (!targetBtn) return;
+      currentShadowId = targetBtn.dataset.pp3dShadowBtn ?? 'tree';
+      const src = targetBtn.dataset.shadowSrc;
+      const sway = targetBtn.dataset.shadowSway ?? 'on';
+      if (shadowImg && src && shadowImg.getAttribute('src') !== src) {
+        shadowImg.src = src;
+      }
+      if (shadowLayer) {
+        shadowLayer.dataset.sway = sway;
+      }
+      const isTh = document.documentElement.dataset.lang === 'th';
+      shadowBtns.forEach((btn) => {
+        const active = btn === targetBtn;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        const label = isTh ? btn.dataset.labelTh : btn.dataset.labelEn;
+        if (label) {
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+        }
+      });
+      if (persist) {
+        try {
+          localStorage.setItem(SHADOW_PRESET_KEY, currentShadowId);
+        } catch {}
+      }
+    };
+
+    const applyShadowOpacity = (pctRaw: number, persist = true) => {
+      const pct = Math.max(0, Math.min(100, Math.round(pctRaw)));
+      if (shadowLayer) {
+        shadowLayer.style.setProperty('--shadow-opacity', (pct / 100).toFixed(2));
+      }
+      if (shadowSlider) shadowSlider.value = String(pct);
+      if (shadowVal) shadowVal.textContent = `${pct}%`;
+      if (persist) {
+        try {
+          localStorage.setItem(SHADOW_OPACITY_KEY, String(pct));
+        } catch {}
+      }
+    };
+
+    // Restore saved shadow preset & opacity immediately
+    try {
+      const savedPreset = localStorage.getItem(SHADOW_PRESET_KEY);
+      applyShadowPreset(savedPreset || 'tree', false);
+      const savedOpacity = localStorage.getItem(SHADOW_OPACITY_KEY);
+      const parsedOpacity = savedOpacity !== null ? Number(savedOpacity) : 72;
+      applyShadowOpacity(Number.isFinite(parsedOpacity) ? parsedOpacity : 72, false);
+    } catch {
+      applyShadowPreset('tree', false);
+      applyShadowOpacity(72, false);
+    }
+
+    shadowBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.pp3dShadowBtn;
+        if (id) applyShadowPreset(id, true);
+      });
+    });
+
+    shadowSlider?.addEventListener('input', () => {
+      applyShadowOpacity(Number(shadowSlider.value), true);
+    });
+
+    const syncSwatchUI = (activeId: CoverColorId) => {
+      const isTh = document.documentElement.dataset.lang === 'th';
+      swatchBtns.forEach((btn) => {
+        const isActive = btn.dataset.pp3dCover === activeId;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
+        const label = isTh ? btn.dataset.labelTh : btn.dataset.labelEn;
+        if (label) {
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+        }
+      });
+    };
 
     controller = await mountPassportScene3D(host, {
       onReady({ backendName }) {
@@ -199,6 +561,13 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
           btn.classList.toggle('is-active', active);
           btn.setAttribute('aria-current', active ? 'page' : 'false');
         });
+        a11ySpreads.forEach((panel) => {
+          panel.hidden = Number(panel.dataset.pp3dA11ySpread) !== spread;
+        });
+        if (a11yStatus) {
+          const spreadLabel = lang === 'th' ? meta.labelTh : meta.labelEn;
+          a11yStatus.textContent = `Spread ${String(spread).padStart(2, '0')} of 07: ${spreadLabel}`;
+        }
       },
       onHoverChange(label) {
         if (!hoverPill) return;
@@ -252,6 +621,46 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
       controller?.sfx.toggle();
     });
 
+    if (controller) {
+      syncSwatchUI(controller.getCoverColor());
+    }
+    swatchBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const colorId = btn.dataset.pp3dCover as CoverColorId | undefined;
+        if (!colorId || !controller) return;
+        const theme = controller.setCoverColor(colorId);
+        syncSwatchUI(theme.id);
+      });
+    });
+
+    // Keyboard Accessibility Mirror wiring: sync Tab focus with 3D canvas card highlight
+    document.querySelector('[data-pp3d-a11y-open]')?.addEventListener('click', () => {
+      controller?.goToSpread(1);
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-pp3d-a11y-goto]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = Number(btn.dataset.pp3dA11yGoto);
+        if (Number.isFinite(target)) controller?.goToSpread(target);
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-pp3d-a11y-project]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.pp3dA11yProject;
+        if (slug) controller?.triggerProject(slug);
+      });
+    });
+    document.querySelector('[data-pp3d-a11y-copy-email]')?.addEventListener('click', () => {
+      controller?.triggerCopyEmail();
+    });
+    document.querySelectorAll<HTMLElement>('[data-pp3d-a11y-region]').forEach((el) => {
+      el.addEventListener('focus', () => {
+        controller?.setKeyboardFocus(el.dataset.pp3dA11yRegion ?? null);
+      });
+      el.addEventListener('blur', () => {
+        controller?.setKeyboardFocus(null);
+      });
+    });
+
     window.addEventListener('cs:closed', ((e: CustomEvent<{ slug?: string }>) => {
       const slug = e.detail?.slug;
       controller?.clearEntryStamp();
@@ -270,6 +679,8 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
         } else if (m.attributeName === 'data-lang') {
           const lang = document.documentElement.dataset.lang === 'th' ? 'th' : 'en';
           controller?.setLang(lang);
+          if (controller) syncSwatchUI(controller.getCoverColor());
+          applyShadowPreset(currentShadowId, false);
         }
       }
     });
@@ -302,8 +713,8 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
   }
 
   .pp3d-root {
-    --glass-bg: rgb(252 250 245 / 0.92);
-    --glass-border: rgb(255 255 255 / 0.56);
+    --glass-bg: rgb(252 250 245 / 0.96);
+    --glass-border: rgb(255 255 255 / 0.62);
     --ink: #121b17;
     --muted: #42544b;
 
@@ -311,16 +722,16 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     width: 100%;
     height: 100dvh;
     overflow: hidden;
-    background: #2c6842;
+    background: #1b472d;
     color: var(--ink);
   }
 
   :global(:root[data-theme='dark']) .pp3d-root {
-    --glass-bg: rgb(20 27 25 / 0.88);
-    --glass-border: rgb(255 245 225 / 0.18);
+    --glass-bg: rgb(20 27 25 / 0.94);
+    --glass-border: rgb(255 245 225 / 0.2);
     --ink: #f7f2e8;
     --muted: #b0bdb6;
-    background: #0a1511;
+    background: #08120e;
   }
 
   .pp3d-canvas-host {
@@ -358,64 +769,47 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     }
   }
 
-  /* Brighter Sunlit Center Glow (Daylight) & Warm Desk Lamp Glow (Dark Mode) */
+  /* Natural Studio Framing Vignette (Daylight) & Warm Desk Lamp Pool (Dark Mode) */
   .pp3d-sun-glow {
     position: fixed;
     inset: 0;
     z-index: 5;
     pointer-events: none;
-    mix-blend-mode: screen;
+    mix-blend-mode: normal;
     background:
       radial-gradient(
-        ellipse 56% 62% at 50% 46%,
-        rgb(255 252 242 / 0.24) 0%,
-        rgb(228 255 236 / 0.1) 46%,
-        transparent 74%
+        ellipse 74% 72% at 50% 48%,
+        transparent 52%,
+        rgb(6 20 12 / 0.24) 100%
       );
     transition: opacity 0.55s ease, background 0.55s ease;
   }
   :global(:root[data-theme='dark']) .pp3d-sun-glow {
+    mix-blend-mode: screen;
     background:
       radial-gradient(
-        ellipse 56% 62% at 50% 48%,
-        rgb(255 218 158 / 0.28) 0%,
-        rgb(255 198 122 / 0.1) 44%,
-        transparent 74%
+        ellipse 52% 58% at 50% 48%,
+        rgb(255 210 142 / 0.14) 0%,
+        rgb(255 190 110 / 0.04) 44%,
+        transparent 72%
       );
   }
 
-  /* Raw Photographic Leaf Shadow Overlay (mix-blend-mode: multiply) */
+  /* Topmost Raw Photographic Shadow Overlay (static multiply — 0% idle GPU compositing) */
   .pp3d-leaves {
     position: fixed;
-    inset: -4%;
-    z-index: 20;
+    inset: 0;
+    z-index: 30;
     pointer-events: none;
     mix-blend-mode: multiply;
-    opacity: 0.78;
-    transition: opacity 0.5s ease;
-    animation: pp3d-sway 22s ease-in-out infinite alternate;
+    opacity: var(--shadow-opacity, 0.72);
+    transition: opacity 0.14s ease;
   }
   .pp3d-leaves img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-  }
-  :global(:root[data-theme='dark']) .pp3d-leaves {
-    opacity: 0.22;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pp3d-leaves {
-      animation: none;
-    }
-  }
-  @keyframes pp3d-sway {
-    from {
-      transform: translate3d(-1.2%, -0.8%, 0) rotate(-1deg);
-    }
-    to {
-      transform: translate3d(1.6%, 1.2%, 0) rotate(1.1deg);
-    }
   }
 
   /* Unified Floating Top Bar */
@@ -433,6 +827,7 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     pointer-events: none;
   }
   .pp3d-topbar-left,
+  .pp3d-studio-bar,
   .pp3d-topbar-nav {
     pointer-events: auto;
     display: inline-flex;
@@ -442,9 +837,134 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     border-radius: 999px;
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 8px 24px rgb(4 18 12 / 0.16);
+    box-shadow: 0 8px 24px rgb(4 18 12 / 0.18);
+  }
+  .pp3d-studio-bar {
+    gap: 9px;
+    padding: 5px 11px;
+  }
+  .pp3d-picker-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .pp3d-picker-label {
+    font: 600 11px / 1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    user-select: none;
+  }
+  .pp3d-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pp3d-swatch {
+    width: 17px;
+    height: 17px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgb(255 255 255 / 0.65);
+    background: var(--swatch);
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 2px rgb(255 255 255 / 0.3),
+      0 1px 3px rgb(0 0 0 / 0.25);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .pp3d-swatch:hover {
+    transform: scale(1.16);
+  }
+  .pp3d-swatch.is-active {
+    transform: scale(1.12);
+    border-color: var(--ink);
+    box-shadow:
+      0 0 0 2px var(--glass-bg),
+      0 0 0 3.5px var(--swatch);
+  }
+
+  /* Shadow Preset Buttons + Opacity Slider */
+  .pp3d-shadow-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgb(128 128 128 / 0.12);
+  }
+  .pp3d-shadow-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+  }
+  .pp3d-shadow-btn:hover {
+    color: var(--ink);
+    background: rgb(128 128 128 / 0.14);
+  }
+  .pp3d-shadow-btn.is-active {
+    background: var(--ink);
+    color: #faf7f0;
+  }
+  :global(:root[data-theme='dark']) .pp3d-shadow-btn.is-active {
+    background: #f3ede2;
+    color: #121816;
+  }
+  .pp3d-opacity-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .pp3d-opacity-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 64px;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 22%, transparent);
+    outline: none;
+    cursor: pointer;
+  }
+  .pp3d-opacity-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 1.5px solid var(--glass-bg);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
+    cursor: pointer;
+    transition: transform 0.14s ease;
+  }
+  .pp3d-opacity-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.16);
+  }
+  .pp3d-opacity-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 1.5px solid var(--glass-bg);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
+    cursor: pointer;
+  }
+  .pp3d-opacity-val {
+    min-width: 28px;
+    text-align: right;
+    font: 600 11px / 1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    user-select: none;
   }
 
   .pp3d-brand {
@@ -582,6 +1102,50 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     border-radius: 999px;
   }
 
+  /* WCAG 2.2 Keyboard Focus & Screen-Reader Mirror (invisible for mouse, sleek pill on Tab) */
+  .pp3d-sr-only,
+  .pp3d-sr-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .pp3d-a11y-action {
+    position: fixed;
+    left: 50%;
+    bottom: 72px;
+    transform: translateX(-50%);
+    z-index: 45;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 2px solid #f7f2e8;
+    border-radius: 999px;
+    background: #141b2c;
+    color: #f6f8ff;
+    font: 600 13px / 1 var(--f-body);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .pp3d-a11y-action:focus-visible {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    padding: 10px 18px;
+    box-shadow:
+      0 0 0 3px rgb(42 82 222 / 0.55),
+      0 12px 28px rgb(6 14 28 / 0.38);
+    outline: none;
+  }
+
   /* Floating Raycast Hover Caption Pill */
   .pp3d-hover-pill {
     position: fixed;
@@ -614,8 +1178,6 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     border-radius: 999px;
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 10px 28px rgb(4 18 12 / 0.2);
     max-width: calc(100vw - 24px);
   }
@@ -697,17 +1259,42 @@ import { PASSPORT_3D_SPREADS } from '../lib/passport3d/PassportScene3D';
     white-space: nowrap;
   }
 
+  @media (max-width: 1120px) {
+    .pp3d-picker-label {
+      display: none;
+    }
+    .pp3d-opacity-slider {
+      width: 52px;
+    }
+  }
   @media (max-width: 960px) {
     .pp3d-dots,
     .pp3d-hint,
     .pp3d-hide-sm {
       display: none;
     }
+    .pp3d-topbar {
+      flex-wrap: wrap;
+    }
+    .pp3d-studio-bar {
+      order: 3;
+      margin: 0 auto;
+    }
   }
   @media (max-width: 767px) {
     .pp3d-topbar {
       padding: 10px 12px;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pp3d-studio-bar {
+      order: 3;
+      margin: 0 auto;
+      padding: 4px 8px;
+      gap: 6px;
+    }
+    .pp3d-opacity-slider {
+      width: 44px;
     }
     .pp3d-topbar-left,
     .pp3d-topbar-nav {
