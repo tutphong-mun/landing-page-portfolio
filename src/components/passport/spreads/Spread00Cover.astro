@@ -1,5 +1,5 @@
 ---
-// Spread 00 — Front Cover (Cobalt Pebbled Leather + Silver-Pearl Foil + Peeking Bangkok Postcard & Sticker)
+// Spread 00 — Front Cover (Navy Pebbled Leather + Silver-Pearl Foil + Peeking Bangkok Postcard & Sticker)
 import { assetUrl } from '../../../lib/media';
 
 const leatherUrl = assetUrl('media/passport/leather-cobalt.webp');
@@ -49,10 +49,8 @@ T_GRID.forEach((row, ry) => {
     <div class="pp-peek-hello-bot">G</div>
   </div>
 
-  <!-- Clipped cobalt pebbled leather cover surface -->
+  <!-- Clipped navy pebbled leather cover surface -->
   <div class="pp-cover-surface" style={`--leather-url: url('${leatherUrl}');`}>
-    <!-- Dynamic metallic hover specular glint -->
-    <div class="pp-cover-glint" aria-hidden="true"></div>
     <!-- Pressed vertical spine crease on left edge -->
     <div class="pp-spine-crease" aria-hidden="true"></div>
     <!-- Subtle stitched perimeter -->
@@ -78,11 +76,11 @@ T_GRID.forEach((row, ry) => {
         >
           <defs>
             <linearGradient id="pp-silver-foil-grad" x1="0" y1="0" x2="148" y2="134" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#C8D3E8" />
-              <stop offset="32%" stop-color="#F7FAFF" />
-              <stop offset="56%" stop-color="#A6B7D9" />
-              <stop offset="78%" stop-color="#E7EFFC" />
-              <stop offset="100%" stop-color="#8A9EC4" />
+              <stop offset="0%" stop-color="#8994ae" />
+              <stop offset="32%" stop-color="#fffefa" />
+              <stop offset="56%" stop-color="#b1bbce" />
+              <stop offset="78%" stop-color="#fffefa" />
+              <stop offset="100%" stop-color="#9299b2" />
             </linearGradient>
           </defs>
           {tDots.map((d) => (
@@ -110,15 +108,15 @@ T_GRID.forEach((row, ry) => {
   /* Peeking Bangkok Postcard above top edge (ref-1.png) */
   .pp-peek-postcard {
     position: absolute;
-    top: -44px;
-    left: 14%;
+    top: -6.4%;
+    left: 16%;
     width: 37%;
     height: 36%;
     border-radius: 6px;
     background: #fcf8ef;
     padding: 3px;
     box-shadow: 0 4px 12px rgb(10 18 32 / 0.34);
-    transform: rotate(-3.5deg);
+    transform: rotate(-5deg);
     z-index: 0;
     pointer-events: none;
     transition: transform 300ms cubic-bezier(0.22, 1.35, 0.36, 1);
@@ -134,13 +132,13 @@ T_GRID.forEach((row, ry) => {
   }
 
   .pp-cover-wrap:hover .pp-peek-postcard {
-    transform: rotate(-4.5deg) translateY(-4px);
+    transform: rotate(-6deg) translateY(-4px);
   }
 
   /* Peeking red HELLO sticker on right edge */
   .pp-peek-hello {
     position: absolute;
-    right: -18px;
+    right: -23px;
     bottom: 12%;
     width: 44px;
     height: 68px;
@@ -149,7 +147,7 @@ T_GRID.forEach((row, ry) => {
     background: #fffdf9;
     overflow: hidden;
     box-shadow: 2px 4px 10px rgb(10 18 32 / 0.28);
-    transform: rotate(7deg);
+    transform: rotate(5deg);
     z-index: 0;
     pointer-events: none;
   }
@@ -170,7 +168,7 @@ T_GRID.forEach((row, ry) => {
     border-bottom: 4px solid #e54949;
   }
 
-  /* Main cobalt pebbled leather cover — asymmetric rounded outer corners (book-1.jpg) */
+  /* Main navy pebbled leather cover — asymmetric rounded outer corners (book-1.jpg) */
   .pp-cover-surface {
     position: relative;
     z-index: 2;
@@ -179,51 +177,20 @@ T_GRID.forEach((row, ry) => {
     container-type: inline-size;
     overflow: hidden;
     border-radius: 3px 26px 26px 3px;
-    background-color: #253763;
-    background-image:
-      linear-gradient(135deg, rgb(155 176 231 / 0.22), transparent 46%, rgb(8 13 35 / 0.46)),
-      var(--leather-url);
-    background-size: 100% 100%, auto 122%;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-blend-mode: normal;
-    box-shadow:
-      inset 12px 0 18px rgb(8 14 35 / 0.38),
-      inset -2px 0 3px rgb(226 233 255 / 0.23),
-      inset 0 1px 2px rgb(226 233 255 / 0.24),
-      inset 0 -2px 3px rgb(8 14 35 / 0.42);
-  }
-
-  /* Brighter Motion-Primitives Spotlight Glow reacting to --spot-x / --spot-y / --spot-opacity */
-  .pp-cover-glint {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    border-radius: inherit;
-    pointer-events: none;
-    background:
-      radial-gradient(
-        68% 58% at var(--spot-x, 50%) var(--spot-y, 44%),
-        rgb(255 255 255 / 0.46) 0%,
-        rgb(212 232 255 / 0.22) 38%,
-        transparent 72%
-      );
-    mix-blend-mode: screen;
-    opacity: calc(0.17 + var(--spot-opacity, 0) * 0.53);
-    transition: opacity 220ms ease;
   }
 
   .pp-spine-crease {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 6.5%;
-    width: clamp(7px, 2.4cqi, 12px);
+    left: 5.9%;
+    width: clamp(7px, 3cqi, 15px);
     background: linear-gradient(
       90deg,
-      rgb(10 18 48 / 0.5) 0%,
-      rgb(10 18 48 / 0.18) 45%,
-      rgb(255 255 255 / 0.16) 75%,
+      transparent 0%,
+      rgb(3 9 28 / 0.72) 30%,
+      rgb(10 18 48 / 0.34) 52%,
+      rgb(255 255 255 / 0.26) 72%,
       transparent 100%
     );
     pointer-events: none;
@@ -272,7 +239,7 @@ T_GRID.forEach((row, ry) => {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(26px, 10cqi, 56px);
+    gap: clamp(22px, 8cqi, 44px);
     padding-left: clamp(6px, 1.8cqi, 10px);
   }
 
@@ -282,7 +249,7 @@ T_GRID.forEach((row, ry) => {
     flex-direction: column;
     gap: 1px;
     font-family: var(--f-display);
-    font-size: clamp(1.35rem, 8cqi, 2.5rem);
+    font-size: clamp(1.65rem, 9cqi, 2.85rem);
     font-weight: 800;
     line-height: 0.96;
     letter-spacing: -0.035em;
@@ -294,23 +261,23 @@ T_GRID.forEach((row, ry) => {
       125deg,
       #aebcd6 0%,
       #ffffff 28%,
-      #a8badb 48%,
+      #a8afbf 48%,
       #f5f9ff 68%,
-      #8b9dc2 100%
+      #818ca4 100%
     );
     background-size: 170% 170%;
     background-position: calc(50% + var(--tilt-x, 0) * 44%) calc(50% + var(--tilt-y, 0) * 44%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 1px 0 rgb(5 12 29 / 0.85));
+    filter: drop-shadow(0 -1px 0 #071024) drop-shadow(0 1px 0 rgb(255 255 255 / 0.3));
   }
 
   .pp-halftone-t {
-    width: min(47cqi, 28dvh, 220px);
+    width: min(43cqi, 27dvh, 212px);
     height: auto;
     filter:
-      drop-shadow(0 2px 4px rgb(8 14 34 / 0.42))
+      drop-shadow(0 -1px 0 #071024) drop-shadow(0 1px 0 rgb(255 255 255 / 0.28))
       brightness(calc(1 + var(--tilt-y, 0) * -0.06 + var(--tilt-x, 0) * 0.05));
     transition: filter 120ms linear;
   }
@@ -325,7 +292,7 @@ T_GRID.forEach((row, ry) => {
   .pp-cover-holder {
     margin: 0;
     font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-    font-size: clamp(0.56rem, 1.75cqi, 0.74rem);
+    font-size: clamp(0.62rem, 2.1cqi, 0.78rem);
     font-weight: 700;
     letter-spacing: 0.22em;
     color: #dfe8fa;
@@ -337,7 +304,7 @@ T_GRID.forEach((row, ry) => {
       transition: none;
     }
     .pp-cover-wrap:hover .pp-peek-postcard {
-      transform: rotate(-3.5deg);
+      transform: rotate(-5deg);
     }
   }
 </style>

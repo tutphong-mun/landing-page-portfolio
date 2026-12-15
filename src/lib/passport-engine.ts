@@ -211,10 +211,8 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     const ry = (-tilt.x * 9).toFixed(3);
     const lift = (-4 * tilt.hover).toFixed(2);
     const scale = (1 + 0.014 * tilt.hover).toFixed(4);
-    const spotX = (50 + tilt.x * 46).toFixed(2);
-    const spotY = (50 + tilt.y * 46).toFixed(2);
     const shX = (-tilt.x * 16).toFixed(2);
-    const shY = (10 - tilt.y * 12).toFixed(2);
+    const shY = (3 - tilt.y * 9).toFixed(2);
 
     book.style.setProperty('--tilt-x', tilt.x.toFixed(4));
     book.style.setProperty('--tilt-y', tilt.y.toFixed(4));
@@ -222,9 +220,6 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     book.style.setProperty('--tilt-ry', `${ry}deg`);
     book.style.setProperty('--tilt-lift', `${lift}px`);
     book.style.setProperty('--tilt-scale', scale);
-    book.style.setProperty('--spot-x', `${spotX}%`);
-    book.style.setProperty('--spot-y', `${spotY}%`);
-    book.style.setProperty('--spot-opacity', tilt.hover.toFixed(3));
     book.style.setProperty('--shadow-ox', `${shX}px`);
     book.style.setProperty('--shadow-oy', `${shY}px`);
   };

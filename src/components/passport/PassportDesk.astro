@@ -361,9 +361,9 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
 
 <style>
   .pp-desk {
-    --mat-bg-center: #5a956f;
-    --mat-bg-mid: #457b5b;
-    --mat-bg-edge: #2a5440;
+    --mat-bg-center: #649978;
+    --mat-bg-mid: #41795c;
+    --mat-bg-edge: #224e3d;
     --mat-line: #dceee2;
     --ui-glass: rgb(252 250 245 / 0.92);
     --ui-glass-border: rgb(255 255 255 / 0.56);
@@ -407,7 +407,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     background-image: url('/media/passport/mat-grain.webp');
     background-repeat: repeat;
     background-size: 384px 384px;
-    opacity: 0.34;
+    opacity: 0.49;
     mix-blend-mode: soft-light;
     transition: opacity 0.45s ease;
   }
@@ -422,7 +422,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     pointer-events: none;
     z-index: 2;
     color: var(--mat-line);
-    opacity: 0.72;
+    opacity: 0.82;
     transition: opacity 0.45s ease, color 0.45s ease;
   }
   :global(:root[data-theme='dark']) .pp-mat {
@@ -442,14 +442,14 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     pointer-events: none;
     z-index: 20;
     mix-blend-mode: multiply;
-    opacity: 0.66;
+    opacity: 0.74;
     transition: opacity 0.55s ease;
   }
   .pp-leaf-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 54% 44%;
+    object-position: 60% 40%;
     filter: contrast(1.48) brightness(1.14);
     display: block;
   }
@@ -467,7 +467,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     transition: opacity 0.55s ease;
     background: radial-gradient(
       ellipse 68% 66% at 26% 12%,
-      rgb(255 241 216 / 0.17) 0%,
+      rgb(255 239 203 / 0.25) 0%,
       rgb(246 250 220 / 0.055) 54%,
       transparent 100%
     );
@@ -486,8 +486,8 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     transition: opacity 0.55s ease;
     background:
       radial-gradient(
-        ellipse 58% 64% at 50% 48%,
-        rgb(255 218 158 / 0.34) 0%,
+        ellipse 55% 70% at 42% 32%,
+        rgb(255 206 135 / 0.4) 0%,
         rgb(255 198 122 / 0.14) 44%,
         rgb(4 8 7 / 0.52) 100%
       );
@@ -1062,7 +1062,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
 
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
     .pp-leaves {
-      animation: pp-daylight 16s ease-in-out both;
+      animation: pp-daylight 12s ease-out backwards;
     }
     .pp-desk.is-doc-hidden .pp-leaves,
     :global(body:has(dialog[open])) .pp-leaves {
@@ -1070,7 +1070,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     }
     @keyframes pp-daylight {
       from { transform: translate(-1.8%, -1%) rotate(-1deg); }
-      to { transform: translate(1.4%, 1%) rotate(1deg); }
+      to { transform: none; }
     }
   }
   @media (max-width: 767px) {
