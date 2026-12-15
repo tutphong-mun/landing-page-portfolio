@@ -84,7 +84,10 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
         aria-live="polite"
       >
         <span class="pp-email-addr">{contact.email}</span>
-        <span class="pp-email-status" data-copy-status>Copy</span>
+        <span class="pp-email-status" data-copy-status>
+          <span data-lang-text="en">Copy</span>
+          <span data-lang-text="th">คัดลอก</span>
+        </span>
       </button>
 
       <a class="pp-mailto-link" href={`mailto:${contact.email}`}>
@@ -121,30 +124,44 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
 
     let timer = 0;
     btn.addEventListener('click', async () => {
-      const email = btn.dataset.copyEmail || 'tutphong.mun@gmail.com';
+      const email = btn.dataset.copyEmail;
       const status = btn.querySelector<HTMLElement>('[data-copy-status]');
+      if (!email || !status || btn.getAttribute('aria-busy') === 'true') return;
+      window.clearTimeout(timer);
+      btn.setAttribute('aria-busy', 'true');
+      let copied = false;
       try {
         await navigator.clipboard.writeText(email);
+        copied = true;
       } catch {
         const ta = document.createElement('textarea');
         ta.value = email;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
+        ta.style.cssText = 'position:fixed;opacity:0;top:0';
+        ta.readOnly = true;
         document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
+        try {
+          ta.select();
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        } finally {
+          ta.remove();
+          btn.focus({ preventScroll: true });
+        }
       }
-      const sfx = (window as unknown as { __passportSfx?: { play?: (name: string) => void } }).__passportSfx;
-      sfx?.play?.('copy');
-
-      btn.classList.add('is-copied');
-      if (status) status.textContent = 'Copied ✓';
-      window.clearTimeout(timer);
+      btn.removeAttribute('aria-busy');
+      btn.classList.toggle('is-copied', copied);
+      if (copied) window.__passportSfx?.play('copy');
+      const setLabel = (en: string, th: string) => {
+        status.querySelector('[data-lang-text="en"]')!.textContent = en;
+        status.querySelector('[data-lang-text="th"]')!.textContent = th;
+      };
+      if (copied) setLabel('Copied ✓', 'คัดลอกแล้ว ✓');
+      else setLabel('Copy failed', 'คัดลอกไม่ได้');
       timer = window.setTimeout(() => {
         btn.classList.remove('is-copied');
-        if (status) status.textContent = 'Copy';
-      }, 2200);
+        setLabel('Copy', 'คัดลอก');
+      }, 2500);
     });
   });
 </script>
@@ -341,6 +358,7 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
     justify-content: space-between;
     gap: 10px;
     width: 100%;
+    flex-wrap: wrap;
     min-height: 48px;
     padding: 10px;
     border: 1.5px solid #16181f;
@@ -373,9 +391,7 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
     font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
     font-size: clamp(0.68rem, 3.4cqi, 1rem);
     font-weight: 700;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .pp-email-status {

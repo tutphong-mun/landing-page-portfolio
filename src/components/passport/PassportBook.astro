@@ -206,7 +206,7 @@
     height: var(--book-h);
     transform-style: preserve-3d;
     transition: transform 0.72s cubic-bezier(0.32, 0.72, 0.24, 1);
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
   }
 
   /* Center single closed cover horizontally on desktop + Motion-Primitives centered 3D spring tilt */
@@ -375,7 +375,6 @@
     transform-style: preserve-3d;
     transform: rotateY(var(--drag-angle, 0deg));
     transition: transform 0.66s cubic-bezier(0.26, 0.86, 0.32, 1);
-    will-change: transform;
   }
 
   .pp-sheet.is-hardcover-turn {
@@ -755,8 +754,12 @@
     .pp-face-inner :global(.pp-page) {
       border-radius: 0;
       padding-block: var(--story-top) var(--story-bottom);
-      padding-inline: 6vw;
+      padding-inline: max(6vw, (100vw - 460px) / 2);
       overflow: hidden;
+    }
+    .pp-face-inner :global(.pp-work-stack) {
+      max-height: calc(103vw + 120px);
+      margin-block: auto;
     }
     .pp-face-inner :global(.pp-page:has(.pp-visa-list)) {
       min-height: 100%;
@@ -778,6 +781,10 @@
     .pp-face-inner :global(.pp-peek-postcard),
     .pp-face-inner :global(.pp-peek-hello) {
       display: none;
+    }
+    .pp-face.is-swiping {
+      opacity: 1;
+      transform: translate3d(var(--swipe-x), 0, 0);
     }
     .pp-face.is-swiping,
     .pp-book.is-instant .pp-face {

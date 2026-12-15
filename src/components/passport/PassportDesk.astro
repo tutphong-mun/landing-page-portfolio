@@ -301,8 +301,8 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
   </footer>
 
   <!-- Mobile Bottom Sheet Index Drawer -->
-  <div id="pp-mobile-drawer" class="pp-mobile-drawer" data-pp-mobile-drawer hidden>
-    <div class="pp-drawer-sheet" role="dialog" aria-label="Passport spreads">
+  <dialog id="pp-mobile-drawer" class="pp-mobile-drawer" data-pp-mobile-drawer aria-label="Passport spreads">
+    <div class="pp-drawer-sheet">
       <div class="pp-drawer-head">
         <span data-lang-text="en">Jump to Spread</span>
         <span data-lang-text="th">ข้ามไปยังหน้า</span>
@@ -328,7 +328,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
         </a>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Screen Reader Spread Announcer -->
   <div class="visually-hidden" aria-live="polite" aria-atomic="true" data-pp-announcer></div>
@@ -340,16 +340,6 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
   const boot = () => {
     const desk = document.querySelector<HTMLElement>('[data-pp-desk]');
     if (desk) initPassportEngine(desk);
-
-    // Carry current #passport-* spread hash when switching to 3D WebGPU mode
-    document.querySelectorAll<HTMLAnchorElement>('[data-pp-switch-3d]').forEach((link) => {
-      link.addEventListener('click', () => {
-        const hash = window.location.hash;
-        if (hash.startsWith('#passport-')) {
-          link.href = `/${hash}`;
-        }
-      });
-    });
   };
 
   if (document.readyState === 'loading') {
@@ -900,15 +890,23 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
   .pp-mobile-drawer {
     position: fixed;
     inset: 0;
-    z-index: 60;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+  .pp-mobile-drawer::backdrop {
     background: rgb(4 12 9 / 0.56);
-    backdrop-filter: blur(4px);
+  }
+  .pp-mobile-drawer[open] {
     display: grid;
     align-items: end;
   }
-  .pp-mobile-drawer[hidden] {
-    display: none;
-  }
+
   .pp-drawer-sheet {
     background: #fcfaf4;
     color: #17211c;
@@ -1094,6 +1092,7 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
     }
   }
   @media (max-width: 380px) {
+    .pp-pager-title, .pp-pager-sep { display: none; }
     .pp-topbar-left {
       display: none;
     }

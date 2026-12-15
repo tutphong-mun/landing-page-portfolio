@@ -180,7 +180,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
   const announcer = desk.querySelector<HTMLElement>('[data-pp-announcer]');
   const pagerNum = desk.querySelector<HTMLElement>('[data-pp-pager-num]');
   const pagerTitle = desk.querySelector<HTMLElement>('[data-pp-pager-title]');
-  const mobileDrawer = desk.querySelector<HTMLElement>('[data-pp-mobile-drawer]');
+  const mobileDrawer = desk.querySelector<HTMLDialogElement>('[data-pp-mobile-drawer]');
   const indexFlap = desk.querySelector<HTMLElement>('[data-pp-index-flap]');
 
   const mobileMq = window.matchMedia(MOBILE_BP);
@@ -276,7 +276,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
   const sanitizeClone = (sourceFace: HTMLElement): HTMLElement => {
     const clone = sourceFace.cloneNode(true) as HTMLElement;
     clone.removeAttribute('id');
-    clone.removeAttribute('inert');
+    clone.setAttribute('inert', '');
     clone.setAttribute('aria-hidden', 'true');
     clone.classList.add('is-visible');
     clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
@@ -400,7 +400,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     const baseAngle = -180 * p;
     // The spine leads the turn and the free edge follows with a softer curl.
     const travel = sign > 0 ? p : 1 - p;
-    const curl = sign * arch * (42 + 12 * Math.sin(2 * Math.PI * travel));
+    const curl = sign * arch * (46 + 10 * Math.sin(2 * Math.PI * travel));
 
     const lightColor = (angleDeg: number, isBack: boolean): string => {
       const rad = (angleDeg * Math.PI) / 180;
@@ -434,8 +434,8 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
 
     // Dynamic cast shadow across underlying spread
     const castCenter = 50 + 44 * Math.cos(Math.PI * p);
-    const penumbra = 8 + 17 * arch;
-    curveRig.cast.style.opacity = String(arch * 0.25);
+    const penumbra = 6 + 21 * arch;
+    curveRig.cast.style.opacity = String(arch * 0.21);
     curveRig.cast.style.background = `linear-gradient(90deg,
       transparent ${castCenter - penumbra}%,
       rgba(18, 14, 25, 0.88) ${castCenter}%,
@@ -448,7 +448,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     fromP: number,
     toP: number,
     onCommit: () => void,
-    durationMs = 640,
+    durationMs = 590,
   ) => {
     const rig = curveRig && curveRig.sheetIdx === sheetIdx ? curveRig : mountCurveRig(sheetIdx, dir);
     if (!rig) {
@@ -494,10 +494,11 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     desk.classList.toggle('is-doc-hidden', document.hidden);
   };
 
-  const updateHash = (spread: number) => {
+  const updateHash = (spread: number, closedSlug?: string) => {
     const hash = window.location.hash;
-    // Never overwrite #project-* or unrelated hashes
-    if (hash && !hash.startsWith(HASH_PREFIX)) return;
+    // The shared reader writes a gallery fallback on close. Only accept that event's fallback.
+    const readerFallback = closedSlug && (hash === '#work' || hash === '#' + closedSlug);
+    if (hash && !readerFallback && !hash.startsWith(HASH_PREFIX)) return;
     const meta = PASSPORT_SPREADS[spread];
     if (!meta) return;
     const targetHash = spread === 0 ? '' : `${HASH_PREFIX}${meta.id}`;
@@ -519,6 +520,9 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     book.dataset.layout = isMobile ? 'mobile' : 'desktop';
     book.dataset.spread = String(currentSpread);
     book.dataset.spreadId = meta.id;
+    desk.querySelectorAll<HTMLAnchorElement>('[data-pp-switch-3d]').forEach((link) => {
+      link.href = currentSpread === 0 ? '/' : '/' + HASH_PREFIX + meta.id;
+    });
     book.dataset.face = String(currentFace);
     book.dataset.bookState = bookState;
 
@@ -651,7 +655,6 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
               turningSheet.style.zIndex = String(forward ? turningIdx + 1 : SHEET_COUNT - turningIdx);
             }
           },
-          640,
         );
         return;
       }
@@ -748,7 +751,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     faces.forEach((faceEl) => {
       const idx = Number(faceEl.dataset.ppFace);
       const offset = idx - currentFace;
-      if (offset === 0) faceEl.scrollTop = 0;
+      if (offset === 0 && faceEl.dataset.mobilePos !== 'current') faceEl.scrollTop = 0;
       faceEl.dataset.mobilePos = offset === 0 ? 'current' : offset < 0 ? 'prev' : 'next';
       faceEl.style.removeProperty('--swipe-x');
     });
@@ -901,9 +904,15 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     );
   }
 
+  // Native image drags cancel the page gesture before pointerup.
+  book.addEventListener('dragstart', (e) => {
+    if (e.target instanceof HTMLImageElement) e.preventDefault();
+  }, { signal });
+
   book.addEventListener(
     'pointerdown',
     (e: PointerEvent) => {
+      if (!e.isPrimary) return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       const target = e.target as Element | null;
       const startedOnInteractive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
@@ -934,8 +943,8 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
         const absX = Math.abs(dx);
         const absY = Math.abs(dy);
         // Require intentional horizontal drag (> 12px and more horizontal than vertical)
-        if (absX < 12) return;
-        if (absY > absX * 1.15) {
+        if (Math.max(absX, absY) < 12) return;
+        if (absX < absY * 1.25) {
           dragState = null;
           return;
         }
@@ -993,6 +1002,12 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
         const curFaceEl = faces[currentFace];
         if (curFaceEl) {
           curFaceEl.style.setProperty('--swipe-x', `${clampedDx}px`);
+          if (!reducedMotionMq.matches) {
+            const step = dragState.direction === 'next' ? 1 : -1;
+            const incoming = faces[currentFace + step];
+            incoming.classList.add('is-swiping');
+            incoming.style.setProperty('--swipe-x', `${clampedDx + step * bookWidth}px`);
+          }
         }
       } else if (dragState.activeSheet) {
         const pageW = bookWidth / 2;
@@ -1024,7 +1039,8 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
     const velocity = Math.abs(dx) / dt; // px/ms
 
     if (state.dragging) {
-      const shouldCommit = state.progress > 0.22 || (state.progress > 0.08 && velocity > 0.45);
+      const sameDirection = state.direction === 'next' ? dx < 0 : dx > 0;
+      const shouldCommit = sameDirection && (state.progress > 0.22 || (state.progress > 0.08 && velocity > 0.45));
       const dir = state.direction;
       const curP = curveRig?.progress ?? (dir === 'next' ? state.progress : 1 - state.progress);
       const sheetIdx = curveRig?.sheetIdx ?? (dir === 'next' ? currentSpread : currentSpread - 1);
@@ -1109,21 +1125,21 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
   }, { signal });
 
   /* ── Delegated UI Controls (Topbar, Pager, IndexFlap, Sound, Mobile Drawer) ── */
+  const drawerToggle = desk.querySelector<HTMLButtonElement>('[data-pp-drawer-toggle]');
   const closeMobileDrawer = () => {
-    if (!mobileDrawer) return;
-    mobileDrawer.hidden = true;
-    desk.querySelectorAll<HTMLButtonElement>('[data-pp-drawer-toggle]').forEach((btn) => {
-      btn.setAttribute('aria-expanded', 'false');
-    });
+    if (mobileDrawer?.open) mobileDrawer.close();
   };
+  mobileDrawer?.addEventListener('close', () => {
+    drawerToggle?.setAttribute('aria-expanded', 'false');
+    if (isMobile) drawerToggle?.focus({ preventScroll: true });
+  }, { signal });
 
   const toggleMobileDrawer = () => {
-    if (!mobileDrawer) return;
-    const nextOpen = mobileDrawer.hidden;
-    mobileDrawer.hidden = !nextOpen;
-    desk.querySelectorAll<HTMLButtonElement>('[data-pp-drawer-toggle]').forEach((btn) => {
-      btn.setAttribute('aria-expanded', String(nextOpen));
-    });
+    if (!mobileDrawer || !isMobile) return;
+    if (mobileDrawer.open) return closeMobileDrawer();
+    mobileDrawer.showModal();
+    drawerToggle?.setAttribute('aria-expanded', 'true');
+    mobileDrawer.querySelector<HTMLElement>('[data-pp-drawer-close]')?.focus();
   };
 
   desk.addEventListener(
@@ -1164,7 +1180,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
         indexFlap?.classList.toggle('is-pinned');
         return;
       }
-      if (target.closest('[data-open-case][data-passport-entry="true"]')) {
+      if (target.closest('[data-passport-entry="true"]:not(.is-entry-stamping)')) {
         sfx.play('stamp');
         return;
       }
@@ -1246,16 +1262,18 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
       markSlugVisited(slug, visitedSlugs);
       const targetSpread = PROJECT_TO_SPREAD[slug];
       if (typeof targetSpread === 'number') {
+        updateHash(targetSpread, slug);
         if (isMobile) {
           // On mobile, jump to the spread's first face (or specific face if 3rd/4th card)
           const rightSideSlugs = new Set(['thumbnails-posters', 'visual-content', 'sybil-husky']);
           const face = rightSideSlugs.has(slug) ? targetSpread * 2 : targetSpread * 2 - 1;
-          goToFace(face);
+          goToFace(face, { instant: true, silent: true });
         } else if (currentSpread !== targetSpread) {
-          goToSpread(targetSpread);
+          goToSpread(targetSpread, { instant: true, silent: true });
         }
       }
-      sfx.play('stamp');
+      const trigger = book.querySelector<HTMLElement>(`.pp-face.is-visible [data-open-case="${CSS.escape(slug)}"]`);
+      trigger?.focus({ preventScroll: true });
     }) as EventListener,
     { signal },
   );
@@ -1270,6 +1288,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
   const onMobileChange = () => {
     const nextMobile = mobileMq.matches;
     if (nextMobile === isMobile) return;
+    closeMobileDrawer();
     resetDrag();
     destroyCurveRig(true);
     resetTilt(true);
@@ -1316,6 +1335,7 @@ export function initPassportEngine(rootEl?: HTMLElement | null): PassportEngineC
       clearFlipTimers();
       destroyCurveRig();
       resetTilt(true);
+      closeMobileDrawer();
       abortController.abort();
       langObserver.disconnect();
       if (window.__passportEngine === controller) {

@@ -18,7 +18,7 @@ const prints: Record<string, [string, string, string, string, string]> = {
   'visual-content': ['04-content-tree-of-alpha', '50% 37%', 'Tree of Alpha editorial collage', 'Editorial illustration', 'ภาพประกอบบทความ'],
   infographic: ['05-info-ev-sales', '50% 25%', 'Electric car comparison', 'Data visualization', 'ออกแบบข้อมูล'],
   '16-personalities': ['06-16p-cover-banner', '50% 51%', '16 Personalities book', 'Book design', 'ออกแบบหนังสือ'],
-  'sybil-husky': ['07-sybil-mockup-group', '50% 44%', 'Sybil Husky character collection', 'Visual identity', 'อัตลักษณ์แบรนด์'],
+  'sybil-husky': ['07-sybil-mockup-group', '50% 44%', 'Sybil Husky site on two laptops', 'Visual identity', 'อัตลักษณ์แบรนด์'],
 };
 const [image, position, alt, discipline, disciplineTh] = prints[project.slug];
 ---
@@ -309,6 +309,18 @@ const [image, position, alt, discipline, disciplineTh] = prints[project.slug];
   }
 
   @media (max-width: 767px) {
+    /* Preserve the full wordmark on portrait displays. */
+    [data-open-case="startup-standup"] .pp-proj-media {
+      background: #124653;
+    }
+    [data-open-case="startup-standup"] .pp-proj-media :global(img),
+    [data-open-case="thumbnails-posters"] .pp-proj-media :global(img),
+    [data-open-case="sybil-husky"] .pp-proj-media :global(img) {
+      object-fit: contain;
+      object-position: center;
+    }
+    .pp-proj-card:hover .pp-proj-media :global(img) { transform: none; }
+
     .pp-proj-title { font-size: clamp(15px, 4.5cqi, 20px); }
     .pp-proj-role { font-size: clamp(12px, 3.6cqi, 16px); }
 
