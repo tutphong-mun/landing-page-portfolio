@@ -2,7 +2,7 @@
 
 > **For remote agents / other chats:** Always run `git pull --rebase origin main` and read this file before editing. After pushing meaningful changes to `main`, update the **Recent Progress** and **Project Status** sections below so other chats stay in sync.
 
-_Last updated: 2026-12-09 · Release: **`v1.0.0`** (Web Portfolio 1.0 — Public Launch) · Branches: `main` & `dev` synced · Backup snapshot: `backup/2026-12-02` · Live URL: https://tutphong.com · Next milestone: **Web Portfolio 2.0 (coming soon)**_
+_Last updated: 2026-12-15 · Release: **`v1.1.0`** (Web Portfolio 1.1 — Work Terminology, Mobile Polish & Performance) · Branches: `main` & `dev` synced · Backup snapshot: `backup/2026-12-02` · Live URL: https://tutphong.com · Next milestone: **Web Portfolio 2.0 (coming soon)**_
 
 ---
 
@@ -63,6 +63,14 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 ---
 
 ## 4. Recent Progress Log (`main` & `dev`)
+
+- **`2026-12-13` – `2026-12-15` — Web Portfolio `v1.1.0` (`4cec830` → `164efff`, synced on `main` & `dev`)**
+  - **Work Terminology & SEO (`4cec830`, `c47f1fb`):** Switched navigation, reader chrome, and CTAs from `Projects` / `All projects` / `Previous/Next project` / `Explore project` to **`Work`**, **`All work`**, **`Previous` / `Next`**, and **`Explore Work →`** across `SideNav.astro`, `StickyNav.astro`, `ShowcaseProject.astro`, `CaseStudyReaders.astro`, `Hero.astro`, and `index.astro`. Updated SEO meta description in `src/data/site.ts` to `Selected creative work by Tutphong Mungkalakul...` (removed `"Pun"`).
+  - **Intro-Style Social Preview & JSON-LD (`c47f1fb`):** Replaced legacy red `PORT FOLIO` `public/og.jpg` with a `1200×630` Intro-styled OG image matching the live Hero (warm cream dot-grid, portrait, `Hey, I’m Tutphong.`, `tutphong.com`); pointed JSON-LD `Person.image` in `src/layouts/Base.astro` to `media/about-portrait-920.webp`.
+  - **Contact Copy Email & Accessibility (`c47f1fb`, `164efff`):** Added borderless surface-matched **Copy** email button (`EN`/`TH`, `Copied ✓` feedback) beside `tutphong.mun@gmail.com` in `Contact.astro`, wrapped copyright in a `<footer>` landmark, and raised mobile Contact link tap targets to `44px`.
+  - **Desktop & Reader UX Fixes (`c47f1fb`):** Added top-right `EN/TH` + Light/Dark toggles to `Hero.astro`; fixed desktop Work card scrollbar bleed via `container-type: inline-size` (`100cqi`) and added right padding on `06 16 Personalities` book bento to prevent clipping; cleaned K2O Interactive Map raw layer names (`aw` → `Venue Artwork`, etc. in `src/data/k2o-map.json`), expanded inline legend room so no items clip, preloaded `2400w` map layers before fullscreen `sizes` upgrade to stop blanking, and fixed mobile K2O Merch Bento half-column gaps (`slot-2` & `slot-4`).
+  - **Mobile Polish Pass (`6e0b051` → `9ce6985`):** Centered mobile/tablet Hero copy block (`margin-inline: auto; text-align: center`) under the portrait; redesigned mobile `StickyNav` to match the reader `.cs-topbar` (standalone contrast `'t'` mark without circle bg, clean open center, circular `34×34px` `EN/TH` & theme buttons, solid theme background); centered mobile Work cards with symmetric `12px` outer margins, `16px` card padding, `4:3` feature media, tighter vertical spacing, and scaled corner radii (`22px` card / `14px` media & 16P cover / `10px` inner triptych & 16P spreads).
+  - **Performance Optimization (`c47f1fb`):** Switched `WristbandStack3D.astro` to dynamic `await import('three')` on viewport intersection (~700 KB removed from initial load); added lightweight CSS + `IntersectionObserver` `src/components/FadeContent.astro` replacing React+GSAP (`~326 KB`) across homepage sections; deferred Sybil Husky `ImageCompare` to `client:visible`.
 
 - **`2026-12-10` – `2026-12-12` — Transitions, Cleanup & SEO (`main` & `dev` synced at `5fe4c8f`)**
   - **Case-study transitions (`ccb74ae` → `3ab381e`):** `CaseStudyReaders.astro` now uses the Web Animations API with `cubic-bezier(0.4, 0, 0.2, 1)`; slide in/out `640ms` desktop / `580ms` mobile, project switch `360ms`. Root cause of the old "pops mid-screen then bounces" bug was `showModal()` auto-focus scrolling the dialog (`scrollLeft`); fixed with `overflow: clip` + resetting scroll after open.
