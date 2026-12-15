@@ -73,6 +73,14 @@ const PROJECT_TO_PAGE_KEY: Record<string, PageKey> = {
   'sybil-husky': 's3Right',
 };
 
+const REGION_TO_PAGE_KEY: Record<string, PageKey> = {
+  ...PROJECT_TO_PAGE_KEY,
+  'copy-email': 's6Right',
+  'link-linkedin': 's6Left',
+  'link-behance': 's6Left',
+  'link-github': 's6Left',
+};
+
 const VISITED_STORAGE_KEY = 'pp-visited-projects';
 const COVER_COLOR_STORAGE_KEY = 'pp-cover-color';
 const HASH_PREFIX = '#passport-';
@@ -96,6 +104,9 @@ export interface Passport3dController {
   markVisited(slug: string): void;
   goToProjectSpread(slug: string): void;
   clearEntryStamp(): void;
+  triggerProject(slug: string): void;
+  triggerCopyEmail(): void;
+  setKeyboardFocus(regionId: string | null): void;
   getSpread(): number;
   sfx: PassportSfxApi;
   destroy(): void;
@@ -366,6 +377,56 @@ function deformPaperSheet(sheet: PaperSheet3D, openAmount: number) {
   sheet.backGeo.computeVertexNormals();
 }
 
+function createStudioEnvironment(renderer: THREE.WebGPURenderer): THREE.RenderTarget | null {
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+
+    // Neutral low-key studio room so leather darks stay deep while metallic foil reflects softboxes
+    const roomGeo = new THREE.BoxGeometry(20, 14, 20);
+    const roomMat = new THREE.MeshBasicMaterial({ color: '#1b2128', side: THREE.BackSide });
+    envScene.add(new THREE.Mesh(roomGeo, roomMat));
+
+    // Primary overhead warm studio softbox (catches specular glint across foil when tilting)
+    const keyPanelGeo = new THREE.PlaneGeometry(8, 5);
+    const keyPanelMat = new THREE.MeshBasicMaterial({ color: '#fff7ea', side: THREE.DoubleSide });
+    const keyPanel = new THREE.Mesh(keyPanelGeo, keyPanelMat);
+    keyPanel.position.set(-4.5, 6.2, 3.8);
+    keyPanel.lookAt(0, 0, 0);
+    envScene.add(keyPanel);
+
+    // Cool architectural window fill strip for crisp diagonal brushed-foil gradient
+    const fillPanelGeo = new THREE.PlaneGeometry(6, 8);
+    const fillPanelMat = new THREE.MeshBasicMaterial({ color: '#dceaff', side: THREE.DoubleSide });
+    const fillPanel = new THREE.Mesh(fillPanelGeo, fillPanelMat);
+    fillPanel.position.set(6.5, 4.2, -2.6);
+    fillPanel.lookAt(0, 0, 0);
+    envScene.add(fillPanel);
+
+    // Subtle warm bounce card for brass/gold foil depth
+    const bounceGeo = new THREE.PlaneGeometry(5, 3);
+    const bounceMat = new THREE.MeshBasicMaterial({ color: '#ffdfae', side: THREE.DoubleSide });
+    const bounce = new THREE.Mesh(bounceGeo, bounceMat);
+    bounce.position.set(2.2, 2.6, 6.2);
+    bounce.lookAt(0, 0, 0);
+    envScene.add(bounce);
+
+    const envRT = pmrem.fromScene(envScene, 0.04);
+    pmrem.dispose();
+    roomGeo.dispose();
+    roomMat.dispose();
+    keyPanelGeo.dispose();
+    keyPanelMat.dispose();
+    fillPanelGeo.dispose();
+    fillPanelMat.dispose();
+    bounceGeo.dispose();
+    bounceMat.dispose();
+    return envRT;
+  } catch {
+    return null;
+  }
+}
+
 export async function mountPassportScene3D(
   host: HTMLElement,
   callbacks: Passport3dCallbacks = {},
@@ -399,9 +460,9 @@ export async function mountPassportScene3D(
   const isDarkInit = document.documentElement.dataset.theme === 'dark';
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = isDarkInit ? 0.98 : 1.04;
+  renderer.toneMappingExposure = isDarkInit ? 0.96 : 1.02;
 
   renderer.domElement.style.display = 'block';
   renderer.domElement.style.width = '100%';
@@ -412,9 +473,16 @@ export async function mountPassportScene3D(
 
   const maxAniso = Math.min(8, renderer.getMaxAnisotropy?.() ?? 4);
 
-  /* ── 2. Scene, Camera & Balanced Studio Contrast Lighting ── */
+  /* ── 2. Scene, Studio PMREM Environment, Camera & Lean Shadow Pipeline ── */
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(isDarkInit ? '#08120e' : '#1b472d');
+
+  // Baked once at startup (0 extra per-frame GPU cost) for real metallic foil specular reflections
+  const envRT = createStudioEnvironment(renderer);
+  if (envRT) {
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = isDarkInit ? 0.55 : 0.85;
+  }
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
 
@@ -433,14 +501,17 @@ export async function mountPassportScene3D(
   };
 
   // Controlled ambient fill preserves deep shadows & crisp pebbled leather relief without harsh black page slabs
-  const hemiLight = new THREE.HemisphereLight('#f2f6ff', '#163824', isDarkInit ? 0.28 : 0.54);
+  const hemiLight = new THREE.HemisphereLight('#f2f6ff', '#163824', isDarkInit ? 0.26 : 0.48);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight('#fff6e5', isDarkInit ? 1.25 : 2.45);
+  const keyLight = new THREE.DirectionalLight('#fff6e5', isDarkInit ? 1.25 : 2.35);
   keyLight.position.set(-3.4, 13.5, 2.8);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.radius = 6;
+  keyLight.shadow.radius = 3;
+  // On-demand shadow caching (matching Google AI Studio): skip shadow pass on texture-only redraws
+  keyLight.shadow.autoUpdate = false;
+  keyLight.shadow.needsUpdate = true;
   keyLight.shadow.camera.near = 2;
   keyLight.shadow.camera.far = 28;
   keyLight.shadow.camera.left = -6.2;
@@ -492,6 +563,7 @@ export async function mountPassportScene3D(
     map: isDarkInit ? matDarkTex : matDayTex,
     roughness: 0.92,
     metalness: 0.01,
+    envMapIntensity: 0.2,
   });
   const matMesh = new THREE.Mesh(matGeo, matMaterial);
   matMesh.position.y = 0;
@@ -535,8 +607,9 @@ export async function mountPassportScene3D(
     bumpScale: 0.052,
     metalnessMap: coverPbr.frontMetalness,
     roughnessMap: coverPbr.frontRoughness,
-    metalness: 0.44,
-    roughness: 0.84,
+    metalness: 0.92,
+    roughness: 0.86,
+    envMapIntensity: 1.4,
   });
   const frontBoardMesh = new THREE.Mesh(frontBoardGeo, [frontFaceMat, sideRimMat]);
   frontBoardMesh.castShadow = true;
@@ -550,6 +623,7 @@ export async function mountPassportScene3D(
     alphaTest: 0.5,
     roughness: 0.88,
     metalness: 0.01,
+    envMapIntensity: 0.22,
   });
   const endpaperLeftMesh = new THREE.Mesh(endpaperLeftGeo, endpaperLeftMat);
   endpaperLeftMesh.position.set(0, -0.002, 0);
@@ -568,6 +642,7 @@ export async function mountPassportScene3D(
     bumpScale: 0.048,
     roughness: 0.78,
     metalness: 0.04,
+    envMapIntensity: 0.6,
   });
   const backBoardMesh = new THREE.Mesh(backBoardGeo, [backFaceMat, sideRimMat]);
   backBoardMesh.castShadow = true;
@@ -581,6 +656,7 @@ export async function mountPassportScene3D(
     alphaTest: 0.5,
     roughness: 0.88,
     metalness: 0.01,
+    envMapIntensity: 0.22,
   });
   const endpaperRightMesh = new THREE.Mesh(endpaperRightGeo, endpaperRightMat);
   endpaperRightMesh.position.set(0, BOARD_TOTAL_THICK + 0.002, 0);
@@ -595,6 +671,7 @@ export async function mountPassportScene3D(
     bumpScale: 0.04,
     roughness: 0.78,
     metalness: 0.04,
+    envMapIntensity: 0.6,
   });
   const spineMesh = new THREE.Mesh(spineGeo, spineMat);
   spineMesh.position.set(-0.045, (BOOK_STACK_TOP + BOARD_TOTAL_THICK) * 0.5, 0);
@@ -606,8 +683,9 @@ export async function mountPassportScene3D(
   const bindingStaplesGroup = new THREE.Group();
   const stapleMetalMat = new THREE.MeshStandardMaterial({
     color: '#dfe5f0',
-    roughness: 0.28,
-    metalness: 0.55,
+    roughness: 0.22,
+    metalness: 0.78,
+    envMapIntensity: 1.25,
   });
   const stapleHoleMat = new THREE.MeshBasicMaterial({ color: '#1a1e28' });
   const stapleGeo = new THREE.BoxGeometry(0.022, 0.01, 0.33);
@@ -699,6 +777,7 @@ export async function mountPassportScene3D(
       alphaTest: 0.5,
       roughness: 0.86,
       metalness: 0.01,
+      envMapIntensity: 0.22,
     });
     const backMat = new THREE.MeshStandardMaterial({
       map: pageStore.textures[backKey],
@@ -706,6 +785,7 @@ export async function mountPassportScene3D(
       alphaTest: 0.5,
       roughness: 0.86,
       metalness: 0.01,
+      envMapIntensity: 0.22,
     });
 
     const frontMesh = new THREE.Mesh(frontGeo, frontMat);
@@ -785,9 +865,11 @@ export async function mountPassportScene3D(
   let rafId = 0;
   let lastPhysicsNow = 0;
   let lastRenderNow = 0;
+  let shadowDirty = true;
   let scheduleRenderFn: () => void = () => {};
 
-  const invalidate = () => {
+  const invalidate = (updateShadow = false) => {
+    if (updateShadow) shadowDirty = true;
     if (disposed || document.hidden) return;
     scheduleRenderFn();
   };
@@ -884,7 +966,7 @@ export async function mountPassportScene3D(
     }
     emitSpread();
     updateHash(currentSpread);
-    invalidate();
+    invalidate(true);
   };
 
   const next = () => {
@@ -974,11 +1056,11 @@ export async function mountPassportScene3D(
       tiltSpring.ty = ny;
       tiltSpring.tHover = 1;
       renderer.domElement.style.cursor = 'pointer';
-      invalidate();
+      invalidate(true);
     } else {
       if (tiltSpring.tHover !== 0 || tiltSpring.tx !== 0 || tiltSpring.ty !== 0) {
         resetTiltSpring(tiltSpring, false);
-        invalidate();
+        invalidate(true);
       }
       renderer.domElement.style.cursor = 'grab';
     }
@@ -1094,8 +1176,52 @@ export async function mountPassportScene3D(
         dragFlip.sheet.targetProgress = val;
         dragFlip.sheet.startProgress = val;
       }
+      invalidate(true);
+    }
+  };
+
+  const triggerProject = (slug: string) => {
+    if (!slug || renderState.entrySlug) return;
+    const pageKey = PROJECT_TO_PAGE_KEY[slug];
+    sfx.play('stamp');
+    renderState.entrySlug = slug;
+    if (pageKey) {
+      pageStore.redrawPage(pageKey, renderState);
       invalidate();
     }
+    const delay = reducedMotionMq.matches ? 0 : 340;
+    window.clearTimeout(entryTimer);
+    entryTimer = window.setTimeout(() => {
+      callbacks.onOpenProject?.(slug);
+    }, delay);
+  };
+
+  const triggerCopyEmail = () => {
+    navigator.clipboard?.writeText(contact.email).catch(() => {});
+    sfx.play('copy');
+    renderState.copiedEmail = true;
+    pageStore.redrawPage('s6Right', renderState);
+    invalidate();
+    callbacks.onEmailCopied?.();
+    window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => {
+      renderState.copiedEmail = false;
+      if (!disposed) {
+        pageStore.redrawPage('s6Right', renderState);
+        invalidate();
+      }
+    }, 2400);
+  };
+
+  const setKeyboardFocus = (regionId: string | null) => {
+    if (regionId === renderState.hoveredId) return;
+    const prevKey = hoveredPageKey;
+    const nextKey = regionId ? (REGION_TO_PAGE_KEY[regionId] ?? null) : null;
+    renderState.hoveredId = regionId;
+    hoveredPageKey = nextKey;
+    if (prevKey && prevKey !== nextKey) pageStore.redrawPage(prevKey, renderState);
+    if (nextKey) pageStore.redrawPage(nextKey, renderState);
+    invalidate();
   };
 
   const finishDragOrClick = (e: PointerEvent, cancelled = false) => {
@@ -1136,7 +1262,7 @@ export async function mountPassportScene3D(
           s.animStartTime = now;
           s.animDuration = 320;
         }
-        invalidate();
+        invalidate(true);
       }
       return;
     }
@@ -1145,36 +1271,13 @@ export async function mountPassportScene3D(
 
     const hit = hitTestPointer(e.clientX, e.clientY);
     if (hit) {
-      const { pageKey, region } = hit;
+      const { region } = hit;
       if (region.kind === 'project' && region.slug) {
-        if (renderState.entrySlug) return;
-        const slug = region.slug;
-        sfx.play('stamp');
-        renderState.entrySlug = slug;
-        pageStore.redrawPage(pageKey, renderState);
-        invalidate();
-        const delay = reducedMotionMq.matches ? 0 : 340;
-        window.clearTimeout(entryTimer);
-        entryTimer = window.setTimeout(() => {
-          callbacks.onOpenProject?.(slug);
-        }, delay);
+        triggerProject(region.slug);
         return;
       }
       if (region.kind === 'email') {
-        navigator.clipboard?.writeText(contact.email).catch(() => {});
-        sfx.play('copy');
-        renderState.copiedEmail = true;
-        pageStore.redrawPage('s6Right', renderState);
-        invalidate();
-        callbacks.onEmailCopied?.();
-        window.clearTimeout(copyTimer);
-        copyTimer = window.setTimeout(() => {
-          renderState.copiedEmail = false;
-          if (!disposed) {
-            pageStore.redrawPage('s6Right', renderState);
-            invalidate();
-          }
-        }, 2400);
+        triggerCopyEmail();
         return;
       }
       if (region.kind === 'link' && region.href) {
@@ -1201,9 +1304,37 @@ export async function mountPassportScene3D(
   const onPointerLeave = () => {
     if (tiltSpring.tHover !== 0 || tiltSpring.tx !== 0 || tiltSpring.ty !== 0) {
       resetTiltSpring(tiltSpring, false);
-      invalidate();
+      invalidate(true);
     }
     clearHover();
+  };
+
+  // Mouse wheel & two-finger trackpad scroll page-turn (with momentum cooldown)
+  let wheelAccum = 0;
+  let lastWheelFlip = 0;
+  let wheelResetTimer = 0;
+  const onWheel = (e: WheelEvent) => {
+    if (e.ctrlKey || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now - lastWheelFlip < 460) {
+      wheelAccum = 0;
+      return;
+    }
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    wheelAccum += delta;
+    window.clearTimeout(wheelResetTimer);
+    wheelResetTimer = window.setTimeout(() => {
+      wheelAccum = 0;
+    }, 180);
+
+    if (Math.abs(wheelAccum) >= 52) {
+      const goNext = wheelAccum > 0;
+      wheelAccum = 0;
+      lastWheelFlip = now;
+      if (goNext) next();
+      else prev();
+    }
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -1233,6 +1364,7 @@ export async function mountPassportScene3D(
   renderer.domElement.addEventListener('pointerup', onPointerUp);
   renderer.domElement.addEventListener('pointercancel', onPointerCancel);
   renderer.domElement.addEventListener('pointerleave', onPointerLeave);
+  renderer.domElement.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('keydown', onKeyDown);
 
   const onHashChange = () => {
@@ -1361,10 +1493,17 @@ export async function mountPassportScene3D(
       bookCenterX + lerp(PAGE_W * 0.5, -PAGE_W * 0.5, backCoverP) * (1 - openOnly) + 0.09;
     contactShadowMesh.position.z = 0.09 + tiltSpring.hover * 0.06;
 
-    renderer.render(scene, camera);
-
     const needsMoreFrames =
       frontMoving || backMoving || sheetsMoving || centerMoving || tiltMoving;
+
+    // Refresh shadow map ONLY when book geometry/pose changed (skip on pure texture redraws)
+    if (shadowDirty || needsMoreFrames || dragFlip !== null) {
+      keyLight.shadow.needsUpdate = true;
+      shadowDirty = false;
+    }
+
+    renderer.render(scene, camera);
+
     if (needsMoreFrames && !document.hidden && !document.querySelector('dialog[open]')) {
       rafId = window.requestAnimationFrame(renderFrame);
     } else {
@@ -1436,15 +1575,16 @@ export async function mountPassportScene3D(
     prev,
     async setDarkMode(isDark: boolean) {
       scene.background = new THREE.Color(isDark ? '#08120e' : '#1b472d');
+      if (envRT) scene.environmentIntensity = isDark ? 0.55 : 0.85;
       matMaterial.map = isDark ? matDarkTex : matDayTex;
       matMaterial.needsUpdate = true;
       contactShadowMat.opacity = isDark ? 0.82 : 0.72;
-      renderer.toneMappingExposure = isDark ? 0.98 : 1.04;
-      hemiLight.intensity = isDark ? 0.28 : 0.54;
-      keyLight.intensity = isDark ? 1.25 : 2.45;
+      renderer.toneMappingExposure = isDark ? 0.96 : 1.02;
+      hemiLight.intensity = isDark ? 0.26 : 0.48;
+      keyLight.intensity = isDark ? 1.25 : 2.35;
       rimLight.intensity = isDark ? 0.4 : 0.5;
       lampLight.intensity = isDark ? 56 : 0;
-      invalidate();
+      invalidate(true);
     },
     setLang(lang: 'en' | 'th') {
       if (renderState.lang === lang) return;
@@ -1488,12 +1628,16 @@ export async function mountPassportScene3D(
         invalidate();
       }
     },
+    triggerProject,
+    triggerCopyEmail,
+    setKeyboardFocus,
     getSpread: () => currentSpread,
     sfx,
     destroy() {
       disposed = true;
       window.clearTimeout(entryTimer);
       window.clearTimeout(copyTimer);
+      window.clearTimeout(wheelResetTimer);
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
@@ -1508,6 +1652,9 @@ export async function mountPassportScene3D(
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
       renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
+      renderer.domElement.removeEventListener('wheel', onWheel);
+
+      envRT?.dispose();
 
       scene.traverse((obj: THREE.Object3D) => {
         const mesh = obj as THREE.Mesh;

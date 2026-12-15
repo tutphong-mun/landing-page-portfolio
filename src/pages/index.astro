@@ -9,6 +9,13 @@ import {
   PASSPORT_3D_SPREADS,
   PASSPORT_COVER_THEMES,
 } from '../lib/passport3d/PassportScene3D';
+import { contact, education, experience, profile, skills, tools } from '../data/site';
+import { projects } from '../data/projects';
+
+const workISlugs = new Set(['k2o', 'startup-standup', 'thumbnails-posters', 'visual-content']);
+const workIISlugs = new Set(['infographic', '16-personalities', 'sybil-husky']);
+const workIProjects = projects.filter((p) => workISlugs.has(p.slug));
+const workIIProjects = projects.filter((p) => workIISlugs.has(p.slug));
 
 const SHADOW_OVERLAYS = [
   {
@@ -266,10 +273,140 @@ const SHADOW_OVERLAYS = [
       </button>
 
       <span class="pp3d-hint" aria-hidden="true">
-        <span data-lang-text="en">Drag to flip · ← →</span>
-        <span data-lang-text="th">ลากเพื่อพลิก · ← →</span>
+        <span data-lang-text="en">Drag / Scroll · ← →</span>
+        <span data-lang-text="th">ลาก / เลื่อน · ← →</span>
       </span>
     </footer>
+
+    <!-- WCAG 2.2 Keyboard + Screen-Reader Accessibility Mirror (syncs focus with 3D canvas cards & links) -->
+    <section
+      id="main"
+      class="pp3d-a11y-region"
+      role="region"
+      aria-label="Designer Passport interactive content"
+    >
+      <div class="pp3d-sr-live" aria-live="polite" aria-atomic="true" data-pp3d-a11y-status></div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="0">
+        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-open>
+          Open Designer Passport — {profile.fullName} (2026)
+        </button>
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="1" hidden>
+        <div class="pp3d-sr-only">
+          <h1>{profile.fullName} — {profile.role}</h1>
+          <p>4+ years experience · 07 case studies · Base: Bangkok, Thailand</p>
+          {profile.about.map((para) => <p>{para}</p>)}
+        </div>
+        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="2">
+          Continue to Selected Work I (01–04) →
+        </button>
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="2" hidden>
+        <h2 class="pp3d-sr-only">Selected Work I (Projects 01 to 04)</h2>
+        {workIProjects.map((p) => (
+          <button
+            type="button"
+            class="pp3d-a11y-action"
+            data-pp3d-a11y-project={p.slug}
+            data-pp3d-a11y-region={p.slug}
+          >
+            Open Case Study {p.no}: {p.title} ↗
+          </button>
+        ))}
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="3" hidden>
+        <h2 class="pp3d-sr-only">Selected Work II (Projects 05 to 07)</h2>
+        {workIIProjects.map((p) => (
+          <button
+            type="button"
+            class="pp3d-a11y-action"
+            data-pp3d-a11y-project={p.slug}
+            data-pp3d-a11y-region={p.slug}
+          >
+            Open Case Study {p.no}: {p.title} ↗
+          </button>
+        ))}
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="4" hidden>
+        <div class="pp3d-sr-only">
+          <h2>Experience & Education</h2>
+          <ul>
+            {experience.map((job) => (
+              <li>{job.company} — {job.title} ({job.period}): {job.summary}</li>
+            ))}
+          </ul>
+          <ul>
+            {education.map((ed) => (
+              <li>{ed.school} — {ed.program} ({ed.period})</li>
+            ))}
+          </ul>
+        </div>
+        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="5">
+          Continue to Skills & Tools →
+        </button>
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="5" hidden>
+        <div class="pp3d-sr-only">
+          <h2>Skills & Design Tools</h2>
+          <p>Core skills: {skills.join(', ')}.</p>
+          <p>Tools: {Object.values(tools).map((t) => t.name).join(', ')}.</p>
+        </div>
+        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="6">
+          Continue to Contact & Links →
+        </button>
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="6" hidden>
+        <h2 class="pp3d-sr-only">Contact & Social Links</h2>
+        <button
+          type="button"
+          class="pp3d-a11y-action"
+          data-pp3d-a11y-copy-email
+          data-pp3d-a11y-region="copy-email"
+        >
+          Copy Direct Email: {contact.email}
+        </button>
+        <a
+          href={contact.linkedin.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pp3d-a11y-action"
+          data-pp3d-a11y-region="link-linkedin"
+        >
+          Open LinkedIn ({contact.linkedin.label}) ↗
+        </a>
+        <a
+          href={contact.behance.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pp3d-a11y-action"
+          data-pp3d-a11y-region="link-behance"
+        >
+          Open Behance ({contact.behance.label}) ↗
+        </a>
+        <a
+          href={contact.github.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pp3d-a11y-action"
+          data-pp3d-a11y-region="link-github"
+        >
+          Open GitHub ({contact.github.label}) ↗
+        </a>
+      </div>
+
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="7" hidden>
+        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="0">
+          Return to Front Cover ↺
+        </button>
+      </div>
+    </section>
 
     <!-- Hidden Case Study Trigger (CaseStudyReaders global click delegation) -->
     <button type="button" data-pp3d-case-trigger data-open-case="" hidden></button>
@@ -316,6 +453,8 @@ const SHADOW_OVERLAYS = [
     const shadowBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pp3d-shadow-btn]')];
     const shadowSlider = document.querySelector<HTMLInputElement>('[data-pp3d-shadow-opacity]');
     const shadowVal = document.querySelector<HTMLElement>('[data-pp3d-shadow-val]');
+    const a11yStatus = document.querySelector<HTMLElement>('[data-pp3d-a11y-status]');
+    const a11ySpreads = [...document.querySelectorAll<HTMLElement>('[data-pp3d-a11y-spread]')];
 
     const SHADOW_PRESET_KEY = 'pp-shadow-preset';
     const SHADOW_OPACITY_KEY = 'pp-shadow-opacity';
@@ -422,6 +561,13 @@ const SHADOW_OVERLAYS = [
           btn.classList.toggle('is-active', active);
           btn.setAttribute('aria-current', active ? 'page' : 'false');
         });
+        a11ySpreads.forEach((panel) => {
+          panel.hidden = Number(panel.dataset.pp3dA11ySpread) !== spread;
+        });
+        if (a11yStatus) {
+          const spreadLabel = lang === 'th' ? meta.labelTh : meta.labelEn;
+          a11yStatus.textContent = `Spread ${String(spread).padStart(2, '0')} of 07: ${spreadLabel}`;
+        }
       },
       onHoverChange(label) {
         if (!hoverPill) return;
@@ -484,6 +630,34 @@ const SHADOW_OVERLAYS = [
         if (!colorId || !controller) return;
         const theme = controller.setCoverColor(colorId);
         syncSwatchUI(theme.id);
+      });
+    });
+
+    // Keyboard Accessibility Mirror wiring: sync Tab focus with 3D canvas card highlight
+    document.querySelector('[data-pp3d-a11y-open]')?.addEventListener('click', () => {
+      controller?.goToSpread(1);
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-pp3d-a11y-goto]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = Number(btn.dataset.pp3dA11yGoto);
+        if (Number.isFinite(target)) controller?.goToSpread(target);
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-pp3d-a11y-project]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.pp3dA11yProject;
+        if (slug) controller?.triggerProject(slug);
+      });
+    });
+    document.querySelector('[data-pp3d-a11y-copy-email]')?.addEventListener('click', () => {
+      controller?.triggerCopyEmail();
+    });
+    document.querySelectorAll<HTMLElement>('[data-pp3d-a11y-region]').forEach((el) => {
+      el.addEventListener('focus', () => {
+        controller?.setKeyboardFocus(el.dataset.pp3dA11yRegion ?? null);
+      });
+      el.addEventListener('blur', () => {
+        controller?.setKeyboardFocus(null);
       });
     });
 
@@ -926,6 +1100,50 @@ const SHADOW_OVERLAYS = [
     width: 30px;
     height: 30px;
     border-radius: 999px;
+  }
+
+  /* WCAG 2.2 Keyboard Focus & Screen-Reader Mirror (invisible for mouse, sleek pill on Tab) */
+  .pp3d-sr-only,
+  .pp3d-sr-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .pp3d-a11y-action {
+    position: fixed;
+    left: 50%;
+    bottom: 72px;
+    transform: translateX(-50%);
+    z-index: 45;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 2px solid #f7f2e8;
+    border-radius: 999px;
+    background: #141b2c;
+    color: #f6f8ff;
+    font: 600 13px / 1 var(--f-body);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .pp3d-a11y-action:focus-visible {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    padding: 10px 18px;
+    box-shadow:
+      0 0 0 3px rgb(42 82 222 / 0.55),
+      0 12px 28px rgb(6 14 28 / 0.38);
+    outline: none;
   }
 
   /* Floating Raycast Hover Caption Pill */
