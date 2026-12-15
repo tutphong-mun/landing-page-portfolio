@@ -11,7 +11,8 @@ interface Props {
 
 const { project, tilt = -1.5, featured = false, class: className = '' } = Astro.props;
 // The reader opens full artwork. Pick compositions suited to the short print windows here.
-const prints: Record<string, [string, string, string, string, string]> = {
+type Print = [image: string, position: string, alt: string, discipline: string, disciplineTh: string];
+const prints: Record<string, Print> = {
   k2o: ['01-k2o-logo-loop-poster', '50% 48%', 'K2O festival identity', 'Festival identity', 'อัตลักษณ์เทศกาลดนตรี'],
   'startup-standup': ['02-standup-banner-wide', '50% 44%', 'Startup Standup Comedy campaign', 'Event campaign', 'แคมเปญอีเวนต์'],
   'thumbnails-posters': ['03-thumbs-netflix-snow', '50% 40%', 'Netflix Thailand snow challenge', 'Entertainment artwork', 'ภาพโปรโมตรายการ'],
@@ -38,6 +39,9 @@ const [image, position, alt, discipline, disciplineTh] = prints[project.slug];
       sizes="(min-width: 768px) 420px, 88vw"
       class="pp-proj-pic"
     />
+    {featured && (
+      <Picture name="07-sybil-tiers" alt="Sybil Husky character cards" sizes="88vw" class="pp-proof-strip" />
+    )}
     <span class="pp-proj-no">{project.no}</span>
 
     <!-- ENTRY stamp overlay (animated during 350ms pre-curtain via .is-entry-stamping) -->
@@ -126,6 +130,8 @@ const [image, position, alt, discipline, disciplineTh] = prints[project.slug];
     transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  .pp-proj-media :global(.pp-proof-strip) { display: none; }
+
   .pp-proj-card:hover .pp-proj-media :global(img) {
     transform: scale(1.04);
   }
@@ -142,7 +148,6 @@ const [image, position, alt, discipline, disciplineTh] = prints[project.slug];
     font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.08em;
-
   }
 
   .pp-proj-meta {
@@ -305,6 +310,25 @@ const [image, position, alt, discipline, disciplineTh] = prints[project.slug];
     .pp-entry-stamp, .pp-entry-ring { animation: none !important; }
     .pp-proj-card:hover {
       transform: rotate(var(--card-tilt, -1.5deg));
+    }
+  }
+
+  /* Tall stories have room for a second print without cropping the hero image. */
+  @media (max-width: 767px) and (max-aspect-ratio: 1/2) and (min-height: 725px) {
+    .is-featured .pp-proj-media {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 5px;
+      background: transparent;
+    }
+    .is-featured .pp-proj-media :global(.pp-proj-pic) {
+      min-height: 0;
+      background: linear-gradient(155deg, #ffddc4, #eccde3 45%, #b2d8ff);
+    }
+    .is-featured .pp-proj-media :global(.pp-proof-strip) {
+      display: block;
+      height: auto;
+      aspect-ratio: 1788 / 478;
     }
   }
 
