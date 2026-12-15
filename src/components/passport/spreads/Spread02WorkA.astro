@@ -14,12 +14,12 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
 const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 
 const leftProjects = [
-  { project: bySlug('k2o'), tilt: -1.8 },
+  { project: bySlug('k2o'), tilt: -2.2 },
   { project: bySlug('startup-standup'), tilt: 1.4 },
 ];
 
 const rightProjects = [
-  { project: bySlug('thumbnails-posters'), tilt: 1.6 },
+  { project: bySlug('thumbnails-posters'), tilt: 2 },
   { project: bySlug('visual-content'), tilt: -1.5 },
 ];
 ---
@@ -58,8 +58,8 @@ const rightProjects = [
     </div>
 
     <footer class="pp-hand-note">
-      <span data-lang-text="en">CLICK ONE TO OPEN IT ↗</span>
-      <span data-lang-text="th">คลิกการ์ดเพื่อเปิดดูงานเต็ม ↗</span>
+      <span data-lang-text="en">OPEN A PROJECT ↗</span>
+      <span data-lang-text="th">เปิดดูผลงาน ↗</span>
     </footer>
   </div>
 )}
@@ -88,7 +88,7 @@ const rightProjects = [
   }
 
   .pp-page-coral {
-    background-color: #f66a6b;
+    background-color: #f46457;
     background-image: radial-gradient(circle at 18% 14%, rgb(255 224 214 / 0.24), transparent 54%);
     color: #181414;
   }
@@ -131,7 +131,7 @@ const rightProjects = [
     display: grid;
     grid-template-rows: repeat(2, minmax(0, 1fr));
     align-items: stretch;
-    gap: clamp(9px, 2.5cqi, 14px);
+    gap: clamp(6px, 1.8cqi, 10px);
     padding-block: clamp(8px, 2.2cqi, 12px);
   }
 

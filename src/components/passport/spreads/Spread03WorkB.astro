@@ -15,7 +15,7 @@ const paperGrainUrl = assetUrl('media/passport/paper-grain.webp');
 const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 
 const leftProjects = [
-  { project: bySlug('infographic'), tilt: -1.4 },
+  { project: bySlug('infographic'), tilt: -2.1 },
   { project: bySlug('16-personalities'), tilt: 1.7 },
 ];
 
@@ -60,10 +60,10 @@ const sybil = bySlug('sybil-husky');
           </h3>
           <p class="pp-archive-desc">
             <span data-lang-text="en">
-              Click any card to inspect full artwork, motion clips, and details. Visited cards collect a green stamp.
+              Open a project to collect its green stamp.
             </span>
             <span data-lang-text="th">
-              คลิกที่การ์ดโปรเจกต์เพื่อเปิดดูงานเต็มและโมชัน การ์ดที่เปิดดูแล้วจะได้รับตราประทับ VISITED
+              เปิดดูผลงานเพื่อสะสมตราประทับสีเขียว
             </span>
           </p>
         </div>
@@ -83,8 +83,8 @@ const sybil = bySlug('sybil-husky');
     </div>
 
     <footer class="pp-hand-note">
-      <span data-lang-text="en">CLICK ONE TO OPEN IT ↗</span>
-      <span data-lang-text="th">คลิกการ์ดเพื่อเปิดดูงานเต็ม ↗</span>
+      <span data-lang-text="en">OPEN A PROJECT ↗</span>
+      <span data-lang-text="th">เปิดดูผลงาน ↗</span>
     </footer>
   </div>
 )}
@@ -117,7 +117,7 @@ const sybil = bySlug('sybil-husky');
   }
 
   .pp-page-ivory {
-    background-color: #c5e6d5;
+    background-color: #bce4cc;
     background-image: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(210 198 176 / 0.14));
   }
 
@@ -159,7 +159,7 @@ const sybil = bySlug('sybil-husky');
     display: grid;
     grid-template-rows: repeat(2, minmax(0, 1fr));
     align-items: stretch;
-    gap: clamp(9px, 2.5cqi, 14px);
+    gap: clamp(6px, 1.8cqi, 10px);
     padding-block: clamp(8px, 2.2cqi, 12px);
   }
 
