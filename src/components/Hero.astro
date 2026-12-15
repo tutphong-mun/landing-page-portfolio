@@ -1,14 +1,23 @@
 ---
 import { profile } from '../data/site';
 import Picture from './Picture.astro';
-import FadeContent from './FadeContent.jsx';
+import FadeContent from './FadeContent.astro';
+import LangToggle from './LangToggle.astro';
+import ThemeToggle from './ThemeToggle.astro';
 ---
 
 <header class="hero" id="top">
+  <div class="hero-topbar" aria-label="Display preferences">
+    <div class="hero-utils">
+      <LangToggle variant="surface" />
+      <ThemeToggle compact />
+    </div>
+  </div>
+
   <div class="hero-body container">
     <div class="hero-stage">
       <!-- Original Portrait Card with 3D Hover Tilt -->
-      <FadeContent client:load effect="focus" blur={4} duration={0.75} ease="power2.out" threshold={0.08} once={false} exit={true}>
+      <FadeContent effect="focus" blur={4} duration={0.75} ease="power2.out" threshold={0.08} once={false} exit={true}>
         <div class="hero-card-col">
           <div class="hero-card-stage" data-hero-tilt-stage>
             <figure class="hero-card" data-hero-card aria-label={`${profile.fullName}, Graphic & Visual Designer`}>
@@ -27,7 +36,7 @@ import FadeContent from './FadeContent.jsx';
       </FadeContent>
 
       <!-- Concise Editorial Intro (EN only) + Direct Contact -->
-      <FadeContent client:load effect="focus" blur={2} duration={0.75} delay={0.1} ease="power2.out" threshold={0.08} once={false} exit={true}>
+      <FadeContent effect="focus" blur={2} duration={0.75} delay={0.1} ease="power2.out" threshold={0.08} once={false} exit={true}>
         <div class="hero-copy">
           <h1 class="hero-lead">Hey, I’m Tutphong.</h1>
 
@@ -155,6 +164,15 @@ import FadeContent from './FadeContent.jsx';
     overflow-x: clip;
   }
 
+  .hero-topbar {
+    position: absolute;
+    top: max(18px, env(safe-area-inset-top, 0px));
+    right: max(clamp(16px, 3vw, 32px), env(safe-area-inset-right, 0px));
+    z-index: 10;
+    display: flex;
+    align-items: center;
+  }
+
   .hero-nav {
     display: flex;
     align-items: center;
@@ -183,7 +201,7 @@ import FadeContent from './FadeContent.jsx';
   .hero-utils {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
   .hero-nav a:not(.brand) {
     display: inline-block;

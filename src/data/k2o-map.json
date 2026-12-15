@@ -14,27 +14,27 @@
  "layers": [
   {
    "id": "bg",
-   "name": "map/bg"
+   "name": "Background"
   },
   {
    "id": "aw",
-   "name": "aw"
+   "name": "Venue Artwork"
   },
   {
    "id": "pins",
-   "name": "Map pin"
+   "name": "Map Pins"
   },
   {
    "id": "exits",
-   "name": "Emergency Exit"
+   "name": "Emergency Exits"
   },
   {
    "id": "sponsors",
-   "name": "K2O sponsors"
+   "name": "Sponsors"
   },
   {
    "id": "headline",
-   "name": "headline"
+   "name": "Event Headline"
   }
  ],
  "categories": [

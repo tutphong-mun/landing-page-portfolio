@@ -1,12 +1,12 @@
 ---
 import { contact, profile } from '../data/site';
-import FadeContent from './FadeContent.jsx';
+import FadeContent from './FadeContent.astro';
 import Picture from './Picture.astro';
 const year = new Date().getFullYear();
 ---
 
 <section class="contact" id="contact" aria-labelledby="contact-title">
-  <FadeContent client:load effect="focus" blur={2} duration={0.75} threshold={0.08} once={false} exit={true}>
+  <FadeContent effect="focus" blur={2} duration={0.75} threshold={0.08} once={false} exit={true}>
     <div class="contact-inner">
       <div class="contact-hero">
         <div class="contact-avatar">
@@ -25,32 +25,94 @@ const year = new Date().getFullYear();
         <span data-lang-text="th">เปิดรับงานประจำสายออกแบบ และโปรเจกต์ร่วมงานที่คัดสรร ประจำอยู่กรุงเทพฯ</span>
       </p>
 
-      <a class="contact-email" href={`mailto:${contact.email}`}>
-        {contact.email}
-      </a>
+      <div class="contact-email-row">
+        <a class="contact-email" href={`mailto:${contact.email}`}>
+          {contact.email}
+        </a>
+        <button
+          type="button"
+          class="contact-copy"
+          data-copy-email={contact.email}
+          aria-label={`Copy email address ${contact.email}`}
+        >
+          <svg class="cc-ico cc-ico-copy" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="7" y="7" width="10" height="10" rx="2"></rect>
+            <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path>
+          </svg>
+          <svg class="cc-ico cc-ico-check" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m4.5 10.5 3.5 3.5 7.5-8"></path>
+          </svg>
+          <span class="cc-label">
+            <span data-lang-text="en">Copy</span>
+            <span data-lang-text="th">คัดลอก</span>
+          </span>
+          <span class="cc-done" aria-hidden="true">
+            <span data-lang-text="en">Copied</span>
+            <span data-lang-text="th">คัดลอกแล้ว</span>
+          </span>
+        </button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
+      </div>
 
       <ul class="contact-links" role="list">
-      <li>
-        <a href={contact.linkedin.href} rel="noopener" target="_blank">
-          LinkedIn <span class="visually-hidden">(opens in a new tab)</span>
-        </a>
-      </li>
-      <li>
-        <a href={contact.behance.href} rel="noopener" target="_blank">
-          Behance <span class="visually-hidden">(opens in a new tab)</span>
-        </a>
-      </li>
-      <li>
-        <a href="#top">Back to top ↑</a>
-      </li>
-    </ul>
+        <li>
+          <a href={contact.linkedin.href} rel="noopener" target="_blank">
+            LinkedIn <span class="visually-hidden">(opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a href={contact.behance.href} rel="noopener" target="_blank">
+            Behance <span class="visually-hidden">(opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a href="#top">Back to top ↑</a>
+        </li>
+      </ul>
 
-    <p class="contact-foot">
-      © {year} Tutphong Mungkalakul
-    </p>
+      <footer class="contact-foot">
+        <p>© {year} Tutphong Mungkalakul</p>
+      </footer>
     </div>
   </FadeContent>
 </section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+    const email = btn.dataset.copyEmail || '';
+    const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    let resetTimer = 0;
+
+    const copyText = async (text: string) => {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    };
+
+    btn.addEventListener('click', async () => {
+      if (!email) return;
+      try {
+        await copyText(email);
+        btn.classList.add('is-copied');
+        if (status) status.textContent = `Copied ${email}`;
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          btn.classList.remove('is-copied');
+          if (status) status.textContent = '';
+        }, 2000);
+      } catch {}
+    });
+  });
+</script>
 
 <style>
   .contact {
@@ -84,7 +146,7 @@ const year = new Date().getFullYear();
     height: 128px;
     border-radius: 50%;
     overflow: hidden;
-    background: #dcdde0;
+    background: var(--c-ph-a);
     border: 0;
     flex: none;
   }
@@ -136,8 +198,16 @@ const year = new Date().getFullYear();
     }
   }
 
-  .contact-email {
+  .contact-email-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
     margin-top: 8px;
+    max-width: 100%;
+  }
+
+  .contact-email {
     font-family: var(--f-heading);
     font-weight: 600;
     font-size: clamp(1.375rem, 2.8vw, 2.75rem);
@@ -160,15 +230,67 @@ const year = new Date().getFullYear();
     border-radius: 6px;
   }
 
+  .contact-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--c-line);
+    background: var(--c-bg-raised);
+    color: var(--c-fg-soft);
+    font-family: var(--f-nav);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease,
+      transform 180ms ease;
+  }
+  .contact-copy:hover {
+    border-color: var(--c-fg);
+    color: var(--c-fg);
+    transform: translateY(-1px);
+  }
+  .contact-copy:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+  .contact-copy .cc-ico-check,
+  .contact-copy .cc-done {
+    display: none;
+  }
+  .contact-copy.is-copied {
+    background: var(--c-fg);
+    border-color: var(--c-fg);
+    color: var(--c-bg);
+  }
+  .contact-copy.is-copied .cc-ico-copy,
+  .contact-copy.is-copied .cc-label {
+    display: none;
+  }
+  .contact-copy.is-copied .cc-ico-check,
+  .contact-copy.is-copied .cc-done {
+    display: inline-flex;
+  }
+
   .contact-links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 26px;
-    margin: 12px 0 0;
+    gap: 4px 26px;
+    margin: 4px 0 0;
     padding: 0;
   }
   .contact-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 8px;
     font-family: var(--f-nav);
     font-weight: 500;
     font-size: 16px;
@@ -189,6 +311,9 @@ const year = new Date().getFullYear();
     margin-top: clamp(48px, 7vw, 88px);
     font-size: var(--fs-0);
     color: var(--c-muted);
+  }
+  .contact-foot p {
+    margin: 0;
   }
   .contact-foot a {
     color: var(--c-fg-soft);

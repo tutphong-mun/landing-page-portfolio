@@ -1,0 +1,118 @@
+---
+// Lightweight CSS + IntersectionObserver replacement for React/GSAP FadeContent.
+// Matches the exact focus (opacity + blur + scale) and fade (opacity + blur) transitions
+// with bidirectional enter/exit support and zero React/GSAP runtime overhead.
+interface Props {
+  effect?: 'fade' | 'focus';
+  blur?: number | boolean;
+  duration?: number;
+  delay?: number;
+  threshold?: number;
+  once?: boolean;
+  exit?: boolean;
+  ease?: string;
+  class?: string;
+}
+
+const {
+  effect = 'fade',
+  blur = false,
+  duration = 0.85,
+  delay = 0,
+  threshold = 0.1,
+  once = true,
+  exit = false,
+  class: className = '',
+} = Astro.props;
+
+const durSec = duration > 10 ? duration / 1000 : duration;
+const delaySec = delay > 10 ? delay / 1000 : delay;
+const baseBlur = blur === true ? 10 : Math.max(Number(blur) || 0, 0);
+const totalBlur = effect === 'focus' ? 12 + baseBlur : baseBlur;
+const scaleFrom = effect === 'focus' ? '0.97' : '1';
+---
+
+<div
+  class:list={['fc-reveal', className]}
+  data-fc-reveal
+  data-fc-once={once && !exit ? 'true' : 'false'}
+  data-fc-exit={exit ? 'true' : 'false'}
+  data-fc-threshold={String(threshold)}
+  style={`--fc-dur:${durSec}s;--fc-delay:${delaySec}s;--fc-blur:${totalBlur}px;--fc-scale:${scaleFrom};`}
+>
+  <slot />
+</div>
+
+<script>
+  const win = window as unknown as { __punFcWired?: boolean };
+  if (!win.__punFcWired) {
+    win.__punFcWired = true;
+    const els = [...document.querySelectorAll<HTMLElement>('[data-fc-reveal]')];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduced || !('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-in'));
+    } else {
+      // Group elements by threshold so each group shares one IntersectionObserver
+      const groups = new Map<number, HTMLElement[]>();
+      for (const el of els) {
+        const th = Math.max(0.01, Math.min(0.5, Number(el.dataset.fcThreshold) || 0.1));
+        const list = groups.get(th) ?? [];
+        list.push(el);
+        groups.set(th, list);
+      }
+
+      for (const [th, group] of groups) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              const target = entry.target as HTMLElement;
+              const isOnce = target.dataset.fcOnce === 'true';
+              if (entry.isIntersecting) {
+                target.classList.add('is-in');
+                if (isOnce) io.unobserve(target);
+              } else if (!isOnce) {
+                target.classList.remove('is-in');
+              }
+            }
+          },
+          { threshold: th },
+        );
+        for (const el of group) io.observe(el);
+      }
+    }
+  }
+</script>
+
+<style>
+  .fc-reveal {
+    width: 100%;
+    min-width: 0;
+  }
+
+  :global(html.has-reveal) .fc-reveal {
+    opacity: 0;
+    filter: blur(var(--fc-blur, 0px));
+    transform: scale(var(--fc-scale, 1));
+    transition:
+      opacity calc(var(--fc-dur, 0.85s) * 0.65) cubic-bezier(0.22, 1, 0.36, 1) var(--fc-delay, 0s),
+      filter var(--fc-dur, 0.85s) cubic-bezier(0.22, 1, 0.36, 1) var(--fc-delay, 0s),
+      transform var(--fc-dur, 0.85s) cubic-bezier(0.22, 1, 0.36, 1) var(--fc-delay, 0s);
+    will-change: opacity, filter, transform;
+  }
+
+  :global(html.has-reveal) .fc-reveal.is-in {
+    opacity: 1;
+    filter: blur(0px);
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.has-reveal) .fc-reveal {
+      opacity: 1;
+      filter: none;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>

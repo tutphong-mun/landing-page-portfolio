@@ -91,9 +91,9 @@ const total = String(projects.length).padStart(2, '0');
     z-index: 50;
     padding: env(safe-area-inset-top, 0px) max(var(--gutter), env(safe-area-inset-right, 0px)) 0
       max(var(--gutter), env(safe-area-inset-left, 0px));
-    background: color-mix(in srgb, var(--c-bg) 82%, transparent);
-    backdrop-filter: blur(14px) saturate(1.4);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    background: color-mix(in srgb, var(--c-bg) 94%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
     border-bottom: 1px solid var(--c-line);
     transform: translateY(-110%);
     transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -210,8 +210,10 @@ const total = String(projects.length).padStart(2, '0');
       gap: 4px;
     }
     .sticky-nav :global(.lang-btn) {
-      padding: 4px 7px;
-      font-size: 10.5px;
+      min-height: 36px;
+      min-width: 36px;
+      padding: 8px 10px;
+      font-size: 11px;
     }
     .sticky-nav :global(.theme-toggle) {
       min-width: 44px;

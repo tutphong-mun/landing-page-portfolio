@@ -23,6 +23,7 @@ interface Props {
 const { title = site.title, description = site.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(assetUrl('og.jpg'), Astro.site);
+const personImage = new URL(assetUrl('media/about-portrait-920.webp'), Astro.site);
 // /v3/* is a preview copy of the home page: keep it out of search results
 const isPreviewCopy = Astro.url.pathname.includes('/v3');
 const personId = `${site.url}/#person`;
@@ -36,7 +37,7 @@ const jsonLd = {
       alternateName: [profile.nickname, profile.nicknameTh, profile.fullNameTh],
       jobTitle: profile.role,
       url: site.url,
-      image: ogImage.href,
+      image: personImage.href,
       address: { '@type': 'PostalAddress', addressLocality: 'Bangkok', addressCountry: 'TH' },
       sameAs: [contact.linkedin.href, contact.behance.href, contact.github.href],
     },

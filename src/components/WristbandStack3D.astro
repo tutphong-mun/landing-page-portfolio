@@ -28,7 +28,7 @@ const textures = [
 </div>
 
 <script>
-  import * as THREE from 'three';
+  import type * as ThreeNS from 'three';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -47,10 +47,11 @@ const textures = [
     let initialized = false;
     let isVisible = false;
     let rafId = 0;
-    let renderer: THREE.WebGLRenderer | null = null;
-    let scene: THREE.Scene | null = null;
-    let camera: THREE.PerspectiveCamera | null = null;
-    const rings: { pivot: THREE.Group; spin: THREE.Group; baseSpeed: number }[] = [];
+    let THREE: typeof ThreeNS | null = null;
+    let renderer: ThreeNS.WebGLRenderer | null = null;
+    let scene: ThreeNS.Scene | null = null;
+    let camera: ThreeNS.PerspectiveCamera | null = null;
+    const rings: { pivot: ThreeNS.Group; spin: ThreeNS.Group; baseSpeed: number }[] = [];
 
     let isHover = false;
     let isDragging = false;
@@ -60,7 +61,7 @@ const textures = [
     let prevTime = 0;
 
     const resize = () => {
-      if (!renderer || !camera) return;
+      if (!THREE || !renderer || !camera) return;
       const w = root.clientWidth;
       const h = root.clientHeight;
       if (w <= 0 || h <= 0) return;
@@ -77,9 +78,11 @@ const textures = [
       camera.updateProjectionMatrix();
     };
 
-    const init = () => {
+    const init = async () => {
       if (initialized) return;
       initialized = true;
+
+      THREE = await import('three');
 
       renderer = new THREE.WebGLRenderer({
         canvas,
@@ -122,38 +125,38 @@ const textures = [
         const tex = loader.load(url, () => {
           if (renderer && scene && camera) renderer.render(scene, camera);
         });
-        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.colorSpace = THREE!.SRGBColorSpace;
         tex.anisotropy = maxAniso;
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.wrapS = THREE!.RepeatWrapping;
+        tex.wrapT = THREE!.ClampToEdgeWrapping;
 
-        const outerMat = new THREE.MeshStandardMaterial({
+        const outerMat = new THREE!.MeshStandardMaterial({
           map: tex,
           roughness: 0.78,
           metalness: 0.0,
-          side: THREE.FrontSide,
+          side: THREE!.FrontSide,
         });
-        const innerMat = new THREE.MeshStandardMaterial({
+        const innerMat = new THREE!.MeshStandardMaterial({
           map: tex,
-          color: new THREE.Color(0xd8d5d0),
+          color: new THREE!.Color(0xd8d5d0),
           roughness: 0.88,
           metalness: 0.0,
-          side: THREE.BackSide,
+          side: THREE!.BackSide,
         });
 
-        const pivot = new THREE.Group();
+        const pivot = new THREE!.Group();
         pivot.position.y = totalH / 2 - idx * spacing;
         // Alternating playful tilt matching the editorial stacked mockup
         const dir = idx % 2 === 0 ? 1 : -1;
         pivot.rotation.z = dir * 0.24;
         pivot.rotation.x = 0.23;
 
-        const spin = new THREE.Group();
+        const spin = new THREE!.Group();
         // Start with the bold tier title facing front, slightly staggered per ring
         spin.rotation.y = (idx - 2.5) * 0.14;
 
-        const outerMesh = new THREE.Mesh(outerGeo, outerMat);
-        const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        const outerMesh = new THREE!.Mesh(outerGeo, outerMat);
+        const innerMesh = new THREE!.Mesh(innerGeo, innerMat);
         spin.add(outerMesh, innerMesh);
         pivot.add(spin);
         scene!.add(pivot);
@@ -164,6 +167,7 @@ const textures = [
 
       resize();
       new ResizeObserver(() => resize()).observe(root);
+      if (isVisible) startLoop();
     };
 
     const tick = (now: number) => {

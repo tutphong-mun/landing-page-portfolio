@@ -9,7 +9,7 @@ import { caseStudies } from '../data/caseStudies';
 import { tools } from '../data/site';
 import { posterUrl } from '../lib/media';
 import Picture from './Picture.astro';
-import FadeContent from './FadeContent.jsx';
+import FadeContent from './FadeContent.astro';
 import GridMotion from './GridMotion.jsx';
 
 export type ShowcaseVariant = 'wide' | 'split' | 'gallery' | 'editorial' | 'bento' | 'bento-h' | 'worachet';
@@ -296,7 +296,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
       <div class:list={['wr-wrap', { 'is-media-first': isWorachetMediaFirst }]}>
         {isWorachetMediaFirst && heroImage && (
           <div class="wr-media-bleed">
-            <FadeContent client:load once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
+            <FadeContent once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
               <a
                 class:list={[
                   'wr-media',
@@ -416,7 +416,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
         )}
 
         <!-- Top Header Block (1024px editorial column) -->
-        <FadeContent client:load once={false} exit={true} effect="focus" duration={0.85} threshold={0.12}>
+        <FadeContent once={false} exit={true} effect="focus" duration={0.85} threshold={0.12}>
           <header class="wr-head">
             <h3 id={titleId} class="wr-title">
               <a
@@ -443,7 +443,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
         <!-- Full-Bleed Oversized 16:9 Hero Image (breaks out to 1408px × 792px) -->
         {!isWorachetMediaFirst && heroImage && (
           <div class="wr-media-bleed">
-            <FadeContent client:load once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
+            <FadeContent once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
               <a
                 class="wr-media"
                 href={`#project-${p.slug}`}
@@ -463,7 +463,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
         )}
 
         <!-- 3. Bottom 12-Column Editorial Story + Metrics Grid (1024px column) -->
-        <FadeContent client:load once={false} exit={true} effect="fade" blur={4} duration={0.9} threshold={0.12}>
+        <FadeContent once={false} exit={true} effect="fade" blur={4} duration={0.9} threshold={0.12}>
           <div class="wr-body">
             <!-- Left 7 columns: Story Lead + CTA -->
             <div class="wr-story-col">
@@ -498,7 +498,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
                   href={`#project-${p.slug}`}
                   data-open-case={p.slug}
                 >
-                  <span>Explore</span>
+                  <span>Explore Work</span>
                   <span aria-hidden="true">→</span>
                 </a>
               </div>
@@ -551,7 +551,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
       /* ================= STICKY SPLIT BENTO GRID (Project 02) ================= */
       <div class="sp-bento-layout">
         <!-- Left: 5-Tile Editorial Bento Collage -->
-        <FadeContent client:load once={false} exit={true} effect="focus" blur={4} duration={0.9} threshold={0.08}>
+        <FadeContent once={false} exit={true} effect="focus" blur={4} duration={0.9} threshold={0.08}>
           <div class="sp-bento-grid">
           <!-- Row 1 Left (8 cols): Billboard Hero -->
           <a
@@ -652,7 +652,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
 
         <!-- Right: Sticky Editorial Info Column -->
         <aside class="sp-bento-aside">
-          <FadeContent client:load once={false} exit={true} effect="focus" duration={0.85} threshold={0.1}>
+          <FadeContent once={false} exit={true} effect="focus" duration={0.85} threshold={0.1}>
             <header class="sp-head">
               <p class="sp-no" aria-hidden="true">
                 {p.no} / 07
@@ -672,7 +672,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
             </header>
           </FadeContent>
 
-          <FadeContent client:load once={false} exit={true} effect="fade" blur={2} delay={0.08} duration={0.85} threshold={0.1}>
+          <FadeContent once={false} exit={true} effect="fade" blur={2} delay={0.08} duration={0.85} threshold={0.1}>
             <div class="sp-overview-copy">
               <h4 class="sp-kicker">Overview</h4>
               <p class="sp-desc">
@@ -708,14 +708,14 @@ const triptychCards = triptychMap[p.slug] ?? [];
             href={`#project-${p.slug}`}
             data-open-case={p.slug}
           >
-            Explore
+            Explore Work
           </a>
         </aside>
       </div>
     ) : (
     <div class="sp-inner">
       <!-- 1. Project Index & Title -->
-      <FadeContent client:load once={false} exit={true} effect="focus" duration={0.85} threshold={0.12}>
+      <FadeContent once={false} exit={true} effect="focus" duration={0.85} threshold={0.12}>
         <header class="sp-head">
           <p class="sp-no" aria-hidden="true">
             {p.no} / 07
@@ -737,7 +737,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
 
       {variant === 'split' ? (
         /* ================= OPTION 2: HORIZONTAL SPLIT (LEFT VISUAL / RIGHT DETAILS) ================= */
-        <FadeContent client:load once={false} exit={true} effect="focus" blur={4} duration={0.9} threshold={0.1}>
+        <FadeContent once={false} exit={true} effect="focus" blur={4} duration={0.9} threshold={0.1}>
           <div class="sp-split-grid">
             {heroImage && (
               <a
@@ -791,7 +791,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
                 href={`#project-${p.slug}`}
                 data-open-case={p.slug}
               >
-                Explore
+                Explore Work
               </a>
             </div>
           </div>
@@ -800,7 +800,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
         <>
           {variant === 'bento-h' ? (
             /* ================= HORIZONTAL BENTO GRID (Project 05 Infographic) ================= */
-            <FadeContent client:load once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
+            <FadeContent once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
               <div class="sp-hbento-grid">
                 <!-- Left Tall 4:5 Tile: EV Sales Infographic -->
                 <a
@@ -865,7 +865,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
             </FadeContent>
           ) : isGalleryStage ? (
             /* ================= OPTION 3 / EDITORIAL: MAIN HERO + RIGHT 3-THUMBNAIL PREVIEW STRIP ================= */
-            <FadeContent client:load once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
+            <FadeContent once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
               <div class="sp-gallery-stage" data-sp-gallery>
                 {heroImage && (
                   <a
@@ -911,7 +911,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
             </FadeContent>
           ) : p.slug === '16-personalities' ? (
             /* ================= 06: 16 PERSONALITIES HORIZONTAL BENTO HERO ================= */
-            <FadeContent client:load once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
+            <FadeContent once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
               <a
                 class="sp-16p-bento"
                 href={`#project-${p.slug}`}
@@ -967,7 +967,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
           ) : (
             /* ================= OPTION 1: FULL-GRID 1280PX WIDE HERO ================= */
             heroImage && (
-              <FadeContent client:load once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
+              <FadeContent once={false} exit={true} effect="focus" blur={4} duration={0.95} threshold={0.1}>
                 <a
                   class="sp-media sp-wide-media"
                   href={`#project-${p.slug}`}
@@ -987,7 +987,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
           )}
 
           <!-- Bottom Two-Column Info Row (Full-Width Flush with Hero) -->
-          <FadeContent client:load once={false} exit={true} effect="fade" blur={4} duration={0.85} threshold={0.12}>
+          <FadeContent once={false} exit={true} effect="fade" blur={4} duration={0.85} threshold={0.12}>
             <div class="sp-bottom">
             <div class="sp-overview-col">
               <div class="sp-overview-copy">
@@ -1003,7 +1003,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
                 href={`#project-${p.slug}`}
                 data-open-case={p.slug}
               >
-                Explore
+                Explore Work
               </a>
             </div>
 
@@ -1924,6 +1924,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
     padding-block: clamp(88px, 10vw, 144px);
     padding-inline: clamp(20px, 5vw, 64px);
     overflow-x: clip;
+    container-type: inline-size;
   }
   .project-showcase.is-worachet .sp-shell {
     max-width: 1024px;
@@ -1935,7 +1936,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
     flex-direction: column;
   }
 
-  /* Single padded rounded surface container — aligned to 1024px grid, flush right edge (Project 07) */
+  /* Single padded rounded surface container — aligned to 1024px grid, flush right edge */
   .project-showcase.is-worachet.is-card-surface {
     --card-pad: clamp(24px, 4vw, 56px);
   }
@@ -1943,7 +1944,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
     width: auto;
     padding: var(--card-pad) 0 clamp(32px, 4.5vw, 64px) var(--card-pad);
     margin-left: calc(-1 * var(--card-pad));
-    margin-right: calc(-1 * max(clamp(20px, 5vw, 64px), (100vw - var(--sidebar-w) - 1024px) / 2));
+    margin-right: calc(-1 * (max(0px, (100cqi - 1024px) / 2) + clamp(20px, 5vw, 64px)));
     border-radius: 32px 0 0 32px;
     background: color-mix(in srgb, var(--c-fg) 4%, var(--c-bg));
     border: 0;
@@ -1957,6 +1958,11 @@ const triptychCards = triptychMap[p.slug] ?? [];
   }
   .project-showcase.is-worachet.is-card-surface .wr-media {
     border-radius: 20px 0 0 20px;
+  }
+  .project-showcase.is-worachet.is-card-surface .wr-media.is-book-bento {
+    padding-right: var(--card-pad);
+    box-sizing: border-box;
+    border-radius: 0;
   }
   .project-showcase.is-worachet.is-card-surface .wr-head,
   .project-showcase.is-worachet.is-card-surface .wr-body {
@@ -2612,7 +2618,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
   :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-wrap {
     border-radius: var(--home-outer-r) 0 0 var(--home-outer-r);
   }
-  :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-media {
+  :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-media:not(.is-book-bento) {
     border-radius: var(--home-inner-r) 0 0 var(--home-inner-r);
   }
   :global(:root[data-home-radius]) .sp-16p-card,

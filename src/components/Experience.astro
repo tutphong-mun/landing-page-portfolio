@@ -1,17 +1,17 @@
 ---
 import { education, experience, profileTools, skills, tools } from '../data/site';
-import FadeContent from './FadeContent.jsx';
+import FadeContent from './FadeContent.astro';
 ---
 
 <section class="exp" id="experience" aria-labelledby="exp-title">
   <div class="exp-shell">
-    <FadeContent client:load effect="focus" duration={0.75} threshold={0.08} once={false} exit={true}>
+    <FadeContent effect="focus" duration={0.75} threshold={0.08} once={false} exit={true}>
       <header class="exp-head">
         <h2 id="exp-title" class="exp-heading">Experience</h2>
       </header>
     </FadeContent>
 
-    <FadeContent client:load effect="fade" blur={3} duration={0.75} threshold={0.06} once={false} exit={true}>
+    <FadeContent effect="fade" blur={3} duration={0.75} threshold={0.06} once={false} exit={true}>
       <ol class="exp-list" role="list">
         {
           experience.map((job) => (
@@ -33,7 +33,7 @@ import FadeContent from './FadeContent.jsx';
       </ol>
     </FadeContent>
 
-    <FadeContent client:load effect="fade" blur={3} delay={0.06} duration={0.75} threshold={0.08} once={false} exit={true}>
+    <FadeContent effect="fade" blur={3} delay={0.06} duration={0.75} threshold={0.08} once={false} exit={true}>
       <div class="exp-subgrid">
         <div class="exp-col">
           <h3 class="exp-subhead">Education</h3>
