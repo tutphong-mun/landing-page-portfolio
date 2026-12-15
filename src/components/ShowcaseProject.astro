@@ -2621,6 +2621,33 @@ const triptychCards = triptychMap[p.slug] ?? [];
   :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-media:not(.is-book-bento) {
     border-radius: var(--home-inner-r) 0 0 var(--home-inner-r);
   }
+  @media (max-width: 760px) {
+    .project-showcase.is-worachet {
+      padding-inline: 12px;
+      padding-block: 44px;
+    }
+    .project-showcase.is-worachet.is-card-surface {
+      --card-pad: 16px;
+    }
+    .project-showcase.is-worachet.is-card-surface .wr-wrap,
+    :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-wrap {
+      margin-left: 0;
+      margin-right: 0;
+      padding: var(--card-pad) var(--card-pad) 28px var(--card-pad);
+      border-radius: min(var(--home-outer-r, 28px), 28px);
+    }
+    .project-showcase.is-worachet.is-card-surface .wr-media:not(.is-book-bento),
+    :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-media:not(.is-book-bento) {
+      border-radius: min(var(--home-inner-r, 18px), 18px);
+    }
+    .project-showcase.is-worachet.is-card-surface .wr-media.is-book-bento {
+      padding-right: 0;
+    }
+    .project-showcase.is-worachet.is-card-surface .wr-head,
+    .project-showcase.is-worachet.is-card-surface .wr-body {
+      padding-right: 0;
+    }
+  }
   :global(:root[data-home-radius]) .sp-16p-card,
   :global(:root[data-home-radius]) .sp-16p-card.is-cover,
   :global(:root[data-home-radius]) .sp-16p-row .sp-16p-card,

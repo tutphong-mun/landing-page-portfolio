@@ -10,7 +10,18 @@ const total = String(projects.length).padStart(2, '0');
 
 <header class="sticky-nav" data-sticky-nav aria-label="Page navigation" inert>
   <div class="bar">
-    <a class="brand" href="#top" aria-label="tutphong, back to top">tutphong</a>
+    <a class="brand" href="#top" aria-label="tutphong, back to top">
+      <span class="brand-word">tutphong</span>
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="32" height="32">
+          <circle cx="32" cy="32" r="32" fill="currentColor" />
+          <path
+            d="M34.4 51.0Q31.53 51.0 29.75 49.22Q27.97 47.43 27.97 44.45L27.97 28.08L20.72 28.08L20.72 22.0L27.97 22.0L27.97 13.0L35.33 13.0L35.33 22.0L43.28 22.0L43.28 28.08L35.33 28.08L35.33 43.17Q35.33 44.92 36.97 44.92L42.58 44.92L42.58 51.0Z"
+            class="brand-mark-t"
+          />
+        </svg>
+      </span>
+    </a>
 
     <a class="now" href="#work" data-now hidden>
       <span class="now-no" data-now-no>01</span><span class="now-of">/ {total}</span>
@@ -23,9 +34,24 @@ const total = String(projects.length).padStart(2, '0');
         <li><a href="#work">Work</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#contact">Contact</a></li>
-        <li class="nav-utils">
+        <li class="nav-utils is-tablet">
           <LangToggle variant="surface" />
           <ThemeToggle />
+        </li>
+        <li class="nav-utils is-mobile">
+          <button
+            type="button"
+            class="sn-ico-btn sn-lang-btn"
+            data-toggle-lang
+            aria-pressed="false"
+            aria-label="Switch language to TH (current: EN)"
+            title="Switch language: EN / TH"
+          >
+            <span class="sn-lang-code" aria-hidden="true">
+              <span class="sn-lc-en">EN</span><span class="sn-lc-th">TH</span>
+            </span>
+          </button>
+          <ThemeToggle compact />
         </li>
       </ul>
     </nav>
@@ -110,6 +136,8 @@ const total = String(projects.length).padStart(2, '0');
     margin-inline: auto;
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
     font-family: var(--f-display);
     font-weight: 700;
     font-size: 1.1875rem;
@@ -118,6 +146,25 @@ const total = String(projects.length).padStart(2, '0');
     text-transform: lowercase;
     text-decoration: none;
     color: var(--c-fg);
+  }
+  .brand-mark {
+    display: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--c-fg);
+    transition: transform 0.16s ease, opacity 0.16s ease;
+  }
+  .brand-mark svg {
+    display: block;
+    width: 32px;
+    height: 32px;
+  }
+  .brand-mark-t {
+    fill: var(--c-bg);
+  }
+  .brand:active .brand-mark {
+    transform: scale(0.94);
   }
 
   .now {
@@ -174,6 +221,69 @@ const total = String(projects.length).padStart(2, '0');
     align-items: center;
     gap: 8px;
   }
+  .nav-utils.is-mobile {
+    display: none;
+  }
+  .sn-ico-btn,
+  .nav-utils.is-mobile :global(.theme-toggle.is-compact) {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--c-fg) 6%, transparent);
+    border: 0;
+    color: var(--c-muted);
+    cursor: pointer;
+    transition:
+      color 0.18s ease,
+      background-color 0.18s ease,
+      transform 0.16s ease;
+  }
+  .nav-utils.is-mobile :global(.theme-toggle.is-compact .compact-ico) {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+  }
+  .sn-ico-btn:hover,
+  .nav-utils.is-mobile :global(.theme-toggle.is-compact:hover) {
+    color: var(--c-fg);
+    background: color-mix(in srgb, var(--c-fg) 12%, transparent);
+  }
+  .sn-ico-btn:active,
+  .nav-utils.is-mobile :global(.theme-toggle.is-compact:active) {
+    transform: scale(0.94);
+  }
+  .sn-ico-btn:focus-visible,
+  .nav-utils.is-mobile :global(.theme-toggle.is-compact:focus-visible) {
+    outline: none;
+    box-shadow: var(--focus);
+    border-radius: 999px;
+  }
+  .sn-lang-code {
+    display: grid;
+    place-items: center;
+    font: 700 11px / 1 ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
+    letter-spacing: 0.03em;
+    color: var(--c-fg);
+    user-select: none;
+  }
+  .sn-lc-th {
+    display: none;
+  }
+  :global(:root[data-lang='th']) .sn-lc-en {
+    display: none;
+  }
+  :global(:root[data-lang='th']) .sn-lc-th {
+    display: inline;
+  }
+
   nav a {
     display: inline-block;
     padding-block: 10px;
@@ -189,16 +299,28 @@ const total = String(projects.length).padStart(2, '0');
     box-shadow: var(--focus);
   }
 
-  @media (max-width: 640px) {
-    /* phones: brand, current project, lang + theme switch */
+  @media (max-width: 760px) {
+    /* Mobile top bar matching reader .cs-topbar: circular "t" mark left, clean center, circular EN + theme right */
+    .sticky-nav {
+      padding: env(safe-area-inset-top, 0px) max(20px, env(safe-area-inset-right, 0px)) 0
+        max(20px, env(safe-area-inset-left, 0px));
+      background: var(--c-bg);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
     .bar {
-      gap: 8px;
+      min-height: 54px;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-word {
+      display: none;
+    }
+    .brand-mark {
+      display: inline-grid;
     }
     .now {
-      flex: 1 1 0;
-      min-width: 0;
-      gap: 5px;
-      padding: 5px 10px;
+      display: none !important;
     }
     nav {
       flex: none;
@@ -206,22 +328,12 @@ const total = String(projects.length).padStart(2, '0');
     nav ul {
       gap: 0;
     }
-    .nav-utils {
-      gap: 4px;
-    }
-    .sticky-nav :global(.lang-btn) {
-      min-height: 36px;
-      min-width: 36px;
-      padding: 8px 10px;
-      font-size: 11px;
-    }
-    .sticky-nav :global(.theme-toggle) {
-      min-width: 44px;
-    }
-    nav li:not(:last-child),
-    .now-back,
-    .now-of {
+    nav li:not(.is-mobile) {
       display: none;
+    }
+    .nav-utils.is-mobile {
+      display: inline-flex;
+      gap: 8px;
     }
   }
   @media (min-width: 1200px) {
