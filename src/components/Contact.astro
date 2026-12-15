@@ -237,8 +237,8 @@ const year = new Date().getFullYear();
     min-height: 40px;
     padding: 8px 15px;
     border-radius: 999px;
-    border: 1px solid var(--c-line);
-    background: var(--c-bg-raised);
+    border: 0;
+    background: color-mix(in srgb, var(--c-fg) 4%, var(--c-bg));
     color: var(--c-fg-soft);
     font-family: var(--f-nav);
     font-size: 13.5px;
@@ -248,13 +248,18 @@ const year = new Date().getFullYear();
     transition:
       background-color 180ms ease,
       color 180ms ease,
-      border-color 180ms ease,
       transform 180ms ease;
   }
+  :global(:root[data-theme='dark']) .contact-copy {
+    background: color-mix(in srgb, #ffffff 4.5%, var(--c-bg));
+  }
   .contact-copy:hover {
-    border-color: var(--c-fg);
+    background: color-mix(in srgb, var(--c-fg) 9%, var(--c-bg));
     color: var(--c-fg);
     transform: translateY(-1px);
+  }
+  :global(:root[data-theme='dark']) .contact-copy:hover {
+    background: color-mix(in srgb, #ffffff 10%, var(--c-bg));
   }
   .contact-copy:focus-visible {
     outline: none;
@@ -264,9 +269,9 @@ const year = new Date().getFullYear();
   .contact-copy .cc-done {
     display: none;
   }
-  .contact-copy.is-copied {
+  .contact-copy.is-copied,
+  :global(:root[data-theme='dark']) .contact-copy.is-copied {
     background: var(--c-fg);
-    border-color: var(--c-fg);
     color: var(--c-bg);
   }
   .contact-copy.is-copied .cc-ico-copy,
