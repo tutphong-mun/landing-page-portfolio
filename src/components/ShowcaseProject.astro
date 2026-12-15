@@ -2621,6 +2621,13 @@ const triptychCards = triptychMap[p.slug] ?? [];
   :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-media:not(.is-book-bento) {
     border-radius: var(--home-inner-r) 0 0 var(--home-inner-r);
   }
+  :global(:root[data-home-radius]) .sp-16p-card,
+  :global(:root[data-home-radius]) .sp-16p-card.is-cover,
+  :global(:root[data-home-radius]) .sp-16p-row .sp-16p-card,
+  :global(:root[data-home-radius]) .vc-card,
+  :global(:root[data-home-radius]) .vc-card.is-center {
+    border-radius: var(--home-inner-r);
+  }
   @media (max-width: 760px) {
     .project-showcase.is-worachet {
       padding-inline: 12px;
@@ -2634,11 +2641,12 @@ const triptychCards = triptychMap[p.slug] ?? [];
       margin-left: 0;
       margin-right: 0;
       padding: var(--card-pad) var(--card-pad) 28px var(--card-pad);
-      border-radius: min(var(--home-outer-r, 28px), 28px);
+      border-radius: 22px;
     }
     .project-showcase.is-worachet.is-card-surface .wr-media:not(.is-book-bento),
     :global(:root[data-home-radius]) .project-showcase.is-worachet.is-card-surface .wr-media:not(.is-book-bento) {
-      border-radius: min(var(--home-inner-r, 18px), 18px);
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
     }
     .project-showcase.is-worachet.is-card-surface .wr-media.is-book-bento {
       padding-right: 0;
@@ -2647,13 +2655,58 @@ const triptychCards = triptychMap[p.slug] ?? [];
     .project-showcase.is-worachet.is-card-surface .wr-body {
       padding-right: 0;
     }
-  }
-  :global(:root[data-home-radius]) .sp-16p-card,
-  :global(:root[data-home-radius]) .sp-16p-card.is-cover,
-  :global(:root[data-home-radius]) .sp-16p-row .sp-16p-card,
-  :global(:root[data-home-radius]) .vc-card,
-  :global(:root[data-home-radius]) .vc-card.is-center {
-    border-radius: var(--home-inner-r);
+    .wr-wrap.is-media-first .wr-head {
+      margin-top: 20px;
+    }
+    .wr-title {
+      margin-top: 0;
+    }
+    .wr-body {
+      margin-top: 14px;
+      gap: 28px;
+    }
+    .wr-actions {
+      margin-top: 24px;
+    }
+    /* Keep triptych cards balanced inside 4:3 mobile feature frame */
+    .wr-media.is-triptych .vc-card.is-left,
+    .wr-media.is-triptych .vc-card.is-right {
+      top: 15%;
+    }
+    .wr-media.is-triptych .vc-card.is-center {
+      top: 23%;
+    }
+    .wr-media.is-triptych.is-landscape .vc-card.is-left,
+    .wr-media.is-triptych.is-landscape .vc-card.is-right {
+      top: 17%;
+    }
+    .wr-media.is-triptych.is-landscape .vc-card.is-center {
+      top: 38%;
+    }
+    .wr-media.is-triptych.is-portrait .vc-card.is-left,
+    .wr-media.is-triptych.is-portrait .vc-card.is-right {
+      top: 14%;
+    }
+    .wr-media.is-triptych.is-portrait .vc-card.is-center {
+      top: 22%;
+    }
+    /* Scale down inner card corner radii on mobile so small artworks stay crisp */
+    .vc-card,
+    .vc-card.is-center,
+    :global(:root[data-home-radius]) .vc-card,
+    :global(:root[data-home-radius]) .vc-card.is-center {
+      border-radius: 10px;
+    }
+    .sp-16p-card.is-cover,
+    :global(:root[data-home-radius]) .sp-16p-card.is-cover {
+      border-radius: 14px;
+    }
+    .sp-16p-card,
+    .sp-16p-row .sp-16p-card,
+    :global(:root[data-home-radius]) .sp-16p-card,
+    :global(:root[data-home-radius]) .sp-16p-row .sp-16p-card {
+      border-radius: 10px;
+    }
   }
 
   @supports (corner-shape: squircle) {

@@ -13,11 +13,10 @@ const total = String(projects.length).padStart(2, '0');
     <a class="brand" href="#top" aria-label="tutphong, back to top">
       <span class="brand-word">tutphong</span>
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="32" height="32">
-          <circle cx="32" cy="32" r="32" fill="currentColor" />
+        <svg viewBox="18 11 28 42" width="15" height="22">
           <path
             d="M34.4 51.0Q31.53 51.0 29.75 49.22Q27.97 47.43 27.97 44.45L27.97 28.08L20.72 28.08L20.72 22.0L27.97 22.0L27.97 13.0L35.33 13.0L35.33 22.0L43.28 22.0L43.28 28.08L35.33 28.08L35.33 43.17Q35.33 44.92 36.97 44.92L42.58 44.92L42.58 51.0Z"
-            class="brand-mark-t"
+            fill="currentColor"
           />
         </svg>
       </span>
@@ -149,19 +148,17 @@ const total = String(projects.length).padStart(2, '0');
   }
   .brand-mark {
     display: none;
-    place-items: center;
-    width: 32px;
-    height: 32px;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 34px;
+    height: 34px;
     color: var(--c-fg);
     transition: transform 0.16s ease, opacity 0.16s ease;
   }
   .brand-mark svg {
     display: block;
-    width: 32px;
-    height: 32px;
-  }
-  .brand-mark-t {
-    fill: var(--c-bg);
+    width: 15px;
+    height: 22px;
   }
   .brand:active .brand-mark {
     transform: scale(0.94);
@@ -317,7 +314,7 @@ const total = String(projects.length).padStart(2, '0');
       display: none;
     }
     .brand-mark {
-      display: inline-grid;
+      display: inline-flex;
     }
     .now {
       display: none !important;
