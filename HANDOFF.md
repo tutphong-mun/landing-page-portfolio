@@ -1,8 +1,8 @@
 # HANDOFF — Portfolio Progress & Cross-Chat Sync
 
-> **For remote agents / other chats:** Always run `git pull --rebase origin main` and read this file before editing. After pushing meaningful changes to `main`, update the **Recent Progress** and **Project Status** sections below so other chats stay in sync.
+> **For remote agents and other chats** — Read this file and verify your branch and worktree before editing. Follow Section 7 for Passport collaboration and production work.
 
-_Last updated: 2026-12-13 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** & **`v3.0` (`dev-3.0` — `/passport` WIP)** · Live URL: https://tutphong.com_
+_Last updated: 2026-12-15 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** & **`v3.0` (`dev-3.0` — `/passport` WIP)** · Live URL: https://tutphong.com_
 
 ---
 
@@ -63,6 +63,12 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 ---
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
+
+- **2026-12-15 — Passport CSS checkpoint and Codex handover (`dev-3.0-codex`)**
+  - CSS v3 at `/passport` reached CP05 (`876914f`). Both cover edges now follow the hinge (`4fa0493`). Local recovery branch `codex/backup-css-v3-4fa0493` points to that commit.
+  - Codex owns the separate integration worktree for this review. Keep AGY's `dev-3.0` at `fc58b27` as the Three.js baseline for `/`. Compare both routes before refactoring. Keep the v2.0 edits and untracked reference folder in the original checkout.
+  - Preflight verified both remote heads and the incoming file list. Build and audit results go in the integration handoff. No merge back to `dev-3.0` or production release is planned in this step.
+
 
 - **`2026-12-14` — Web Portfolio 3.0 (`dev-3.0` — WebGPU 3D Passport at `/passport-3d` & Unified HUD)**
   - **WebGPU 3D Passport (`src/pages/passport-3d.astro`, `src/lib/passport3d/PassportScene3D.ts`, `src/lib/passport3d/textures.ts`, `src/types/three-webgpu.d.ts`):** Built real-time 3D hardcover passport using `three/webgpu` (`WebGPURenderer` with automatic `WebGL2` fallback, `PCFSoftShadowMap`, `ACESFilmicToneMapping`), extruded cobalt leather boards, curved 5-sheet paper stack, and bilingual (`EN/TH`) `InnerPageTextureStore` canvas textures.
@@ -153,9 +159,22 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ---
 
-## 7. Workflow Checklist for Every Chat
+## 7. Workflow and Checkpoints
 
-1. Before starting: `git pull --rebase origin main` and read `HANDOFF.md`.
-2. Before pushing: run `npm run build` (and `npm run assets:check` if media changed).
-3. Update `HANDOFF.md` if you change site structure, project names, or add major features/assets.
-4. Push cleanly to `main` (if rejected due to another chat's push, `git pull --rebase origin main`, re-run `npm run build`, then `git push origin main`).
+### Gemini AGY and Codex on Portfolio 3.0
+
+1. **Use one writer per checkout.** For the current handover Codex works on `dev-3.0-codex` in its own worktree. AGY reviews the result. When sharing the original `dev-3.0` checkout, take turns. Pick one active editor per task or work session. The other agent can read and review during that session. The active editor handles file edits and Git operations that change the shared checkout or branch, including staging, committing, pulling, merging, and pushing.
+2. **Hand off before switching editors.** The outgoing editor stops editing and reports the task scope, changed files, staged or unfinished work, checks run, and the latest relevant commit if available. The incoming editor verifies `git status --short --branch` and `git diff --cached` before editing. Preserve unrelated changes and agree on any overlapping work before changing the same files.
+3. **Verify before committing or pushing.** Review the diff and stage only the files for the task. Run `npm run build` successfully before every commit and push. If the remote branch has advanced, coordinate with the other agent and sync `dev-3.0` before retrying the push. Use `dev-3.0-codex` only when a task calls for separate parallel work, then hand off the diff or PR for review and integration into `dev-3.0`.
+4. **Keep the Passport safeguards.** Leave `FullscreenStage.astro`, `ParallaxSlider.css`, and `ParallaxSlider.tsx` untouched and unstaged. Stage only explicitly named files and review the staged diff before committing. Never use `git add .` or `git add -A`. Import Three.js only from `'three/webgpu'` in `src/lib/passport3d/*` and keep CSS `filter` off `.pp-book`.
+
+### When to record a checkpoint
+
+- Record a checkpoint when a milestone is ready for testing, a blocker affects the next person, a significant structure or workflow change lands, or unfinished work needs to be handed over. Keep routine edits such as small CSS or copy fixes in the commit message or handoff summary.
+- The active editor records a shared checkpoint once in **Recent Progress Log** before handing over `dev-3.0`. For parallel work on a separate branch, share progress in the handoff summary or PR and have the person integrating it record the shared checkpoint. Update `Last updated` whenever the contents of this file change.
+- Include the date (`YYYY-MM-DD`), branch, commit or PR reference if available, work completed, checks run and their results, and remaining work or blockers with the next owner.
+
+### Build and production
+
+- Run `npm run build` successfully before every commit and every push. Run `npm run assets:check` if media changed.
+- For work explicitly targeting `main`, run `git pull --rebase origin main` from the `main` checkout before editing. If a push to `main` is rejected because the remote advanced, sync that checkout and rerun the build before retrying. For meaningful production changes, update **Recent Progress Log** and **Project Status** as applicable.
