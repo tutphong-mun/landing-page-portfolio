@@ -64,6 +64,12 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
 
+- **2026-12-17 — Passport 3D CP05 on `dev-3.0-codex` (base `feb9574`)**
+  - Redesigned four spreads on `/` in `inner-pages.ts`. Profile uses the blue halftone portrait and two MRZ lines. Experience has four visa stamps, full job summaries and two education records. Skills pairs seven disciplines with nine perforated tool stamps. Contact has larger targets, a cobalt page and a gold seal.
+  - Thai word segmentation and measured text layout replace fixed line limits. Contact artwork and pointer targets use shared coordinates. The accessible text follows the selected language. Copy confirmation and sound wait for the clipboard result.
+  - Captured all four spreads before and after in Chrome at 1440×900 with Cobalt Blue and Window Light at 72%. In-app checks covered Thai and English, light and dark themes, 1280×720 and 1024×640, four hover targets and keyboard focus. A local mock verified copy success, rejection, missing API, repeated clicks, disposal and timeout. Build and diff checks passed.
+  - Codex next takes CP06 Mobile Story. The two-page Contact view is still too small at 390×844. Safari, physical touch, real clipboard permissions and thermal measurements remain pending.
+
 - **2026-12-17 — Passport 3D CP04 on `dev-3.0-codex` (base `0a3d3ff`)**
   - Reworked Selected Work on `/`. Work I pairs coral paper with four larger prints. Work II uses a cream and mint archive spread with the Supreme illustration on a full-page Sybil Husky collector’s card. All nine images come from existing assets.
   - `work-pages.ts` supplies card positions, crops, bilingual captions, page links and keyboard order. Pointer targets follow the rotated prints and their raised state. A hinge-centered bounding sphere keeps the far edges clickable after a turn. Each spread tracks visited projects using the existing storage key.

@@ -292,12 +292,17 @@ const SHADOW_OVERLAYS = [
 
       <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="1" hidden>
         <div class="pp3d-sr-only">
-          <h1>{profile.fullName} — {profile.role}</h1>
-          <p>4+ years experience · 07 case studies · Base: Bangkok, Thailand</p>
-          {profile.about.map((para) => <p>{para}</p>)}
+          <h1><span data-lang-text="en">{profile.fullName} — {profile.role}</span><span data-lang-text="th">{profile.fullNameTh} — {profile.role}</span></h1>
+          <p><span data-lang-text="en">4+ years experience · 07 case studies · Base: Bangkok, Thailand</span><span data-lang-text="th">ประสบการณ์ 4+ ปี · 07 ผลงาน · กรุงเทพฯ ประเทศไทย</span></p>
+          {profile.about.map((para, i) => (
+            <p>
+              <span data-lang-text="en">{para}</span>
+              <span data-lang-text="th">{profile.aboutTh[i]}</span>
+            </p>
+          ))}
         </div>
         <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="2">
-          Continue to Selected Work I (01–04) →
+          <span data-lang-text="en">Continue to Selected Work I (01–04) →</span><span data-lang-text="th">ไปยังผลงานคัดสรร I (01–04) →</span>
         </button>
       </div>
 
@@ -339,10 +344,10 @@ const SHADOW_OVERLAYS = [
 
       <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="4" hidden>
         <div class="pp3d-sr-only">
-          <h2>Experience & Education</h2>
+          <h2><span data-lang-text="en">Experience & Education</span><span data-lang-text="th">ประสบการณ์ทำงานและการศึกษา</span></h2>
           <ul>
             {experience.map((job) => (
-              <li>{job.company} — {job.title} ({job.period}): {job.summary}</li>
+              <li>{job.company} — {job.title} ({job.period}): <span data-lang-text="en">{job.summary}</span><span data-lang-text="th">{job.summaryTh}</span></li>
             ))}
           </ul>
           <ul>
@@ -352,30 +357,30 @@ const SHADOW_OVERLAYS = [
           </ul>
         </div>
         <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="5">
-          Continue to Skills & Tools →
+          <span data-lang-text="en">Continue to Skills & Tools →</span><span data-lang-text="th">ไปยังทักษะและเครื่องมือ →</span>
         </button>
       </div>
 
       <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="5" hidden>
         <div class="pp3d-sr-only">
-          <h2>Skills & Design Tools</h2>
-          <p>Core skills: {skills.join(', ')}.</p>
-          <p>Tools: {Object.values(tools).map((t) => t.name).join(', ')}.</p>
+          <h2><span data-lang-text="en">Skills & Design Tools</span><span data-lang-text="th">ทักษะและเครื่องมือออกแบบ</span></h2>
+          <p><span data-lang-text="en">Core skills:</span><span data-lang-text="th">ทักษะหลัก</span> {skills.join(', ')}.</p>
+          <p><span data-lang-text="en">Tools:</span><span data-lang-text="th">เครื่องมือ</span> {Object.values(tools).map((t) => t.name).join(', ')}.</p>
         </div>
         <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="6">
-          Continue to Contact & Links →
+          <span data-lang-text="en">Continue to Contact & Links →</span><span data-lang-text="th">ไปยังช่องทางติดต่อ →</span>
         </button>
       </div>
 
       <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="6" hidden>
-        <h2 class="pp3d-sr-only">Contact & Social Links</h2>
+        <h2 class="pp3d-sr-only"><span data-lang-text="en">Contact & Social Links</span><span data-lang-text="th">ช่องทางติดต่อ</span></h2>
         <button
           type="button"
           class="pp3d-a11y-action"
           data-pp3d-a11y-copy-email
           data-pp3d-a11y-region="copy-email"
         >
-          Copy Direct Email: {contact.email}
+          <span data-lang-text="en">Copy Direct Email:</span><span data-lang-text="th">คัดลอกอีเมล</span> {contact.email}
         </button>
         <a
           href={contact.linkedin.href}
@@ -384,7 +389,7 @@ const SHADOW_OVERLAYS = [
           class="pp3d-a11y-action"
           data-pp3d-a11y-region="link-linkedin"
         >
-          Open LinkedIn ({contact.linkedin.label}) ↗
+          <span data-lang-text="en">Open LinkedIn</span><span data-lang-text="th">เปิด LinkedIn</span> ({contact.linkedin.label}) ↗
         </a>
         <a
           href={contact.behance.href}
@@ -393,7 +398,7 @@ const SHADOW_OVERLAYS = [
           class="pp3d-a11y-action"
           data-pp3d-a11y-region="link-behance"
         >
-          Open Behance ({contact.behance.label}) ↗
+          <span data-lang-text="en">Open Behance</span><span data-lang-text="th">เปิด Behance</span> ({contact.behance.label}) ↗
         </a>
         <a
           href={contact.github.href}
@@ -402,7 +407,7 @@ const SHADOW_OVERLAYS = [
           class="pp3d-a11y-action"
           data-pp3d-a11y-region="link-github"
         >
-          Open GitHub ({contact.github.label}) ↗
+          <span data-lang-text="en">Open GitHub</span><span data-lang-text="th">เปิด GitHub</span> ({contact.github.label}) ↗
         </a>
       </div>
 
@@ -621,7 +626,10 @@ const SHADOW_OVERLAYS = [
         }
         if (a11yStatus) {
           const spreadLabel = lang === 'th' ? meta.labelTh : meta.labelEn;
-          a11yStatus.textContent = `Spread ${String(spread).padStart(2, '0')} of 07: ${spreadLabel}`;
+          const number = String(spread).padStart(2, '0');
+          a11yStatus.textContent = lang === 'th'
+            ? `คู่หน้า ${number} จาก 07 · ${spreadLabel}`
+            : `Spread ${number} of 07: ${spreadLabel}`;
         }
       },
       onHoverChange(label) {
@@ -643,10 +651,12 @@ const SHADOW_OVERLAYS = [
         }, 500);
       },
       onEmailCopied() {
-        if (!hoverPill) return;
-        const isTh = document.documentElement.dataset.lang === 'th';
-        hoverPill.textContent = isTh ? 'คัดลอกอีเมลแล้ว ✓' : 'Copied tutphong.mun@gmail.com ✓';
-        hoverPill.hidden = false;
+        if (a11yStatus) a11yStatus.textContent = document.documentElement.dataset.lang === 'th'
+          ? 'คัดลอกอีเมลแล้ว' : 'Email copied';
+      },
+      onEmailCopyFailed() {
+        if (a11yStatus) a11yStatus.textContent = document.documentElement.dataset.lang === 'th'
+          ? 'คัดลอกอีเมลไม่สำเร็จ' : 'Could not copy email';
       },
     });
 

@@ -84,6 +84,7 @@ export interface Passport3dCallbacks {
   onOpenProject?: (slug: string) => void;
   onHoverChange?: (label: string | null) => void;
   onEmailCopied?: () => void;
+  onEmailCopyFailed?: () => void;
 }
 
 export interface Passport3dController {
@@ -1337,16 +1338,34 @@ export async function mountPassportScene3D(
     }, delay);
   };
 
-  const triggerCopyEmail = () => {
-    navigator.clipboard?.writeText(contact.email).catch(() => {});
-    sfx.play('copy');
-    renderState.copiedEmail = true;
+  let copying = false;
+  const triggerCopyEmail = async () => {
+    if (disposed || copying) return;
+    copying = true;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(contact.email);
+      copied = true;
+    } catch {
+      // Clipboard access can be missing or blocked by the browser.
+    } finally {
+      copying = false;
+    }
+    if (disposed) return;
+    renderState.copiedEmail = copied;
+    renderState.copyFailed = !copied;
     pageStore.redrawPage('s6Right', renderState);
     invalidate();
-    callbacks.onEmailCopied?.();
+    if (copied) {
+      sfx.play('copy');
+      callbacks.onEmailCopied?.();
+    } else {
+      callbacks.onEmailCopyFailed?.();
+    }
     window.clearTimeout(copyTimer);
     copyTimer = window.setTimeout(() => {
       renderState.copiedEmail = false;
+      renderState.copyFailed = false;
       if (!disposed) {
         pageStore.redrawPage('s6Right', renderState);
         invalidate();

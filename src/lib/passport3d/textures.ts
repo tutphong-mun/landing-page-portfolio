@@ -5,9 +5,8 @@
  * Strictly imports all Three.js symbols from 'three/webgpu'.
  */
 import * as THREE from 'three/webgpu';
-import { generatePassportMrz } from '../mrz';
+import { CONTACT_REGIONS, drawInnerPage, STOCK } from './inner-pages';
 import { drawWorkPage, WORK_IMAGES, WORK_PAGES } from './work-pages';
-import { contact, education, experience, profile, skills } from '../../data/site';
 
 const PAGE_W_PX = 1024;
 const PAGE_H_PX = 1424;
@@ -57,42 +56,6 @@ function toTexture(canvas: HTMLCanvasElement, srgb = true, maxAniso = 8): THREE.
   tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   return tex;
-}
-
-function wrapText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxW: number,
-  lineH: number,
-  maxLines = 4,
-): number {
-  const words = text.split(/\s+/);
-  let line = '';
-  let curY = y;
-  let count = 0;
-
-  for (let i = 0; i < words.length; i++) {
-    const test = line ? `${line} ${words[i]}` : words[i];
-    if (ctx.measureText(test).width > maxW && line) {
-      count++;
-      if (count >= maxLines) {
-        ctx.fillText(`${line}…`, x, curY);
-        return curY + lineH;
-      }
-      ctx.fillText(line, x, curY);
-      line = words[i];
-      curY += lineH;
-    } else {
-      line = test;
-    }
-  }
-  if (line) {
-    ctx.fillText(line, x, curY);
-    curY += lineH;
-  }
-  return curY;
 }
 
 /* ── 1. Architectural Cutting Mat Texture (2048 × 1280) ── */
@@ -657,53 +620,7 @@ export interface HitRegion {
 
 export const PAGE_HIT_REGIONS: Partial<Record<PageKey, readonly HitRegion[]>> = {
   ...WORK_PAGES,
-  s6Left: [
-    {
-      id: 'link-linkedin',
-      kind: 'link',
-      href: contact.linkedin.href,
-      labelEn: 'Open LinkedIn ↗',
-      labelTh: 'เปิด LinkedIn ↗',
-      x: 68,
-      y: 1114,
-      w: 860,
-      h: 56,
-    },
-    {
-      id: 'link-behance',
-      kind: 'link',
-      href: contact.behance.href,
-      labelEn: 'Open Behance ↗',
-      labelTh: 'เปิด Behance ↗',
-      x: 68,
-      y: 1182,
-      w: 860,
-      h: 56,
-    },
-    {
-      id: 'link-github',
-      kind: 'link',
-      href: contact.github.href,
-      labelEn: 'Open GitHub ↗',
-      labelTh: 'เปิด GitHub ↗',
-      x: 68,
-      y: 1250,
-      w: 860,
-      h: 56,
-    },
-  ],
-  s6Right: [
-    {
-      id: 'copy-email',
-      kind: 'email',
-      labelEn: 'Click to copy tutphong.mun@gmail.com',
-      labelTh: 'คลิกเพื่อคัดลอก tutphong.mun@gmail.com',
-      x: 92,
-      y: 566,
-      w: 760,
-      h: 88,
-    },
-  ],
+  ...CONTACT_REGIONS,
 };
 
 export interface PageRenderState {
@@ -712,6 +629,7 @@ export interface PageRenderState {
   hoveredId: string | null;
   entrySlug: string | null;
   copiedEmail: boolean;
+  copyFailed?: boolean;
 }
 
 export interface InnerPageTextureStore {
@@ -781,114 +699,6 @@ function drawPaperBase(
   }
 }
 
-function drawPillBadge(ctx: CanvasRenderingContext2D, num: string, label: string, x = 64, y = 66) {
-  ctx.save();
-  ctx.fillStyle = '#14171f';
-  ctx.beginPath();
-  ctx.roundRect(x, y, 88, 36, 18);
-  ctx.fill();
-  ctx.fillStyle = '#f8f4ec';
-  ctx.font = '700 18px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(`№ ${num}`, x + 44, y + 18);
-
-  ctx.fillStyle = 'rgba(20, 23, 31, 0.72)';
-  ctx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.textAlign = 'left';
-  ctx.fillText(label, x + 106, y + 18);
-  ctx.restore();
-}
-
-function drawCircleStamp(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  r: number,
-  color: string,
-  topText: string,
-  midText: string,
-  botText: string,
-  rotDeg: number,
-) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate((rotDeg * Math.PI) / 180);
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.globalAlpha = 0.84;
-
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.lineWidth = 2;
-  ctx.setLineDash([6, 5]);
-  ctx.beginPath();
-  ctx.arc(0, 0, r - 12, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '700 16px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(topText, 0, -28);
-  ctx.font = '800 22px "Space Grotesk", system-ui, sans-serif';
-  ctx.fillText(midText, 0, 2);
-  ctx.font = '600 15px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(botText, 0, 32);
-  ctx.restore();
-}
-
-function drawVisa(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  org: string,
-  role: string,
-  period: string,
-  summary: string,
-  color: string,
-  rotDeg: number,
-  isTh: boolean,
-) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate((rotDeg * Math.PI) / 180);
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.roundRect(-290, -108, 580, 216, 18);
-  ctx.stroke();
-  ctx.lineWidth = 2;
-  ctx.setLineDash([8, 6]);
-  ctx.beginPath();
-  ctx.roundRect(-274, -92, 548, 184, 12);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  ctx.font = '700 20px ui-monospace, monospace';
-  ctx.fillText(period, 0, -48);
-  ctx.font = '900 40px "Space Grotesk", sans-serif';
-  ctx.fillText(org, 0, 8);
-  ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(role, 0, 56);
-  ctx.restore();
-
-  // Concise bilingual summary directly under visa stamp
-  ctx.save();
-  ctx.fillStyle = 'rgba(24, 28, 36, 0.78)';
-  ctx.font = isTh
-    ? '400 20px "IBM Plex Sans Thai", "Plus Jakarta Sans", sans-serif'
-    : '400 20px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = 'left';
-  wrapText(ctx, summary, x - 290, y + 144, 590, 30, 3);
-  ctx.restore();
-}
-
 export async function createInnerPageTextureStore(
   initialState: PageRenderState,
   maxAniso = 8,
@@ -896,10 +706,13 @@ export async function createInnerPageTextureStore(
   await Promise.all([
     loadImage('/media/passport/paper-grain.webp'),
     loadImage('/media/passport/profile-halftone.webp'),
+    ...[500, 700].flatMap(weight => [
+      document.fonts.load(weight + ' 36px "Space Grotesk"', 'Passport').catch(() => []),
+      document.fonts.load(weight + ' 36px "IBM Plex Sans Thai"', 'ปั้น').catch(() => []),
+    ]),
     ...WORK_IMAGES.map(loadImage),
   ]);
 
-  const mrz = generatePassportMrz();
   const W = PAGE_W_PX;
   const H = PAGE_H_PX;
 
@@ -933,104 +746,8 @@ export async function createInnerPageTextureStore(
     const ctx = ctxs[key];
     const grain = getCachedImg('/media/passport/paper-grain.webp');
     const halftone = getCachedImg('/media/passport/profile-halftone.webp');
-    const isTh = state.lang === 'th';
 
     switch (key) {
-      case 's1Left': {
-        drawPaperBase(ctx, W, H, '#f4f0e8', grain, 'left');
-        drawPillBadge(ctx, '01', isTh ? 'ประวัติ' : 'PROFILE');
-
-        ctx.fillStyle = '#f66a6b';
-        ctx.fillRect(86, 206, 488, 578);
-        if (halftone) {
-          ctx.drawImage(halftone, 68, 188, 488, 578);
-        } else {
-          ctx.fillStyle = '#354ce6';
-          ctx.fillRect(68, 188, 488, 578);
-        }
-
-        const drawStat = (y: number, label: string, val: string, accent = '#181c24') => {
-          ctx.fillStyle = 'rgba(24,28,36,0.55)';
-          ctx.font = '600 18px ui-monospace, monospace';
-          ctx.fillText(label, 610, y);
-          ctx.fillStyle = accent;
-          ctx.font = '800 50px "Space Grotesk", system-ui, sans-serif';
-          ctx.fillText(val, 610, y + 54);
-          ctx.fillStyle = 'rgba(24,28,36,0.12)';
-          ctx.fillRect(610, y + 76, 300, 2);
-        };
-        drawStat(244, isTh ? 'ประสบการณ์' : 'EXPERIENCE', '4+ YRS', '#354ce6');
-        drawStat(388, isTh ? 'โปรเจกต์' : 'CASE STUDIES', '07', '#181c24');
-        drawStat(532, isTh ? 'ฐานที่ตั้ง' : 'BASE', 'BKK, TH', '#181c24');
-
-        ctx.font = '900 54px "Space Grotesk", system-ui, sans-serif';
-        ctx.fillStyle = '#f66a6b';
-        ctx.fillText('TUTPHONG MUNGKALAKUL', 73, 935);
-        ctx.fillStyle = '#354ce6';
-        ctx.fillText('TUTPHONG MUNGKALAKUL', 68, 930);
-
-        ctx.fillStyle = '#e7e0d2';
-        ctx.beginPath();
-        ctx.roundRect(64, H - 220, W - 148, 128, 12);
-        ctx.fill();
-        ctx.fillStyle = '#23262e';
-        ctx.font = '600 24px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.fillText(mrz.line1, 88, H - 166);
-        ctx.fillText(mrz.line2, 88, H - 126);
-        break;
-      }
-
-      case 's1Right': {
-        drawPaperBase(ctx, W, H, '#f4f0e8', grain, 'right');
-        ctx.fillStyle = '#151820';
-        ctx.font = '900 62px "Space Grotesk", system-ui, sans-serif';
-        ctx.fillText(isTh ? 'ดีไซเนอร์, ลงตราประทับ' : 'DESIGNER, STAMPED', 84, 152);
-
-        const paragraphs = isTh ? profile.aboutTh : profile.about;
-        ctx.font = isTh
-          ? '600 27px "IBM Plex Sans Thai", "Plus Jakarta Sans", sans-serif'
-          : '600 26px Georgia, serif';
-        let yCursor = wrapText(ctx, paragraphs[0] ?? '', 84, 214, W - 180, 40, 2);
-
-        ctx.fillStyle = 'rgba(21,24,32,0.8)';
-        ctx.font = isTh
-          ? '400 23px "IBM Plex Sans Thai", "Plus Jakarta Sans", sans-serif'
-          : '400 23px "Plus Jakarta Sans", system-ui, sans-serif';
-        wrapText(ctx, paragraphs[1] ?? '', 84, yCursor + 20, W - 180, 36, 7);
-
-        drawCircleStamp(ctx, 220, 740, 102, '#354ce6', 'ROLE · 01', 'GRAPHIC', 'BANGKOK', -8);
-        drawCircleStamp(ctx, 494, 750, 102, '#e24c4b', 'ROLE · 02', 'VISUAL', '2026', 6);
-        drawCircleStamp(ctx, 760, 736, 102, '#2a7b53', 'ORIGIN', 'BKK · TH', 'CLEARED', -5);
-
-        ctx.save();
-        ctx.translate(720, 1140);
-        ctx.rotate((-11 * Math.PI) / 180);
-        ctx.shadowColor = 'rgba(12, 18, 28, 0.25)';
-        ctx.shadowBlur = 18;
-        ctx.shadowOffsetY = 8;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.roundRect(-190, -110, 380, 220, 22);
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.fillStyle = '#df4547';
-        ctx.beginPath();
-        ctx.roundRect(-176, -96, 352, 76, [14, 14, 0, 0]);
-        ctx.fill();
-        ctx.fillRect(-176, 84, 352, 16);
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.font = '800 34px "Space Grotesk", sans-serif';
-        ctx.fillText('HELLO', 0, -56);
-        ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('my name is', 0, -30);
-        ctx.fillStyle = '#14171f';
-        ctx.font = '900 44px "Space Grotesk", sans-serif';
-        ctx.fillText('TUTPHONG', 0, 38);
-        ctx.restore();
-        break;
-      }
-
       case 's2Left':
       case 's2Right':
       case 's3Left':
@@ -1041,319 +758,9 @@ export async function createInnerPageTextureStore(
         break;
       }
 
-      case 's4Left': {
-        drawPaperBase(ctx, W, H, '#f4f0e8', grain, 'left');
-        drawPillBadge(ctx, '04', isTh ? 'ประสบการณ์' : 'EXPERIENCE');
-        const j0 = experience[0];
-        const j1 = experience[1];
-        if (j0) {
-          drawVisa(
-            ctx,
-            480,
-            380,
-            j0.company.toUpperCase(),
-            j0.title,
-            j0.period.toUpperCase(),
-            isTh ? j0.summaryTh : j0.summary,
-            '#d63e42',
-            -3.5,
-            isTh,
-          );
-        }
-        if (j1) {
-          drawVisa(
-            ctx,
-            490,
-            900,
-            j1.company.toUpperCase(),
-            j1.title,
-            j1.period.toUpperCase(),
-            isTh ? j1.summaryTh : j1.summary,
-            '#2a4ab8',
-            3,
-            isTh,
-          );
-        }
-        break;
-      }
-
-      case 's4Right': {
-        drawPaperBase(ctx, W, H, '#f4f0e8', grain, 'right');
-        const j2 = experience[2];
-        const j3 = experience[3];
-        if (j2) {
-          drawVisa(
-            ctx,
-            510,
-            350,
-            j2.company.toUpperCase(),
-            j2.title,
-            j2.period.toUpperCase(),
-            isTh ? j2.summaryTh : j2.summary,
-            '#b87414',
-            2.6,
-            isTh,
-          );
-        }
-        if (j3) {
-          drawVisa(
-            ctx,
-            500,
-            790,
-            'ENTER TO START',
-            j3.title,
-            j3.period.toUpperCase(),
-            isTh ? j3.summaryTh : j3.summary,
-            '#1f7a53',
-            -3,
-            isTh,
-          );
-        }
-        ctx.fillStyle = '#181c24';
-        ctx.font = '700 20px ui-monospace, monospace';
-        ctx.fillText(isTh ? 'การศึกษา' : 'EDUCATION', 110, 1140);
-        education.forEach((ed, idx) => {
-          const y = 1188 + idx * 46;
-          ctx.fillStyle = idx === 0 ? '#181c24' : 'rgba(24,28,36,0.74)';
-          ctx.font = idx === 0 ? '700 25px "Space Grotesk", sans-serif' : '400 21px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(`${ed.school} · ${ed.program} (${ed.period})`, 110, y, W - 190);
-        });
-        break;
-      }
-
-      case 's5Left': {
-        drawPaperBase(ctx, W, H, '#f2c94c', grain, 'left');
-        drawPillBadge(ctx, '05', isTh ? 'ทักษะและเครื่องมือ' : 'SKILLS · CRAFT');
-        ctx.fillStyle = '#151820';
-        ctx.font = '900 132px "Space Grotesk", sans-serif';
-        ctx.fillText('4+ YRS', 68, 420);
-        ctx.font = isTh
-          ? '500 30px "IBM Plex Sans Thai", "Plus Jakarta Sans", sans-serif'
-          : '400 34px Georgia, serif';
-        ctx.fillText(
-          isTh ? 'ออกแบบระบบภาพลักษณ์ แคมเปญเทศกาล' : 'crafting visual systems, festival',
-          68,
-          490,
-        );
-        ctx.fillText(
-          isTh ? 'โมชันกราฟิก และหน้าเว็บ UI' : 'campaigns, motion & web UI.',
-          68,
-          536,
-        );
-
-        skills.forEach((sk, i) => {
-          const y = 760 + i * 74;
-          ctx.fillStyle = 'rgba(21,24,32,0.16)';
-          ctx.fillRect(68, y - 38, W - 168, 2);
-          ctx.fillStyle = 'rgba(21,24,32,0.52)';
-          ctx.font = '600 22px ui-monospace, monospace';
-          ctx.fillText(`0${i + 1}`, 68, y);
-          ctx.fillStyle = '#151820';
-          ctx.font = '700 30px "Space Grotesk", sans-serif';
-          ctx.fillText(sk, 126, y);
-        });
-        break;
-      }
-
-      case 's5Right': {
-        drawPaperBase(ctx, W, H, '#f4f0e8', grain, 'right');
-        ctx.fillStyle = '#151820';
-        ctx.font = isTh
-          ? '700 44px "IBM Plex Sans Thai", "Plus Jakarta Sans", sans-serif'
-          : '700 48px Georgia, serif';
-        ctx.fillText(isTh ? 'เครื่องมือและตราแสตมป์' : 'Design tools & stamps.', 92, 148);
-        const stampDefs = [
-          ['Ps', 'PHOTOSHOP', '#203b80'],
-          ['Ai', 'ILLUSTRATOR', '#b64a1c'],
-          ['Ae', 'AFTER EFFECTS', '#392678'],
-          ['Pr', 'PREMIERE PRO', '#61256b'],
-          ['Lr', 'LIGHTROOM', '#1d5a82'],
-          ['Id', 'INDESIGN', '#9e2452'],
-          ['Bl', 'BLENDER', '#c4581e'],
-          ['Fg', 'FIGMA', '#1f6f54'],
-          ['Pc', 'PROCREATE', '#222645'],
-        ];
-        stampDefs.forEach(([abbr, name, bg], idx) => {
-          const col = idx % 3;
-          const row = Math.floor(idx / 3);
-          const sx = 104 + col * 268;
-          const sy = 260 + row * 336;
-          ctx.save();
-          ctx.translate(sx + 112, sy + 136);
-          ctx.rotate((((idx % 2 === 0 ? -1 : 1) * 1.4) * Math.PI) / 180);
-          ctx.fillStyle = '#fffdf8';
-          ctx.fillRect(-118, -142, 236, 284);
-          ctx.fillStyle = bg;
-          ctx.fillRect(-104, -128, 208, 256);
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.font = '800 58px "Space Grotesk", sans-serif';
-          ctx.fillText(abbr, 0, 12);
-          ctx.font = '600 17px ui-monospace, monospace';
-          ctx.fillText(name, 0, 96);
-          ctx.restore();
-        });
-        break;
-      }
-
-      case 's6Left': {
-        drawPaperBase(ctx, W, H, '#f4f0e8', grain, 'left');
-        drawPillBadge(ctx, '06', isTh ? 'สรุป & ติดต่อ' : 'EXIT 2026');
-        ctx.fillStyle = '#151820';
-        ctx.font = isTh
-          ? '700 50px "IBM Plex Sans Thai", "Plus Jakarta Sans", sans-serif'
-          : '400 58px Georgia, serif';
-        ctx.fillText(isTh ? 'สรุปผลงาน' : 'By the', 68, 224);
-        ctx.fillText(isTh ? 'ที่ผ่านมา' : 'numbers.', 68, 290);
-
-        const metrics: Array<[string, string, string]> = [
-          ['07', isTh ? 'โปรเจกต์' : 'case studies', '#e25b63'],
-          ['4+', isTh ? 'ปีประสบการณ์' : 'years exp', '#e8be42'],
-          ['09', isTh ? 'เครื่องมือหลัก' : 'core tools', '#6bcfa7'],
-        ];
-        metrics.forEach(([val, pill, col], i) => {
-          const y = 520 + i * 170;
-          ctx.fillStyle = 'rgba(21,24,32,0.14)';
-          ctx.fillRect(68, y - 92, W - 168, 2);
-          ctx.fillStyle = '#151820';
-          ctx.font = '300 96px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(val, 68, y);
-          ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.roundRect(W - 320, y - 54, 210, 52, 26);
-          ctx.fill();
-          ctx.fillStyle = '#151820';
-          ctx.textAlign = 'center';
-          ctx.font = isTh
-            ? '700 20px "IBM Plex Sans Thai", "Plus Jakarta Sans", sans-serif'
-            : '700 22px "Plus Jakarta Sans", sans-serif';
-          ctx.fillText(pill, W - 215, y - 20);
-          ctx.textAlign = 'left';
-        });
-
-        // Interactive Social Links at bottom (y: 1114, 1182, 1250)
-        const links: Array<[string, string, string, number]> = [
-          ['link-linkedin', 'LINKEDIN', `${contact.linkedin.label} ↗`, 1146],
-          ['link-behance', 'BEHANCE', `${contact.behance.label} ↗`, 1214],
-          ['link-github', 'GITHUB', `${contact.github.label} ↗`, 1282],
-        ];
-        links.forEach(([id, label, val, y]) => {
-          const active = state.hoveredId === id;
-          if (active) {
-            ctx.fillStyle = 'rgba(53, 76, 230, 0.1)';
-            ctx.beginPath();
-            ctx.roundRect(68, y - 32, 860, 52, 10);
-            ctx.fill();
-          }
-          ctx.fillStyle = 'rgba(21,24,32,0.12)';
-          ctx.fillRect(68, y - 32, 860, 1.5);
-          ctx.fillStyle = 'rgba(21,24,32,0.56)';
-          ctx.font = '700 18px ui-monospace, monospace';
-          ctx.textAlign = 'left';
-          ctx.fillText(label, 84, y);
-          ctx.fillStyle = active ? '#2539b8' : '#354ce6';
-          ctx.font = '700 22px "Space Grotesk", sans-serif';
-          ctx.textAlign = 'right';
-          ctx.fillText(val, 910, y);
-        });
-        ctx.textAlign = 'left';
-        break;
-      }
-
-      case 's6Right': {
-        drawPaperBase(ctx, W, H, '#f4f0e8', grain, 'right');
-        ctx.fillStyle = '#d94853';
-        ctx.font = '900 84px "Space Grotesk", sans-serif';
-        ctx.fillText("LET'S WORK", 92, 200);
-        ctx.fillText('IN 2026?', 92, 286);
-
-        ctx.fillStyle = 'rgba(21,24,32,0.55)';
-        ctx.font = '600 18px ui-monospace, monospace';
-        ctx.fillText(isTh ? 'อีเมลติดต่อ · คลิกเพื่อคัดลอก' : 'DIRECT EMAIL · CLICK TO COPY', 92, 540);
-
-        const emailHovered = state.hoveredId === 'copy-email';
-        ctx.fillStyle = state.copiedEmail
-          ? '#edf9f2'
-          : emailHovered
-            ? '#ffffff'
-            : 'rgba(255, 255, 255, 0.55)';
-        ctx.strokeStyle = state.copiedEmail
-          ? '#1f7a53'
-          : emailHovered
-            ? '#354ce6'
-            : '#181c24';
-        ctx.lineWidth = emailHovered || state.copiedEmail ? 4 : 3;
-        ctx.beginPath();
-        ctx.roundRect(92, 566, 760, 88, 16);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#181c24';
-        ctx.font = '600 28px ui-monospace, monospace';
-        ctx.fillText(contact.email, 122, 620);
-
-        // Copy / Copied ✓ pill inside right end of email box
-        ctx.fillStyle = state.copiedEmail ? '#1f7a53' : emailHovered ? '#354ce6' : '#181c24';
-        ctx.beginPath();
-        ctx.roundRect(692, 586, 140, 48, 10);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.font = '700 20px "Space Grotesk", sans-serif';
-        ctx.fillText(
-          state.copiedEmail ? 'Copied ✓' : isTh ? 'คัดลอก' : 'Copy',
-          762,
-          618,
-        );
-        ctx.textAlign = 'left';
-
-        drawVisa(
-          ctx,
-          330,
-          1140,
-          'OPEN FOR WORK',
-          'VISUAL · GRAPHIC · UI · CLEARED',
-          'TUTPHONG · BKK',
-          '',
-          '#1a1d24',
-          -5,
-          isTh,
-        );
-
-        ctx.save();
-        ctx.translate(740, 1136);
-        const sealG = ctx.createRadialGradient(-28, -28, 12, 0, 0, 116);
-        sealG.addColorStop(0, '#fff2b0');
-        sealG.addColorStop(0.45, '#d9ab3f');
-        sealG.addColorStop(0.85, '#9d721c');
-        sealG.addColorStop(1, '#e8c45e');
-        ctx.fillStyle = sealG;
-        ctx.beginPath();
-        const teeth = 36;
-        for (let i = 0; i < teeth * 2; i++) {
-          const a = (i * Math.PI) / teeth;
-          const rad = i % 2 === 0 ? 114 : 104;
-          const x = Math.cos(a) * rad;
-          const y = Math.sin(a) * rad;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(72, 48, 8, 0.5)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, 86, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = '#3b2604';
-        ctx.textAlign = 'center';
-        ctx.font = '700 18px ui-monospace, monospace';
-        ctx.fillText('RENEWED', 0, -24);
-        ctx.font = '900 44px "Space Grotesk", sans-serif';
-        ctx.fillText('2026', 0, 22);
-        ctx.restore();
-        break;
-      }
+      default:
+        drawPaperBase(ctx, W, H, STOCK[key], grain, key.endsWith('Left') ? 'left' : 'right');
+        drawInnerPage(ctx, key, state, halftone);
     }
 
     textures[key].needsUpdate = true;
