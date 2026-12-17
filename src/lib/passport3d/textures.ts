@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { generatePassportMrz } from '../mrz';
-import { projects } from '../../data/projects';
+import { drawWorkPage, WORK_IMAGES, WORK_PAGES } from './work-pages';
 import { contact, education, experience, profile, skills } from '../../data/site';
 
 const PAGE_W_PX = 1024;
@@ -651,94 +651,12 @@ export interface HitRegion {
   y: number;
   w: number;
   h: number;
+  angle?: number;
+  radius?: number;
 }
 
 export const PAGE_HIT_REGIONS: Partial<Record<PageKey, readonly HitRegion[]>> = {
-  s2Left: [
-    {
-      id: 'k2o',
-      kind: 'project',
-      slug: 'k2o',
-      labelEn: 'Open 01 · K2O Songkran Music Festival',
-      labelTh: 'เปิดอ่าน 01 · K2O Songkran Music Festival',
-      x: 100,
-      y: 180,
-      w: 780,
-      h: 520,
-    },
-    {
-      id: 'startup-standup',
-      kind: 'project',
-      slug: 'startup-standup',
-      labelEn: 'Open 02 · Startup Standup Comedy',
-      labelTh: 'เปิดอ่าน 02 · Startup Standup Comedy',
-      x: 100,
-      y: 760,
-      w: 780,
-      h: 520,
-    },
-  ],
-  s2Right: [
-    {
-      id: 'thumbnails-posters',
-      kind: 'project',
-      slug: 'thumbnails-posters',
-      labelEn: 'Open 03 · Thumbnails & Posters',
-      labelTh: 'เปิดอ่าน 03 · Thumbnails & Posters',
-      x: 130,
-      y: 180,
-      w: 780,
-      h: 520,
-    },
-    {
-      id: 'visual-content',
-      kind: 'project',
-      slug: 'visual-content',
-      labelEn: 'Open 04 · Article Visuals',
-      labelTh: 'เปิดอ่าน 04 · Article Visuals',
-      x: 130,
-      y: 760,
-      w: 780,
-      h: 520,
-    },
-  ],
-  s3Left: [
-    {
-      id: 'infographic',
-      kind: 'project',
-      slug: 'infographic',
-      labelEn: 'Open 05 · Infographic',
-      labelTh: 'เปิดอ่าน 05 · Infographic',
-      x: 100,
-      y: 180,
-      w: 780,
-      h: 520,
-    },
-    {
-      id: '16-personalities',
-      kind: 'project',
-      slug: '16-personalities',
-      labelEn: 'Open 06 · 16 Personalities Book Design',
-      labelTh: 'เปิดอ่าน 06 · 16 Personalities Book Design',
-      x: 100,
-      y: 760,
-      w: 780,
-      h: 520,
-    },
-  ],
-  s3Right: [
-    {
-      id: 'sybil-husky',
-      kind: 'project',
-      slug: 'sybil-husky',
-      labelEn: 'Open 07 · Sybil Husky',
-      labelTh: 'เปิดอ่าน 07 · Sybil Husky',
-      x: 130,
-      y: 230,
-      w: 780,
-      h: 540,
-    },
-  ],
+  ...WORK_PAGES,
   s6Left: [
     {
       id: 'link-linkedin',
@@ -802,16 +720,6 @@ export interface InnerPageTextureStore {
   redrawAll(state: PageRenderState): void;
   dispose(): void;
 }
-
-const COVER_IMAGE_PATHS: Record<string, string> = {
-  k2o: '/media/01-k2o-kv-800.webp',
-  'startup-standup': '/media/02-standup-kv-800.webp',
-  'thumbnails-posters': '/media/03-thumbs-netflix-snow-800.webp',
-  'visual-content': '/media/04-content-tree-of-alpha-800.webp',
-  infographic: '/media/05-info-ev-sales-800.webp',
-  '16-personalities': '/media/06-16p-cover-banner-800.webp',
-  'sybil-husky': '/media/07-sybil-mac-mockup-800.webp',
-};
 
 function drawPaperBase(
   ctx: CanvasRenderingContext2D,
@@ -933,148 +841,6 @@ function drawCircleStamp(
   ctx.restore();
 }
 
-function drawProjectCard(
-  ctx: CanvasRenderingContext2D,
-  slug: string,
-  cx: number,
-  cy: number,
-  cw: number,
-  ch: number,
-  rotDeg: number,
-  state: PageRenderState,
-) {
-  const proj = projects.find((p) => p.slug === slug);
-  const no = proj?.no ?? '01';
-  const title = proj?.title ?? slug;
-  const subArr = state.lang === 'th' ? proj?.roleTh : proj?.role;
-  const sub = Array.isArray(subArr) && subArr.length ? subArr[0] : '';
-  const img = getCachedImg(COVER_IMAGE_PATHS[slug] ?? '');
-
-  const isHovered = state.hoveredId === slug;
-  const isVisited = state.visited.has(slug);
-  const isEntry = state.entrySlug === slug;
-
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate((rotDeg * Math.PI) / 180);
-  if (isHovered || isEntry) {
-    ctx.scale(1.022, 1.022);
-  }
-
-  ctx.shadowColor = isHovered ? 'rgba(18, 36, 92, 0.36)' : 'rgba(12, 18, 28, 0.24)';
-  ctx.shadowBlur = isHovered ? 32 : 24;
-  ctx.shadowOffsetY = isHovered ? 14 : 10;
-  ctx.fillStyle = '#fffdf8';
-  ctx.beginPath();
-  ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 18);
-  ctx.fill();
-  ctx.shadowColor = 'transparent';
-
-  if (isHovered) {
-    ctx.strokeStyle = '#354ce6';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 18);
-    ctx.stroke();
-  }
-
-  const imgH = ch * 0.68;
-  const pad = 16;
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(-cw / 2 + pad, -ch / 2 + pad, cw - pad * 2, imgH, 10);
-  ctx.clip();
-  if (img) {
-    const s = Math.max((cw - pad * 2) / img.width, imgH / img.height);
-    const dw = img.width * s;
-    const dh = img.height * s;
-    ctx.drawImage(img, -dw / 2, -ch / 2 + pad + (imgH - dh) / 2, dw, dh);
-  } else {
-    ctx.fillStyle = '#25314d';
-    ctx.fillRect(-cw / 2 + pad, -ch / 2 + pad, cw - pad * 2, imgH);
-  }
-  ctx.restore();
-
-  // Number pill
-  ctx.fillStyle = 'rgba(18, 22, 32, 0.85)';
-  ctx.beginPath();
-  ctx.roundRect(-cw / 2 + pad + 14, -ch / 2 + pad + 14, 52, 32, 8);
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.font = '700 18px ui-monospace, monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(no, -cw / 2 + pad + 40, -ch / 2 + pad + 30);
-
-  // VISITED ✓ Emerald Corner Stamp
-  if (isVisited) {
-    ctx.save();
-    ctx.translate(cw / 2 - pad - 88, -ch / 2 + pad + 32);
-    ctx.rotate((4 * Math.PI) / 180);
-    ctx.fillStyle = 'rgba(244, 253, 248, 0.94)';
-    ctx.strokeStyle = '#1f7a53';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(-64, -18, 128, 36, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#1f7a53';
-    ctx.font = '800 16px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('VISITED ✓', 0, 1);
-    ctx.restore();
-  }
-
-  // Title, Subtitle & Open Arrow
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#151820';
-  ctx.font = '800 30px "Space Grotesk", sans-serif';
-  ctx.fillText(title, -cw / 2 + pad + 6, -ch / 2 + pad + imgH + 44);
-  ctx.fillStyle = 'rgba(21, 24, 32, 0.7)';
-  ctx.font =
-    state.lang === 'th'
-      ? '400 20px "IBM Plex Sans Thai", "Plus Jakarta Sans", sans-serif'
-      : '400 21px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(sub, -cw / 2 + pad + 6, -ch / 2 + pad + imgH + 78, cw - pad * 2 - 70);
-
-  // Action arrow bottom-right
-  ctx.fillStyle = isHovered ? '#354ce6' : '#d64545';
-  ctx.font = '800 30px "Space Grotesk", sans-serif';
-  ctx.textAlign = 'right';
-  ctx.fillText('↗', cw / 2 - pad - 8, -ch / 2 + pad + imgH + 56);
-
-  // Pre-curtain ENTRY · CLEARED Stamp slam
-  if (isEntry) {
-    ctx.save();
-    ctx.rotate((-10 * Math.PI) / 180);
-    ctx.fillStyle = 'rgba(255, 248, 246, 0.94)';
-    ctx.strokeStyle = '#d63b3b';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.roundRect(-180, -52, 360, 104, 14);
-    ctx.fill();
-    ctx.stroke();
-    ctx.lineWidth = 2;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.roundRect(-168, -40, 336, 80, 10);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#d63b3b';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '900 34px "Space Grotesk", sans-serif';
-    ctx.fillText('ENTRY · CLEARED', 0, -4);
-    ctx.font = '700 15px ui-monospace, monospace';
-    ctx.fillText(`CASE STUDY ${no}`, 0, 24);
-    ctx.restore();
-  }
-
-  ctx.restore();
-}
-
 function drawVisa(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -1130,7 +896,7 @@ export async function createInnerPageTextureStore(
   await Promise.all([
     loadImage('/media/passport/paper-grain.webp'),
     loadImage('/media/passport/profile-halftone.webp'),
-    ...Object.values(COVER_IMAGE_PATHS).map((src) => loadImage(src)),
+    ...WORK_IMAGES.map(loadImage),
   ]);
 
   const mrz = generatePassportMrz();
@@ -1265,49 +1031,13 @@ export async function createInnerPageTextureStore(
         break;
       }
 
-      case 's2Left': {
-        drawPaperBase(ctx, W, H, '#e85a53', grain, 'left');
-        drawPillBadge(ctx, '02', isTh ? 'ผลงานคัดสรร I' : 'SELECTED WORK I');
-        drawProjectCard(ctx, 'k2o', 490, 440, 780, 520, -1.6, state);
-        drawProjectCard(ctx, 'startup-standup', 490, 1020, 780, 520, 1.4, state);
-        break;
-      }
-
-      case 's2Right': {
-        drawPaperBase(ctx, W, H, '#e85a53', grain, 'right');
-        drawProjectCard(ctx, 'thumbnails-posters', 520, 440, 780, 520, 1.5, state);
-        drawProjectCard(ctx, 'visual-content', 520, 1020, 780, 520, -1.3, state);
-        break;
-      }
-
-      case 's3Left': {
-        drawPaperBase(ctx, W, H, '#f4f0e8', grain, 'left');
-        drawPillBadge(ctx, '03', isTh ? 'ผลงานคัดสรร II' : 'SELECTED WORK II');
-        drawProjectCard(ctx, 'infographic', 490, 440, 780, 520, -1.2, state);
-        drawProjectCard(ctx, '16-personalities', 490, 1020, 780, 520, 1.2, state);
-        break;
-      }
-
+      case 's2Left':
+      case 's2Right':
+      case 's3Left':
       case 's3Right': {
-        drawPaperBase(ctx, W, H, '#f4f0e8', grain, 'right');
-        drawProjectCard(ctx, 'sybil-husky', 520, 500, 780, 540, -1.1, state);
-        ctx.fillStyle = '#151820';
-        ctx.font = '800 54px "Space Grotesk", sans-serif';
-        ctx.fillText('7 WORKS SHIPPED.', 120, 960);
-        ctx.fillStyle = 'rgba(21,24,32,0.78)';
-        ctx.font = isTh
-          ? '500 27px "IBM Plex Sans Thai", "Plus Jakarta Sans", sans-serif'
-          : '400 28px Georgia, serif';
-        ctx.fillText(
-          isTh ? 'คลิกการ์ดโปรเจกต์เพื่อเปิดอ่าน' : 'Click any card to open its full',
-          120,
-          1022,
-        );
-        ctx.fillText(
-          isTh ? 'Case Study เต็มรูปแบบ ↗' : 'interactive Case Study ↗',
-          120,
-          1066,
-        );
+        const stock = key === 's3Left' ? '#eff3db' : key === 's3Right' ? '#b4e2cf' : '#e43639';
+        drawPaperBase(ctx, W, H, stock, grain, key.endsWith('Left') ? 'left' : 'right');
+        drawWorkPage(ctx, key, state, getCachedImg, grain);
         break;
       }
 

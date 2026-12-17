@@ -9,6 +9,7 @@
  * Strictly imports all Three.js symbols from 'three/webgpu'.
  */
 import * as THREE from 'three/webgpu';
+import { containsPoint, WORK_PAGES, type WorkPage } from './work-pages';
 import { createBookInspection } from './book-inspection';
 import { contact } from '../../data/site';
 import { createPassportSfx, type PassportSfxApi } from '../passport-sfx';
@@ -55,25 +56,15 @@ export const PASSPORT_3D_SPREADS: readonly Passport3dSpreadMeta[] = [
   { index: 7, id: 'back', labelEn: 'Back', labelTh: 'ปกหลัง' },
 ] as const;
 
-export const PROJECT_TO_SPREAD: Record<string, number> = {
-  k2o: 2,
-  'startup-standup': 2,
-  'thumbnails-posters': 2,
-  'visual-content': 2,
-  infographic: 3,
-  '16-personalities': 3,
-  'sybil-husky': 3,
-};
-
-const PROJECT_TO_PAGE_KEY: Record<string, PageKey> = {
-  k2o: 's2Left',
-  'startup-standup': 's2Left',
-  'thumbnails-posters': 's2Right',
-  'visual-content': 's2Right',
-  infographic: 's3Left',
-  '16-personalities': 's3Left',
-  'sybil-husky': 's3Right',
-};
+// Keep navigation, visit state and pointer targets in the same order as the prints.
+export const PROJECT_TO_SPREAD: Record<string, number> = {};
+const PROJECT_TO_PAGE_KEY: Record<string, WorkPage> = {};
+for (const key of Object.keys(WORK_PAGES) as WorkPage[]) {
+  for (const card of WORK_PAGES[key]) {
+    PROJECT_TO_SPREAD[card.slug] = key === 's2Left' || key === 's2Right' ? 2 : 3;
+    PROJECT_TO_PAGE_KEY[card.slug] = key;
+  }
+}
 
 const REGION_TO_PAGE_KEY: Record<string, PageKey> = {
   ...PROJECT_TO_PAGE_KEY,
@@ -302,6 +293,9 @@ function createDeformableSheetGeometry(flipBackUv: boolean): THREE.BufferGeometr
   geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geo.setIndex(indices);
+  // A sheet travels to the other side of the hinge. A sphere cached from
+  // its initial pose would reject ray hits near the far edge after a flip.
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Math.hypot(PAGE_W, PAGE_H / 2) + 0.004);
   return geo;
 }
 
@@ -1141,7 +1135,7 @@ export async function mountPassportScene3D(
       const px = hit.uv.x * 1024;
       const py = (1 - hit.uv.y) * 1424;
       for (const region of regions) {
-        if (px >= region.x && px <= region.x + region.w && py >= region.y && py <= region.y + region.h) {
+        if (containsPoint(region, px, py, renderState.hoveredId)) {
           return { pageKey, region };
         }
       }
@@ -1807,13 +1801,15 @@ export async function mountPassportScene3D(
     getCoverColor: () => currentCoverColor,
     markVisited(slug: string) {
       if (!slug) return;
+      const key = PROJECT_TO_PAGE_KEY[slug];
+      if (!key || visitedSlugs.has(slug)) return;
       visitedSlugs.add(slug);
       saveVisitedSlugs(visitedSlugs);
-      const key = PROJECT_TO_PAGE_KEY[slug];
-      if (key) {
-        pageStore.redrawPage(key, renderState);
-        invalidate();
-      }
+      pageStore.redrawPage(key, renderState);
+      // The visit counter lives across the fold for left-hand prints.
+      if (key === 's2Left') pageStore.redrawPage('s2Right', renderState);
+      if (key === 's3Left') pageStore.redrawPage('s3Right', renderState);
+      invalidate();
     },
     goToProjectSpread(slug: string) {
       const targetSpread = PROJECT_TO_SPREAD[slug];

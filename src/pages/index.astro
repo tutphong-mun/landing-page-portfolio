@@ -10,12 +10,7 @@ import {
   PASSPORT_COVER_THEMES,
 } from '../lib/passport3d/PassportScene3D';
 import { contact, education, experience, profile, skills, tools } from '../data/site';
-import { projects } from '../data/projects';
-
-const workISlugs = new Set(['k2o', 'startup-standup', 'thumbnails-posters', 'visual-content']);
-const workIISlugs = new Set(['infographic', '16-personalities', 'sybil-husky']);
-const workIProjects = projects.filter((p) => workISlugs.has(p.slug));
-const workIIProjects = projects.filter((p) => workIISlugs.has(p.slug));
+import { WORK_I, WORK_II } from '../lib/passport3d/work-pages';
 
 const SHADOW_OVERLAYS = [
   {
@@ -307,29 +302,37 @@ const SHADOW_OVERLAYS = [
       </div>
 
       <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="2" hidden>
-        <h2 class="pp3d-sr-only">Selected Work I (Projects 01 to 04)</h2>
-        {workIProjects.map((p) => (
+        <h2 class="pp3d-sr-only">
+          <span data-lang-text="en">Selected Work I (Projects 01 to 04)</span>
+          <span data-lang-text="th">ผลงานคัดสรร I (ผลงาน 01 ถึง 04)</span>
+        </h2>
+        {WORK_I.map((p) => (
           <button
             type="button"
             class="pp3d-a11y-action"
             data-pp3d-a11y-project={p.slug}
             data-pp3d-a11y-region={p.slug}
           >
-            Open Case Study {p.no}: {p.title} ↗
+            <span data-lang-text="en">Open Case Study {p.no}: {p.title} ↗</span>
+            <span data-lang-text="th">เปิดอ่านผลงาน {p.no} · {p.title} ↗</span>
           </button>
         ))}
       </div>
 
       <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="3" hidden>
-        <h2 class="pp3d-sr-only">Selected Work II (Projects 05 to 07)</h2>
-        {workIIProjects.map((p) => (
+        <h2 class="pp3d-sr-only">
+          <span data-lang-text="en">Selected Work II (Projects 05 to 07)</span>
+          <span data-lang-text="th">ผลงานคัดสรร II (ผลงาน 05 ถึง 07)</span>
+        </h2>
+        {WORK_II.map((p) => (
           <button
             type="button"
             class="pp3d-a11y-action"
             data-pp3d-a11y-project={p.slug}
             data-pp3d-a11y-region={p.slug}
           >
-            Open Case Study {p.no}: {p.title} ↗
+            <span data-lang-text="en">Open Case Study {p.no}: {p.title} ↗</span>
+            <span data-lang-text="th">เปิดอ่านผลงาน {p.no} · {p.title} ↗</span>
           </button>
         ))}
       </div>
@@ -1217,7 +1220,10 @@ const SHADOW_OVERLAYS = [
     letter-spacing: 0.02em;
     box-shadow: 0 8px 22px rgb(6 14 28 / 0.28);
     pointer-events: none;
-    white-space: nowrap;
+    max-width: calc(100vw - 24px);
+    line-height: 1.35;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   /* Unified Bottom Pager */

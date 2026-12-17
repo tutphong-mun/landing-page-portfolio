@@ -64,6 +64,12 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
 
+- **2026-12-17 — Passport 3D CP04 on `dev-3.0-codex` (base `0a3d3ff`)**
+  - Reworked Selected Work on `/`. Work I pairs coral paper with four larger prints. Work II uses a cream and mint archive spread with the Supreme illustration on a full-page Sybil Husky collector’s card. All nine images come from existing assets.
+  - `work-pages.ts` supplies card positions, crops, bilingual captions, page links and keyboard order. Pointer targets follow the rotated prints and their raised state. A hinge-centered bounding sphere keeps the far edges clickable after a turn. Each spread tracks visited projects using the existing storage key.
+  - Chrome comparisons at 1440×900 used Cobalt Blue and Window Light at 72%. In-app checks covered all seven project dialogs and return URLs, ENTRY and VISITED marks, saved counts after reload, keyboard focus restoration for Sybil Husky, Thai and English, light and dark modes. Local checks passed for 392 card points and 36 sheet rays. Build and diff checks passed.
+  - Next for Codex is CP05 (Profile, Experience, Skills and Contact). The two-page view has small captions at phone widths. Mobile Story remains CP06. Safari, real touch devices and thermal measurements remain pending.
+
 - **2026-12-17 — Passport 3D CP03 on `dev-3.0-codex` (base `1a1332c`)**
   - On `/`, drag the mat to inspect the whole book and release to return. Drag the book to turn a page. Shift + arrows hold a viewing angle in 30° steps. Escape resets the view. The gesture stays locked to the starting surface.
   - Added a centered rotation pivot, camera fit, shadow response and page edges that follow each stack. Rotation stops scheduling frames at rest. Kept the cover colors, shadow controls and CSS comparison route.
