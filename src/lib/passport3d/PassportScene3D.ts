@@ -36,25 +36,13 @@ import {
   type PageRenderState,
 } from './textures';
 
+import {
+  PASSPORT_3D_SPREADS, HASH_PREFIX, parseHashSpread, loadVisitedSlugs,
+  saveVisitedSlugs, loadCoverColor, saveCoverColor, type Passport3dSpreadMeta,
+} from './passport-state';
+
 export { PASSPORT_COVER_THEMES, type CoverColorId, type CoverThemeSpec };
-
-export interface Passport3dSpreadMeta {
-  index: number;
-  id: string;
-  labelEn: string;
-  labelTh: string;
-}
-
-export const PASSPORT_3D_SPREADS: readonly Passport3dSpreadMeta[] = [
-  { index: 0, id: 'cover', labelEn: 'Cover', labelTh: 'หน้าปก' },
-  { index: 1, id: 'profile', labelEn: 'Profile', labelTh: 'ประวัติ' },
-  { index: 2, id: 'work-a', labelEn: 'Work I', labelTh: 'ผลงาน I' },
-  { index: 3, id: 'work-b', labelEn: 'Work II', labelTh: 'ผลงาน II' },
-  { index: 4, id: 'experience', labelEn: 'Experience', labelTh: 'ประสบการณ์' },
-  { index: 5, id: 'skills', labelEn: 'Skills', labelTh: 'ทักษะ' },
-  { index: 6, id: 'contact', labelEn: 'Contact', labelTh: 'ติดต่อ' },
-  { index: 7, id: 'back', labelEn: 'Back', labelTh: 'ปกหลัง' },
-] as const;
+export { PASSPORT_3D_SPREADS, type Passport3dSpreadMeta };
 
 // Keep navigation, visit state and pointer targets in the same order as the prints.
 export const PROJECT_TO_SPREAD: Record<string, number> = {};
@@ -73,10 +61,6 @@ const REGION_TO_PAGE_KEY: Record<string, PageKey> = {
   'link-behance': 's6Left',
   'link-github': 's6Left',
 };
-
-const VISITED_STORAGE_KEY = 'pp-visited-projects';
-const COVER_COLOR_STORAGE_KEY = 'pp-cover-color';
-const HASH_PREFIX = '#passport-';
 
 export interface Passport3dCallbacks {
   onReady?: (info: { backendName: 'WebGPU' | 'WebGL2' }) => void;
@@ -133,47 +117,6 @@ function clamp(v: number, min: number, max: number): number {
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
-}
-
-function loadVisitedSlugs(): Set<string> {
-  try {
-    const raw = localStorage.getItem(VISITED_STORAGE_KEY);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return new Set(parsed.filter((s): s is string => typeof s === 'string'));
-    }
-  } catch {}
-  return new Set();
-}
-
-function saveVisitedSlugs(set: Set<string>) {
-  try {
-    localStorage.setItem(VISITED_STORAGE_KEY, JSON.stringify([...set]));
-  } catch {}
-}
-
-function loadCoverColor(): CoverColorId {
-  try {
-    const raw = localStorage.getItem(COVER_COLOR_STORAGE_KEY);
-    return getCoverTheme(raw).id;
-  } catch {
-    return PASSPORT_COVER_THEMES[0].id;
-  }
-}
-
-function saveCoverColor(colorId: CoverColorId) {
-  try {
-    localStorage.setItem(COVER_COLOR_STORAGE_KEY, colorId);
-  } catch {}
-}
-
-function parseHashSpread(): number | null {
-  const hash = window.location.hash;
-  if (!hash || !hash.startsWith(HASH_PREFIX)) return null;
-  const id = hash.slice(HASH_PREFIX.length).trim().toLowerCase();
-  const found = PASSPORT_3D_SPREADS.find((s) => s.id === id);
-  return found ? found.index : null;
 }
 
 function createCoverBoardGeometry(
@@ -488,8 +431,8 @@ function createStudioEnvironment(renderer: THREE.WebGPURenderer): THREE.RenderTa
 export async function mountPassportScene3D(
   host: HTMLElement,
   callbacks: Passport3dCallbacks = {},
+  sfx = createPassportSfx(),
 ): Promise<Passport3dController> {
-  const sfx = createPassportSfx();
   const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointerMq = window.matchMedia('(pointer: fine)');
 

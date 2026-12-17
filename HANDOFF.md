@@ -64,6 +64,12 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
 
+- **2026-12-17 — Passport 3D CP06 on `dev-3.0-codex` (base `e4abf7f`)**
+  - Added a bilingual 14-page full-screen Story on `/` at widths up to 800px and up to 960px for coarse pointers. The desktop scene loads dynamically on wider screens and is disposed when switching to Story. The separate CSS route `/passport` is unchanged.
+  - `PassportStory.astro` and `mobile-story.ts` handle page turns, vertical reading, the index and seven project cards. The index also contains the cover and shadow controls. `passport-state.ts` shares preferences, spread links and visited stamps without loading the renderer. The current side of a spread is stored in history state. Closing a case restores its card and focus.
+  - Checked all pages for horizontal overflow in English/light and Thai/dark at 320×568, 375×667 and 390×844, plus Thai/dark at 768×1024. Verified seven case returns, index focus, reload, preference changes and switching between Story and 3D. Chrome device emulation at 390×844 covered taps, vertical scrolling and swipes across cards in both directions. Ten local gesture checks passed. Chrome previews include Work before and after, Cover and Profile.
+  - Suggested CP07 for Codex is performance and device QA. Safari, physical touch, clipboard permissions, temperature and battery use still need testing on hardware.
+
 - **2026-12-17 — Passport 3D CP05 on `dev-3.0-codex` (base `feb9574`)**
   - Redesigned four spreads on `/` in `inner-pages.ts`. Profile uses the blue halftone portrait and two MRZ lines. Experience has four visa stamps, full job summaries and two education records. Skills pairs seven disciplines with nine perforated tool stamps. Contact has larger targets, a cobalt page and a gold seal.
   - Thai word segmentation and measured text layout replace fixed line limits. Contact artwork and pointer targets use shared coordinates. The accessible text follows the selected language. Copy confirmation and sound wait for the clipboard result.

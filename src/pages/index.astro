@@ -1,4 +1,5 @@
 ---
+import PassportStory from '../components/passport/PassportStory.astro';
 import Base from '../layouts/Base.astro';
 import LangToggle from '../components/LangToggle.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
@@ -8,7 +9,7 @@ import CurvedCurtain from '../components/CurvedCurtain.astro';
 import {
   PASSPORT_3D_SPREADS,
   PASSPORT_COVER_THEMES,
-} from '../lib/passport3d/PassportScene3D';
+} from '../lib/passport3d/passport-state';
 import { contact, education, experience, profile, skills, tools } from '../data/site';
 import { WORK_I, WORK_II } from '../lib/passport3d/work-pages';
 
@@ -80,6 +81,7 @@ const SHADOW_OVERLAYS = [
     <!-- Unified Floating Top Bar (Matches CSS v3 HUD pixel-for-pixel) -->
     <header class="pp3d-topbar">
       <div class="pp3d-topbar-left">
+        <button type="button" class="story-home" data-story-home aria-label="Passport cover">t</button>
         <button type="button" class="pp3d-brand" data-pp3d-home title="Return to Passport Cover">
           <span class="pp3d-brand-dot" aria-hidden="true"></span>
           <span>tutphong</span>
@@ -201,7 +203,7 @@ const SHADOW_OVERLAYS = [
 
         <button
           type="button"
-          class="pp3d-icon-btn pp-sound-btn"
+          class="pp3d-icon-btn pp3d-sound-btn"
           data-pp-sound-toggle
           data-sound="off"
           aria-pressed="false"
@@ -227,6 +229,8 @@ const SHADOW_OVERLAYS = [
         </div>
       </nav>
     </header>
+
+    <PassportStory />
 
     <!-- Floating Raycast Hover Caption Pill -->
     <div class="pp3d-hover-pill" data-pp3d-hover-pill hidden aria-live="polite"></div>
@@ -429,16 +433,17 @@ const SHADOW_OVERLAYS = [
 </Base>
 
 <script>
-  import {
-    mountPassportScene3D,
-    type CoverColorId,
-    type Passport3dController,
-  } from '../lib/passport3d/PassportScene3D';
+  import type { Passport3dCallbacks, Passport3dController } from '../lib/passport3d/PassportScene3D';
+  import { loadCoverColor, saveCoverColor, type CoverColorId } from '../lib/passport3d/passport-state';
+  import { createPassportSfx } from '../lib/passport-sfx';
+  import { mountStory } from '../lib/passport3d/mobile-story';
 
   document.body.dataset.csReturnLabel = 'Passport';
   document.body.dataset.csReturnTarget = '[data-pp3d-root]';
 
   let controller: Passport3dController | null = null;
+  let story: ReturnType<typeof mountStory> | undefined;
+  let closed = false;
   let rootObserver: MutationObserver | null = null;
   let clearEntryTimeout = 0;
 
@@ -446,6 +451,12 @@ const SHADOW_OVERLAYS = [
     const host = document.querySelector<HTMLElement>('[data-pp3d-host]');
     if (!host) return;
 
+    const mobile = matchMedia('(max-width: 800px), (max-width: 960px) and (pointer: coarse)');
+    const storyRoot = document.querySelector<HTMLElement>('[data-story]')!;
+    const studio = document.querySelector<HTMLElement>('.pp3d-studio-bar')!;
+    const mirror = document.querySelector<HTMLElement>('.pp3d-a11y-region')!;
+    const reader = storyRoot.querySelector<HTMLElement>('[data-reader]')!;
+    const sfx = createPassportSfx();
     const badge = document.querySelector<HTMLElement>('[data-pp3d-backend]');
     const numEl = document.querySelector<HTMLElement>('[data-pp3d-num]');
     const titleEl = document.querySelector<HTMLElement>('[data-pp3d-title]');
@@ -565,6 +576,7 @@ const SHADOW_OVERLAYS = [
     let pendingReturn: string | undefined;
 
     const returnFromProject = (slug: string) => {
+      if (story) return story.returnFromProject(slug);
       if (!controller) {
         // A direct project link can be closed while the scene is still loading.
         pendingReturn = slug;
@@ -590,7 +602,7 @@ const SHADOW_OVERLAYS = [
       if (e.detail?.slug) returnFromProject(e.detail.slug);
     }) as EventListener);
 
-    controller = await mountPassportScene3D(host, {
+    const callbacks: Passport3dCallbacks = {
       onReady({ backendName }) {
         if (badge) {
           badge.textContent = `3D ${backendName}`;
@@ -658,15 +670,59 @@ const SHADOW_OVERLAYS = [
         if (a11yStatus) a11yStatus.textContent = document.documentElement.dataset.lang === 'th'
           ? 'คัดลอกอีเมลไม่สำเร็จ' : 'Could not copy email';
       },
-    });
+    };
 
-    if (pendingReturn) returnFromProject(pendingReturn);
+    // Only load Three.js for a wide viewport. Never leave a hidden canvas or
+    // a second set of page-turn listeners running after a breakpoint change.
+    let mounting = false;
+    const canvasHost = host;
+    async function layout() {
+      if (closed) return;
+      const small = mobile.matches;
+      canvasHost.parentElement!.classList.toggle('is-story', small);
+      (small ? mirror : reader).removeAttribute('id');
+      (small ? reader : mirror).id = 'main';
+      if (small) {
+        controller?.destroy();
+        controller = null;
+        canvasHost.querySelector('canvas')?.remove();
+        if (hoverPill) hoverPill.hidden = true;
+        story ??= mountStory(storyRoot, studio, sfx, workBtn);
+      } else {
+        story?.destroy();
+        story = undefined;
+        if (mounting || controller) return;
+        mounting = true;
+        try {
+          const { mountPassportScene3D } = await import('../lib/passport3d/PassportScene3D');
+          if (closed || mobile.matches) return;
+          const scene = await mountPassportScene3D(canvasHost, callbacks, sfx);
+          if (closed || mobile.matches) {
+            scene.destroy();
+            canvasHost.querySelector('canvas')?.remove();
+            return;
+          }
+          controller = scene;
+        } finally {
+          mounting = false;
+        }
+      }
+      syncSwatchUI(controller?.getCoverColor() ?? loadCoverColor());
+      if (pendingReturn) {
+        returnFromProject(pendingReturn);
+        pendingReturn = undefined;
+      }
+    }
+    mobile.addEventListener('change', layout);
+    void layout();
+    document.querySelector('[data-story-home]')?.addEventListener('click', () => story?.home());
 
     document.querySelector('[data-pp3d-home]')?.addEventListener('click', () => {
       controller?.goToSpread(0);
     });
     workBtn?.addEventListener('click', () => {
-      controller?.goToSpread(2);
+      if (story) story.work();
+      else controller?.goToSpread(2);
     });
     prevBtn?.addEventListener('click', () => controller?.prev());
     nextBtn?.addEventListener('click', () => controller?.next());
@@ -685,16 +741,20 @@ const SHADOW_OVERLAYS = [
     });
 
     soundBtn?.addEventListener('click', () => {
-      controller?.sfx.toggle();
+      sfx.toggle();
     });
 
-    if (controller) {
-      syncSwatchUI(controller.getCoverColor());
-    }
     swatchBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const colorId = btn.dataset.pp3dCover as CoverColorId | undefined;
-        if (!colorId || !controller) return;
+        if (!colorId) return;
+        if (story) {
+          saveCoverColor(colorId);
+          story.paintCover(colorId);
+          syncSwatchUI(colorId);
+          return;
+        }
+        if (!controller) return;
         const theme = controller.setCoverColor(colorId);
         syncSwatchUI(theme.id);
       });
@@ -738,7 +798,8 @@ const SHADOW_OVERLAYS = [
         } else if (m.attributeName === 'data-lang') {
           const lang = document.documentElement.dataset.lang === 'th' ? 'th' : 'en';
           controller?.setLang(lang);
-          if (controller) syncSwatchUI(controller.getCoverColor());
+          story?.labels();
+          syncSwatchUI(controller?.getCoverColor() ?? loadCoverColor());
           applyShadowPreset(currentShadowId, false);
         }
       }
@@ -755,7 +816,10 @@ const SHADOW_OVERLAYS = [
     void init();
   }
 
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide', (event) => {
+    if (event.persisted) return;
+    closed = true;
+    story?.destroy();
     window.clearTimeout(clearEntryTimeout);
     rootObserver?.disconnect();
     controller?.destroy();
@@ -1399,5 +1463,52 @@ const SHADOW_OVERLAYS = [
       justify-content: center;
       border-radius: 20px;
     }
+  }
+
+  .story-home { display: none; }
+  @media (max-width: 800px), (max-width: 960px) and (pointer: coarse) {
+    .pp3d-canvas-host, .pp3d-pager, .pp3d-a11y-region, .pp3d-topbar > .pp3d-studio-bar { display: none; }
+  }
+  .is-story :is(.pp3d-mode-switch,.pp3d-brand,.pp3d-hover-pill) {
+    display: none;
+  }
+  .is-story .pp3d-topbar {
+    padding: calc(8px + env(safe-area-inset-top)) 14px 0;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .is-story .pp3d-topbar-left { background: none; padding:0; border:0; }
+  .is-story .story-home {
+    display: block;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    font: 700 29px/1 var(--f-display);
+    color: var(--ink);
+    background: var(--glass-bg);
+  }
+  .is-story .pp3d-topbar-nav { height:44px; }
+  .is-story .pp3d-topbar-nav :global(button) { min-height: 32px; }
+  .is-story .pp3d-studio-bar {
+    display: grid;
+    border:0;
+    box-shadow:none;
+    padding:12px 0;
+    background:none;
+    justify-content:center;
+    gap:14px;
+  }
+  .is-story .pp3d-sep { display:none; }
+  .is-story .pp3d-picker-group { flex-wrap:wrap; justify-content:center; }
+  .is-story .pp3d-picker-label { display:block; width:100%; text-align:center; }
+  .is-story .pp3d-swatch { width:30px; height:30px; }
+  .is-story .pp3d-swatches { gap:10px; }
+  .is-story .pp3d-shadow-btn { width:36px; height:36px; }
+  .is-story .pp3d-leaves { opacity: calc(var(--shadow-opacity) * .39); }
+  .is-story .pp3d-sun-glow { opacity:.44; }
+  :global(:root[data-theme='dark']) .is-story .pp3d-sun-glow {
+    background: radial-gradient(ellipse at 40% 27%, #ffe5ac20, #0f101ea6);
+    mix-blend-mode:multiply;
   }
 </style>

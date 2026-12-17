@@ -1,0 +1,413 @@
+---
+import { contact, education, experience, profile, skills, tools } from '../../data/site';
+import { WORK_PAGES } from '../../lib/passport3d/work-pages';
+import { DOTTED_T, PASSPORT_3D_SPREADS } from '../../lib/passport3d/passport-state';
+import GoldSeal from './primitives/GoldSeal.astro';
+import MrzStrip from './primitives/MrzStrip.astro';
+import PostageStamp from './primitives/PostageStamp.astro';
+
+const parts = [
+  ['Cover', 'หน้าปก'], ['Profile', 'ประวัติ'], ['About me', 'รู้จักปั้น'],
+  ['Work I · 01–02', 'ผลงาน 01–02'], ['Work I · 03–04', 'ผลงาน 03–04'],
+  ['Work II · 05–06', 'ผลงาน 05–06'], ['Featured · 07', 'ผลงานเด่น 07'],
+  ['Experience I', 'ประสบการณ์ 1'], ['Experience II', 'ประสบการณ์ 2'],
+  ['Skills', 'ทักษะ'], ['Tools', 'เครื่องมือ'], ['Links', 'ช่องทางออนไลน์'],
+  ['Contact', 'ติดต่อ'], ['Back cover', 'ปกหลัง'],
+];
+const colors = ['#184bae','#b23811','#5428a9','#741a65','#08617d','#bb2044','#b34218','#066955','#192338'];
+const work = [WORK_PAGES.s2Left, WORK_PAGES.s2Right, WORK_PAGES.s3Left, WORK_PAGES.s3Right];
+const num = (n: number) => String(n).padStart(2, '0');
+const links = [['LinkedIn', contact.linkedin], ['Behance', contact.behance], ['GitHub', contact.github]] as const;
+---
+
+<div class="story" data-story hidden>
+  <div class="progress" aria-hidden="true">{parts.map(() => <i />)}</div>
+  <main class="reader" data-reader tabindex="-1">
+    {parts.map(([en, th], i) => (
+      <article hidden data-face={i}
+        data-section={PASSPORT_3D_SPREADS[Math.ceil(i / 2)].id}
+        data-en={en} data-th={th} aria-label={en} tabindex="-1">
+        <div class="sheet">
+          {i === 0 || i === 13 ? (
+            <div class="cover">
+              <div class="meta"><span>TUTPHONG</span><span>2026</span></div>
+              {i === 0 && <h1>DESIGNER<br/>PASSPORT</h1>}
+              <svg class="logo" viewBox="0 0 120 130" aria-hidden="true">
+                <defs>
+                  <linearGradient id="foil" gradientUnits="userSpaceOnUse" x2="90" y2="130">
+                    {['#aebed8','#fff','#afc4e3','#ffffee','#a0b3d0'].map((color,j) =>
+                      <stop offset={j / 4} stop-color={color} />)}
+                  </linearGradient>
+                </defs>
+                {DOTTED_T.map((row,y) => row.split('').map((v,x) =>
+                  v === '1' && <circle cx={x*10+5} cy={y*10+5} r="3.85" />))}
+              </svg>
+              <strong>{profile.fullName}</strong>
+              <button data-story-jump={i === 0 ? 1 : 0}>
+                <span data-lang-text="en">{i === 0 ? 'Open passport →' : '↺ Back to cover'}</span>
+                <span data-lang-text="th">{i === 0 ? 'เปิดพาสปอร์ต →' : '↺ กลับไปหน้าปก'}</span>
+              </button>
+            </div>
+          ) : (
+            <h2><span data-lang-text="en">{en}</span><span data-lang-text="th">{th}</span>
+              <small>{num(i+1)}</small>
+            </h2>
+          )}
+          {i === 1 && <>
+            <div class="portrait">
+              <img src="/media/passport/profile-halftone.webp" alt={profile.fullName} loading="lazy" />
+              <span class="seal">★<b>BKK</b>THA</span>
+            </div>
+            <h3><span data-lang-text="en">{profile.fullName}</span><span data-lang-text="th">{profile.fullNameTh}</span></h3>
+            <p>{profile.role}</p>
+            <MrzStrip />
+          </>}
+          {i === 2 && <>
+            {profile.about.map((paragraph,j) => <p class:list={['bio',{intro:j===0}]}>
+              <span data-lang-text="en">{paragraph}</span><span data-lang-text="th">{profile.aboutTh[j]}</span>
+            </p>)}
+            <div class="hello" aria-hidden="true"><span class="seal">★<b>VISUAL</b>DESIGN</span>
+              <strong>HELLO, I’M <b>{profile.nickname}</b></strong>
+            </div>
+          </>}
+          {work[i - 3]?.map(card => (
+            <button class="print" data-open-case={card.slug} data-passport-entry="true"
+              style={`--angle:${card.angle}rad`}>
+              <span class="pictures">
+                {card.images.map(img => <img src={img.src} loading="lazy" decoding="async" alt=""
+                  draggable="false" style={`object-position:${img.focusX * 100}% ${img.focusY * 100}%`} />)}
+              </span>
+              <span class="caption">
+                <strong>{card.no}</strong>
+                <span><b>{card.title}</b><span data-lang-text="en">{card.caption[0]}</span>
+                  <span data-lang-text="th">{card.caption[1]}</span></span>
+                <b aria-hidden="true">↗</b>
+              </span>
+              <span class="stamp"><span class="entry">ENTRY</span><span class="visited">VISITED</span></span>
+            </button>
+          ))}
+          {(i === 7 || i === 8) && <>
+            {experience.slice((i-7)*2,(i-6)*2).map(job => (
+              <section class="job">
+                <div class="visa"><small>✦　{job.period}　✦</small><b>{job.company}</b>{job.title}</div>
+                <p><span data-lang-text="en">{job.summary}</span><span data-lang-text="th">{job.summaryTh}</span></p>
+              </section>
+            ))}
+            <div class="school">
+              <small><span data-lang-text="en">Education</span><span data-lang-text="th">การศึกษา</span> · {education[i-7].period}</small>
+              <b>{education[i-7].school}</b>{education[i-7].program}
+            </div>
+          </>}
+          {i === 9 && <>
+            <div class="skills-title"><h3><span data-lang-text="en">Design<br/>skills</span>
+              <span data-lang-text="th">ทักษะ<br/>ออกแบบ</span></h3>
+              <span class="seal">★<b>4+</b>YEARS</span>
+            </div>
+            <ol role="list">{skills.map((skill,j) => <li><small>{num(j+1)}</small>{skill}<span aria-hidden="true">✦</span></li>)}</ol>
+          </>}
+          {i === 10 && <>
+            <h3><span data-lang-text="en">Design tools</span><span data-lang-text="th">เครื่องมือออกแบบ</span></h3>
+            <div class="kit">
+              {Object.values(tools).map((tool,j) => <PostageStamp {...tool} color={colors[j]} rotation={j%2?2:-2} value={num(j+1)} />)}
+            </div>
+          </>}
+          {i === 11 && <>
+            <div class="stats">
+              <p><b>{num(work.flat().length)}</b><span data-lang-text="en">Case studies</span><span data-lang-text="th">ผลงาน</span></p>
+              <p><b>4+</b><span data-lang-text="en">Years in design</span><span data-lang-text="th">ปีในสายงาน</span></p>
+              <p><b>{num(Object.keys(tools).length)}</b><span data-lang-text="en">Design tools</span><span data-lang-text="th">เครื่องมือ</span></p>
+            </div>
+            {links.map(([name, link]) => <a href={link.href} target="_blank" rel="noopener noreferrer">
+              <b>{name} ↗</b>{link.label}</a>)}
+          </>}
+          {i === 12 && <>
+            <h3><span data-lang-text="en">LET’S WORK<br/>TOGETHER</span><span data-lang-text="th">มาร่วมงาน<br/>กันครับ</span></h3>
+            <div class="email">
+              <a href={'mailto:' + contact.email}>{contact.email}</a>
+              <button data-copy-email type="button">
+                <span data-lang-text="en">Copy email</span><span data-lang-text="th">คัดลอกอีเมล</span>
+              </button>
+              <span role="status" data-copy-result></span>
+            </div>
+            <p><span data-lang-text="en">{profile.availability}</span><span data-lang-text="th">พร้อมร่วมงาน · Visual, Graphic & UI/Web</span></p>
+            <GoldSeal size={144} />
+          </>}
+        </div>
+      </article>
+    ))}
+  </main>
+  <nav class="pager">
+    <button data-story-step="-1" aria-label="Previous page">←</button>
+    <button data-story-index aria-haspopup="dialog"><span aria-live="polite" data-page-status></span> ☰</button>
+    <button data-story-step="1" aria-label="Next page">→</button>
+  </nav>
+  <dialog aria-labelledby="story-title">
+    <div class="index-head">
+      <b id="story-title"><span data-lang-text="en">Index</span><span data-lang-text="th">สารบัญ</span></b>
+      <button data-close-index aria-label="Close index" autofocus>×</button>
+    </div>
+    <div class="chapters">
+      {parts.map(([en,th],i) => <button data-story-jump={i}>
+        <small>{num(i+1)}</small> <span data-lang-text="en">{en}</span><span data-lang-text="th">{th}</span>
+      </button>)}
+    </div>
+    <div data-story-settings></div>
+    <a href="/passport" data-compare>CSS v3 ↗</a>
+  </dialog>
+</div>
+
+<style>
+  .story {
+    --navy: #132442;
+    --blue: #1e40a3;
+    --cream: #fff9ed;
+    --sheet: var(--cream);
+    --type: var(--navy);
+    --pad: clamp(18px, 6vw, 32px);
+    position: absolute;
+    inset: 0;
+    color: var(--type);
+    background: var(--sheet);
+    font: 500 clamp(15px, 4vw, 19px)/1.55 var(--f-body);
+    isolation: isolate;
+  }
+  .story::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: url('/media/passport/paper-grain.webp') repeat center / 360px;
+    opacity: .17;
+    mix-blend-mode: multiply;
+  }
+  .story:not([hidden]) {
+    display: grid;
+    grid-template-rows: 3px minmax(0,1fr) auto;
+    padding: calc(env(safe-area-inset-top) + 62px) 0 env(safe-area-inset-bottom);
+  }
+  .story:is([data-page='0'],[data-page='13']) {
+    --type: var(--cream);
+    background:
+      linear-gradient(90deg,#04152c99,transparent 7px,#03091666 10px,#fff2 12px,transparent 17px),
+      url('/media/passport/leather-cobalt.webp') center / cover no-repeat,
+      linear-gradient(137deg,var(--light),var(--dark) 78%);
+    background-blend-mode: normal, luminosity, normal;
+    background-color: var(--dark);
+  }
+  .story[data-page='1'] { --sheet:#dbe9fb; --type:var(--blue); }
+  .story:is([data-page='3'],[data-page='4']) { --sheet:#db302e; --type:var(--cream); }
+  .story[data-page='5'] { --sheet:#eff3db; }
+  .story[data-page='6'] { --sheet:#afe3cc; }
+  .story:is([data-page='7'],[data-page='8']) { --sheet:#fff2dc; }
+  .story[data-page='9'] { --sheet:#ffda54; }
+  .story[data-page='12'] { --sheet:#2248b4; --type:var(--cream); }
+  .reader:focus, .reader article:focus { outline: none; box-shadow: none; }
+  .reader {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
+  article {
+    /* Gesture arbitration stops at the scrolling element on touch screens. */
+    touch-action: pan-y pinch-zoom;
+    height: 100%;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    outline: none;
+    scrollbar-width: thin;
+  }
+  .sheet {
+    width: min(100%, 560px);
+    margin: auto;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: clamp(16px, 2.6dvh, 28px);
+    padding: var(--pad);
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+  }
+  h2,.meta,.caption,li,.pager,.index-head,.skills-title,.hello,.stats p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 {
+    font: 700 clamp(21px,7.2cqi,32px)/1.25 var(--f-display);
+    text-transform: uppercase;
+    border-bottom: 2px solid;
+    padding-bottom: .45em;
+  }
+  h3 { font: 700 clamp(31px,11cqi,56px)/1.12 var(--f-display); letter-spacing: -.035em; }
+  small,.meta { font: 700 13px/1.4 ui-monospace,monospace; text-transform: uppercase; letter-spacing:.05em; }
+  button,a {
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: none;
+    min-height: 44px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(button,a):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .progress,.pager { z-index: 1; margin-inline: 18px; }
+  .progress { display: flex; gap: 3px; }
+  .progress i { flex: 1; background: currentColor; opacity: .22; border-radius: 3px; }
+  .progress .read { opacity: 1; }
+  .pager {
+    font: 700 14px/1.3 var(--f-display);
+    border-top: 1px solid color-mix(in srgb,currentColor 28%,transparent);
+    padding-block: 5px;
+  }
+  .pager button { min-width: 44px; }
+  .pager [data-story-step] { font-size: 23px; }
+  button:disabled { opacity:.3; cursor: default; }
+  .cover {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px dashed #ffffff48;
+    border-radius: 12px;
+    text-align: center;
+    padding: clamp(12px, 4dvh, 6cqi) 4cqi;
+    gap: clamp(12px,2.9dvh,40px);
+    text-transform: uppercase;
+  }
+  .meta { width: 100%; }
+  .cover h1, .cover strong {
+    background: linear-gradient(120deg,#c1cfe6,#fff 28%,#b1c2e0 51%,#fffde8 77%,#b4c1df);
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 -1px 1px #010a21) drop-shadow(0 1px 0 #fff5);
+    font: 700 15.8cqi/.96 var(--f-display);
+    letter-spacing: -.055em;
+  }
+  .cover strong { font: 700 4.4cqi/1.2 var(--f-display); letter-spacing: .075em; }
+  .logo { width: min(52%,24dvh); fill: url(#foil); filter: drop-shadow(0 -1px 1px #020e28); }
+  [data-face='13'] .logo { fill: #03091777; filter: drop-shadow(1px 2px 1px #ffffff48); }
+  .cover button { border: 1px solid #fff9; border-radius: 28px; padding: 0 20px; font-weight: 700; }
+  .portrait { position: relative; width: min(70%,34dvh); align-self:center; border: 2px solid; padding: 4px; }
+  .portrait img { width:100%; aspect-ratio: 640/760; }
+  .seal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-align: center;
+    font: 700 12px/1.23 ui-monospace,monospace;
+    color: #ba2829;
+    width: 31cqi;
+    aspect-ratio: 1;
+    border: 5px double;
+    border-radius: 50%;
+    transform: rotate(-13deg);
+    mix-blend-mode: multiply;
+  }
+  .seal b { font: 700 6cqi/1.3 var(--f-display); }
+  .portrait .seal { position: absolute; bottom: -12px; right: -12cqi; }
+  .bio { line-height: 1.67; font-size: clamp(16px,5.2cqi,21px); }
+  .intro { color: var(--blue); font: 700 clamp(25px,8cqi,42px)/1.25 var(--f-display); }
+  .hello { justify-content: space-evenly; }
+  .hello .seal { color:var(--blue); }
+  .hello strong { transform: rotate(7deg); text-align:center; font-size: 13px; background: #c83432; color: #fff; padding: 5px 0; border: 4px solid white; border-radius: 11px; box-shadow: 2px 7px 14px #23110026; }
+  .hello b { display:block; color:var(--blue); background:white; font-size: 9cqi; padding: 4px 9cqi; }
+  [data-face="3"] .sheet, [data-face="4"] .sheet, [data-face="5"] .sheet {
+    padding-block: clamp(12px,2dvh,20px);
+    gap: clamp(12px,2dvh,20px);
+  }
+  .print {
+    display:block;
+    position:relative;
+    background: #fffdf7;
+    padding: 2.4cqi;
+    text-align:left;
+    color: var(--navy);
+    box-shadow: 1px 2px 3px #16090540, 4px 12px 20px #4b130e44;
+    transform: rotate(var(--angle));
+    transition: transform .18s;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .print:active,.print:focus-visible { transform: none; }
+  .pictures { display:flex; gap:3px; height:clamp(98px,calc(47dvh - 164px),min(64cqi,276px)); }
+  .pictures img { flex:1; min-width:0; width:0; height:100%; object-fit:cover; }
+  [data-face='6'] .pictures { height:clamp(230px,min(116cqi,48dvh),560px); }
+  .caption { padding: 10px 2px 3px; font-size:clamp(12px,3.7cqi,17px); line-height: 1.4; }
+  .caption > span { flex:1; }
+  .caption b { display:block; font:700 clamp(15px,5.1cqi,24px)/1.18 var(--f-display); }
+  .caption strong { font:700 16px ui-monospace,monospace; color:#a33224; }
+  .stamp { position: absolute; top: 9%; right: 6%; color:#b22020; background:#fffaeced; border:3px double; transform:rotate(9deg); padding:3px 9px; font:700 15px ui-monospace,monospace; }
+  .print:not(.is-entry-stamping) .entry, .print:not(.seen) .visited,
+  .print.is-entry-stamping .visited, .print:not(.is-entry-stamping,.seen) .stamp { display:none; }
+  .job { display:grid; gap: 14px; }
+  .visa {
+    display:grid;
+    gap: 2px;
+    text-align:center;
+    color:#ae2826;
+    padding: 9px 4px;
+    border: 4px double;
+    transform:rotate(-1.8deg);
+    font: 600 14px/1.25 var(--f-display);
+    mix-blend-mode:multiply;
+  }
+  .visa b { font-size:clamp(19px,7cqi,28px); text-transform:uppercase; }
+  .job + .job .visa { border-radius: 64px; color:var(--blue); transform:rotate(1.25deg); }
+  [data-face='8'] .visa { color:#90451c; border-radius:26px 4px; }
+  [data-face='8'] .job + .job .visa { color:#01624c; border-radius:5px; }
+  .school { border-top:1px solid; padding-top:14px; font-size:.9em; }
+  .school b,.school small { display:block; }
+  .school small { color:#aa3126; margin-bottom:5px; }
+  .skills-title .seal { background: var(--blue); color: white; mix-blend-mode:normal; border:4px solid; box-shadow: 0 5px 9px #703c1633; transform:rotate(12deg); }
+  .skills-title b { font-size:10cqi; }
+  li { border-bottom: 1px solid; padding: 1.8dvh 0; font:700 clamp(19px,6.3cqi,29px)/1.2 var(--f-display); }
+  li small { margin-right:4px; }
+  li span { margin-left:auto; }
+  .kit { display:grid; grid-template-columns:repeat(3,1fr); gap: 4cqi 2cqi; }
+  .kit :global(.pp-postage-name) { font-size: clamp(9px,3.15cqi,15px); text-transform:none; }
+  .kit :global(.pp-postage-abbr) { font-size: 9cqi; }
+  .stats p { border-bottom:1px solid #13244245; font-weight:700; font-size:6cqi; }
+  .stats b { font: 700 16cqi/1.4 var(--f-display); color: var(--blue); }
+  .stats p:first-child b { color: #b42c27; }
+  .stats p:last-child b { color: #056344; }
+  @media (max-height: 700px) {
+    .sheet { gap: 14px; padding-block: 15px; }
+    li { padding-block:1.1dvh; }
+    .job { gap:10px; }
+    .kit { gap: 2cqi; }
+  }
+  .sheet > a,.email { background:#dce8ff; color:var(--blue); padding:12px 16px; }
+  .sheet > a b { display:block; font:700 22px var(--f-display); }
+  [data-face='12'] h3 { font-size:15cqi; line-height:1.03; }
+  [data-face='12'] .sheet { align-items:center; text-align:center; }
+  [data-face="12"] h2 { width:100%; }
+  .email { width:100%; background:var(--cream); color:var(--navy); }
+  .email a { display:block; font:700 6.1cqi/1.6 var(--f-display); user-select:all; }
+  .email button { background:#ffda54; width:100%; font-weight:700; }
+  .email [role='status']:not(:empty) { display:block; margin-top:8px; }
+  dialog {
+    border:0; border-radius:22px; background:var(--glass-bg);
+    color:var(--ink); padding: 16px; width:min(94vw,460px);
+    max-height:88dvh; overflow:auto; overscroll-behavior:contain;
+    box-shadow:0 10px 45px #0004;
+  }
+  dialog::backdrop { background:#07122288; }
+  .index-head { font: 700 25px var(--f-display); }
+  .index-head button { width:44px; }
+  .chapters { display: grid; grid-template-columns: repeat(2,1fr); gap:4px; margin: 8px 0 14px; }
+  .chapters button { text-align:left; padding: 6px; font: 600 14px/1.25 var(--f-display); border-radius:7px; background:#83838315; }
+  .chapters small { font-size:11px; margin-right:5px; }
+  @media (max-width:360px) { .chapters button { font-size:12px; padding: 2px; } }
+  .chapters [aria-current] { color:white; background:var(--blue); }
+  dialog a { display:grid; align-items:center; font-weight:700; text-align:center; }
+  @media (prefers-reduced-motion: reduce) { .print { transition:none; } }
+</style>
