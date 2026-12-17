@@ -64,6 +64,12 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
 
+- **2026-12-17 — Passport 3D CP03 on `dev-3.0-codex` (base `1a1332c`)**
+  - On `/`, drag the mat to inspect the whole book and release to return. Drag the book to turn a page. Shift + arrows hold a viewing angle in 30° steps. Escape resets the view. The gesture stays locked to the starting surface.
+  - Added a centered rotation pivot, camera fit, shadow response and page edges that follow each stack. Rotation stops scheduling frames at rest. Kept the cover colors, shadow controls and CSS comparison route.
+  - Build and diff checks passed. Chrome at 1440×900 confirmed closed and open views with Deep Navy and Window Light at 72%. In-app checks covered spine and page edges, drag vs flip, keyboard return, K2O back to Work I and a 390×844 back-cover drag. A local numerical check passed 576 pose and reset cases including reduced motion.
+  - Codex owns follow-up after visual review. Safari, physical touch input and thermal testing remain pending. Mobile Story remains CP06.
+
 - **2026-12-17 — Passport 3D CP02 on `dev-3.0-codex` (base `eccfb39`)**
   - Deep Navy is the initial dye on `/` when no saved choice exists. The original five colors, four shadow presets, intensity slider and storage keys remain available. Reused the existing leather and shadow assets.
   - Registered the foil artwork across all material maps, added a studio reflection to the baked environment, rounded the spine, refined the joint and stitching, strengthened the back deboss and gave the postcard a paper reverse.

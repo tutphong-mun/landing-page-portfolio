@@ -273,8 +273,8 @@ const SHADOW_OVERLAYS = [
       </button>
 
       <span class="pp3d-hint" aria-hidden="true">
-        <span data-lang-text="en">Drag / Scroll · ← →</span>
-        <span data-lang-text="th">ลาก / เลื่อน · ← →</span>
+        <span data-lang-text="en" title="Shift + arrows to hold a view · Esc to reset">Drag book to flip · Drag mat to rotate</span>
+        <span data-lang-text="th" title="Shift + ลูกศร เพื่อหมุนค้าง · Esc เพื่อกลับมาอ่าน">ลากเล่มเพื่อพลิก · ลากโต๊ะเพื่อหมุน</span>
       </span>
     </footer>
 
@@ -285,6 +285,8 @@ const SHADOW_OVERLAYS = [
       role="region"
       aria-label="Designer Passport interactive content"
     >
+      <span class="pp3d-sr-only" data-lang-text="en">Arrow keys turn pages. Shift and arrows rotate the book. Escape returns to reading.</span>
+      <span class="pp3d-sr-only" data-lang-text="th">กดลูกศรซ้ายขวาเพื่อพลิกหน้า กด Shift พร้อมลูกศรเพื่อหมุนเล่ม กด Esc เพื่อกลับมาอ่าน</span>
       <div class="pp3d-sr-live" aria-live="polite" aria-atomic="true" data-pp3d-a11y-status></div>
 
       <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="0">
