@@ -2,7 +2,7 @@
 
 > **For remote agents and other chats** — Read this file and verify your branch and worktree before editing. Follow Section 7 for Passport collaboration and production work.
 
-_Last updated: 2026-12-15 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** & **`v3.0` (`dev-3.0` — `/passport` WIP)** · Live URL: https://tutphong.com_
+_Last updated: 2026-12-17 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** & **`v3.0` (`dev-3.0` — `/passport` WIP)** · Live URL: https://tutphong.com_
 
 ---
 
@@ -63,6 +63,11 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 ---
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
+
+- **2026-12-17 — Passport 3D CP01 on `dev-3.0-codex` (integration baseline `930fae2`)**
+  - On `/`, tuck the postcard and sticker under the Contact endpaper, stagger covers around multi-page jumps and prevent competing drag and keyboard turns. Restore the Work spread URL and keyboard focus after closing a reader. Wrap long focus labels and narrow-screen controls.
+  - `npm run build` and `git diff --check` passed. Chrome confirmed the Contact heading, K2O and Infographic returns and Contact reload. In-app browser checks covered all seven project returns, switching 04 to 05, keyboard navigation both ways, back cover dragging, Thai dark Contact, and 320 px focus labels.
+  - Codex owns CP02 (cover materials). Keep CSS v3 at `/passport` for comparison. The small-screen 3D spread still needs the planned mobile Story. Safari and physical device testing remain pending.
 
 - **2026-12-15 — Passport CSS checkpoint and Codex handover (`dev-3.0-codex`)**
   - CSS v3 at `/passport` reached CP05 (`876914f`). Both cover edges now follow the hinge (`4fa0493`). Local recovery branch `codex/backup-css-v3-4fa0493` points to that commit.

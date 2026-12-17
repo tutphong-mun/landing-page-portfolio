@@ -659,7 +659,9 @@ export async function mountPassportScene3D(
     envMapIntensity: 0.22,
   });
   const endpaperRightMesh = new THREE.Mesh(endpaperRightGeo, endpaperRightMat);
-  endpaperRightMesh.position.set(0, BOARD_TOTAL_THICK + 0.002, 0);
+  // Both inserts live in the back cover pocket, below the printed Contact page.
+  const insertY = BOARD_TOTAL_THICK + 0.002;
+  endpaperRightMesh.position.set(0, insertY + 0.002, 0);
   endpaperRightMesh.receiveShadow = true;
   endpaperRightMesh.userData.pageKey = 's6Right' satisfies PageKey;
   backCoverPivot.add(endpaperRightMesh);
@@ -731,14 +733,13 @@ export async function mountPassportScene3D(
       side: THREE.DoubleSide,
     });
     const postcardMesh = new THREE.Mesh(pcGeo, pcMat);
-    postcardMesh.position.set(1.06, BOARD_TOTAL_THICK + 0.004, -PAGE_H * 0.5 + 0.24);
+    postcardMesh.position.set(1.06, insertY, -PAGE_H * 0.5 + 0.24);
     postcardMesh.rotation.y = 0.065;
     postcardMesh.castShadow = true;
     postcardMesh.receiveShadow = true;
     backCoverPivot.add(postcardMesh);
   }
 
-  let stickerMesh: THREE.Mesh | null = null;
   if (craftStickerTex) {
     const stGeo = new THREE.PlaneGeometry(0.95, 0.95);
     stGeo.rotateX(-Math.PI / 2);
@@ -750,10 +751,11 @@ export async function mountPassportScene3D(
       metalness: 0.04,
       side: THREE.DoubleSide,
     });
-    stickerMesh = new THREE.Mesh(stGeo, stMat);
-    stickerMesh.position.set(PAGE_W - 0.16, 0.008, 0.12);
+    const stickerMesh = new THREE.Mesh(stGeo, stMat);
+    stickerMesh.position.set(PAGE_W - 0.16, insertY, 0.12);
     stickerMesh.rotation.y = -0.14;
     stickerMesh.castShadow = true;
+    backCoverPivot.add(stickerMesh);
   }
 
   /* ── 6. Five Real 3D Subdivided Curved Paper Sheets ── */
@@ -797,10 +799,6 @@ export async function mountPassportScene3D(
     backMesh.castShadow = true;
     backMesh.receiveShadow = true;
     backMesh.userData.pageKey = backKey;
-
-    if (sheetNumber === 5 && stickerMesh) {
-      frontMesh.add(stickerMesh);
-    }
 
     group.add(frontMesh, backMesh);
     bookGroup.add(group);
@@ -874,10 +872,15 @@ export async function mountPassportScene3D(
     scheduleRenderFn();
   };
 
-  const updateHash = (spread: number) => {
-    if (document.querySelector('dialog[open]')) return;
+  const updateHash = (spread: number, closedSlug?: string) => {
+    // The reader emits cs:closed before the slide-out finishes. Only replace
+    // its fallback, never a live project link or an unrelated fragment.
     const hash = window.location.hash;
-    if (hash && !hash.startsWith(HASH_PREFIX)) return;
+    const readerFallback = closedSlug && (hash === '#work' || hash === '#' + closedSlug);
+    if (!readerFallback) {
+      if (document.querySelector('dialog[open]')) return;
+      if (hash && !hash.startsWith(HASH_PREFIX)) return;
+    }
     const meta = PASSPORT_3D_SPREADS[spread];
     if (!meta) return;
     const targetHash = spread === 0 ? '' : `${HASH_PREFIX}${meta.id}`;
@@ -946,7 +949,11 @@ export async function mountPassportScene3D(
     bookTargetX = target === 0 ? -PAGE_W * 0.5 : target === MAX_SPREAD ? PAGE_W * 0.5 : 0;
     if (instant) bookCenterX = bookTargetX;
 
-    let staggerIndex = 0;
+    // On multi-spread jumps the opening board leads the paper stack.
+    // The closing board follows the last sheet in either direction.
+    const staggerMs = 85;
+    const openingCover = (forward && prev === 0) || (!forward && prev === MAX_SPREAD);
+    let staggerIndex = openingCover ? 1 : 0;
     const orderedSheets = forward ? paperSheets : [...paperSheets].reverse();
     orderedSheets.forEach((sheet) => {
       const shouldFlip = sheet.index < target ? 1 : 0;
@@ -954,12 +961,17 @@ export async function mountPassportScene3D(
         sheet.dirHint = shouldFlip > sheet.progress ? 1 : -1;
         sheet.startProgress = sheet.progress;
         sheet.targetProgress = shouldFlip;
-        sheet.animStartTime = now + staggerIndex * 85;
+        sheet.animStartTime = now + staggerIndex * staggerMs;
         sheet.animDuration = 680;
         if (instant) sheet.progress = shouldFlip;
         staggerIndex++;
       }
     });
+
+    if (!instant && prev !== target) {
+      if (target === 0) frontAnimStart = now + staggerIndex * staggerMs;
+      if (target === MAX_SPREAD) backAnimStart = now + staggerIndex * staggerMs;
+    }
 
     if (!forceInstant && prev !== target) {
       sfx.play('flip');
@@ -1068,7 +1080,7 @@ export async function mountPassportScene3D(
 
   /* ── 9. Pointer Drag-to-Flip, Hover Tilt & Click ── */
   const onPointerDown = (e: PointerEvent) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (!e.isPrimary || isAnimatingBook() || (e.button !== 0 && e.pointerType === 'mouse')) return;
     pointerDown = true;
     dragMoved = false;
     dragFlip = null;
@@ -1314,7 +1326,7 @@ export async function mountPassportScene3D(
   let lastWheelFlip = 0;
   let wheelResetTimer = 0;
   const onWheel = (e: WheelEvent) => {
-    if (e.ctrlKey || document.querySelector('dialog[open]')) return;
+    if (e.ctrlKey || pointerDown || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     const now = performance.now();
     if (now - lastWheelFlip < 460) {
@@ -1338,7 +1350,7 @@ export async function mountPassportScene3D(
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (pointerDown || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.querySelector('dialog[open]')) return;
     const active = document.activeElement;
     if (
@@ -1614,9 +1626,11 @@ export async function mountPassportScene3D(
     },
     goToProjectSpread(slug: string) {
       const targetSpread = PROJECT_TO_SPREAD[slug];
-      if (typeof targetSpread === 'number' && targetSpread !== currentSpread) {
-        goToSpread(targetSpread);
-      }
+      if (typeof targetSpread !== 'number') return;
+      // Browser Back may already have restored a different Passport spread.
+      const target = parseHashSpread() ?? targetSpread;
+      if (target !== currentSpread) goToSpread(target);
+      updateHash(target, slug);
     },
     clearEntryStamp() {
       if (!renderState.entrySlug) return;

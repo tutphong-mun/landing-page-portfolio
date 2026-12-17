@@ -541,6 +541,45 @@ const SHADOW_OVERLAYS = [
       });
     };
 
+    const projectButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-pp3d-a11y-project]')];
+    const focusSpreadAction = (slug?: string) => {
+      const panel = a11ySpreads.find((el) => !el.hidden);
+      const project = projectButtons.find((btn) => btn.dataset.pp3dA11yProject === slug);
+      const target = project && panel?.contains(project)
+        ? project
+        : panel?.querySelector<HTMLElement>('.pp3d-a11y-action');
+      target?.focus({ preventScroll: true });
+    };
+
+    let keyboardProject = false;
+    let pendingReturn: string | undefined;
+
+    const returnFromProject = (slug: string) => {
+      if (!controller) {
+        // A direct project link can be closed while the scene is still loading.
+        pendingReturn = slug;
+        return;
+      }
+      controller.clearEntryStamp();
+      controller.markVisited(slug);
+      controller.goToProjectSpread(slug);
+      controller.sfx.play('stamp');
+
+      if (!keyboardProject) return;
+      keyboardProject = false;
+      const restoreFocus = () => {
+        if (document.querySelector('dialog[open]')) return;
+        focusSpreadAction(slug);
+      };
+      // The page is inert until the reader's native close event.
+      const closing = document.querySelector('dialog[data-case-dialog][open].is-closing');
+      if (closing) closing.addEventListener('close', restoreFocus, { once: true });
+      else restoreFocus();
+    };
+    window.addEventListener('cs:closed', ((e: CustomEvent<{ slug?: string }>) => {
+      if (e.detail?.slug) returnFromProject(e.detail.slug);
+    }) as EventListener);
+
     controller = await mountPassportScene3D(host, {
       onReady({ backendName }) {
         if (badge) {
@@ -552,6 +591,10 @@ const SHADOW_OVERLAYS = [
         const lang = document.documentElement.dataset.lang === 'th' ? 'th' : 'en';
         if (numEl) numEl.textContent = `${String(spread).padStart(2, '0')} · 07`;
         if (titleEl) titleEl.textContent = lang === 'th' ? meta.labelTh : meta.labelEn;
+        const focused = document.activeElement;
+        const leavingPanel = a11ySpreads.some((panel) =>
+          Number(panel.dataset.pp3dA11ySpread) !== spread && panel.contains(focused)
+        );
         if (prevBtn) prevBtn.disabled = spread <= 0;
         if (nextBtn) nextBtn.disabled = spread >= 7;
         workBtn?.classList.toggle('is-active', spread === 2 || spread === 3);
@@ -564,6 +607,13 @@ const SHADOW_OVERLAYS = [
         a11ySpreads.forEach((panel) => {
           panel.hidden = Number(panel.dataset.pp3dA11ySpread) !== spread;
         });
+        if (leavingPanel) {
+          focusSpreadAction();
+        } else if ((focused === prevBtn && prevBtn?.disabled) || (focused === nextBtn && nextBtn?.disabled)) {
+          const dot = dotBtns[spread];
+          if (dot?.getClientRects().length) dot.focus({ preventScroll: true });
+          else focusSpreadAction();
+        }
         if (a11yStatus) {
           const spreadLabel = lang === 'th' ? meta.labelTh : meta.labelEn;
           a11yStatus.textContent = `Spread ${String(spread).padStart(2, '0')} of 07: ${spreadLabel}`;
@@ -594,6 +644,8 @@ const SHADOW_OVERLAYS = [
         hoverPill.hidden = false;
       },
     });
+
+    if (pendingReturn) returnFromProject(pendingReturn);
 
     document.querySelector('[data-pp3d-home]')?.addEventListener('click', () => {
       controller?.goToSpread(0);
@@ -643,10 +695,12 @@ const SHADOW_OVERLAYS = [
         if (Number.isFinite(target)) controller?.goToSpread(target);
       });
     });
-    document.querySelectorAll<HTMLButtonElement>('[data-pp3d-a11y-project]').forEach((btn) => {
+    projectButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const slug = btn.dataset.pp3dA11yProject;
-        if (slug) controller?.triggerProject(slug);
+        if (!slug) return;
+        keyboardProject = true;
+        controller?.triggerProject(slug);
       });
     });
     document.querySelector('[data-pp3d-a11y-copy-email]')?.addEventListener('click', () => {
@@ -660,16 +714,6 @@ const SHADOW_OVERLAYS = [
         controller?.setKeyboardFocus(null);
       });
     });
-
-    window.addEventListener('cs:closed', ((e: CustomEvent<{ slug?: string }>) => {
-      const slug = e.detail?.slug;
-      controller?.clearEntryStamp();
-      if (slug) {
-        controller?.markVisited(slug);
-        controller?.goToProjectSpread(slug);
-      }
-      controller?.sfx.play('stamp');
-    }) as EventListener);
 
     rootObserver = new MutationObserver((mutations) => {
       for (const m of mutations) {
@@ -934,6 +978,10 @@ const SHADOW_OVERLAYS = [
     outline: none;
     cursor: pointer;
   }
+  .pp3d-opacity-slider:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 5px;
+  }
   .pp3d-opacity-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -1135,7 +1183,13 @@ const SHADOW_OVERLAYS = [
     cursor: pointer;
   }
   .pp3d-a11y-action:focus-visible {
-    width: auto;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+    text-align: center;
     height: auto;
     overflow: visible;
     clip-path: none;
@@ -1318,6 +1372,14 @@ const SHADOW_OVERLAYS = [
       bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       padding: 5px 8px;
       gap: 4px;
+    }
+  }
+  @media (max-width: 359px) {
+    .pp3d-studio-bar {
+      max-width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+      border-radius: 20px;
     }
   }
 </style>
