@@ -22,6 +22,7 @@ import {
   createCuttingMatTexture,
   createInnerPageTextureStore,
   createPageAlphaMap,
+  createPostcardReverse,
   getCoverTheme,
   loadStickerTexture,
   PAGE_HIT_REGIONS,
@@ -164,7 +165,7 @@ function loadCoverColor(): CoverColorId {
     const raw = localStorage.getItem(COVER_COLOR_STORAGE_KEY);
     return getCoverTheme(raw).id;
   } catch {
-    return 'cobalt';
+    return PASSPORT_COVER_THEMES[0].id;
   }
 }
 
@@ -411,8 +412,17 @@ function createStudioEnvironment(renderer: THREE.WebGPURenderer): THREE.RenderTa
     bounce.lookAt(0, 0, 0);
     envScene.add(bounce);
 
+    // A silk strip just off the camera axis keeps the foil reflective at rest.
+    // It is baked into the existing environment, with no animated light pass.
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 2.6), fillPanelMat);
+    strip.position.set(0.3, 6.5, -1.2);
+    strip.lookAt(0, 0, 0);
+    strip.rotateZ(-0.52);
+    envScene.add(strip);
+
     const envRT = pmrem.fromScene(envScene, 0.04);
     pmrem.dispose();
+    strip.geometry.dispose();
     roomGeo.dispose();
     roomMat.dispose();
     keyPanelGeo.dispose();
@@ -604,12 +614,12 @@ export async function mountPassportScene3D(
   const frontFaceMat = new THREE.MeshStandardMaterial({
     map: coverPbr.frontMap,
     bumpMap: coverPbr.frontBump,
-    bumpScale: 0.052,
+    bumpScale: 0.045,
     metalnessMap: coverPbr.frontMetalness,
     roughnessMap: coverPbr.frontRoughness,
-    metalness: 0.92,
-    roughness: 0.86,
-    envMapIntensity: 1.4,
+    metalness: 0.72,
+    roughness: 0.92,
+    envMapIntensity: 1.55,
   });
   const frontBoardMesh = new THREE.Mesh(frontBoardGeo, [frontFaceMat, sideRimMat]);
   frontBoardMesh.castShadow = true;
@@ -666,7 +676,17 @@ export async function mountPassportScene3D(
   endpaperRightMesh.userData.pageKey = 's6Right' satisfies PageKey;
   backCoverPivot.add(endpaperRightMesh);
 
-  const spineGeo = new THREE.BoxGeometry(0.11, BOOK_STACK_TOP + BOARD_TOTAL_THICK, COVER_H);
+  // Round the leather wrap across the thickness of the book. A superellipse
+  // keeps the shoulders broad enough to meet both boards as the spine flattens.
+  const spineGeo = new THREE.CylinderGeometry(1, 1, COVER_H, 32);
+  spineGeo.rotateX(Math.PI / 2);
+  const spinePos = spineGeo.attributes.position;
+  const shoulder = (n: number) => Math.sign(n) * Math.sqrt(Math.abs(n));
+  for (let i = 0; i < spinePos.count; i++) {
+    spinePos.setX(i, shoulder(spinePos.getX(i)) * 0.065);
+    spinePos.setY(i, shoulder(spinePos.getY(i)) * (BOOK_STACK_TOP + BOARD_TOTAL_THICK) / 2);
+  }
+  spineGeo.computeVertexNormals();
   const spineMat = new THREE.MeshStandardMaterial({
     map: coverPbr.spineMap,
     bumpMap: coverPbr.spineBump,
@@ -723,16 +743,24 @@ export async function mountPassportScene3D(
   bindingStaplesGroup.visible = false;
   bookGroup.add(bindingStaplesGroup);
 
-  if (postcardTex) {
+  const postcardReverse = postcardTex ? createPostcardReverse() : null;
+  if (postcardTex && postcardReverse) {
     const pcGeo = new THREE.PlaneGeometry(1.16, 1.58);
     pcGeo.rotateX(-Math.PI / 2);
     const pcMat = new THREE.MeshStandardMaterial({
       map: postcardTex,
       roughness: 0.78,
       metalness: 0.02,
-      side: THREE.DoubleSide,
+      shadowSide: THREE.DoubleSide,
     });
     const postcardMesh = new THREE.Mesh(pcGeo, pcMat);
+    const reverse = new THREE.Mesh(pcGeo, new THREE.MeshStandardMaterial({
+      map: postcardReverse,
+      side: THREE.BackSide,
+      roughness: 0.92,
+    }));
+    reverse.receiveShadow = true;
+    postcardMesh.add(reverse);
     postcardMesh.position.set(1.06, insertY, -PAGE_H * 0.5 + 0.24);
     postcardMesh.rotation.y = 0.065;
     postcardMesh.castShadow = true;
@@ -1564,7 +1592,6 @@ export async function mountPassportScene3D(
 
   document.fonts?.ready.then(() => {
     if (!disposed) {
-      coverPbr.setColor(currentCoverColor);
       pageStore.redrawAll(renderState);
       invalidate();
     }
@@ -1695,6 +1722,7 @@ export async function mountPassportScene3D(
         pageAlphaLeft,
         contactShadowTex,
         postcardTex,
+        postcardReverse,
         craftStickerTex,
       ].forEach((t) => t?.dispose());
       renderer.dispose();

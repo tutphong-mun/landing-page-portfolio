@@ -64,6 +64,12 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
 
+- **2026-12-17 — Passport 3D CP02 on `dev-3.0-codex` (base `eccfb39`)**
+  - Deep Navy is the initial dye on `/` when no saved choice exists. The original five colors, four shadow presets, intensity slider and storage keys remain available. Reused the existing leather and shadow assets.
+  - Registered the foil artwork across all material maps, added a studio reflection to the baked environment, rounded the spine, refined the joint and stitching, strengthened the back deboss and gave the postcard a paper reverse.
+  - Build and diff checks passed. Tested selection of all 24 color/shadow combinations, saved settings after reload, Thai and English labels, dark mode, Contact and toolbar fit at 320–1440 px. Chrome desktop comparison used Window Light at 72%. No Safari, thermal or physical mobile testing this round.
+  - Next for Codex is CP03 free rotation. Verify the cover, spine and inserts at low viewing angles. Mobile Story remains CP06.
+
 - **2026-12-17 — Passport 3D CP01 on `dev-3.0-codex` (integration baseline `930fae2`)**
   - On `/`, tuck the postcard and sticker under the Contact endpaper, stagger covers around multi-page jumps and prevent competing drag and keyboard turns. Restore the Work spread URL and keyboard focus after closing a reader. Wrap long focus labels and narrow-screen controls.
   - `npm run build` and `git diff --check` passed. Chrome confirmed the Contact heading, K2O and Infographic returns and Contact reload. In-app browser checks covered all seven project returns, switching 04 to 05, keyboard navigation both ways, back cover dragging, Thai dark Contact, and 320 px focus labels.
