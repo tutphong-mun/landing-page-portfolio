@@ -64,6 +64,12 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
 
+- **2026-12-18 — Passport 3D CP08 on `dev-3.0-codex` (base `12782cc`)**
+  - Edit [passport-book.ts](src/data/passport-book.ts) for chapter order, gallery cards, visibility, crop, pagination and optional bilingual journal spreads. The same compiled order drives the boards, sheets, hit targets, navigation, accessibility panels, Story and reader selection. The default edition still has 14 faces and seven projects.
+  - Full projects now live in [src/data/cases](src/data/cases), one file per slug. The shared reader follows Passport selection on `/` and keeps catalog order on `/passport`. Full case content remains shared. See [the editing guide](PASSPORT-EDITING.md) for hiding a print, section or block, adding a project and inserting a journal spread. Content changes require a rebuild.
+  - Verified all seven extracted objects against CP07. Ran the pagination tests, strict targeted TypeScript check (temporary matching Three r183 types), Astro build and headless Chrome at 1280×720 and 390×844. Exercised 14 default faces, an 18-face reordered fixture with a new case, hidden project and journal, and a four-face single-spread book with no projects. Checked reader links, next/previous and close on the book and reader navigation on the CSS route. Fixtures are outside the repo.
+  - Recheck real touch devices, Safari, and GPU memory with larger editions. Each 3D print still has its own texture. AGY should coordinate edits to the shared reader and case files before integration. No production publish or merge.
+
 - **2026-12-18 — Passport 3D CP07 on `dev-3.0-codex` (base `6821bfc`)**
   - On `/`, pause the internal Three r183 animation clock between renders, share deformation results across resting sheets and skip identical resize events. The private clock adapter falls back to native Three behavior on other revisions. Recheck it on upgrades.
   - Reuse one full-size raster canvas for all 12 separate page textures. Send exposed faces to the renderer immediately, then prepare remaining prints one per idle task. Repaint the same mat texture on theme changes. The shared K2O wristband component now imports WebGL near its viewport, with owner approval.

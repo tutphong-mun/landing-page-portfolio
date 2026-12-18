@@ -9,6 +9,7 @@
  * Strictly imports all Three.js symbols from 'three/webgpu'.
  */
 import * as THREE from 'three/webgpu';
+import { book } from '../../data/passport-book';
 import { containsPoint, WORK_PAGES, type WorkPage } from './work-pages';
 import { createBookInspection } from './book-inspection';
 import { contact } from '../../data/site';
@@ -48,18 +49,18 @@ export { PASSPORT_3D_SPREADS, type Passport3dSpreadMeta };
 export const PROJECT_TO_SPREAD: Record<string, number> = {};
 const PROJECT_TO_PAGE_KEY: Record<string, WorkPage> = {};
 for (const key of Object.keys(WORK_PAGES) as WorkPage[]) {
-  for (const card of WORK_PAGES[key]) {
-    PROJECT_TO_SPREAD[card.slug] = key === 's2Left' || key === 's2Right' ? 2 : 3;
+  for (const card of WORK_PAGES[key]!) {
+    PROJECT_TO_SPREAD[card.slug] = book.byKey.get(key)!.index;
     PROJECT_TO_PAGE_KEY[card.slug] = key;
   }
 }
 
 const REGION_TO_PAGE_KEY: Record<string, PageKey> = {
   ...PROJECT_TO_PAGE_KEY,
-  'copy-email': 's6Right',
-  'link-linkedin': 's6Left',
-  'link-behance': 's6Left',
-  'link-github': 's6Left',
+  'copy-email': 'contactRight',
+  'link-linkedin': 'contactLeft',
+  'link-behance': 'contactLeft',
+  'link-github': 'contactLeft',
 };
 
 export interface Passport3dCallbacks {
@@ -99,11 +100,12 @@ const COVER_H = PAGE_H + COVER_OVERHANG * 2;
 const COVER_THICK = 0.068;
 const BOARD_TOTAL_THICK = COVER_THICK + 0.016;
 const BOOK_STACK_TOP = 0.185;
-const SHEET_STEP_Y = 0.014;
+// Keep the paper stack inside the original cover clearance as it grows.
+const SHEET_STEP_Y = 0.07 / Math.max(book.sheets.length, 1);
 const PAPER_BASE_Y = BOARD_TOTAL_THICK + 0.014;
 const SEG_X = 40;
 const SEG_Z = 20;
-const MAX_SPREAD = 7;
+const MAX_SPREAD = book.navigation.length - 1;
 // ~60 FPS cap on 120Hz ProMotion displays without dropping frames on 60Hz screens
 const MIN_FRAME_INTERVAL_MS = 14.5;
 
@@ -174,7 +176,7 @@ function createCoverBoardGeometry(
 }
 
 interface PaperSheet3D {
-  index: number; // 1..5
+  index: number; // one-based physical sheet
   dirHint: number;
   progress: number;
   targetProgress: number;
@@ -443,7 +445,7 @@ function createStudioEnvironment(renderer: THREE.WebGPURenderer): THREE.RenderTa
 // Keep Three's own node clock running during motion only. The private adapter
 // is optional: if the engine changes, leave the default clock alone.
 function demandClock(renderer: THREE.WebGPURenderer) {
-  const clock = renderer._animation;
+  const clock = renderer['_animation'];
   if (THREE.REVISION !== '183' || typeof clock?.stop !== 'function' ||
       typeof clock.start !== 'function' || renderer.getAnimationLoop() !== null) return;
   let running = true;
@@ -656,11 +658,11 @@ export async function mountPassportScene3D(
     metalness: 0.01,
     envMapIntensity: 0.22,
   });
-  pageStore.bind('s1Left', endpaperLeftMat);
+  pageStore.bind(book.keys[0], endpaperLeftMat);
   const endpaperLeftMesh = new THREE.Mesh(endpaperLeftGeo, endpaperLeftMat);
   endpaperLeftMesh.position.set(0, -0.002, 0);
   endpaperLeftMesh.receiveShadow = true;
-  endpaperLeftMesh.userData.pageKey = 's1Left' satisfies PageKey;
+  endpaperLeftMesh.userData.pageKey = book.keys[0] satisfies PageKey;
   frontCoverPivot.add(endpaperLeftMesh);
 
   const backCoverPivot = new THREE.Group();
@@ -689,13 +691,14 @@ export async function mountPassportScene3D(
     metalness: 0.01,
     envMapIntensity: 0.22,
   });
-  pageStore.bind('s6Right', endpaperRightMat);
+  const lastKey = book.keys[book.keys.length - 1];
+  pageStore.bind(lastKey, endpaperRightMat);
   const endpaperRightMesh = new THREE.Mesh(endpaperRightGeo, endpaperRightMat);
   // Both inserts live in the back cover pocket, below the printed Contact page.
   const insertY = BOARD_TOTAL_THICK + 0.002;
   endpaperRightMesh.position.set(0, insertY + 0.002, 0);
   endpaperRightMesh.receiveShadow = true;
-  endpaperRightMesh.userData.pageKey = 's6Right' satisfies PageKey;
+  endpaperRightMesh.userData.pageKey = lastKey;
   backCoverPivot.add(endpaperRightMesh);
 
   // Round the leather wrap across the thickness of the book. A superellipse
@@ -761,7 +764,7 @@ export async function mountPassportScene3D(
   botTab.position.set(0, -0.040, PAGE_H * 0.5 + 0.012);
   bindingStaplesGroup.add(topTab, botTab);
 
-  bindingStaplesGroup.position.set(0, PAPER_BASE_Y + 5 * SHEET_STEP_Y + 0.006, 0);
+  bindingStaplesGroup.position.set(0, PAPER_BASE_Y + book.sheets.length * SHEET_STEP_Y + 0.006, 0);
   bindingStaplesGroup.visible = false;
   bookGroup.add(bindingStaplesGroup);
 
@@ -808,16 +811,8 @@ export async function mountPassportScene3D(
     backCoverPivot.add(stickerMesh);
   }
 
-  /* ── 6. Five Real 3D Subdivided Curved Paper Sheets ── */
-  const sheetPagePairs: Array<[PageKey, PageKey]> = [
-    ['s1Right', 's2Left'],
-    ['s2Right', 's3Left'],
-    ['s3Right', 's4Left'],
-    ['s4Right', 's5Left'],
-    ['s5Right', 's6Left'],
-  ];
-
-  const paperSheets: PaperSheet3D[] = sheetPagePairs.map(([frontKey, backKey], idx) => {
+  // The first and last prints are glued to the boards.
+  const paperSheets: PaperSheet3D[] = book.sheets.map(([frontKey, backKey], idx) => {
     const sheetNumber = idx + 1;
     const group = new THREE.Group();
     const frontGeo = createDeformableSheetGeometry(false);
@@ -1015,7 +1010,7 @@ export async function mountPassportScene3D(
 
     // On multi-spread jumps the opening board leads the paper stack.
     // The closing board follows the last sheet in either direction.
-    const staggerMs = 85;
+    const staggerMs = Math.min(85, 510 / Math.max(1, Math.abs(target - prev)));
     const openingCover = (forward && prev === 0) || (!forward && prev === MAX_SPREAD);
     let staggerIndex = openingCover ? 1 : 0;
     const orderedSheets = forward ? paperSheets : [...paperSheets].reverse();
@@ -1075,14 +1070,11 @@ export async function mountPassportScene3D(
 
   const getActiveInteractiveMeshes = (): THREE.Mesh[] => {
     if (document.querySelector('dialog[open]') || isAnimatingBook() || dragFlip) return [];
-    if (currentSpread === 1) return [endpaperLeftMesh, paperSheets[0].frontMesh];
-    if (currentSpread >= 2 && currentSpread <= 5) {
-      const leftSheet = paperSheets[currentSpread - 2];
-      const rightSheet = paperSheets[currentSpread - 1];
-      return [leftSheet.backMesh, rightSheet.frontMesh];
-    }
-    if (currentSpread === 6) return [paperSheets[4].backMesh, endpaperRightMesh];
-    return [];
+    if (currentSpread === 0 || currentSpread === MAX_SPREAD) return [];
+    return [
+      paperSheets[currentSpread - 2]?.backMesh ?? endpaperLeftMesh,
+      paperSheets[currentSpread - 1]?.frontMesh ?? endpaperRightMesh,
+    ];
   };
 
   const hitTestPointer = (
@@ -1246,7 +1238,7 @@ export async function mountPassportScene3D(
       if (dir === 'next') {
         if (currentSpread === 0) {
           dragFlip = { kind: 'front-cover', dir, rawP: 0 };
-        } else if (currentSpread === 6) {
+        } else if (currentSpread === MAX_SPREAD - 1) {
           dragFlip = { kind: 'back-cover', dir, rawP: 0 };
         } else {
           dragFlip = { kind: 'sheet', dir, sheet: paperSheets[currentSpread - 1], rawP: 0 };
@@ -1324,7 +1316,7 @@ export async function mountPassportScene3D(
     if (disposed) return;
     renderState.copiedEmail = copied;
     renderState.copyFailed = !copied;
-    pageStore.invalidate('s6Right');
+    pageStore.invalidate('contactRight');
     invalidate();
     if (copied) {
       sfx.play('copy');
@@ -1337,7 +1329,7 @@ export async function mountPassportScene3D(
       renderState.copiedEmail = false;
       renderState.copyFailed = false;
       if (!disposed) {
-        pageStore.invalidate('s6Right');
+        pageStore.invalidate('contactRight');
         invalidate();
       }
     }, 2400);
@@ -1652,7 +1644,7 @@ export async function mountPassportScene3D(
         }
       }
 
-      const rightStackY = PAPER_BASE_Y + (5 - sheet.index) * SHEET_STEP_Y;
+      const rightStackY = PAPER_BASE_Y + (paperSheets.length - sheet.index) * SHEET_STEP_Y;
       const leftStackY = PAPER_BASE_Y + sheet.index * SHEET_STEP_Y;
       const liftArc = Math.sin(Math.PI * sheet.progress) * 0.026;
       sheet.group.position.x = 0;
@@ -1828,8 +1820,7 @@ export async function mountPassportScene3D(
       saveVisitedSlugs(visitedSlugs);
       pageStore.invalidate(key);
       // The visit counter lives across the fold for left-hand prints.
-      if (key === 's2Left') pageStore.invalidate('s2Right');
-      if (key === 's3Left') pageStore.invalidate('s3Right');
+      if (key.endsWith('Left')) pageStore.invalidate(book.byKey.get(key)!.right);
       invalidate();
     },
     goToProjectSpread(slug: string) {

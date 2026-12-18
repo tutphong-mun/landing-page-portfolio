@@ -12,7 +12,7 @@ export function mountStory(root: HTMLElement, studio: HTMLElement, sfx: Passport
   const open = root.querySelector<HTMLButtonElement>('[data-story-index]')!;
   const status = root.querySelector<HTMLElement>('[data-page-status]')!;
   const [prev, next] = [...root.querySelectorAll<HTMLButtonElement>('[data-story-step]')];
-  const copy = root.querySelector<HTMLButtonElement>('[data-copy-email]')!;
+  const copy = root.querySelector<HTMLButtonElement>('[data-copy-email]');
   const result = root.querySelector<HTMLElement>('[data-copy-result]')!;
   const cards = [...root.querySelectorAll<HTMLButtonElement>('[data-open-case]')];
   const visited = loadVisitedSlugs();
@@ -61,7 +61,8 @@ export function mountStory(root: HTMLElement, studio: HTMLElement, sfx: Passport
       face.hidden = false;
       face.scrollTop = 0;
       root.dataset.page = String(page);
-      workBtn?.classList.toggle('is-active', !!face.querySelector('[data-open-case]'));
+      root.dataset.stock = face.dataset.stock;
+      workBtn?.classList.toggle('is-active', faces.some(f => f.dataset.section === face.dataset.section && f.querySelector('[data-open-case]')));
       dots.forEach((dot, i) => dot.classList.toggle('read', i <= page));
       chapters[from]?.removeAttribute('aria-current');
       chapters[page].setAttribute('aria-current', 'page');
@@ -190,7 +191,7 @@ export function mountStory(root: HTMLElement, studio: HTMLElement, sfx: Passport
     }
   }, { capture: true, signal });
 
-  copy.addEventListener('click', async () => {
+  copy?.addEventListener('click', async () => {
     if (copy.hasAttribute('aria-busy')) return;
     copy.setAttribute('aria-busy', 'true');
     window.clearTimeout(copyTimer);
@@ -216,7 +217,10 @@ export function mountStory(root: HTMLElement, studio: HTMLElement, sfx: Passport
   return {
     labels, paintCover, returnFromProject,
     home: () => show(0),
-    work: () => show(3),
+    work: () => {
+      const first = faces.find(face => face.querySelector('[data-open-case]'));
+      if (first) show(faces.findIndex(face => face.dataset.section === first.dataset.section));
+    },
     destroy() {
       events.abort();
       moving?.cancel();
@@ -224,8 +228,8 @@ export function mountStory(root: HTMLElement, studio: HTMLElement, sfx: Passport
       placeholder.replaceWith(studio);
       root.hidden = true;
       window.clearTimeout(copyTimer);
-      result.textContent = '';
-      copy.removeAttribute('aria-busy');
+      if (result) result.textContent = '';
+      copy?.removeAttribute('aria-busy');
       faces[page].hidden = true;
       chapters[page].removeAttribute('aria-current');
     },

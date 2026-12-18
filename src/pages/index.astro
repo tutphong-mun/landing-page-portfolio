@@ -11,8 +11,15 @@ import {
   PASSPORT_COVER_THEMES,
 } from '../lib/passport3d/passport-state';
 import { contact, education, experience, profile, skills, tools } from '../data/site';
-import { WORK_I, WORK_II } from '../lib/passport3d/work-pages';
+import { book } from '../data/passport-book';
+import { existsSync } from 'node:fs';
+import { cards, notes, WORK_IMAGES } from '../lib/passport3d/work-pages';
 
+for (const image of WORK_IMAGES) {
+  if (!existsSync('public' + image)) throw new Error('Missing passport image: public' + image);
+}
+const total = String(book.navigation.length - 1).padStart(2, '0');
+const projectCount = String(cards.length).padStart(2, '0');
 const SHADOW_OVERLAYS = [
   {
     id: 'tree',
@@ -189,17 +196,19 @@ const SHADOW_OVERLAYS = [
       </div>
 
       <nav class="pp3d-topbar-nav" aria-label="Passport utilities">
-        <button
-          type="button"
-          class="pp3d-btn"
-          data-pp3d-work
-          title="Jump to Selected Work"
-        >
-          <span data-lang-text="en">Work</span>
-          <span data-lang-text="th">ผลงาน</span>
-        </button>
+        {book.firstWork && <>
+          <button
+            type="button"
+            class="pp3d-btn"
+            data-pp3d-work
+            title="Jump to Selected Work"
+          >
+            <span data-lang-text="en">Work</span>
+            <span data-lang-text="th">ผลงาน</span>
+          </button>
 
-        <span class="pp3d-sep" aria-hidden="true"></span>
+          <span class="pp3d-sep" aria-hidden="true"></span>
+        </>}
 
         <button
           type="button"
@@ -244,7 +253,7 @@ const SHADOW_OVERLAYS = [
       </button>
 
       <div class="pp3d-pager-readout">
-        <span class="pp3d-pager-num" data-pp3d-num>00 · 07</span>
+        <span class="pp3d-pager-num" data-pp3d-num>00 · {total}</span>
         <span class="pp3d-pager-sep" aria-hidden="true">/</span>
         <span class="pp3d-pager-title" data-pp3d-title>Cover</span>
       </div>
@@ -294,128 +303,108 @@ const SHADOW_OVERLAYS = [
         </button>
       </div>
 
-      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="1" hidden>
-        <div class="pp3d-sr-only">
-          <h1><span data-lang-text="en">{profile.fullName} — {profile.role}</span><span data-lang-text="th">{profile.fullNameTh} — {profile.role}</span></h1>
-          <p><span data-lang-text="en">4+ years experience · 07 case studies · Base: Bangkok, Thailand</span><span data-lang-text="th">ประสบการณ์ 4+ ปี · 07 ผลงาน · กรุงเทพฯ ประเทศไทย</span></p>
-          {profile.about.map((para, i) => (
-            <p>
-              <span data-lang-text="en">{para}</span>
-              <span data-lang-text="th">{profile.aboutTh[i]}</span>
-            </p>
-          ))}
-        </div>
-        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="2">
-          <span data-lang-text="en">Continue to Selected Work I (01–04) →</span><span data-lang-text="th">ไปยังผลงานคัดสรร I (01–04) →</span>
-        </button>
-      </div>
-
-      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="2" hidden>
-        <h2 class="pp3d-sr-only">
-          <span data-lang-text="en">Selected Work I (Projects 01 to 04)</span>
-          <span data-lang-text="th">ผลงานคัดสรร I (ผลงาน 01 ถึง 04)</span>
-        </h2>
-        {WORK_I.map((p) => (
-          <button
-            type="button"
-            class="pp3d-a11y-action"
-            data-pp3d-a11y-project={p.slug}
-            data-pp3d-a11y-region={p.slug}
-          >
-            <span data-lang-text="en">Open Case Study {p.no}: {p.title} ↗</span>
-            <span data-lang-text="th">เปิดอ่านผลงาน {p.no} · {p.title} ↗</span>
-          </button>
-        ))}
-      </div>
-
-      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="3" hidden>
-        <h2 class="pp3d-sr-only">
-          <span data-lang-text="en">Selected Work II (Projects 05 to 07)</span>
-          <span data-lang-text="th">ผลงานคัดสรร II (ผลงาน 05 ถึง 07)</span>
-        </h2>
-        {WORK_II.map((p) => (
-          <button
-            type="button"
-            class="pp3d-a11y-action"
-            data-pp3d-a11y-project={p.slug}
-            data-pp3d-a11y-region={p.slug}
-          >
-            <span data-lang-text="en">Open Case Study {p.no}: {p.title} ↗</span>
-            <span data-lang-text="th">เปิดอ่านผลงาน {p.no} · {p.title} ↗</span>
-          </button>
-        ))}
-      </div>
-
-      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="4" hidden>
-        <div class="pp3d-sr-only">
-          <h2><span data-lang-text="en">Experience & Education</span><span data-lang-text="th">ประสบการณ์ทำงานและการศึกษา</span></h2>
-          <ul>
-            {experience.map((job) => (
-              <li>{job.company} — {job.title} ({job.period}): <span data-lang-text="en">{job.summary}</span><span data-lang-text="th">{job.summaryTh}</span></li>
+      {book.inner.map((spread) => (
+        <div class="pp3d-a11y-spread" data-pp3d-a11y-spread={spread.index} hidden>
+          {spread.kind === 'profile' && <>
+            <div class="pp3d-sr-only">
+              <h1><span data-lang-text="en">{profile.fullName} — {profile.role}</span><span data-lang-text="th">{profile.fullNameTh} — {profile.role}</span></h1>
+              <p><span data-lang-text="en">4+ years experience · {projectCount} case studies · Base: Bangkok, Thailand</span><span data-lang-text="th">ประสบการณ์ 4+ ปี · {projectCount} ผลงาน · กรุงเทพฯ ประเทศไทย</span></p>
+              {profile.about.map((para, i) => (
+                <p>
+                  <span data-lang-text="en">{para}</span>
+                  <span data-lang-text="th">{profile.aboutTh[i]}</span>
+                </p>
+              ))}
+            </div>
+          </>}
+          {spread.kind === 'experience' && <>
+            <div class="pp3d-sr-only">
+              <h2><span data-lang-text="en">Experience & Education</span><span data-lang-text="th">ประสบการณ์ทำงานและการศึกษา</span></h2>
+              <ul>
+                {experience.map((job) => (
+                  <li>{job.company} — {job.title} ({job.period}): <span data-lang-text="en">{job.summary}</span><span data-lang-text="th">{job.summaryTh}</span></li>
+                ))}
+              </ul>
+              <ul>
+                {education.map((ed) => (
+                  <li>{ed.school} — {ed.program} ({ed.period})</li>
+                ))}
+              </ul>
+            </div>
+          </>}
+          {spread.kind === 'skills' && <>
+            <div class="pp3d-sr-only">
+              <h2><span data-lang-text="en">Skills & Design Tools</span><span data-lang-text="th">ทักษะและเครื่องมือออกแบบ</span></h2>
+              <p><span data-lang-text="en">Core skills:</span><span data-lang-text="th">ทักษะหลัก</span> {skills.join(', ')}.</p>
+              <p><span data-lang-text="en">Tools:</span><span data-lang-text="th">เครื่องมือ</span> {Object.values(tools).map((t) => t.name).join(', ')}.</p>
+            </div>
+          </>}
+          {spread.kind === 'contact' && <>
+            <h2 class="pp3d-sr-only"><span data-lang-text="en">Contact & Social Links</span><span data-lang-text="th">ช่องทางติดต่อ</span></h2>
+            <button
+              type="button"
+              class="pp3d-a11y-action"
+              data-pp3d-a11y-copy-email
+              data-pp3d-a11y-region="copy-email"
+            >
+              <span data-lang-text="en">Copy Direct Email:</span><span data-lang-text="th">คัดลอกอีเมล</span> {contact.email}
+            </button>
+            <a
+              href={contact.linkedin.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pp3d-a11y-action"
+              data-pp3d-a11y-region="link-linkedin"
+            >
+              <span data-lang-text="en">Open LinkedIn</span><span data-lang-text="th">เปิด LinkedIn</span> ({contact.linkedin.label}) ↗
+            </a>
+            <a
+              href={contact.behance.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pp3d-a11y-action"
+              data-pp3d-a11y-region="link-behance"
+            >
+              <span data-lang-text="en">Open Behance</span><span data-lang-text="th">เปิด Behance</span> ({contact.behance.label}) ↗
+            </a>
+            <a
+              href={contact.github.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pp3d-a11y-action"
+              data-pp3d-a11y-region="link-github"
+            >
+              <span data-lang-text="en">Open GitHub</span><span data-lang-text="th">เปิด GitHub</span> ({contact.github.label}) ↗
+            </a>
+          </>}
+          {[spread.left, spread.right].map(key => {
+            const note = notes.get(key);
+            return note && <p class="pp3d-sr-only">
+              <span data-lang-text="en">{note.title[0]} · {note.caption[0]}</span>
+              <span data-lang-text="th">{note.title[1]} · {note.caption[1]}</span>
+            </p>;
+          })}
+          {spread.kind === 'gallery' && <>
+            <h2 class="pp3d-sr-only">
+              <span data-lang-text="en">{spread.label[0]}</span>
+              <span data-lang-text="th">{spread.label[1]}</span>
+            </h2>
+            {cards.filter(card => spread.cards.some(print => print.slug === card.slug)).map(p => (
+              <button type="button" class="pp3d-a11y-action"
+                data-pp3d-a11y-project={p.slug} data-pp3d-a11y-region={p.slug}>
+                <span data-lang-text="en">{p.labelEn} ↗</span>
+                <span data-lang-text="th">{p.labelTh} ↗</span>
+              </button>
             ))}
-          </ul>
-          <ul>
-            {education.map((ed) => (
-              <li>{ed.school} — {ed.program} ({ed.period})</li>
-            ))}
-          </ul>
+          </>}
+          <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto={spread.index + 1}>
+            <span data-lang-text="en">Continue to {book.navigation[spread.index + 1].labelEn} →</span>
+            <span data-lang-text="th">ไปยัง{book.navigation[spread.index + 1].labelTh} →</span>
+          </button>
         </div>
-        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="5">
-          <span data-lang-text="en">Continue to Skills & Tools →</span><span data-lang-text="th">ไปยังทักษะและเครื่องมือ →</span>
-        </button>
-      </div>
+      ))}
 
-      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="5" hidden>
-        <div class="pp3d-sr-only">
-          <h2><span data-lang-text="en">Skills & Design Tools</span><span data-lang-text="th">ทักษะและเครื่องมือออกแบบ</span></h2>
-          <p><span data-lang-text="en">Core skills:</span><span data-lang-text="th">ทักษะหลัก</span> {skills.join(', ')}.</p>
-          <p><span data-lang-text="en">Tools:</span><span data-lang-text="th">เครื่องมือ</span> {Object.values(tools).map((t) => t.name).join(', ')}.</p>
-        </div>
-        <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="6">
-          <span data-lang-text="en">Continue to Contact & Links →</span><span data-lang-text="th">ไปยังช่องทางติดต่อ →</span>
-        </button>
-      </div>
-
-      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="6" hidden>
-        <h2 class="pp3d-sr-only"><span data-lang-text="en">Contact & Social Links</span><span data-lang-text="th">ช่องทางติดต่อ</span></h2>
-        <button
-          type="button"
-          class="pp3d-a11y-action"
-          data-pp3d-a11y-copy-email
-          data-pp3d-a11y-region="copy-email"
-        >
-          <span data-lang-text="en">Copy Direct Email:</span><span data-lang-text="th">คัดลอกอีเมล</span> {contact.email}
-        </button>
-        <a
-          href={contact.linkedin.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="pp3d-a11y-action"
-          data-pp3d-a11y-region="link-linkedin"
-        >
-          <span data-lang-text="en">Open LinkedIn</span><span data-lang-text="th">เปิด LinkedIn</span> ({contact.linkedin.label}) ↗
-        </a>
-        <a
-          href={contact.behance.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="pp3d-a11y-action"
-          data-pp3d-a11y-region="link-behance"
-        >
-          <span data-lang-text="en">Open Behance</span><span data-lang-text="th">เปิด Behance</span> ({contact.behance.label}) ↗
-        </a>
-        <a
-          href={contact.github.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="pp3d-a11y-action"
-          data-pp3d-a11y-region="link-github"
-        >
-          <span data-lang-text="en">Open GitHub</span><span data-lang-text="th">เปิด GitHub</span> ({contact.github.label}) ↗
-        </a>
-      </div>
-
-      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread="7" hidden>
+      <div class="pp3d-a11y-spread" data-pp3d-a11y-spread={book.navigation.length - 1} hidden>
         <button type="button" class="pp3d-a11y-action" data-pp3d-a11y-goto="0">
           Return to Front Cover ↺
         </button>
@@ -427,13 +416,16 @@ const SHADOW_OVERLAYS = [
   </div>
 
   <!-- Shared v1.0 Case Study Readers, Lightbox & Curved Curtain Transition -->
-  <CaseStudyReaders />
+  <CaseStudyReaders selection={cards} />
   <Lightbox />
   <CurvedCurtain />
 </Base>
 
 <script>
   import type { Passport3dCallbacks, Passport3dController } from '../lib/passport3d/PassportScene3D';
+  import { book } from '../data/passport-book';
+  const lastSpread = book.navigation.length - 1;
+  const spreadTotal = String(lastSpread).padStart(2, '0');
   import { loadCoverColor, saveCoverColor, type CoverColorId } from '../lib/passport3d/passport-state';
   import { createPassportSfx } from '../lib/passport-sfx';
   import { mountStory } from '../lib/passport3d/mobile-story';
@@ -611,19 +603,20 @@ const SHADOW_OVERLAYS = [
       },
       onSpreadChange(spread, meta) {
         const lang = document.documentElement.dataset.lang === 'th' ? 'th' : 'en';
-        if (numEl) numEl.textContent = `${String(spread).padStart(2, '0')} · 07`;
+        if (numEl) numEl.textContent = `${String(spread).padStart(2, '0')} · ${spreadTotal}`;
         if (titleEl) titleEl.textContent = lang === 'th' ? meta.labelTh : meta.labelEn;
         const focused = document.activeElement;
         const leavingPanel = a11ySpreads.some((panel) =>
           Number(panel.dataset.pp3dA11ySpread) !== spread && panel.contains(focused)
         );
         if (prevBtn) prevBtn.disabled = spread <= 0;
-        if (nextBtn) nextBtn.disabled = spread >= 7;
-        workBtn?.classList.toggle('is-active', spread === 2 || spread === 3);
+        if (nextBtn) nextBtn.disabled = spread >= lastSpread;
+        workBtn?.classList.toggle('is-active', book.inner[spread - 1]?.kind === 'gallery');
         dotBtns.forEach((btn) => {
           const idx = Number(btn.dataset.pp3dGoto);
           const active = idx === spread;
           btn.classList.toggle('is-active', active);
+          if (active) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           btn.setAttribute('aria-current', active ? 'page' : 'false');
         });
         a11ySpreads.forEach((panel) => {
@@ -640,8 +633,8 @@ const SHADOW_OVERLAYS = [
           const spreadLabel = lang === 'th' ? meta.labelTh : meta.labelEn;
           const number = String(spread).padStart(2, '0');
           a11yStatus.textContent = lang === 'th'
-            ? `คู่หน้า ${number} จาก 07 · ${spreadLabel}`
-            : `Spread ${number} of 07: ${spreadLabel}`;
+            ? `คู่หน้า ${number} จาก ${spreadTotal} · ${spreadLabel}`
+            : `Spread ${number} of ${spreadTotal}: ${spreadLabel}`;
         }
       },
       onHoverChange(label) {
@@ -722,7 +715,7 @@ const SHADOW_OVERLAYS = [
     });
     workBtn?.addEventListener('click', () => {
       if (story) story.work();
-      else controller?.goToSpread(2);
+      else if (book.firstWork) controller?.goToSpread(book.firstWork);
     });
     prevBtn?.addEventListener('click', () => controller?.prev());
     nextBtn?.addEventListener('click', () => controller?.next());
@@ -1358,6 +1351,9 @@ const SHADOW_OVERLAYS = [
     text-align: center;
   }
   .pp3d-dots {
+    max-width: 35vw;
+    overflow-x: auto;
+    scrollbar-width: none;
     display: inline-flex;
     align-items: center;
     gap: 3px;

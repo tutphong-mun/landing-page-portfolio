@@ -1,5 +1,5 @@
 ---
-// Unified Full-Screen Editorial Case Study Reader for ALL 7 projects (#project-<slug>)
+// Unified Full-Screen Editorial Case Study Reader for the selected projects (#project-<slug>)
 // + Floating Cursor Tooltip ("Click to Explore full project") triggered on main Work titles.
 //
 // Layout matches the approved Sybil Husky reader architecture:
@@ -20,10 +20,26 @@ import PersonalityCast from './PersonalityCast.astro';
 import PosterDeck from './PosterDeck.astro';
 import ImageCompare from './ImageCompare.tsx';
 import ThemeToggle from './ThemeToggle.astro';
-import { projects } from '../data/projects';
+import { projects as catalog, type Project } from '../data/projects';
 import { caseStudies } from '../data/caseStudies';
 import { tools } from '../data/site';
 import { assetUrl, posterUrl } from '../lib/media';
+
+interface Props {
+  selection?: { slug: string; title: string }[];
+}
+const { selection } = Astro.props;
+type ReaderProject = Pick<Project, 'slug' | 'title' | 'tools' | 'palette' | 'spine'>;
+// Preserve catalog order for legacy routes. Passport readers follow the live prints.
+const projects: ReaderProject[] = selection?.map(({ slug, title }) => {
+  const study = caseStudies[slug];
+  if (!study) throw new Error('Missing full project in src/data/cases/' + slug + '.ts');
+  const original = catalog.find(p => p.slug === slug);
+  return {
+    slug, title, tools: study.tools ?? original?.tools ?? [], palette: original?.palette,
+    spine: original && title === original.title ? original.spine : { label: title, bg: '', ink: '' },
+  };
+}) ?? catalog.filter(project => caseStudies[project.slug]);
 ---
 
 <!-- Singleton Floating Cursor Tooltip for Project Titles -->
@@ -295,7 +311,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                     </p>
                   )}
 
-                  <dl class="cs-meta-grid">
+                  {cs.meta.length > 0 && <dl class="cs-meta-grid">
                     {cs.meta.map((m) => (
                       <div>
                         <dt>{m.label}</dt>
@@ -316,7 +332,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                         )}
                       </div>
                     ))}
-                  </dl>
+                  </dl>}
 
                   {isMetaFirst && (
                     <p class="cs-subtitle is-after-meta">
@@ -373,7 +389,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                       class:list={['cs-sec', sec.divider && 'has-divider']}
                       data-cs-section
                     >
-                      {!hideSectionHeadings && <h2 class="cs-h2">{sec.heading}</h2>}
+                      {!hideSectionHeadings && sec.heading && <h2 class="cs-h2">{sec.heading}</h2>}
 
                       {sec.paragraphs.map((para, sIdx) => (
                         <p class="cs-prose">
@@ -383,6 +399,14 @@ import { assetUrl, posterUrl } from '../lib/media';
                       ))}
 
                       {sec.blocks.map((block) => {
+                        if (block.kind === 'text') {
+                          return (
+                            <p class="cs-prose">
+                              <span data-lang-text="en">{block.en}</span>
+                              <span data-lang-text="th">{block.th}</span>
+                            </p>
+                          );
+                        }
                         if (block.kind === 'figure') {
                           const zUrl = posterUrl(block.image);
                           return (
@@ -1437,7 +1461,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                 <!-- Final Section: Tools & Project Navigation -->
                 <section class="cs-sec">
 
-                  <div class="cs-tools-bar">
+                  {p.tools.length > 0 && <div class="cs-tools-bar">
                     <span class="cs-tools-lbl">Tools &amp; Software</span>
                     <div class="cs-tools-list">
                       {p.tools.map((id) => (
@@ -1446,7 +1470,7 @@ import { assetUrl, posterUrl } from '../lib/media';
                         </span>
                       ))}
                     </div>
-                  </div>
+                  </div>}
 
                   <!-- Bottom Editorial Previous / Next Project Navigation -->
                   <nav class="cs-foot-nav" aria-label="Previous and next project">

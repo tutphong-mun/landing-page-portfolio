@@ -6,16 +6,8 @@ export interface Passport3dSpreadMeta {
   labelTh: string;
 }
 
-export const PASSPORT_3D_SPREADS: readonly Passport3dSpreadMeta[] = [
-  { index: 0, id: 'cover', labelEn: 'Cover', labelTh: 'หน้าปก' },
-  { index: 1, id: 'profile', labelEn: 'Profile', labelTh: 'ประวัติ' },
-  { index: 2, id: 'work-a', labelEn: 'Work I', labelTh: 'ผลงาน I' },
-  { index: 3, id: 'work-b', labelEn: 'Work II', labelTh: 'ผลงาน II' },
-  { index: 4, id: 'experience', labelEn: 'Experience', labelTh: 'ประสบการณ์' },
-  { index: 5, id: 'skills', labelEn: 'Skills', labelTh: 'ทักษะ' },
-  { index: 6, id: 'contact', labelEn: 'Contact', labelTh: 'ติดต่อ' },
-  { index: 7, id: 'back', labelEn: 'Back', labelTh: 'ปกหลัง' },
-] as const;
+import { book } from '../../data/passport-book';
+export const PASSPORT_3D_SPREADS: readonly Passport3dSpreadMeta[] = book.navigation;
 
 export type CoverColorId = 'navy' | 'cobalt' | 'burgundy' | 'forest' | 'cognac' | 'obsidian';
 

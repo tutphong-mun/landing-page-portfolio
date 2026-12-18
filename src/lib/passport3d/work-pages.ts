@@ -1,3 +1,5 @@
+import { book } from '../../data/passport-book';
+import type { Note, PageKey } from './book-model';
 import { projects } from '../../data/projects';
 import type { HitRegion, PageRenderState } from './textures';
 
@@ -16,59 +18,58 @@ type WorkCard = HitRegion & {
   featured: boolean;
 };
 
-function crop(name: string, focusX = 0.5, focusY = 0.5): ImageCrop {
-  return { src: '/media/' + name + '.webp', focusX, focusY };
+export type WorkPage = PageKey;
+export const WORK_PAGES: Partial<Record<PageKey, WorkCard[]>> = {};
+export const cards: WorkCard[] = [];
+export const notes = new Map<PageKey, Note>();
+export function imagePath(name: string) {
+  if (!/^[a-zA-Z0-9_/-]+$/.test(name)) throw new Error('Invalid passport image name: ' + name);
+  return '/media/' + name + '.webp';
 }
 
-// Positions are in 1024 × 1424 page pixels, before rotation around the print center.
-function workCard(
-  slug: string, x: number, y: number, degrees: number,
-  caption: [string, string], ...images: ImageCrop[]
-): WorkCard {
-  const project = projects.find(p => p.slug === slug);
-  if (!project) throw new Error('Unknown passport project ' + slug);
-  const { no, title } = project;
-  const featured = slug === 'sybil-husky';
-  return {
-    id: slug, slug, no, title, kind: 'project', caption, images, featured,
-    labelEn: 'Open ' + no + ' · ' + title,
-    labelTh: 'เปิดอ่าน ' + no + ' · ' + title,
-    x, y, w: 864, h: featured ? 1178 : 568,
-    angle: degrees * Math.PI / 180, radius: featured ? 46 : 7,
-  };
+for (const spread of book.inner) {
+  if (spread.pages) {
+    notes.set(spread.left, spread.pages[0]);
+    notes.set(spread.right, spread.pages[1]);
+  }
+  if (spread.kind !== 'gallery') continue;
+  const prints = spread.cards;
+  const split = prints.length === 1 ? 0 : Math.ceil(prints.length / 2);
+  // A solo project gets a facing detail print and one actionable card.
+  if (!split) notes.set(spread.left, {
+    title: spread.label, image: prints[0].images[0][0], caption: prints[0].caption,
+  });
+  for (const left of [true, false]) {
+    const group = left ? prints.slice(0, split) : prints.slice(split);
+    if (!group.length) continue;
+    const featured = group.length === 1;
+    const archive = spread.theme === 'mint';
+    const positions = left
+      ? (archive ? [[66,-1.1],[68,1.2]] : [[62,-2.1],[71,1.5]])
+      : (archive ? [[94,1.7],[91,-1.9]] : [[97,1.8],[91,-1.9]]);
+    WORK_PAGES[left ? spread.left : spread.right] = group.map((print, i) => {
+      const { slug, caption } = print;
+      const title = print.title ?? projects.find(p => p.slug === slug)?.title;
+      if (!title) throw new Error('Missing passport title for ' + slug);
+      const no = String(cards.length + 1).padStart(2, '0');
+      const [x, degrees] = positions[i];
+      const card: WorkCard = {
+        id: slug, slug, no, title, kind: 'project', caption, featured,
+        images: print.images.map(([name, focusX = 0.5, focusY = 0.5]) => ({ src: imagePath(name), focusX, focusY })),
+        labelEn: 'Open ' + no + ' · ' + title, labelTh: 'เปิดอ่าน ' + no + ' · ' + title,
+        x, y: 166 + i * 612, w: 864, h: featured ? 1178 : 568,
+        angle: degrees * Math.PI / 180, radius: featured ? 46 : 7,
+      };
+      cards.push(card);
+      return card;
+    });
+  }
 }
 
-export const WORK_PAGES = {
-  s2Left: [
-    workCard('k2o', 62, 166, -2.1, ['Key visual & artist posters', 'ภาพหลักและโปสเตอร์ศิลปิน'],
-      crop('01-k2o-bg-wide-800', 0.51)),
-    workCard('startup-standup', 71, 778, 1.5, ['Event identity & motion', 'อัตลักษณ์งานและโมชันกราฟิก'],
-      crop('02-standup-banner-wide-800', 0.5, 0.39)),
-  ],
-  s2Right: [
-    workCard('thumbnails-posters', 97, 166, 1.8, ['Netflix Thailand · Key art', 'Netflix Thailand · ภาพโปรโมต'],
-      crop('03-thumbs-netflix-snow-800', 0.5, 0.57)),
-    workCard('visual-content', 91, 778, -1.9, ['Editorial collage', 'ภาพคอลลาจประกอบบทความ'],
-      crop('04-content-luck-800', 0.48), crop('04-content-tree-of-alpha-800', 0.49)),
-  ],
-  s3Left: [
-    workCard('infographic', 66, 166, -1.1, ['Data visualization', 'ออกแบบภาพสื่อสารข้อมูล'],
-      crop('05-info-ev-sales-800', 0.5, 0), crop('05-info-skills-800', 0.5, 0)),
-    workCard('16-personalities', 68, 778, 1.2, ['Illustration & editorial design', 'ภาพประกอบและออกแบบหนังสือ'],
-      crop('06-16p-cover-banner-800', 0.5, 0.52)),
-  ],
-  s3Right: [
-    workCard('sybil-husky', 94, 166, 1.7, ['Visual identity · Character design · UI', 'อัตลักษณ์ภาพ · ออกแบบตัวละคร · UI'],
-      crop('07-sybil-char-supreme', 0.5, 0.34)),
-  ],
-};
-
-export const WORK_I = [...WORK_PAGES.s2Left, ...WORK_PAGES.s2Right];
-export const WORK_II = [...WORK_PAGES.s3Left, ...WORK_PAGES.s3Right];
-export type WorkPage = keyof typeof WORK_PAGES;
-export const WORK_IMAGES = Object.values(WORK_PAGES).flatMap(cards =>
-  cards.flatMap(card => card.images.map(image => image.src))
-);
+export const WORK_IMAGES = [...new Set([
+  ...cards.flatMap(card => card.images.map(image => image.src)),
+  ...Array.from(notes.values(), note => imagePath(note.image)),
+])];
 
 const hoverScale = 1.028;
 const lift = 5;
@@ -101,7 +102,9 @@ function rect(ctx: Context, x: number, y: number, w: number, h: number, radius: 
 }
 
 function header(ctx: Context, key: WorkPage, state: PageRenderState) {
-  const archive = key === 's3Left' || key === 's3Right';
+  const chapter = book.byKey.get(key)!;
+  const archive = chapter.theme === 'mint';
+  const group = [...(WORK_PAGES[chapter.left] ?? []), ...(WORK_PAGES[chapter.right] ?? [])];
   const isTh = state.lang === 'th';
   const color = archive ? pine : '#fff4dc';
   ctx.save();
@@ -125,11 +128,10 @@ function header(ctx: Context, key: WorkPage, state: PageRenderState) {
     ctx.stroke();
     ctx.restore();
     ctx.font = '700 57px ' + sans;
-    ctx.fillText((isTh ? 'ผลงานคัดสรร ' : 'Selected Work ') + (archive ? 'II' : 'I'), 151, 83);
+    ctx.fillText((isTh ? 'ผลงานคัดสรร ' : 'Selected Work ') + chapter.label[0].split(' ')[1], 151, 83, 580);
     ctx.font = '700 32px ' + mono;
     ctx.textAlign = 'right';
-    const spread = archive ? WORK_II : WORK_I;
-    ctx.fillText(spread[0].no + ' — ' + spread[spread.length - 1].no, 926, 82);
+    ctx.fillText(group[0].no + ' — ' + group[group.length - 1].no, 926, 82);
   } else {
     // Per-spread passport trail, with the count tied to the reader's visit history.
     ctx.setLineDash([10, 10]);
@@ -144,7 +146,6 @@ function header(ctx: Context, key: WorkPage, state: PageRenderState) {
     ctx.rotate(-0.36);
     ctx.fill(new Path2D('M38 0 Q36 -6 22 -6 L7 -6 -15 -34 -23 -34 -12 -6 -29 -5 -36 -15 -41 -15 -37 0 -41 15 -36 15 -29 5 -12 6 -23 34 -15 34 7 6 22 6 Q36 6 38 0'));
     ctx.restore();
-    const group = archive ? WORK_II : WORK_I;
     const visited = group.filter(card => state.visited.has(card.slug)).length;
     ctx.textAlign = 'right';
     ctx.font = isTh ? '600 34px ' + sans : '700 32px ' + mono;
@@ -251,7 +252,7 @@ function collectorCard(ctx: Context, card: WorkCard, state: PageRenderState, loo
   ctx.textAlign = 'left';
 
   ctx.font = '700 93px ' + sans;
-  ctx.fillText(card.title, 48, 870);
+  ctx.fillText(card.title, 48, 870, w - 230);
   ctx.fillStyle = '#f9f4df';
   ctx.font = '500 36px ' + sans;
   ctx.fillText(card.caption[isTh ? 1 : 0], 52, 957, w - 104);
@@ -361,7 +362,7 @@ export function drawWorkPage(
   ctx.save();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  const archive = key === 's3Left' || key === 's3Right';
+  const archive = book.byKey.get(key)!.theme === 'mint';
   const { width, height } = ctx.canvas;
   if (archive) {
     // Fine, ruled mint ledger stock.
@@ -369,7 +370,7 @@ export function drawWorkPage(
     for (let y = 136; y < height; y += 44) ctx.fillRect(0, y, width, 2);
   }
   header(ctx, key, state);
-  for (const card of WORK_PAGES[key]) drawCard(ctx, card, state, lookup, archive);
+  for (const card of WORK_PAGES[key]!) drawCard(ctx, card, state, lookup, archive);
   const pat = grain && ctx.createPattern(grain, 'repeat');
   if (pat) {
     ctx.globalCompositeOperation = 'multiply';

@@ -9,8 +9,8 @@ import {
   DOTTED_T, getCoverTheme, PASSPORT_COVER_THEMES, type CoverColorId, type CoverThemeSpec,
 } from './passport-state';
 export { getCoverTheme, PASSPORT_COVER_THEMES, type CoverColorId, type CoverThemeSpec };
-import { CONTACT_REGIONS, drawInnerPage, STOCK } from './inner-pages';
-import { drawWorkPage, WORK_IMAGES, WORK_PAGES } from './work-pages';
+import { CONTACT_REGIONS, drawInnerPage, STOCK, type InnerPage } from './inner-pages';
+import { drawWorkPage, imagePath, notes, WORK_IMAGES, WORK_PAGES } from './work-pages';
 
 const PAGE_W_PX = 1024;
 const PAGE_H_PX = 1424;
@@ -475,19 +475,9 @@ export function createPageAlphaMap(side: 'right' | 'left' = 'right'): THREE.Canv
 }
 
 /* ── 4. Hitbox Contracts & Stateful Bilingual Inner Page Texture Store ── */
-export type PageKey =
-  | 's1Left'
-  | 's1Right'
-  | 's2Left'
-  | 's2Right'
-  | 's3Left'
-  | 's3Right'
-  | 's4Left'
-  | 's4Right'
-  | 's5Left'
-  | 's5Right'
-  | 's6Left'
-  | 's6Right';
+import { book } from '../../data/passport-book';
+import type { PageKey } from './book-model';
+export type { PageKey };
 
 export interface HitRegion {
   id: string;
@@ -604,20 +594,7 @@ export async function createInnerPageTextureStore(
   const W = PAGE_W_PX;
   const H = PAGE_H_PX;
 
-  const keys: PageKey[] = [
-    's1Left',
-    's1Right',
-    's2Left',
-    's2Right',
-    's3Left',
-    's3Right',
-    's4Left',
-    's4Right',
-    's5Left',
-    's5Right',
-    's6Left',
-    's6Right',
-  ];
+  const keys = book.keys;
 
   // All occluded sheets share a small paper-colored map. Keep the shader
   // configuration stable when a print moves into or out of view.
@@ -639,20 +616,51 @@ export async function createInnerPageTextureStore(
     const grain = getCachedImg('/media/passport/paper-grain.webp');
     const halftone = getCachedImg('/media/passport/profile-halftone.webp');
 
-    switch (key) {
-      case 's2Left':
-      case 's2Right':
-      case 's3Left':
-      case 's3Right': {
-        const stock = key === 's3Left' ? '#eff3db' : key === 's3Right' ? '#b4e2cf' : '#e43639';
-        drawPaperBase(ctx, W, H, stock, grain, key.endsWith('Left') ? 'left' : 'right');
-        drawWorkPage(ctx, key, state, getCachedImg, grain);
-        break;
+    const left = key.endsWith('Left');
+    const side = left ? 'left' : 'right';
+    const note = notes.get(key);
+    if (note) {
+      drawPaperBase(ctx, W, H, '#fff6e3', grain, side);
+      const image = getCachedImg(imagePath(note.image));
+      const lang = state.lang === 'th' ? 1 : 0;
+      ctx.fillStyle = '#173353';
+      ctx.font = '700 62px "Space Grotesk", "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText(note.title[lang], 92, 142, W - 184);
+      ctx.strokeStyle = '#17335344';
+      ctx.lineWidth = 2;
+      for (let y = 195; y <= 1350; y += 62) {
+        ctx.beginPath();
+        ctx.moveTo(90, y);
+        ctx.lineTo(W - 90, y);
+        ctx.stroke();
       }
-
-      default:
-        drawPaperBase(ctx, W, H, STOCK[key], grain, key.endsWith('Left') ? 'left' : 'right');
-        drawInnerPage(ctx, key, state, halftone);
+      ctx.save();
+      ctx.translate(W / 2, 680);
+      ctx.rotate(left ? -0.035 : 0.035);
+      ctx.shadowColor = '#34251550';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+      ctx.fillStyle = '#fff';
+      if (image) {
+        const scale = Math.min(802 / image.width, 860 / image.height);
+        const w = image.width * scale, h = image.height * scale;
+        ctx.fillRect(-w / 2 - 24, -h / 2 - 24, w + 48, h + 56);
+        ctx.shadowColor = 'transparent';
+        ctx.drawImage(image, -w / 2, -h / 2, w, h);
+        ctx.fillStyle = '#e6cb91bb';
+        ctx.fillRect(-115, -h / 2 - 48, 230, 56);
+      }
+      ctx.restore();
+      ctx.font = '500 36px "Space Grotesk", "IBM Plex Sans Thai", sans-serif';
+      ctx.fillText(note.caption[lang], 92, 1296, W - 184);
+    } else if (WORK_PAGES[key]) {
+      const mint = book.byKey.get(key)!.theme === 'mint';
+      drawPaperBase(ctx, W, H, mint ? (left ? '#eff3db' : '#b4e2cf') : '#e43639', grain, side);
+      drawWorkPage(ctx, key, state, getCachedImg, grain);
+    } else {
+      const preset = key as InnerPage;
+      drawPaperBase(ctx, W, H, STOCK[preset], grain, side);
+      drawInnerPage(ctx, preset, state, halftone);
     }
 
     ctx.restore();

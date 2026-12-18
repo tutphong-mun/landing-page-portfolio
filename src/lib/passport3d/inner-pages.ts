@@ -1,10 +1,12 @@
 import { contact, education, experience, profile, skills, tools } from '../../data/site';
 import { generatePassportMrz } from '../mrz';
-import type { HitRegion, PageKey, PageRenderState } from './textures';
-import { WORK_I, WORK_II, type WorkPage } from './work-pages';
+import type { HitRegion, PageRenderState } from './textures';
+import { cards } from './work-pages';
+
+import { book } from '../../data/passport-book';
 
 // Artwork and pointer targets share the same 1024 × 1424 print coordinates.
-type InnerPage = Exclude<PageKey, WorkPage>;
+export type InnerPage = `${'profile' | 'experience' | 'skills' | 'contact'}${'Left' | 'Right'}`;
 type Pen = CanvasRenderingContext2D;
 const blue = '#183ba5';
 const red = '#bf302d';
@@ -13,15 +15,15 @@ const paper = '#fff9e9';
 const sans = '"Space Grotesk", "IBM Plex Sans Thai", sans-serif';
 const mono = 'ui-monospace, Menlo, "IBM Plex Sans Thai", monospace';
 const count = (n: number) => String(n).padStart(2, '0');
-const projectCount = count(WORK_I.length + WORK_II.length);
+const projectCount = count(cards.length);
 const kit = Object.values(tools);
 const mrz = generatePassportMrz();
 
 export const STOCK: Record<InnerPage, string> = {
-  s1Left: '#d9eafa', s1Right: '#fff9ee',
-  s4Left: '#fff2dc', s4Right: '#fff2dc',
-  s5Left: '#ffd552', s5Right: '#fff6df',
-  s6Left: '#faf4e4', s6Right: '#2245ad',
+  profileLeft: '#d9eafa', profileRight: '#fff9ee',
+  experienceLeft: '#fff2dc', experienceRight: '#fff2dc',
+  skillsLeft: '#ffd552', skillsRight: '#fff6df',
+  contactLeft: '#faf4e4', contactRight: '#2245ad',
 };
 
 const networks = [
@@ -29,12 +31,12 @@ const networks = [
 ] as const;
 
 export const CONTACT_REGIONS = {
-  s6Left: networks.map(([id, title], i) => ({
+  contactLeft: networks.map(([id, title], i) => ({
     id: 'link-' + id, kind: 'link' as const, href: contact[id].href,
     labelEn: 'Open ' + title + ' ↗', labelTh: 'เปิด ' + title + ' ↗',
     x: 64, y: 873 + i * 158, w: 862, h: 134,
   })),
-  s6Right: [{
+  contactRight: [{
     id: 'copy-email', kind: 'email', labelEn: 'Copy ' + contact.email,
     labelTh: 'คัดลอก ' + contact.email, x: 98, y: 534, w: 850, h: 168,
   }],
@@ -325,7 +327,7 @@ function links(c: Pen, state: PageRenderState) {
     rule(c, 64, y + 83, 860, '#17243d4d');
   });
   text(c, th ? 'ช่องทางออนไลน์' : 'FIND ME ONLINE', 64, 795, 35, blue, 'left', 860, mono);
-  CONTACT_REGIONS.s6Left.forEach(({ id, x, y, w, h }, i) => {
+  CONTACT_REGIONS.contactLeft.forEach(({ id, x, y, w, h }, i) => {
     const [key, title] = networks[i];
     const active = state.hoveredId === id;
     const fg = active ? paper : blue;
@@ -340,7 +342,7 @@ function invitation(c: Pen, state: PageRenderState) {
   const th = state.lang === 'th';
   text(c, th ? 'มาร่วมงาน' : 'LET’S WORK', 92, 259, 141, paper);
   text(c, th ? 'กันครับ' : 'TOGETHER', 92, 396, 141, paper);
-  const [{ x, y, w, h, id }] = CONTACT_REGIONS.s6Right;
+  const [{ x, y, w, h, id }] = CONTACT_REGIONS.contactRight;
   const active = state.hoveredId === id;
   const status = state.copiedEmail ? (th ? 'คัดลอกแล้ว ✓' : 'Copied ✓')
     : state.copyFailed ? (th ? 'คัดลอกไม่สำเร็จ · ลองอีกครั้ง' : 'Copy failed · Try again')
@@ -389,31 +391,31 @@ export function drawInnerPage(c: Pen, key: InnerPage, state: PageRenderState, ph
   const th = state.lang === 'th';
   const left = key.endsWith('Left');
   const headings: Record<InnerPage, string> = {
-    s1Left: th ? 'ข้อมูลส่วนตัว' : 'PROFILE',
-    s1Right: th ? 'รู้จักปั้น' : 'DESIGNER, STAMPED',
-    s4Left: th ? 'ประสบการณ์ทำงาน' : 'EXPERIENCE',
-    s4Right: th ? 'ประวัติการทำงาน' : 'WORK VISAS',
-    s5Left: th ? 'ความถนัด' : 'SPECIALTIES',
-    s5Right: th ? 'เครื่องมือออกแบบ' : 'DESIGN TOOLS',
-    s6Left: th ? 'สรุปผลงาน' : 'BY THE NUMBERS',
-    s6Right: th ? 'ติดต่อ' : 'CONTACT',
+    profileLeft: th ? 'ข้อมูลส่วนตัว' : 'PROFILE',
+    profileRight: th ? 'รู้จักปั้น' : 'DESIGNER, STAMPED',
+    experienceLeft: th ? 'ประสบการณ์ทำงาน' : 'EXPERIENCE',
+    experienceRight: th ? 'ประวัติการทำงาน' : 'WORK VISAS',
+    skillsLeft: th ? 'ความถนัด' : 'SPECIALTIES',
+    skillsRight: th ? 'เครื่องมือออกแบบ' : 'DESIGN TOOLS',
+    contactLeft: th ? 'สรุปผลงาน' : 'BY THE NUMBERS',
+    contactRight: th ? 'ติดต่อ' : 'CONTACT',
   };
   const x = left ? 64 : 98;
-  const color = key === 's6Right' ? paper : key.startsWith('s1') ? blue : ink;
+  const color = key === 'contactRight' ? paper : key.startsWith('profile') ? blue : ink;
   c.save();
   c.textBaseline = 'middle';
   text(c, headings[key], x, 85, 56, color, 'left', 730);
-  text(c, '0' + key[1], x + 860, 85, 38, color, 'right', 105, mono);
+  text(c, count(book.byKey.get(key)!.index), x + 860, 85, 38, color, 'right', 105, mono);
   rule(c, x, 140, 860, color, 5);
   switch (key) {
-    case 's1Left': identity(c, th, photo); break;
-    case 's1Right': about(c, th); break;
-    case 's4Left':
-    case 's4Right': historyPage(c, th, left); break;
-    case 's5Left': disciplines(c, th); break;
-    case 's5Right': postage(c); break;
-    case 's6Left': links(c, state); break;
-    case 's6Right': invitation(c, state); break;
+    case 'profileLeft': identity(c, th, photo); break;
+    case 'profileRight': about(c, th); break;
+    case 'experienceLeft':
+    case 'experienceRight': historyPage(c, th, left); break;
+    case 'skillsLeft': disciplines(c, th); break;
+    case 'skillsRight': postage(c); break;
+    case 'contactLeft': links(c, state); break;
+    case 'contactRight': invitation(c, state); break;
   }
   c.restore();
 }
