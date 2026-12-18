@@ -2,7 +2,7 @@
 
 > **For remote agents and other chats** — Read this file and verify your branch and worktree before editing. Follow Section 7 for Passport collaboration and production work.
 
-_Last updated: 2026-12-17 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** & **`v3.0` (`dev-3.0` — `/passport` WIP)** · Live URL: https://tutphong.com_
+_Last updated: 2026-12-18 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** & **`v3.0` (`dev-3.0` — `/passport` WIP)** · Live URL: https://tutphong.com_
 
 ---
 
@@ -63,6 +63,14 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 ---
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
+
+- **2026-12-18 — Passport 3D CP07 on `dev-3.0-codex` (base `6821bfc`)**
+  - On `/`, pause the internal Three r183 animation clock between renders, share deformation results across resting sheets and skip identical resize events. The private clock adapter falls back to native Three behavior on other revisions. Recheck it on upgrades.
+  - Reuse one full-size raster canvas for all 12 separate page textures. Send exposed faces to the renderer immediately, then prepare remaining prints one per idle task. Repaint the same mat texture on theme changes. The shared K2O wristband component now imports WebGL near its viewport, with owner approval.
+  - M1 Pro, in-app WebGPU browser, 1280×720, DPR 2, local builds. Median navigation-to-first-render-return over three reloads fell from 727.1 to 450.4 ms. Estimated 2D canvas allocation (width × height × 4, not total RAM or VRAM) fell from 135.29 to 64.11 MiB. At 390×844, initial decoded JS fell from 1,151 to 445 KiB. The temporary measurement harness was outside the shipped app.
+  - On 00 → 01 → 02 → 07 → 00, sheet update time totaled 499.1 vs 270.8 ms. Median frame spacing stayed at 16.7 ms and p95 moved from 17.6 to 18.6 ms in this sample. CP06 had 667 internal ticks but zero renders in 5.6 s at rest. CP07 had zero ticks, frame requests or extra renders over 305.6 s on Work I, then resumed on navigation. System thermal readings were nominal in all ten samples. Power and total device GPU activity cannot be attributed to this page.
+  - Verified 574 sheet poses plus 28 stack copies, 100 clock cycles, page texture uploads and cleanup, bilingual Work and Contact, mobile K2O wristbands and case return. Chrome Guest and Safari exercised WebGPU idle and navigation. The forced WebGL2 test also resumed from idle. First observed Safari load was 10.97 s vs 0.795 s median across three reloads. Investigate this separately. Build and diff checks passed.
+  - AGY can review the local Codex branch read-only. Fresh Safari startup, physical touch, clipboard permissions and controlled battery and thermal comparisons remain pending. No push, merge back or production deployment.
 
 - **2026-12-17 — Passport 3D CP06 on `dev-3.0-codex` (base `e4abf7f`)**
   - Added a bilingual 14-page full-screen Story on `/` at widths up to 800px and up to 960px for coarse pointers. The desktop scene loads dynamically on wider screens and is disposed when switching to Story. The separate CSS route `/passport` is unchanged.

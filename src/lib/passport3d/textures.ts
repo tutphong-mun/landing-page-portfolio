@@ -66,10 +66,24 @@ function toTexture(canvas: HTMLCanvasElement, srgb = true, maxAniso = 8): THREE.
 export async function createCuttingMatTexture(
   darkMode: boolean,
   maxAniso = 8,
-): Promise<THREE.CanvasTexture> {
-  const W = 2048;
-  const H = 1280;
-  const [c, ctx] = makeCanvas(W, H);
+) {
+  const [canvas, ctx] = makeCanvas(2048, 1280);
+  const grain = await loadImage('/media/passport/mat-grain-overlay.webp');
+  paintCuttingMat(ctx, darkMode, grain);
+  const texture = toTexture(canvas, true, maxAniso);
+  return {
+    texture,
+    setDarkMode(next: boolean) {
+      if (darkMode === next) return;
+      darkMode = next;
+      paintCuttingMat(ctx, darkMode, grain);
+      texture.needsUpdate = true;
+    },
+  };
+}
+
+function paintCuttingMat(ctx: CanvasRenderingContext2D, darkMode: boolean, grain: HTMLImageElement | null) {
+  const { width: W, height: H } = ctx.canvas;
 
   const grad = ctx.createRadialGradient(W * 0.48, H * 0.44, 140, W * 0.5, H * 0.5, W * 0.74);
   if (darkMode) {
@@ -84,7 +98,6 @@ export async function createCuttingMatTexture(
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  const grain = await loadImage('/media/passport/mat-grain-overlay.webp');
   if (grain) {
     ctx.save();
     ctx.globalAlpha = darkMode ? 0.35 : 0.5;
@@ -178,8 +191,6 @@ export async function createCuttingMatTexture(
     ctx.fillText(String(j), padX - 30, y);
     ctx.fillText(String(j), padX + gridW + 30, y);
   }
-
-  return toTexture(c, true, maxAniso);
 }
 
 /* ── 2. PBR Multi-Color Leather Cover Maps ── */
@@ -508,9 +519,10 @@ export interface PageRenderState {
 }
 
 export interface InnerPageTextureStore {
-  textures: Record<PageKey, THREE.CanvasTexture>;
-  redrawPage(key: PageKey, state: PageRenderState): void;
-  redrawAll(state: PageRenderState): void;
+  bind(key: PageKey, material: THREE.MeshStandardMaterial): void;
+  paint(first: number, last: number): void;
+  prepareOne(): boolean;
+  invalidate(key?: PageKey): void;
   dispose(): void;
 }
 
@@ -575,13 +587,14 @@ function drawPaperBase(
 }
 
 export async function createInnerPageTextureStore(
-  initialState: PageRenderState,
+  renderer: THREE.WebGPURenderer,
+  state: PageRenderState,
   maxAniso = 8,
 ): Promise<InnerPageTextureStore> {
   await Promise.all([
     loadImage('/media/passport/paper-grain.webp'),
     loadImage('/media/passport/profile-halftone.webp'),
-    ...[500, 700].flatMap(weight => [
+    ...[500, 600, 700].flatMap(weight => [
       document.fonts.load(weight + ' 36px "Space Grotesk"', 'Passport').catch(() => []),
       document.fonts.load(weight + ' 36px "IBM Plex Sans Thai"', 'ปั้น').catch(() => []),
     ]),
@@ -606,19 +619,23 @@ export async function createInnerPageTextureStore(
     's6Right',
   ];
 
-  const canvases = {} as Record<PageKey, HTMLCanvasElement>;
-  const ctxs = {} as Record<PageKey, CanvasRenderingContext2D>;
-  const textures = {} as Record<PageKey, THREE.CanvasTexture>;
+  // All occluded sheets share a small paper-colored map. Keep the shader
+  // configuration stable when a print moves into or out of view.
+  const [paper, paperCtx] = makeCanvas(2, 2);
+  paperCtx.fillStyle = '#fff9ee';
+  paperCtx.fillRect(0, 0, 2, 2);
+  const blank = toTexture(paper, true, maxAniso);
+  const materials = new Map<PageKey, THREE.MeshStandardMaterial>();
 
-  for (const k of keys) {
-    const [c, ctx] = makeCanvas(W, H);
-    canvases[k] = c;
-    ctxs[k] = ctx;
-    textures[k] = toTexture(c, true, maxAniso);
-  }
+  // Reuse one raster surface. Each print has its own GPU texture. Commit
+  // the canvas with initTexture before the next face overwrites its pixels.
+  const [canvas, ctx] = makeCanvas(W, H);
+  const prints = new Map<PageKey, THREE.CanvasTexture>();
+  const dirty = new Set(keys);
 
-  const drawPage = (key: PageKey, state: PageRenderState) => {
-    const ctx = ctxs[key];
+  function drawPage(key: PageKey) {
+    if (!dirty.delete(key)) return;
+    ctx.save();
     const grain = getCachedImg('/media/passport/paper-grain.webp');
     const halftone = getCachedImg('/media/passport/profile-halftone.webp');
 
@@ -638,25 +655,41 @@ export async function createInnerPageTextureStore(
         drawInnerPage(ctx, key, state, halftone);
     }
 
-    textures[key].needsUpdate = true;
-  };
-
-  const redrawPage = (key: PageKey, state: PageRenderState) => {
-    drawPage(key, state);
-  };
-
-  const redrawAll = (state: PageRenderState) => {
-    keys.forEach((k) => drawPage(k, state));
-  };
-
-  redrawAll(initialState);
+    ctx.restore();
+    let texture = prints.get(key);
+    if (!texture) {
+      texture = toTexture(canvas, true, maxAniso);
+      prints.set(key, texture);
+      materials.get(key)!.map = texture;
+    } else {
+      texture.needsUpdate = true;
+    }
+    renderer.initTexture(texture);
+  }
 
   return {
-    textures,
-    redrawPage,
-    redrawAll,
+    bind(key, material) {
+      materials.set(key, material);
+      material.map = blank;
+    },
+    invalidate(key) {
+      if (key) dirty.add(key);
+      else keys.forEach(k => dirty.add(k));
+    },
+    paint(first, last) {
+      if (!dirty.size) return;
+      for (let i = (first - 1) * 2; i < last * 2; i++) drawPage(keys[i]);
+    },
+    prepareOne() {
+      const next = dirty.values().next();
+      if (!next.done) drawPage(next.value);
+      return dirty.size > 0;
+    },
     dispose() {
-      keys.forEach((k) => textures[k].dispose());
+      blank.dispose();
+      prints.forEach(texture => texture.dispose());
+      prints.clear();
+      materials.clear();
     },
   };
 }

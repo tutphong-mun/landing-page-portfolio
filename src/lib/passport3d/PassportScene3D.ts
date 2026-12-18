@@ -295,7 +295,17 @@ function createStackEdge(left: boolean) {
   return { mesh, update };
 }
 
-function deformPaperSheet(sheet: PaperSheet3D, openAmount: number) {
+// Shared by every row and sheet. Only the bend, tilt and binding lift vary.
+const bends = Array.from({ length: SEG_X }, (_, i) => {
+  const u = (i + 0.5) / SEG_X;
+  return {
+    curve: 0.24 - 0.56 * Math.pow(u, 0.68),
+    twist: 0.022 * u,
+    lift: 0.075 * Math.sin(Math.PI * clamp(u / 0.38, 0, 1)),
+  };
+});
+
+function deformPaperSheet(sheet: PaperSheet3D, openAmount: number, template?: PaperSheet3D) {
   const p = clamp(sheet.progress, 0, 1);
   const open = clamp(openAmount, 0, 1);
   const dirSign = sheet.dirHint >= 0 ? 1 : -1;
@@ -312,7 +322,23 @@ function deformPaperSheet(sheet: PaperSheet3D, openAmount: number) {
   sheet.lastDeformOpen = open;
   sheet.lastDeformDir = dirSign;
 
+  // Resting sheets on one side have identical local coordinates. Copy the
+  // first sheet of the stack, keeping independent buffers for the next turn.
+  if (template) {
+    const copyFace = (to: THREE.BufferGeometry, from: THREE.BufferGeometry) => {
+      const { position, normal } = to.attributes;
+      position.array.set(from.attributes.position.array);
+      normal.array.set(from.attributes.normal.array);
+      position.needsUpdate = normal.needsUpdate = true;
+    };
+    copyFace(sheet.frontGeo, template.frontGeo);
+    copyFace(sheet.backGeo, template.backGeo);
+    return;
+  }
+
   const arch = Math.sin(Math.PI * p);
+  const curl = dirSign * arch;
+  const binding = (1 - arch) ** 2 * open * (p < 0.5 ? 1 : -1);
   const du = PAGE_W / SEG_X;
   const cols = SEG_X + 1;
   const thetaBase = Math.PI * p;
@@ -330,25 +356,10 @@ function deformPaperSheet(sheet: PaperSheet3D, openAmount: number) {
     for (let i = 0; i <= SEG_X; i++) {
       const idx = j * cols + i;
       frontPos.setXYZ(idx, x, y, z);
-      backPos.setXYZ(idx, x, y, z);
 
       if (i < SEG_X) {
-        const uMid = (i + 0.5) / SEG_X;
-        // Monotonic heavy-paper sweep: spine leads smoothly out of binding, outer half trails cleanly (zero S-kink)
-        const monotonicCurve = 0.24 - 0.56 * Math.pow(uMid, 0.68);
-        const flipCurl =
-          dirSign * arch * monotonicCurve +
-          dirSign * 0.022 * arch * zNorm * uMid;
-        // Subtle binding gutter pillowing when resting flat; fades out rapidly during active flip
-        const restWeight = (1 - arch) * (1 - arch);
-        const restArch =
-          restWeight *
-          open *
-          0.075 *
-          Math.sin(Math.PI * clamp(uMid / 0.38, 0, 1)) *
-          (p < 0.5 ? 1 : -1);
-
-        const phi = thetaBase + flipCurl + restArch;
+        const { curve, twist, lift } = bends[i];
+        const phi = thetaBase + curl * (curve + twist * zNorm) + binding * lift;
         x += Math.cos(phi) * du;
         y += Math.sin(phi) * du;
       }
@@ -428,6 +439,22 @@ function createStudioEnvironment(renderer: THREE.WebGPURenderer): THREE.RenderTa
   }
 }
 
+// Three r183 starts an internal RAF in init(), even with setAnimationLoop(null).
+// Keep Three's own node clock running during motion only. The private adapter
+// is optional: if the engine changes, leave the default clock alone.
+function demandClock(renderer: THREE.WebGPURenderer) {
+  const clock = renderer._animation;
+  if (THREE.REVISION !== '183' || typeof clock?.stop !== 'function' ||
+      typeof clock.start !== 'function' || renderer.getAnimationLoop() !== null) return;
+  let running = true;
+  return (active: boolean) => {
+    if (active === running) return;
+    if (active) clock.start();
+    else clock.stop();
+    running = active;
+  };
+}
+
 export async function mountPassportScene3D(
   host: HTMLElement,
   callbacks: Passport3dCallbacks = {},
@@ -455,6 +482,8 @@ export async function mountPassportScene3D(
     await renderer.init();
   }
 
+  const setClockActive = demandClock(renderer);
+  setClockActive?.(false);
   const backend = renderer.backend as unknown as { isWebGPUBackend?: boolean };
   const backendName: 'WebGPU' | 'WebGL2' = backend?.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
 
@@ -545,11 +574,10 @@ export async function mountPassportScene3D(
     copiedEmail: false,
   };
 
-  const [matDayTex, matDarkTex, coverPbr, pageStore, postcardTex, craftStickerTex] = await Promise.all([
-    createCuttingMatTexture(false, maxAniso),
-    createCuttingMatTexture(true, maxAniso),
+  const [mat, coverPbr, pageStore, postcardTex, craftStickerTex] = await Promise.all([
+    createCuttingMatTexture(isDarkInit, maxAniso),
     createCoverPbrTextures(currentCoverColor, maxAniso),
-    createInnerPageTextureStore(renderState, maxAniso),
+    createInnerPageTextureStore(renderer, renderState, maxAniso),
     loadStickerTexture('/media/passport/postcard-bangkok.webp', maxAniso),
     loadStickerTexture('/media/passport/sticker-bkk-craft.webp', maxAniso),
   ]);
@@ -561,7 +589,7 @@ export async function mountPassportScene3D(
   const matGeo = new THREE.PlaneGeometry(24, 15);
   matGeo.rotateX(-Math.PI / 2);
   const matMaterial = new THREE.MeshStandardMaterial({
-    map: isDarkInit ? matDarkTex : matDayTex,
+    map: mat.texture,
     roughness: 0.92,
     metalness: 0.01,
     envMapIntensity: 0.2,
@@ -622,13 +650,13 @@ export async function mountPassportScene3D(
 
   const endpaperLeftGeo = createDeformableSheetGeometry(true);
   const endpaperLeftMat = new THREE.MeshStandardMaterial({
-    map: pageStore.textures.s1Left,
     alphaMap: pageAlphaLeft,
     alphaTest: 0.5,
     roughness: 0.88,
     metalness: 0.01,
     envMapIntensity: 0.22,
   });
+  pageStore.bind('s1Left', endpaperLeftMat);
   const endpaperLeftMesh = new THREE.Mesh(endpaperLeftGeo, endpaperLeftMat);
   endpaperLeftMesh.position.set(0, -0.002, 0);
   endpaperLeftMesh.receiveShadow = true;
@@ -655,13 +683,13 @@ export async function mountPassportScene3D(
 
   const endpaperRightGeo = createDeformableSheetGeometry(false);
   const endpaperRightMat = new THREE.MeshStandardMaterial({
-    map: pageStore.textures.s6Right,
     alphaMap: pageAlphaRight,
     alphaTest: 0.5,
     roughness: 0.88,
     metalness: 0.01,
     envMapIntensity: 0.22,
   });
+  pageStore.bind('s6Right', endpaperRightMat);
   const endpaperRightMesh = new THREE.Mesh(endpaperRightGeo, endpaperRightMat);
   // Both inserts live in the back cover pocket, below the printed Contact page.
   const insertY = BOARD_TOTAL_THICK + 0.002;
@@ -796,7 +824,6 @@ export async function mountPassportScene3D(
     const backGeo = createDeformableSheetGeometry(true);
 
     const frontMat = new THREE.MeshStandardMaterial({
-      map: pageStore.textures[frontKey],
       alphaMap: pageAlphaRight,
       alphaTest: 0.5,
       roughness: 0.86,
@@ -804,7 +831,6 @@ export async function mountPassportScene3D(
       envMapIntensity: 0.22,
     });
     const backMat = new THREE.MeshStandardMaterial({
-      map: pageStore.textures[backKey],
       alphaMap: pageAlphaLeft,
       alphaTest: 0.5,
       roughness: 0.86,
@@ -812,6 +838,8 @@ export async function mountPassportScene3D(
       envMapIntensity: 0.22,
     });
 
+    pageStore.bind(frontKey, frontMat);
+    pageStore.bind(backKey, backMat);
     const frontMesh = new THREE.Mesh(frontGeo, frontMat);
     frontMesh.castShadow = true;
     frontMesh.receiveShadow = true;
@@ -940,7 +968,7 @@ export async function mountPassportScene3D(
       renderState.hoveredId = null;
       hoveredPageKey = null;
       if (prevKey) {
-        pageStore.redrawPage(prevKey, renderState);
+        pageStore.invalidate(prevKey);
         invalidate();
       }
       callbacks.onHoverChange?.(null);
@@ -1149,8 +1177,6 @@ export async function mountPassportScene3D(
   };
 
   const onPointerMove = (e: PointerEvent) => {
-    const rect = renderer.domElement.getBoundingClientRect();
-
     if (!pointerDown) {
       if (inspection.active) return;
       if (currentSpread === 0 || currentSpread === MAX_SPREAD) {
@@ -1167,8 +1193,8 @@ export async function mountPassportScene3D(
           const prevKey = hoveredPageKey;
           renderState.hoveredId = nextId;
           hoveredPageKey = nextKey;
-          if (prevKey && prevKey !== nextKey) pageStore.redrawPage(prevKey, renderState);
-          if (nextKey) pageStore.redrawPage(nextKey, renderState);
+          if (prevKey && prevKey !== nextKey) pageStore.invalidate(prevKey);
+          if (nextKey) pageStore.invalidate(nextKey);
           renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
           callbacks.onHoverChange?.(
             hit ? (renderState.lang === 'th' ? hit.region.labelTh : hit.region.labelEn) : null,
@@ -1180,6 +1206,7 @@ export async function mountPassportScene3D(
     }
 
     if (e.pointerId !== pointerId) return;
+    const rect = renderer.domElement.getBoundingClientRect();
     const dx = e.clientX - dragStartX;
     const dy = e.clientY - dragStartY;
     if (!dragMoved && Math.hypot(dx, dy) > 6) {
@@ -1271,7 +1298,7 @@ export async function mountPassportScene3D(
     sfx.play('stamp');
     renderState.entrySlug = slug;
     if (pageKey) {
-      pageStore.redrawPage(pageKey, renderState);
+      pageStore.invalidate(pageKey);
       invalidate();
     }
     const delay = reducedMotionMq.matches ? 0 : 340;
@@ -1297,7 +1324,7 @@ export async function mountPassportScene3D(
     if (disposed) return;
     renderState.copiedEmail = copied;
     renderState.copyFailed = !copied;
-    pageStore.redrawPage('s6Right', renderState);
+    pageStore.invalidate('s6Right');
     invalidate();
     if (copied) {
       sfx.play('copy');
@@ -1310,7 +1337,7 @@ export async function mountPassportScene3D(
       renderState.copiedEmail = false;
       renderState.copyFailed = false;
       if (!disposed) {
-        pageStore.redrawPage('s6Right', renderState);
+        pageStore.invalidate('s6Right');
         invalidate();
       }
     }, 2400);
@@ -1322,8 +1349,8 @@ export async function mountPassportScene3D(
     const nextKey = regionId ? (REGION_TO_PAGE_KEY[regionId] ?? null) : null;
     renderState.hoveredId = regionId;
     hoveredPageKey = nextKey;
-    if (prevKey && prevKey !== nextKey) pageStore.redrawPage(prevKey, renderState);
-    if (nextKey) pageStore.redrawPage(nextKey, renderState);
+    if (prevKey && prevKey !== nextKey) pageStore.invalidate(prevKey);
+    if (nextKey) pageStore.invalidate(nextKey);
     invalidate();
   };
 
@@ -1519,9 +1546,30 @@ export async function mountPassportScene3D(
   window.addEventListener('hashchange', onHashChange);
 
   /* ── 10. Resize & Render-on-Demand Animation Loop (0 FPS Idle, <=60 FPS Active) ── */
+  // One bounded job per idle period, only after a frame has settled.
+  // Turning immediately is safe: paint() prepares exposed faces synchronously.
+  let cancelPreparation: (() => void) | undefined;
+  const preparePages = () => {
+    if (cancelPreparation) return;
+    const run = () => {
+      cancelPreparation = undefined;
+      if (disposed || rafId || document.hidden || document.querySelector('dialog[open]')) return;
+      if (pageStore.prepareOne()) preparePages();
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(run);
+      cancelPreparation = () => window.cancelIdleCallback(id);
+    } else {
+      const id = window.setTimeout(run, 50);
+      cancelPreparation = () => window.clearTimeout(id);
+    }
+  };
+
   const renderFrame = (now: number) => {
     rafId = 0;
     if (disposed || document.hidden || document.querySelector('dialog[open]')) {
+      setClockActive?.(false);
+      lastPhysicsNow = 0;
       return;
     }
 
@@ -1583,6 +1631,10 @@ export async function mountPassportScene3D(
     bindingStaplesGroup.visible = openOnly > 0.65;
 
     let sheetsMoving = false;
+    let firstSpread = 1;
+    let lastSpread = 1;
+    let leftTemplate: PaperSheet3D | undefined;
+    let rightTemplate: PaperSheet3D | undefined;
     paperSheets.forEach((sheet) => {
       if (sheet.progress !== sheet.targetProgress) {
         const elapsed = now - sheet.animStartTime;
@@ -1606,8 +1658,16 @@ export async function mountPassportScene3D(
       sheet.group.position.x = 0;
       sheet.group.position.y = lerp(rightStackY, leftStackY, sheet.progress) + liftArc;
 
-      deformPaperSheet(sheet, openOnly);
+      const p = sheet.progress;
+      deformPaperSheet(sheet, openOnly, p === 0 ? rightTemplate : p === 1 ? leftTemplate : undefined);
+      if (p === 0) rightTemplate ??= sheet;
+      if (p === 1) leftTemplate ??= sheet;
+      if (p === 1 && sheet.index === firstSpread) firstSpread++;
+      if (p > 0) lastSpread = sheet.index + 1;
     });
+
+    // Use actual sheet positions, not the destination of a drag or jump.
+    pageStore.paint(firstSpread, lastSpread);
 
     // Center passport smoothly (frame-rate independent)
     const centerRate =
@@ -1666,23 +1726,30 @@ export async function mountPassportScene3D(
     if (needsMoreFrames && !document.hidden && !document.querySelector('dialog[open]')) {
       rafId = window.requestAnimationFrame(renderFrame);
     } else {
-      // Loop goes completely idle (0 FPS) until next invalidate()
+      setClockActive?.(false);
       lastPhysicsNow = 0;
+      preparePages();
     }
   };
 
   scheduleRenderFn = () => {
     if (disposed || document.hidden || document.querySelector('dialog[open]')) return;
     if (!rafId) {
+      setClockActive?.(true);
       lastPhysicsNow = performance.now();
       rafId = window.requestAnimationFrame(renderFrame);
     }
   };
 
+  let lastWidth = 0;
+  let lastHeight = 0;
   const resize = () => {
     const rect = host.getBoundingClientRect();
     const w = Math.max(320, Math.round(rect.width));
     const h = Math.max(240, Math.round(rect.height));
+    if (w === lastWidth && h === lastHeight) return;
+    lastWidth = w;
+    lastHeight = h;
     renderer.setSize(w, h, false);
     updateCameraFit(w, h);
     invalidate();
@@ -1693,6 +1760,7 @@ export async function mountPassportScene3D(
 
   const onVisibility = () => {
     if (document.hidden) {
+      setClockActive?.(false);
       cancelDeskDrag();
       if (rafId) {
         window.cancelAnimationFrame(rafId);
@@ -1710,18 +1778,10 @@ export async function mountPassportScene3D(
   };
   document.addEventListener('close', onDialogClose, true);
 
-  document.fonts?.ready.then(() => {
-    if (!disposed) {
-      pageStore.redrawAll(renderState);
-      invalidate();
-    }
-  });
-
   const initialHashSpread = parseHashSpread();
   if (initialHashSpread !== null && initialHashSpread !== 0) {
     goToSpread(initialHashSpread, true);
   } else {
-    paperSheets.forEach((s) => deformPaperSheet(s, 0));
     emitSpread();
     invalidate();
   }
@@ -1735,8 +1795,7 @@ export async function mountPassportScene3D(
     async setDarkMode(isDark: boolean) {
       scene.background = new THREE.Color(isDark ? '#08120e' : '#1b472d');
       if (envRT) scene.environmentIntensity = isDark ? 0.55 : 0.85;
-      matMaterial.map = isDark ? matDarkTex : matDayTex;
-      matMaterial.needsUpdate = true;
+      mat.setDarkMode(isDark);
       shadowOpacity = isDark ? 0.82 : 0.72;
       renderer.toneMappingExposure = isDark ? 0.96 : 1.02;
       hemiLight.intensity = isDark ? 0.26 : 0.48;
@@ -1748,7 +1807,7 @@ export async function mountPassportScene3D(
     setLang(lang: 'en' | 'th') {
       if (renderState.lang === lang) return;
       renderState.lang = lang;
-      pageStore.redrawAll(renderState);
+      pageStore.invalidate();
       emitSpread();
       invalidate();
     },
@@ -1767,10 +1826,10 @@ export async function mountPassportScene3D(
       if (!key || visitedSlugs.has(slug)) return;
       visitedSlugs.add(slug);
       saveVisitedSlugs(visitedSlugs);
-      pageStore.redrawPage(key, renderState);
+      pageStore.invalidate(key);
       // The visit counter lives across the fold for left-hand prints.
-      if (key === 's2Left') pageStore.redrawPage('s2Right', renderState);
-      if (key === 's3Left') pageStore.redrawPage('s3Right', renderState);
+      if (key === 's2Left') pageStore.invalidate('s2Right');
+      if (key === 's3Left') pageStore.invalidate('s3Right');
       invalidate();
     },
     goToProjectSpread(slug: string) {
@@ -1787,7 +1846,7 @@ export async function mountPassportScene3D(
       renderState.entrySlug = null;
       const key = PROJECT_TO_PAGE_KEY[slug];
       if (key) {
-        pageStore.redrawPage(key, renderState);
+        pageStore.invalidate(key);
         invalidate();
       }
     },
@@ -1797,7 +1856,10 @@ export async function mountPassportScene3D(
     getSpread: () => currentSpread,
     sfx,
     destroy() {
+      if (disposed) return;
       disposed = true;
+      cancelPreparation?.();
+      setClockActive?.(false);
       window.clearTimeout(entryTimer);
       window.clearTimeout(copyTimer);
       window.clearTimeout(wheelResetTimer);
@@ -1819,6 +1881,7 @@ export async function mountPassportScene3D(
       renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
       renderer.domElement.removeEventListener('wheel', onWheel);
 
+      keyLight.shadow.dispose();
       envRT?.dispose();
 
       scene.traverse((obj: THREE.Object3D) => {
@@ -1832,8 +1895,7 @@ export async function mountPassportScene3D(
       });
       pageStore.dispose();
       [
-        matDayTex,
-        matDarkTex,
+        mat.texture,
         coverPbr.frontMap,
         coverPbr.frontBump,
         coverPbr.frontMetalness,
