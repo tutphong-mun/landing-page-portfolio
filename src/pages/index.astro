@@ -111,6 +111,11 @@ const SHADOW_OVERLAYS = [
 
       <!-- Center Studio Bar: Cover Picker + 4-Preset Shadow Overlay & Opacity Slider -->
       <div class="pp3d-studio-bar">
+        <div class="material-proofs" role="group" aria-label="Cover samples" hidden>
+          <button type="button" data-material="passport">Passport</button>
+          <button type="button" data-material="linen">Linen</button>
+          <button type="button" data-material="industrial">Industrial</button>
+        </div>
         <div class="pp3d-picker-group" role="radiogroup" aria-label="Passport cover color">
           <span class="pp3d-picker-label" data-lang-text="en">Cover</span>
           <span class="pp3d-picker-label" data-lang-text="th">ปก</span>
@@ -424,6 +429,7 @@ const SHADOW_OVERLAYS = [
 </Base>
 
 <script>
+  import type { CoverMaterial } from '../lib/passport3d/cover-material';
   import { defaultFormat, formatId } from '../data/book-format';
   import type { Passport3dCallbacks, Passport3dController } from '../lib/passport3d/PassportScene3D';
   import { book } from '../data/passport-book';
@@ -449,6 +455,29 @@ const SHADOW_OVERLAYS = [
     const mobile = matchMedia('(max-width: 800px), (max-width: 960px) and (pointer: coarse)');
     const storyRoot = document.querySelector<HTMLElement>('[data-story]')!;
     const studio = document.querySelector<HTMLElement>('.pp3d-studio-bar')!;
+    // Opt in with ?material=passport, linen or industrial. Story keeps its own picker.
+    function previewMaterial(value: string | null): CoverMaterial | undefined {
+      if (value === 'passport' || value === 'linen' || value === 'industrial') return value;
+    }
+    let preview = previewMaterial(new URL(location.href).searchParams.get('material'));
+    const proofs = studio.querySelector<HTMLElement>('.material-proofs')!;
+    const proofButtons = [...proofs.querySelectorAll('button')];
+    const syncProofs = () => {
+      for (const b of proofButtons) b.setAttribute('aria-pressed', String(b.dataset.material === preview));
+    };
+    if (preview) {
+      syncProofs();
+      for (const b of proofButtons) b.addEventListener('click', () => {
+        const next = previewMaterial(b.dataset.material ?? null);
+        if (!controller || !next || next === preview) return;
+        controller.previewCover(next);
+        preview = next;
+        syncProofs();
+        const url = new URL(location.href);
+        url.searchParams.set('material', next);
+        history.replaceState(history.state, '', url);
+      });
+    }
     const mirror = document.querySelector<HTMLElement>('.pp3d-a11y-region')!;
     const reader = storyRoot.querySelector<HTMLElement>('[data-reader]')!;
     const sfx = createPassportSfx();
@@ -714,6 +743,7 @@ const SHADOW_OVERLAYS = [
     async function layout() {
       if (closed) return;
       const small = mobile.matches;
+      proofs.hidden = small || !preview;
       canvasHost.parentElement!.classList.toggle('is-story', small);
       (small ? mirror : reader).removeAttribute('id');
       (small ? reader : mirror).id = 'main';
@@ -734,7 +764,7 @@ const SHADOW_OVERLAYS = [
         try {
           const { mountPassportScene3D } = await import('../lib/passport3d/PassportScene3D');
           if (closed || mobile.matches) return;
-          const scene = await mountPassportScene3D(canvasHost, callbacks, sfx, format);
+          const scene = await mountPassportScene3D(canvasHost, callbacks, sfx, format, preview);
           if (closed || mobile.matches) {
             scene.destroy();
             canvasHost.querySelector('canvas')?.remove();
@@ -1006,6 +1036,28 @@ const SHADOW_OVERLAYS = [
   .pp3d-studio-bar {
     gap: 9px;
     padding: 5px 11px;
+  }
+  .material-proofs:not([hidden]) {
+    display: inline-flex;
+    gap: 2px;
+  }
+  .material-proofs:not([hidden]) + .pp3d-picker-group { display: none; }
+  .material-proofs button {
+    border: none;
+    padding: 7px 9px;
+    border-radius: 99px;
+    font: 700 12px/1 var(--f-body);
+    color: var(--ink);
+    cursor: pointer;
+    background: transparent;
+  }
+  .material-proofs button:hover { background: rgb(128 128 128 / 0.18); }
+  .material-proofs button[aria-pressed="true"] {
+    background: #274593;
+    color: white;
+  }
+  @media (max-width: 1080px) {
+    .material-proofs button { font-size: 11px; padding-inline: 5px; }
   }
   .pp3d-picker-group {
     display: inline-flex;
