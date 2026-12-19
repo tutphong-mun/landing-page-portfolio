@@ -13,7 +13,8 @@ import { defaultFormat, formats, zoomRange, type FormatId } from '../../data/boo
 import { BEVEL, fitBook, measureBook, type BookSize } from './book-size';
 import { book } from '../../data/passport-book';
 import { containsPoint, WORK_PAGES, type WorkPage } from './work-pages';
-import { finishes, samples, type CoverMaterial } from './cover-material';
+import type { CoverMaterial } from '../../data/cover-samples';
+import { finishes, samples } from './cover-material';
 import { createBookInspection } from './book-inspection';
 import { contact } from '../../data/site';
 import { createPassportSfx, type PassportSfxApi } from '../passport-sfx';
@@ -152,13 +153,15 @@ function createCoverBoardGeometry(
     const ny = norm.getY(i);
     const x = pos.getX(i);
     const z = pos.getZ(i);
-    if (Math.abs(ny) > 0.65) {
+    if (Math.abs(ny) > 0.9999) {
       const uRaw = clamp(x / w, 0, 1);
       const u = isFront ? uRaw : 1 - uRaw;
       const v = clamp(0.5 - z / h, 0, 1);
       uv.setXY(i, u, v);
     } else {
-      uv.setXY(i, clamp((z + halfH) / h, 0, 1), clamp(pos.getY(i) / size.board, 0, 1));
+      const run = Math.abs(norm.getX(i)) > Math.abs(norm.getZ(i)) ? (z + halfH) / h : x / w;
+      const depth = clamp(pos.getY(i) / size.board, 0, 1);
+      uv.setXY(i, clamp(run, 0, 1), isFront ? depth : 1 - depth);
     }
   }
   uv.needsUpdate = true;
@@ -633,7 +636,7 @@ export async function mountPassportScene3D(
   inspection.pivot.add(tiltGroup);
   scaleGroup.add(inspection.pivot, contactShadowMesh);
 
-  const sideRimMat = new THREE.MeshStandardMaterial();
+  const sideRimMat = new THREE.MeshStandardMaterial({ map: coverPbr.rimMap });
 
   const frontCoverPivot = new THREE.Group();
   frontCoverPivot.position.set(0, BOOK_STACK_TOP, 0);
@@ -1929,6 +1932,7 @@ export async function mountPassportScene3D(
         coverPbr.backBump,
         coverPbr.spineMap,
         coverPbr.spineBump,
+        coverPbr.rimMap,
         pageAlphaRight,
         pageAlphaLeft,
         contactShadowTex,

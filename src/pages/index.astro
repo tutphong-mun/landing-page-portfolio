@@ -1,4 +1,5 @@
 ---
+import { coverSamples } from '../data/cover-samples';
 import BookFormat from '../components/passport/BookFormat.astro';
 import PassportStory from '../components/passport/PassportStory.astro';
 import Base from '../layouts/Base.astro';
@@ -112,9 +113,14 @@ const SHADOW_OVERLAYS = [
       <!-- Center Studio Bar: Cover Picker + 4-Preset Shadow Overlay & Opacity Slider -->
       <div class="pp3d-studio-bar">
         <div class="material-proofs" role="group" aria-label="Cover samples" hidden>
-          <button type="button" data-material="passport">Passport</button>
-          <button type="button" data-material="linen">Linen</button>
-          <button type="button" data-material="industrial">Industrial</button>
+          {coverSamples.map(({ id, name, color }) => (
+            <button type="button" data-material={id} title={name + ' · ' + color}>{name}</button>
+          ))}
+          <select aria-label="Cover material / วัสดุปก">
+            {coverSamples.map(({ id, name, color }) => (
+              <option value={id}>{name} · {color}</option>
+            ))}
+          </select>
         </div>
         <div class="pp3d-picker-group" role="radiogroup" aria-label="Passport cover color">
           <span class="pp3d-picker-label" data-lang-text="en">Cover</span>
@@ -429,7 +435,7 @@ const SHADOW_OVERLAYS = [
 </Base>
 
 <script>
-  import type { CoverMaterial } from '../lib/passport3d/cover-material';
+  import { previewMaterial } from '../data/cover-samples';
   import { defaultFormat, formatId } from '../data/book-format';
   import type { Passport3dCallbacks, Passport3dController } from '../lib/passport3d/PassportScene3D';
   import { book } from '../data/passport-book';
@@ -455,28 +461,29 @@ const SHADOW_OVERLAYS = [
     const mobile = matchMedia('(max-width: 800px), (max-width: 960px) and (pointer: coarse)');
     const storyRoot = document.querySelector<HTMLElement>('[data-story]')!;
     const studio = document.querySelector<HTMLElement>('.pp3d-studio-bar')!;
-    // Opt in with ?material=passport, linen or industrial. Story keeps its own picker.
-    function previewMaterial(value: string | null): CoverMaterial | undefined {
-      if (value === 'passport' || value === 'linen' || value === 'industrial') return value;
-    }
+    // The material proof only replaces the desktop swatches on preview URLs.
     let preview = previewMaterial(new URL(location.href).searchParams.get('material'));
     const proofs = studio.querySelector<HTMLElement>('.material-proofs')!;
     const proofButtons = [...proofs.querySelectorAll('button')];
+    const proofSelect = proofs.querySelector('select')!;
     const syncProofs = () => {
       for (const b of proofButtons) b.setAttribute('aria-pressed', String(b.dataset.material === preview));
+      if (preview) proofSelect.value = preview;
+    };
+    const chooseSample = (value: string) => {
+      const next = previewMaterial(value);
+      if (!controller || !next || next === preview) return syncProofs();
+      controller.previewCover(next);
+      preview = next;
+      syncProofs();
+      const url = new URL(location.href);
+      url.searchParams.set('material', next);
+      history.replaceState(history.state, '', url);
     };
     if (preview) {
       syncProofs();
-      for (const b of proofButtons) b.addEventListener('click', () => {
-        const next = previewMaterial(b.dataset.material ?? null);
-        if (!controller || !next || next === preview) return;
-        controller.previewCover(next);
-        preview = next;
-        syncProofs();
-        const url = new URL(location.href);
-        url.searchParams.set('material', next);
-        history.replaceState(history.state, '', url);
-      });
+      for (const b of proofButtons) b.addEventListener('click', () => chooseSample(b.dataset.material!));
+      proofSelect.addEventListener('change', () => chooseSample(proofSelect.value));
     }
     const mirror = document.querySelector<HTMLElement>('.pp3d-a11y-region')!;
     const reader = storyRoot.querySelector<HTMLElement>('[data-reader]')!;
@@ -1056,8 +1063,18 @@ const SHADOW_OVERLAYS = [
     background: #274593;
     color: white;
   }
-  @media (max-width: 1080px) {
-    .material-proofs button { font-size: 11px; padding-inline: 5px; }
+  .material-proofs select {
+    display: none;
+    font: 700 12px/1.2 var(--f-body);
+    padding: 5px 0;
+    background: transparent;
+    color: var(--ink);
+    border: none;
+    max-width: 160px;
+  }
+  @media (max-width: 1220px) {
+    .material-proofs button { display: none; }
+    .material-proofs select { display: block; }
   }
   .pp3d-picker-group {
     display: inline-flex;

@@ -12,7 +12,9 @@ export { getCoverTheme, PASSPORT_COVER_THEMES, type CoverColorId, type CoverThem
 import { CONTACT_REGIONS, drawInnerPage, STOCK, type InnerPage } from './inner-pages';
 import { drawWorkPage, imagePath, notes, WORK_IMAGES, layoutWorkPages } from './work-pages';
 
-import { paintGrain, samples, type CoverMaterial } from './cover-material';
+import type { CoverMaterial } from '../../data/cover-samples';
+import { ageSurface, paintGrain, samples } from './cover-material';
+import { fastener, seal, spineBands, tooling } from './cover-detail';
 import { ART_W, type BookSize } from './book-size';
 
 /* ── Cached Image Loader (Instant Re-Draws) ── */
@@ -203,6 +205,7 @@ export interface CoverPbrTextures {
   backBump: THREE.CanvasTexture;
   spineMap: THREE.CanvasTexture;
   spineBump: THREE.CanvasTexture;
+  rimMap: THREE.CanvasTexture;
   setColor: (colorId: CoverColorId, material?: CoverMaterial) => CoverThemeSpec;
 }
 
@@ -266,7 +269,12 @@ export async function createCoverPbrTextures(
 
   const [grainC, grainCtx] = makeCanvas(W, H);
   const drawGrain = () => {
-    if (material !== 'passport') return paintGrain(grainCtx, material);
+    if (material === 'industrial') return paintGrain(grainCtx, material);
+    if (material === 'thai-codex') return ageSurface(grainCtx, material);
+    if (material === 'linen') {
+      paintGrain(grainCtx, material);
+      return ageSurface(grainCtx, material);
+    }
     grainCtx.fillStyle = '#808080';
     grainCtx.fillRect(0, 0, W, H);
     if (leatherImg) {
@@ -278,12 +286,14 @@ export async function createCoverPbrTextures(
       grainCtx.drawImage(leatherImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
       grainCtx.restore();
     }
+    if (material === 'grimoire') ageSurface(grainCtx, material);
   };
 
   const [fMapC, fMap] = makeCanvas(W, H);
   const [bMapC, bMap] = makeCanvas(W, H);
   const [spMapC, spMap] = makeCanvas(256, 1024);
 
+  const [rimC, rim] = makeCanvas(1024, 64);
   type CoverContext = CanvasRenderingContext2D;
   const grooveX = 62 * scale;
   const backMark = 286 * scale;
@@ -299,9 +309,10 @@ export async function createCoverPbrTextures(
     ctx.fillStyle = fill;
     ctx.font = `600 24px ${mono}`;
     ctx.textAlign = 'left';
-    ctx.fillText('TUTPHONG', 102, 101);
+    const framed = material === 'grimoire' || material === 'thai-codex';
+    ctx.fillText('TUTPHONG', framed ? 162 : 102, framed ? 121 : 101);
     ctx.textAlign = 'right';
-    ctx.fillText('2026', artW - 70, 101);
+    ctx.fillText('2026', artW - (framed ? 110 : 70), framed ? 121 : 101);
     ctx.textAlign = 'center';
     ctx.font = titleFont;
     ctx.fillText('DESIGNER', artW * 0.525, 302);
@@ -323,8 +334,8 @@ export async function createCoverPbrTextures(
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, W, H);
     ctx.save();
-    ctx.globalCompositeOperation = 'overlay';
-    ctx.globalAlpha = material === 'linen' ? 0.90 : 0.72;
+    ctx.globalCompositeOperation = material === 'thai-codex' ? 'multiply' : 'overlay';
+    ctx.globalAlpha = material === 'thai-codex' ? 0.36 : material === 'linen' ? 0.82 : 0.72;
     ctx.drawImage(grainC, 0, 0);
     ctx.restore();
 
@@ -341,6 +352,11 @@ export async function createCoverPbrTextures(
     ctx.fillStyle = joint;
     ctx.fillRect(x - 25, 0, 50, H);
 
+    if (material === 'industrial') {
+      const postX = back ? W - 29 * scale : 29 * scale;
+      for (const y of [0.08, 0.16, 0.84, 0.92]) fastener(ctx, postX, H * y, 13 * scale);
+    }
+
     // Rolled leather lip and a recessed line of thread just inside it.
     ctx.save();
     const contour = (pad: number) => {
@@ -356,12 +372,42 @@ export async function createCoverPbrTextures(
     ctx.strokeStyle = edge;
     ctx.lineWidth = 4;
     ctx.stroke();
-    if (material !== 'passport') {
+    if (material === 'grimoire') {
+      // Burnished corners and fine nicks along the exposed leather edge.
+      for (const pad of [10, 16, 25, 36]) {
+        contour(pad);
+        ctx.lineWidth = pad * 0.7;
+        ctx.strokeStyle = 'rgba(30,5,9,.19)';
+        ctx.stroke();
+      }
+      contour(7);
+      ctx.lineWidth = 5;
+      ctx.setLineDash([4, 7, 1, 3, 17, 6, 3, 25]);
+      ctx.strokeStyle = 'rgba(231,159,92,.55)';
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (material === 'industrial' || material === 'linen') {
       // A turned cloth edge or machined bevel, without leather stitching.
       contour(material === 'linen' ? 18 : 10);
       ctx.strokeStyle = material === 'linen' ? 'rgba(7,24,66,0.42)' : 'rgba(55,60,68,0.6)';
       ctx.lineWidth = 2;
       ctx.stroke();
+      if (material === 'linen') {
+        contour(19);
+        ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = 'rgba(232,230,199,.52)';
+        ctx.stroke();
+      } else {
+        contour(13);
+        ctx.strokeStyle = 'rgba(255,255,255,.8)';
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    if (material === 'thai-codex') {
       ctx.restore();
       return;
     }
@@ -380,7 +426,9 @@ export async function createCoverPbrTextures(
   const printFoil = (theme: CoverThemeSpec) => {
     const foil = fMap.createLinearGradient(W * 0.1, H * 0.08, W * 0.9, H * 0.92);
     // Break up the long reflection across the type and the dotted mark.
-    const [cool, white, mid, light, shade] = theme.foilStops;
+    const [cool, white, mid, light, shade] = material === 'grimoire'
+      ? ['#c3884e', '#ffe9ad', '#dfa55b', '#ffe6a5', '#d19547']
+      : theme.foilStops;
     foil.addColorStop(0, cool);
     foil.addColorStop(0.21, white);
     foil.addColorStop(0.31, mid);
@@ -388,15 +436,16 @@ export async function createCoverPbrTextures(
     foil.addColorStop(0.56, shade);
     foil.addColorStop(0.68, white);
     foil.addColorStop(1, mid);
-    stamp(fMap, theme.debossDark, -3);
+    stamp(fMap, material === 'grimoire' ? samples.grimoire.recess : theme.debossDark, -3);
     stamp(fMap, 'rgba(255,255,255,0.32)', 2);
     stamp(fMap, foil);
+    tooling(fMap, material, scale, foil);
   };
 
   const paintCoverMaps = (theme: CoverThemeSpec) => {
     const sample = material === 'passport' ? undefined : samples[material];
     board(fMap, theme);
-    if (!sample) {
+    if (!sample || material === 'grimoire') {
       printFoil(theme);
     } else {
       if (material === 'industrial') {
@@ -404,6 +453,10 @@ export async function createCoverPbrTextures(
         stamp(fMap, '#676d76', -2);
       }
       stamp(fMap, sample.ink);
+      if (material === 'thai-codex') {
+        tooling(fMap, material, scale, '#af7727');
+        seal(fMap, scale);
+      }
       // The screen print picks up the weave, and the engraving follows the grain.
       fMap.save();
       fMap.globalCompositeOperation = 'soft-light';
@@ -412,24 +465,48 @@ export async function createCoverPbrTextures(
       fMap.restore();
     }
     board(bMap, theme, true);
+    tooling(bMap, material, scale, material === 'grimoire' ? '#bb843e' : '#ae782c', true);
     const bx = W * 0.475;
     const by = H * 0.5;
-    drawDottedT(bMap, bx, by + 4, backMark, 'rgba(255,255,255,0.23)');
     const recess = sample?.recess ?? theme.debossDark;
-    drawDottedT(bMap, bx, by - 3, backMark, recess);
-    drawDottedT(bMap, bx, by, backMark, recess);
+    if (material === 'linen' || material === 'thai-codex') {
+      drawDottedT(bMap, bx, by, backMark, recess);
+      if (material === 'thai-codex') seal(bMap, scale);
+    } else {
+      drawDottedT(bMap, bx, by + 4, backMark, 'rgba(255,255,255,0.27)');
+      drawDottedT(bMap, bx, by - 3, backMark, recess);
+      drawDottedT(bMap, bx, by, backMark, material === 'grimoire' ? '#a76b38' : recess);
+    }
     bMap.fillStyle = sample?.ink ?? theme.backTextRgba;
     bMap.textAlign = 'center';
     bMap.font = `600 ${22 * scale}px ${mono}`;
-    bMap.fillText('TUTPHONG  ·  DESIGNER PASSPORT', bx, H - 96);
+    bMap.fillText('TUTPHONG  ·  DESIGNER PASSPORT', bx, H - 108 * scale);
 
     spMap.fillStyle = sample?.spine ?? theme.spineBase;
     spMap.fillRect(0, 0, 256, 1024);
     spMap.save();
     spMap.globalCompositeOperation = 'overlay';
     spMap.globalAlpha = 0.72;
-    spMap.drawImage(grainC, 0, 0);
+    spMap.drawImage(grainC, 0, 0, 256, H, 0, 0, 256, 1024);
     spMap.restore();
+    spineBands(spMap, material, false);
+
+    // Neutral values multiply the rim tint. The highlight runs around the
+    // entire bevel and the darker return faces the endpaper.
+    rim.fillStyle = '#dadada';
+    rim.fillRect(0, 0, rimC.width, rimC.height);
+    rim.save();
+    rim.globalCompositeOperation = 'overlay';
+    rim.drawImage(grainC, 0, 0, W, 64, 0, 0, rimC.width, 64);
+    rim.restore();
+    const bevel = rim.createLinearGradient(0, 0, 0, 64);
+    bevel.addColorStop(0, '#575757');
+    bevel.addColorStop(0.17, '#11111155');
+    bevel.addColorStop(0.73, 'transparent');
+    bevel.addColorStop(0.89, 'white');
+    bevel.addColorStop(1, '#919191');
+    rim.fillStyle = bevel;
+    rim.fillRect(0, 0, rimC.width, 64);
   };
   // The height and finish maps only change when switching materials.
   const boardHeight = (ctx: CoverContext, x: number) => {
@@ -455,23 +532,29 @@ export async function createCoverPbrTextures(
     drawGrain();
     boardHeight(fBump, grooveX);
     boardHeight(bBump, W - grooveX);
-    if (material !== 'linen') {
+    if (material !== 'linen' && material !== 'thai-codex') {
       stamp(fBump, '#303030');
       drawDottedT(bBump, W * 0.475, H * 0.5, backMark, '#141414');
     }
-    spBump.drawImage(grainC, 0, 0);
+    tooling(fBump, material, scale, '#383838');
+    tooling(bBump, material, scale, '#383838', true);
+    spBump.drawImage(grainC, 0, 0, 256, H, 0, 0, 256, 1024);
+    spineBands(spBump, material, true);
 
     const metal = material === 'industrial';
     fMet.fillStyle = metal ? '#fff' : '#000';
     fMet.fillRect(0, 0, W, H);
-    if (material !== 'linen') stamp(fMet, metal ? '#151515' : '#fff');
+    const foil = material === 'passport' || material === 'grimoire';
+    if (foil || metal) stamp(fMet, metal ? '#151515' : '#fff');
+    tooling(fMet, material, scale, '#fff');
 
     fRgh.fillStyle = metal ? '#8c8c8c' : '#d4d4d4';
     fRgh.fillRect(0, 0, W, H);
     fRgh.globalAlpha = metal ? 0.52 : 0.24;
     fRgh.drawImage(grainC, 0, 0);
     fRgh.globalAlpha = 1;
-    stamp(fRgh, material === 'passport' ? '#515151' : '#ededed');
+    stamp(fRgh, foil ? '#515151' : '#ededed');
+    tooling(fRgh, material, scale, '#525252');
   };
   paintFinish();
   paintCoverMaps(getCoverTheme(initialColor));
@@ -489,6 +572,7 @@ export async function createCoverPbrTextures(
     backBump: toTexture(bBumpC, false, maxAniso),
     spineMap,
     spineBump: toTexture(spBumpC, false, maxAniso),
+    rimMap: toTexture(rimC, true, maxAniso),
     setColor(colorId, nextMaterial = 'passport') {
       if (material !== nextMaterial) {
         material = nextMaterial;
@@ -502,6 +586,7 @@ export async function createCoverPbrTextures(
       frontMap.needsUpdate = true;
       backMap.needsUpdate = true;
       spineMap.needsUpdate = true;
+      maps.rimMap.needsUpdate = true;
       return nextTheme;
     },
   };
