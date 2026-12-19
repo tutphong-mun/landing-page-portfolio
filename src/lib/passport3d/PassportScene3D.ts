@@ -9,6 +9,8 @@
  * Strictly imports all Three.js symbols from 'three/webgpu'.
  */
 import * as THREE from 'three/webgpu';
+import { defaultFormat, formats, zoomRange, type FormatId } from '../../data/book-format';
+import { BEVEL, fitBook, measureBook, type BookSize } from './book-size';
 import { book } from '../../data/passport-book';
 import { containsPoint, WORK_PAGES, type WorkPage } from './work-pages';
 import { createBookInspection } from './book-inspection';
@@ -28,7 +30,6 @@ import {
   createPostcardReverse,
   getCoverTheme,
   loadStickerTexture,
-  PAGE_HIT_REGIONS,
   PASSPORT_COVER_THEMES,
   type CoverColorId,
   type CoverThemeSpec,
@@ -87,22 +88,11 @@ export interface Passport3dController {
   triggerCopyEmail(): void;
   setKeyboardFocus(regionId: string | null): void;
   getSpread(): number;
+  setZoom(percent: number): void;
   sfx: PassportSfxApi;
   destroy(): void;
 }
 
-/* ── Physical Passport Dimensions (World Units) ── */
-const PAGE_W = 3.12;
-const PAGE_H = 4.34;
-const COVER_OVERHANG = 0.095;
-const COVER_W = PAGE_W + COVER_OVERHANG;
-const COVER_H = PAGE_H + COVER_OVERHANG * 2;
-const COVER_THICK = 0.068;
-const BOARD_TOTAL_THICK = COVER_THICK + 0.016;
-const BOOK_STACK_TOP = 0.185;
-// Keep the paper stack inside the original cover clearance as it grows.
-const SHEET_STEP_Y = 0.07 / Math.max(book.sheets.length, 1);
-const PAPER_BASE_Y = BOARD_TOTAL_THICK + 0.014;
 const SEG_X = 40;
 const SEG_Z = 20;
 const MAX_SPREAD = book.navigation.length - 1;
@@ -122,13 +112,11 @@ function lerp(a: number, b: number, t: number): number {
 }
 
 function createCoverBoardGeometry(
-  w: number,
-  h: number,
-  thick: number,
+  size: BookSize,
   isFront: boolean,
 ): THREE.ExtrudeGeometry {
+  const { coverW: w, coverH: h, coverThickness: thick, cornerRadius: rOuter } = size;
   const rSpine = 0.024;
-  const rOuter = 0.28;
   const halfH = h / 2;
 
   const shape = new THREE.Shape();
@@ -145,14 +133,14 @@ function createCoverBoardGeometry(
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: thick,
     bevelEnabled: true,
-    bevelThickness: 0.008,
-    bevelSize: 0.008,
+    bevelThickness: BEVEL,
+    bevelSize: BEVEL,
     bevelSegments: 2,
     curveSegments: 16,
   });
 
   geo.rotateX(-Math.PI / 2);
-  geo.translate(0, 0.008, 0);
+  geo.translate(0, BEVEL, 0);
   geo.computeVertexNormals();
 
   const pos = geo.attributes.position as THREE.BufferAttribute;
@@ -168,7 +156,7 @@ function createCoverBoardGeometry(
       const v = clamp(0.5 - z / h, 0, 1);
       uv.setXY(i, u, v);
     } else {
-      uv.setXY(i, clamp((z + halfH) / h, 0, 1), clamp(pos.getY(i) / (thick + 0.016), 0, 1));
+      uv.setXY(i, clamp((z + halfH) / h, 0, 1), clamp(pos.getY(i) / size.board, 0, 1));
     }
   }
   uv.needsUpdate = true;
@@ -193,7 +181,8 @@ interface PaperSheet3D {
   backMesh: THREE.Mesh;
 }
 
-function createDeformableSheetGeometry(flipBackUv: boolean): THREE.BufferGeometry {
+function createDeformableSheetGeometry(size: BookSize, flipBackUv: boolean): THREE.BufferGeometry {
+  const { width: PAGE_W, height: PAGE_H } = size;
   const geo = new THREE.BufferGeometry();
   const cols = SEG_X + 1;
   const rows = SEG_Z + 1;
@@ -247,8 +236,8 @@ function createDeformableSheetGeometry(flipBackUv: boolean): THREE.BufferGeometr
 
 // Join the exposed page to its endpaper along three edges. Sample the
 // resting gutter from the sheet itself and match createPageAlphaMap's corners.
-function createStackEdge(left: boolean) {
-  const radius = PAGE_W * 46 / 512;
+function createStackEdge(size: BookSize, left: boolean) {
+  const { width: PAGE_W, height: PAGE_H, cornerRadius: radius } = size;
   const outline: Array<[number, number, number]> = [];
   for (let i = 0; i <= SEG_X / 2; i++) {
     outline.push([i * PAGE_W / SEG_X, -PAGE_H / 2, i]);
@@ -278,15 +267,16 @@ function createStackEdge(left: boolean) {
   let cachedClosed = false;
 
   function update(sheet: PaperSheet3D | undefined, closed: boolean, bottom: number, top: number) {
-    mesh.visible = !!sheet;
-    if (!sheet || (cachedSheet === sheet && cachedClosed === closed)) return;
+    // A single spread has only two endpapers, but still needs a closed edge.
+    mesh.visible = closed || !!sheet;
+    if (!mesh.visible || (cachedSheet === sheet && cachedClosed === closed)) return;
     cachedSheet = sheet;
     cachedClosed = closed;
-    const surface = (left ? sheet.backGeo : sheet.frontGeo).attributes.position;
+    const surface = sheet && (left ? sheet.backGeo : sheet.frontGeo).attributes.position;
     const pos = geometry.attributes.position;
     outline.forEach(([x, z, column], i) => {
-      const y = closed ? top : sheet.group.position.y + surface.getY(column);
-      const edgeX = x + Math.abs(surface.getX(column)) - column * PAGE_W / SEG_X;
+      const y = closed || !surface || !sheet ? top : sheet.group.position.y + surface.getY(column);
+      const edgeX = surface ? x + Math.abs(surface.getX(column)) - column * PAGE_W / SEG_X : x;
       pos.setXYZ(i, edgeX, y, z);
       pos.setXYZ(i + outline.length, x, bottom, z);
     });
@@ -307,7 +297,8 @@ const bends = Array.from({ length: SEG_X }, (_, i) => {
   };
 });
 
-function deformPaperSheet(sheet: PaperSheet3D, openAmount: number, template?: PaperSheet3D) {
+function deformPaperSheet(size: BookSize, sheet: PaperSheet3D, openAmount: number, template?: PaperSheet3D) {
+  const { width: PAGE_W, height: PAGE_H } = size;
   const p = clamp(sheet.progress, 0, 1);
   const open = clamp(openAmount, 0, 1);
   const dirSign = sheet.dirHint >= 0 ? 1 : -1;
@@ -461,7 +452,17 @@ export async function mountPassportScene3D(
   host: HTMLElement,
   callbacks: Passport3dCallbacks = {},
   sfx = createPassportSfx(),
+  format: FormatId = defaultFormat,
 ): Promise<Passport3dController> {
+  const size = measureBook(formats[format], book.sheets.length);
+  const {
+    width: PAGE_W, height: PAGE_H, coverW: COVER_W, coverH: COVER_H,
+    board: BOARD_TOTAL_THICK, stackTop: BOOK_STACK_TOP, step: SHEET_STEP_Y, base: PAPER_BASE_Y,
+  } = size;
+  let fit = 1;
+  let toolbarSlope = 0;
+  let zoom = 1;
+  let targetZoom = 1;
   const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointerMq = window.matchMedia('(pointer: fine)');
 
@@ -501,7 +502,6 @@ export async function mountPassportScene3D(
   renderer.domElement.style.height = '100%';
   renderer.domElement.style.touchAction = 'none';
   renderer.domElement.style.cursor = 'grab';
-  host.replaceChildren(renderer.domElement);
 
   const maxAniso = Math.min(8, renderer.getMaxAnisotropy?.() ?? 4);
 
@@ -530,6 +530,12 @@ export async function mountPassportScene3D(
     camera.position.set(0, dist * 0.992, dist * 0.125);
     camera.lookAt(0, 0.12, 0);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    // The postcard can peek out as far as the lower edge of the toolbar.
+    const topRay = new THREE.Vector3(0, 1 - 132 / h, 0).unproject(camera).sub(camera.position);
+    toolbarSlope = topRay.z / topRay.y;
+    const viewH = 2 * dist * Math.tan(vFovRad * 0.5);
+    fit = fitBook(size, viewH * aspect, viewH, h, zoomRange.max / 100);
   };
 
   // Controlled ambient fill preserves deep shadows & crisp pebbled leather relief without harsh black page slabs
@@ -578,13 +584,13 @@ export async function mountPassportScene3D(
 
   const [mat, coverPbr, pageStore, postcardTex, craftStickerTex] = await Promise.all([
     createCuttingMatTexture(isDarkInit, maxAniso),
-    createCoverPbrTextures(currentCoverColor, maxAniso),
-    createInnerPageTextureStore(renderer, renderState, maxAniso),
+    createCoverPbrTextures(size, currentCoverColor, maxAniso),
+    createInnerPageTextureStore(size, renderer, renderState, maxAniso),
     loadStickerTexture('/media/passport/postcard-bangkok.webp', maxAniso),
     loadStickerTexture('/media/passport/sticker-bkk-craft.webp', maxAniso),
   ]);
-  const pageAlphaRight = createPageAlphaMap('right');
-  const pageAlphaLeft = createPageAlphaMap('left');
+  const pageAlphaRight = createPageAlphaMap(size, 'right');
+  const pageAlphaLeft = createPageAlphaMap(size, 'left');
   const contactShadowTex = createContactShadowTexture();
 
   /* ── 4. Cutting Mat Floor Mesh + Grounded Contact Shadow ── */
@@ -612,7 +618,8 @@ export async function mountPassportScene3D(
   });
   const contactShadowMesh = new THREE.Mesh(contactShadowGeo, contactShadowMat);
   contactShadowMesh.position.set(0.08, 0.002, 0.08);
-  scene.add(contactShadowMesh);
+  const scaleGroup = new THREE.Group();
+  scene.add(scaleGroup);
 
   /* ── 5. Extruded 3D Hardcover Passport Assembly (`tiltGroup -> bookPivot -> bookGroup`) ── */
   const tiltGroup = new THREE.Group();
@@ -620,9 +627,9 @@ export async function mountPassportScene3D(
   const bookGroup = new THREE.Group();
   bookPivot.add(bookGroup);
   tiltGroup.add(bookPivot);
-  const inspection = createBookInspection(camera, BOOK_STACK_TOP + BOARD_TOTAL_THICK);
+  const inspection = createBookInspection(camera, size.spineThickness);
   inspection.pivot.add(tiltGroup);
-  scene.add(inspection.pivot);
+  scaleGroup.add(inspection.pivot, contactShadowMesh);
 
   const sideRimMat = new THREE.MeshStandardMaterial({
     color: initialCoverTheme.rimHex,
@@ -634,7 +641,7 @@ export async function mountPassportScene3D(
   frontCoverPivot.position.set(0, BOOK_STACK_TOP, 0);
   bookGroup.add(frontCoverPivot);
 
-  const frontBoardGeo = createCoverBoardGeometry(COVER_W, COVER_H, COVER_THICK, true);
+  const frontBoardGeo = createCoverBoardGeometry(size, true);
   const frontFaceMat = new THREE.MeshStandardMaterial({
     map: coverPbr.frontMap,
     bumpMap: coverPbr.frontBump,
@@ -650,7 +657,7 @@ export async function mountPassportScene3D(
   frontBoardMesh.receiveShadow = true;
   frontCoverPivot.add(frontBoardMesh);
 
-  const endpaperLeftGeo = createDeformableSheetGeometry(true);
+  const endpaperLeftGeo = createDeformableSheetGeometry(size, true);
   const endpaperLeftMat = new THREE.MeshStandardMaterial({
     alphaMap: pageAlphaLeft,
     alphaTest: 0.5,
@@ -669,7 +676,7 @@ export async function mountPassportScene3D(
   backCoverPivot.position.set(0, 0.004, 0);
   bookGroup.add(backCoverPivot);
 
-  const backBoardGeo = createCoverBoardGeometry(COVER_W, COVER_H, COVER_THICK, false);
+  const backBoardGeo = createCoverBoardGeometry(size, false);
   const backFaceMat = new THREE.MeshStandardMaterial({
     map: coverPbr.backMap,
     bumpMap: coverPbr.backBump,
@@ -683,7 +690,7 @@ export async function mountPassportScene3D(
   backBoardMesh.receiveShadow = true;
   backCoverPivot.add(backBoardMesh);
 
-  const endpaperRightGeo = createDeformableSheetGeometry(false);
+  const endpaperRightGeo = createDeformableSheetGeometry(size, false);
   const endpaperRightMat = new THREE.MeshStandardMaterial({
     alphaMap: pageAlphaRight,
     alphaTest: 0.5,
@@ -703,12 +710,13 @@ export async function mountPassportScene3D(
 
   // Round the leather wrap across the thickness of the book. A superellipse
   // keeps the shoulders broad enough to meet both boards as the spine flattens.
+  const spineRadius = 0.038 + size.spineThickness * 0.1;
   const spineGeo = new THREE.CylinderGeometry(1, 1, COVER_H, 32);
   spineGeo.rotateX(Math.PI / 2);
   const spinePos = spineGeo.attributes.position;
   const shoulder = (n: number) => Math.sign(n) * Math.sqrt(Math.abs(n));
   for (let i = 0; i < spinePos.count; i++) {
-    spinePos.setX(i, shoulder(spinePos.getX(i)) * 0.065);
+    spinePos.setX(i, shoulder(spinePos.getX(i)) * spineRadius);
     spinePos.setY(i, shoulder(spinePos.getY(i)) * (BOOK_STACK_TOP + BOARD_TOTAL_THICK) / 2);
   }
   spineGeo.computeVertexNormals();
@@ -757,17 +765,19 @@ export async function mountPassportScene3D(
     roughness: 0.72,
     metalness: 0.04,
   });
-  const headbandGeo = new THREE.BoxGeometry(0.095, 0.088, 0.055);
+  const bandHeight = size.paper + 0.018;
+  const headbandGeo = new THREE.BoxGeometry(0.095, bandHeight, 0.055);
   const topTab = new THREE.Mesh(headbandGeo, headbandMat);
-  topTab.position.set(0, -0.040, -PAGE_H * 0.5 - 0.012);
+  topTab.position.set(0, 0.004 - bandHeight / 2, -PAGE_H * 0.5 - 0.012);
   const botTab = new THREE.Mesh(headbandGeo, headbandMat);
-  botTab.position.set(0, -0.040, PAGE_H * 0.5 + 0.012);
+  botTab.position.set(0, 0.004 - bandHeight / 2, PAGE_H * 0.5 + 0.012);
   bindingStaplesGroup.add(topTab, botTab);
 
   bindingStaplesGroup.position.set(0, PAPER_BASE_Y + book.sheets.length * SHEET_STEP_Y + 0.006, 0);
   bindingStaplesGroup.visible = false;
   bookGroup.add(bindingStaplesGroup);
 
+  let postcardMesh: THREE.Mesh | undefined;
   const postcardReverse = postcardTex ? createPostcardReverse() : null;
   if (postcardTex && postcardReverse) {
     const pcGeo = new THREE.PlaneGeometry(1.16, 1.58);
@@ -778,7 +788,7 @@ export async function mountPassportScene3D(
       metalness: 0.02,
       shadowSide: THREE.DoubleSide,
     });
-    const postcardMesh = new THREE.Mesh(pcGeo, pcMat);
+    postcardMesh = new THREE.Mesh(pcGeo, pcMat);
     const reverse = new THREE.Mesh(pcGeo, new THREE.MeshStandardMaterial({
       map: postcardReverse,
       side: THREE.BackSide,
@@ -786,7 +796,7 @@ export async function mountPassportScene3D(
     }));
     reverse.receiveShadow = true;
     postcardMesh.add(reverse);
-    postcardMesh.position.set(1.06, insertY, -PAGE_H * 0.5 + 0.24);
+    postcardMesh.position.set(PAGE_W * 0.34, insertY, 0);
     postcardMesh.rotation.y = 0.065;
     postcardMesh.castShadow = true;
     postcardMesh.receiveShadow = true;
@@ -815,8 +825,8 @@ export async function mountPassportScene3D(
   const paperSheets: PaperSheet3D[] = book.sheets.map(([frontKey, backKey], idx) => {
     const sheetNumber = idx + 1;
     const group = new THREE.Group();
-    const frontGeo = createDeformableSheetGeometry(false);
-    const backGeo = createDeformableSheetGeometry(true);
+    const frontGeo = createDeformableSheetGeometry(size, false);
+    const backGeo = createDeformableSheetGeometry(size, true);
 
     const frontMat = new THREE.MeshStandardMaterial({
       alphaMap: pageAlphaRight,
@@ -867,8 +877,8 @@ export async function mountPassportScene3D(
     };
   });
 
-  const leftEdge = createStackEdge(true);
-  const rightEdge = createStackEdge(false);
+  const leftEdge = createStackEdge(size, true);
+  const rightEdge = createStackEdge(size, false);
   bookGroup.add(leftEdge.mesh, rightEdge.mesh);
 
   /* ── 7. Cover Hinge, Spring Tilt, Glow & Drag-to-Flip State ── */
@@ -1094,10 +1104,9 @@ export async function mountPassportScene3D(
     for (const hit of hits) {
       const pageKey = hit.object.userData.pageKey as PageKey | undefined;
       if (!pageKey || !hit.uv) continue;
-      const regions = PAGE_HIT_REGIONS[pageKey];
+      const regions = pageStore.regions[pageKey];
       if (!regions) continue;
-      const px = hit.uv.x * 1024;
-      const py = (1 - hit.uv.y) * 1424;
+      const { px, py } = size.page.toArt(hit.uv.x, hit.uv.y);
       for (const region of regions) {
         if (containsPoint(region, px, py, renderState.hoveredId)) {
           return { pageKey, region };
@@ -1259,7 +1268,8 @@ export async function mountPassportScene3D(
     }
 
     if (dragFlip) {
-      const dragSpan = Math.max(180, rect.width * 0.34);
+      const viewH = 2 * camera.position.length() * Math.tan(camera.fov * Math.PI / 360);
+      const dragSpan = Math.max(140, rect.height * PAGE_W * scaleGroup.scale.x / viewH);
       const rawP = clamp(dragFlip.dir === 'next' ? -dx / dragSpan : dx / dragSpan, 0, 1);
       dragFlip.rawP = rawP;
       const val = dragFlip.dir === 'next' ? rawP : 1 - rawP;
@@ -1600,6 +1610,13 @@ export async function mountPassportScene3D(
     }
 
     const openOnly = clamp(frontCoverP - backCoverP, 0, 1);
+    const wasZooming = zoom !== targetZoom;
+    if (wasZooming) {
+      zoom = lerp(zoom, targetZoom, 1 - Math.exp(-18 * dtSec));
+      if (reducedMotionMq.matches || Math.abs(targetZoom - zoom) < 0.0005) zoom = targetZoom;
+    }
+    const scale = fit * zoom * lerp(size.closedScale, size.openedScale, openOnly);
+    scaleGroup.scale.setScalar(scale);
 
     frontCoverPivot.rotation.z = Math.PI * frontCoverP;
     frontCoverPivot.position.x = 0;
@@ -1609,11 +1626,18 @@ export async function mountPassportScene3D(
     backCoverPivot.position.x = 0;
     backCoverPivot.position.y = lerp(0.004, BOOK_STACK_TOP + BOARD_TOTAL_THICK + 0.004, backCoverP);
 
+    if (postcardMesh) {
+      const cardY = backCoverPivot.position.y + Math.cos(backCoverPivot.rotation.z) * insertY;
+      const topZ = camera.position.z / scale + (cardY - camera.position.y / scale) * toolbarSlope;
+      // The rotated card extends 0.83 units above its centre.
+      postcardMesh.position.z = Math.max(-PAGE_H * 0.5 + 0.24, topZ + 0.83);
+    }
+
     const spineY = lerp((BOOK_STACK_TOP + BOARD_TOTAL_THICK) * 0.5, BOARD_TOTAL_THICK * 0.34, openOnly);
-    const spineScaleY = lerp(1, 0.22, openOnly);
+    const spineScaleY = 2 * spineY / size.spineThickness;
     const spineScaleX = lerp(1, 1.8, openOnly);
     spineMesh.position.set(
-      lerp(-0.042, 0.042, backCoverP) * (1 - openOnly),
+      (2 * backCoverP - 1) * spineRadius * 0.65 * (1 - openOnly),
       spineY,
       0,
     );
@@ -1651,7 +1675,7 @@ export async function mountPassportScene3D(
       sheet.group.position.y = lerp(rightStackY, leftStackY, sheet.progress) + liftArc;
 
       const p = sheet.progress;
-      deformPaperSheet(sheet, openOnly, p === 0 ? rightTemplate : p === 1 ? leftTemplate : undefined);
+      deformPaperSheet(size, sheet, openOnly, p === 0 ? rightTemplate : p === 1 ? leftTemplate : undefined);
       if (p === 0) rightTemplate ??= sheet;
       if (p === 1) leftTemplate ??= sheet;
       if (p === 1 && sheet.index === firstSpread) firstSpread++;
@@ -1680,16 +1704,16 @@ export async function mountPassportScene3D(
     tiltGroup.rotation.z = -tiltSpring.x * maxRad;
     tiltGroup.position.y = tiltSpring.hover * 0.42 - inspection.center;
     const rotating = inspection.step(dtSec, reducedMotionMq.matches);
-    const lift = inspection.place(COVER_W * (0.5 + openOnly * 0.5), COVER_H * 0.5);
+    const lift = inspection.place(COVER_W * (0.5 + openOnly * 0.5), COVER_H * 0.5, scale);
 
-    // Edge walls belong to settled stacks only. No added draws while reading or flipping.
-    if (inspection.active) {
-      const closed = currentSpread === 0 || currentSpread === MAX_SPREAD;
+    // Only bridge settled stacks. Thicker editions expose the cut even at rest.
+    const closed = currentSpread === 0 || currentSpread === MAX_SPREAD;
+    if (!dragFlip && !isAnimatingBook() && (closed || inspection.active || size.paper > 0.1)) {
       const leftCount = clamp(currentSpread - 1, 0, paperSheets.length);
       const leftY = frontCoverPivot.position.y - endpaperLeftMesh.position.y;
       const rightY = backCoverPivot.position.y + (backCoverP ? -1 : 1) * endpaperRightMesh.position.y;
-      leftEdge.update(paperSheets[leftCount - 1], closed, leftY, rightY);
-      rightEdge.update(paperSheets[leftCount], closed, rightY,
+      leftEdge.update(paperSheets[leftCount - 1], currentSpread === MAX_SPREAD, leftY, rightY);
+      rightEdge.update(paperSheets[leftCount], currentSpread === 0, rightY,
         frontCoverPivot.position.y + endpaperLeftMesh.position.y);
     } else {
       leftEdge.mesh.visible = rightEdge.mesh.visible = false;
@@ -1705,15 +1729,16 @@ export async function mountPassportScene3D(
     contactShadowMesh.position.z = 0.09 + tiltSpring.hover * 0.06;
 
     const needsMoreFrames =
-      frontMoving || backMoving || sheetsMoving || centerMoving || tiltMoving || rotating;
+      frontMoving || backMoving || sheetsMoving || centerMoving || tiltMoving || rotating || zoom !== targetZoom;
 
     // Refresh shadow map ONLY when book geometry/pose changed (skip on pure texture redraws)
-    if (shadowDirty || needsMoreFrames || dragFlip !== null) {
+    if (shadowDirty || wasZooming || needsMoreFrames || dragFlip !== null) {
       keyLight.shadow.needsUpdate = true;
       shadowDirty = false;
     }
 
     renderer.render(scene, camera);
+    if (renderer.domElement.parentNode !== host) host.replaceChildren(renderer.domElement);
 
     if (needsMoreFrames && !document.hidden && !document.querySelector('dialog[open]')) {
       rafId = window.requestAnimationFrame(renderFrame);
@@ -1744,7 +1769,7 @@ export async function mountPassportScene3D(
     lastHeight = h;
     renderer.setSize(w, h, false);
     updateCameraFit(w, h);
-    invalidate();
+    invalidate(true);
   };
   resize();
   const resizeObserver = new ResizeObserver(resize);
@@ -1845,6 +1870,11 @@ export async function mountPassportScene3D(
     triggerCopyEmail,
     setKeyboardFocus,
     getSpread: () => currentSpread,
+    setZoom(percent) {
+      if (!Number.isFinite(percent)) return;
+      targetZoom = clamp(percent, zoomRange.min, zoomRange.max) / 100;
+      invalidate(true);
+    },
     sfx,
     destroy() {
       if (disposed) return;

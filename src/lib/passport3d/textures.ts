@@ -10,10 +10,9 @@ import {
 } from './passport-state';
 export { getCoverTheme, PASSPORT_COVER_THEMES, type CoverColorId, type CoverThemeSpec };
 import { CONTACT_REGIONS, drawInnerPage, STOCK, type InnerPage } from './inner-pages';
-import { drawWorkPage, imagePath, notes, WORK_IMAGES, WORK_PAGES } from './work-pages';
+import { drawWorkPage, imagePath, notes, WORK_IMAGES, layoutWorkPages } from './work-pages';
 
-const PAGE_W_PX = 1024;
-const PAGE_H_PX = 1424;
+import { ART_W, type BookSize } from './book-size';
 
 /* ── Cached Image Loader (Instant Re-Draws) ── */
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
@@ -251,11 +250,11 @@ function drawDottedT(
 }
 
 export async function createCoverPbrTextures(
+  size: BookSize,
   initialColor: CoverColorId = PASSPORT_COVER_THEMES[0].id,
   maxAniso = 8,
 ): Promise<CoverPbrTextures> {
-  const W = PAGE_W_PX;
-  const H = PAGE_H_PX;
+  const { w: W, h: H, scale } = size.cover;
   // Rasterize the same typeface into every PBR channel, including on a cold load.
   const titleFont = '700 92px "Space Grotesk", system-ui, sans-serif';
   const [leatherImg] = await Promise.all([
@@ -282,27 +281,30 @@ export async function createCoverPbrTextures(
   const [spMapC, spMap] = makeCanvas(256, 1024);
 
   type CoverContext = CanvasRenderingContext2D;
-  const grooveX = 62;
-  const backMark = 286;
+  const grooveX = 62 * scale;
+  const backMark = 286 * scale;
   const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
   // One die keeps the silver/gold ink, height, metalness and polish in register.
   const stamp = (ctx: CoverContext, fill: string | CanvasGradient, dy = 0) => {
     ctx.save();
     ctx.translate(0, dy);
+    ctx.scale(scale, scale);
+    const artW = W / scale;
+    const artH = H / scale;
     ctx.fillStyle = fill;
     ctx.font = `600 24px ${mono}`;
     ctx.textAlign = 'left';
     ctx.fillText('TUTPHONG', 102, 101);
     ctx.textAlign = 'right';
-    ctx.fillText('2026', W - 70, 101);
+    ctx.fillText('2026', artW - 70, 101);
     ctx.textAlign = 'center';
     ctx.font = titleFont;
-    ctx.fillText('DESIGNER', W * 0.525, 302);
-    ctx.fillText('PASSPORT', W * 0.525, 390);
-    drawDottedT(ctx, W * 0.525, H * 0.57, 394, fill);
+    ctx.fillText('DESIGNER', artW * 0.525, 302);
+    ctx.fillText('PASSPORT', artW * 0.525, 390);
+    drawDottedT(ctx, artW * 0.525, artH * 0.57, 394, fill);
     ctx.font = `600 26px ${mono}`;
-    ctx.fillText('TUTPHONG MUNGKALAKUL', W * 0.525, H - 113);
+    ctx.fillText('TUTPHONG MUNGKALAKUL', artW * 0.525, artH - 113);
     ctx.restore();
   };
 
@@ -335,7 +337,7 @@ export async function createCoverPbrTextures(
     // Rolled leather lip and a recessed line of thread just inside it.
     ctx.save();
     const contour = (pad: number) => {
-      const r = 84 - pad;
+      const r = Math.max(0, size.cornerRadius * W / size.coverW - pad);
       ctx.beginPath();
       ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, back ? [r, 6, 6, r] : [6, r, r, 6]);
     };
@@ -383,7 +385,7 @@ export async function createCoverPbrTextures(
     drawDottedT(bMap, bx, by, backMark, theme.debossDark);
     bMap.fillStyle = theme.backTextRgba;
     bMap.textAlign = 'center';
-    bMap.font = `600 22px ${mono}`;
+    bMap.font = `600 ${22 * scale}px ${mono}`;
     bMap.fillText('TUTPHONG  ·  DESIGNER PASSPORT', bx, H - 96);
 
     spMap.fillStyle = theme.spineBase;
@@ -459,16 +461,17 @@ export async function createCoverPbrTextures(
 }
 
 /* ── 3. Page Alpha Map (Sharp Spine edge, Rounded Fore-Edge) ── */
-export function createPageAlphaMap(side: 'right' | 'left' = 'right'): THREE.CanvasTexture {
-  const W = 512;
-  const H = 712;
+export function createPageAlphaMap(size: BookSize, side: 'right' | 'left'): THREE.CanvasTexture {
+  const W = Math.round(size.page.w / 2);
+  const H = Math.round(size.page.h / 2);
+  const radius = size.cornerRadius * W / size.width;
   const [c, ctx] = makeCanvas(W, H);
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   const radii: [number, number, number, number] =
-    side === 'right' ? [0, 46, 46, 0] : [46, 0, 0, 46];
+    side === 'right' ? [0, radius, radius, 0] : [radius, 0, 0, radius];
   ctx.roundRect(0, 0, W, H, radii);
   ctx.fill();
   return toTexture(c, false, 4);
@@ -494,11 +497,6 @@ export interface HitRegion {
   radius?: number;
 }
 
-export const PAGE_HIT_REGIONS: Partial<Record<PageKey, readonly HitRegion[]>> = {
-  ...WORK_PAGES,
-  ...CONTACT_REGIONS,
-};
-
 export interface PageRenderState {
   lang: 'en' | 'th';
   visited: ReadonlySet<string>;
@@ -509,6 +507,7 @@ export interface PageRenderState {
 }
 
 export interface InnerPageTextureStore {
+  regions: Partial<Record<PageKey, readonly HitRegion[]>>;
   bind(key: PageKey, material: THREE.MeshStandardMaterial): void;
   paint(first: number, last: number): void;
   prepareOne(): boolean;
@@ -577,6 +576,7 @@ function drawPaperBase(
 }
 
 export async function createInnerPageTextureStore(
+  size: BookSize,
   renderer: THREE.WebGPURenderer,
   state: PageRenderState,
   maxAniso = 8,
@@ -591,8 +591,8 @@ export async function createInnerPageTextureStore(
     ...WORK_IMAGES.map(loadImage),
   ]);
 
-  const W = PAGE_W_PX;
-  const H = PAGE_H_PX;
+  const { w, h, scale, x, y } = size.page;
+  const workPages = layoutWorkPages(x / scale);
 
   const keys = book.keys;
 
@@ -606,7 +606,7 @@ export async function createInnerPageTextureStore(
 
   // Reuse one raster surface. Each print has its own GPU texture. Commit
   // the canvas with initTexture before the next face overwrites its pixels.
-  const [canvas, ctx] = makeCanvas(W, H);
+  const [canvas, ctx] = makeCanvas(w, h);
   const prints = new Map<PageKey, THREE.CanvasTexture>();
   const dirty = new Set(keys);
 
@@ -619,23 +619,29 @@ export async function createInnerPageTextureStore(
     const left = key.endsWith('Left');
     const side = left ? 'left' : 'right';
     const note = notes.get(key);
+    const group = workPages[key];
+    const mint = book.byKey.get(key)!.theme === 'mint';
+    const stock = note ? '#fff6e3' : group ? (mint ? (left ? '#eff3db' : '#b4e2cf') : '#e43639')
+      : STOCK[key as InnerPage];
+    drawPaperBase(ctx, w, h, stock, grain, side);
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
     if (note) {
-      drawPaperBase(ctx, W, H, '#fff6e3', grain, side);
       const image = getCachedImg(imagePath(note.image));
       const lang = state.lang === 'th' ? 1 : 0;
       ctx.fillStyle = '#173353';
       ctx.font = '700 62px "Space Grotesk", "IBM Plex Sans Thai", sans-serif';
-      ctx.fillText(note.title[lang], 92, 142, W - 184);
+      ctx.fillText(note.title[lang], 92, 142, ART_W - 184);
       ctx.strokeStyle = '#17335344';
       ctx.lineWidth = 2;
       for (let y = 195; y <= 1350; y += 62) {
         ctx.beginPath();
         ctx.moveTo(90, y);
-        ctx.lineTo(W - 90, y);
+        ctx.lineTo(ART_W - 90, y);
         ctx.stroke();
       }
       ctx.save();
-      ctx.translate(W / 2, 680);
+      ctx.translate(ART_W / 2, 680);
       ctx.rotate(left ? -0.035 : 0.035);
       ctx.shadowColor = '#34251550';
       ctx.shadowBlur = 28;
@@ -652,15 +658,11 @@ export async function createInnerPageTextureStore(
       }
       ctx.restore();
       ctx.font = '500 36px "Space Grotesk", "IBM Plex Sans Thai", sans-serif';
-      ctx.fillText(note.caption[lang], 92, 1296, W - 184);
-    } else if (WORK_PAGES[key]) {
-      const mint = book.byKey.get(key)!.theme === 'mint';
-      drawPaperBase(ctx, W, H, mint ? (left ? '#eff3db' : '#b4e2cf') : '#e43639', grain, side);
-      drawWorkPage(ctx, key, state, getCachedImg, grain);
+      ctx.fillText(note.caption[lang], 92, 1296, ART_W - 184);
+    } else if (group) {
+      drawWorkPage(ctx, key, group, state, getCachedImg, grain);
     } else {
-      const preset = key as InnerPage;
-      drawPaperBase(ctx, W, H, STOCK[preset], grain, side);
-      drawInnerPage(ctx, preset, state, halftone);
+      drawInnerPage(ctx, key as InnerPage, state, halftone);
     }
 
     ctx.restore();
@@ -676,6 +678,7 @@ export async function createInnerPageTextureStore(
   }
 
   return {
+    regions: { ...workPages, ...CONTACT_REGIONS },
     bind(key, material) {
       materials.set(key, material);
       material.map = blank;

@@ -50,6 +50,11 @@ function text(c: Pen, value: string, x: number, y: number, size: number,
   c.fillText(value, x, y, width);
 }
 
+function footerBand(c: Pen, top: number, color: string) {
+  const { a, e, f } = c.getTransform();
+  rule(c, -e / a, top, c.canvas.width / a, color, (c.canvas.height - f) / a - top);
+}
+
 function rule(c: Pen, x: number, y: number, w: number, color: string, h = 3) {
   c.fillStyle = color;
   c.fillRect(x, y, w, h);
@@ -152,7 +157,7 @@ function identity(c: Pen, th: boolean, photo: HTMLImageElement | null) {
   postmark(c, 535, 773, red, 'BKK', 'THA');
   text(c, th ? profile.fullNameTh : profile.fullName.toUpperCase(), 64, 982, 69, blue);
   text(c, profile.role, 66, 1067, 42);
-  rule(c, 0, 1156, 1024, '#fffcee99', 268);
+  footerBand(c, 1156, '#fffcee99');
   rule(c, 64, 1156, 860, blue, 5);
   mrz.lines.forEach((line, i) => text(c, line, 64, 1248 + i * 57, 36, ink, 'left', 875, mono));
 }
@@ -227,7 +232,7 @@ function historyPage(c: Pen, th: boolean, left: boolean) {
     paragraph(c, th ? job.summaryTh : job.summary, x, y + 155, 862, 188, 35);
   }
   const ed = education[left ? 0 : 1];
-  rule(c, 0, 1134, 1024, '#dd9b411f', 290);
+  footerBand(c, 1134, '#dd9b411f');
   rule(c, x, 1134, 860, ink);
   text(c, th ? 'การศึกษา' : 'EDUCATION', x, 1181, 29, red, 'left', 400, mono);
   text(c, ed.period, x + 860, 1181, 29, ink, 'right', 400, mono);

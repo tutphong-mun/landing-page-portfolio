@@ -48,7 +48,7 @@ export function createBookInspection(camera: THREE.PerspectiveCamera, thickness:
     return false;
   }
 
-  function place(halfWidth: number, halfHeight: number) {
+  function place(halfWidth: number, halfHeight: number, bookScale: number) {
     if (!active) {
       pivot.position.set(0, center, 0);
       pivot.scale.setScalar(1);
@@ -63,7 +63,10 @@ export function createBookInspection(camera: THREE.PerspectiveCamera, thickness:
 
     // Translate along the line of sight. Compensate perspective magnification
     // and fit all eight board corners, even for a diagonally rolled spread.
-    const distance = Math.hypot(camera.position.y - center, camera.position.z);
+    // Work in local book units, including when the visitor changes zoom.
+    const eyeY = camera.position.y / bookScale - center;
+    const eyeZ = camera.position.z / bookScale;
+    const distance = Math.hypot(eyeY, eyeZ);
     const tanY = Math.tan(camera.fov * Math.PI / 360);
     const tanX = tanY * camera.aspect;
     view.copy(camera.quaternion).invert().multiply(pivot.quaternion);
@@ -74,7 +77,7 @@ export function createBookInspection(camera: THREE.PerspectiveCamera, thickness:
       required = Math.max(required, corner.z + Math.abs(corner.x) / (0.91 * tanX),
         corner.z + Math.abs(corner.y) / (0.85 * tanY));
     }
-    const slope = camera.position.z / (camera.position.y - center);
+    const slope = eyeZ / eyeY;
     const scale = distance / (required + lift * Math.hypot(1, slope));
     pivot.scale.setScalar(scale);
     pivot.position.set(0, center + lift * scale, lift * scale * slope);

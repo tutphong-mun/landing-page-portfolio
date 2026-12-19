@@ -71,6 +71,18 @@ export const WORK_IMAGES = [...new Set([
   ...Array.from(notes.values(), note => imagePath(note.image)),
 ])];
 
+// Expand the photo crop within a wider trim, keeping labels and badges at
+// their original scale. Both paint and raycast consume these same cards.
+export function layoutWorkPages(margin: number) {
+  const pages: typeof WORK_PAGES = {};
+  for (const key of book.keys) {
+    const group = WORK_PAGES[key];
+    if (!group) continue;
+    pages[key] = group.map(card => ({ ...card, x: card.x - margin, w: card.w + 2 * margin }));
+  }
+  return pages;
+}
+
 const hoverScale = 1.028;
 const lift = 5;
 
@@ -101,7 +113,7 @@ function rect(ctx: Context, x: number, y: number, w: number, h: number, radius: 
   ctx.roundRect(x, y, w, h, radius);
 }
 
-function header(ctx: Context, key: WorkPage, state: PageRenderState) {
+function header(ctx: Context, key: WorkPage, state: PageRenderState, margin: number) {
   const chapter = book.byKey.get(key)!;
   const archive = chapter.theme === 'mint';
   const group = [...(WORK_PAGES[chapter.left] ?? []), ...(WORK_PAGES[chapter.right] ?? [])];
@@ -112,6 +124,7 @@ function header(ctx: Context, key: WorkPage, state: PageRenderState) {
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 4;
 
+  ctx.translate(-margin, 0);
   if (key.endsWith('Left')) {
     // A passport globe printed beside the section name.
     ctx.save();
@@ -131,7 +144,7 @@ function header(ctx: Context, key: WorkPage, state: PageRenderState) {
     ctx.fillText((isTh ? 'ผลงานคัดสรร ' : 'Selected Work ') + chapter.label[0].split(' ')[1], 151, 83, 580);
     ctx.font = '700 32px ' + mono;
     ctx.textAlign = 'right';
-    ctx.fillText(group[0].no + ' — ' + group[group.length - 1].no, 926, 82);
+    ctx.fillText(group[0].no + ' — ' + group[group.length - 1].no, 926 + 2 * margin, 82);
   } else {
     // Per-spread passport trail, with the count tied to the reader's visit history.
     ctx.setLineDash([10, 10]);
@@ -150,7 +163,7 @@ function header(ctx: Context, key: WorkPage, state: PageRenderState) {
     ctx.textAlign = 'right';
     ctx.font = isTh ? '600 34px ' + sans : '700 32px ' + mono;
     ctx.fillText(isTh ? 'เปิดแล้ว  ' + visited + ' / ' + group.length
-      : visited + ' / ' + group.length + ' VISITED', 958, 82);
+      : visited + ' / ' + group.length + ' VISITED', 958 + 2 * margin, 82);
   }
   ctx.restore();
 }
@@ -356,27 +369,30 @@ function drawCard(ctx: Context, card: WorkCard, state: PageRenderState, lookup: 
 }
 
 export function drawWorkPage(
-  ctx: Context, key: WorkPage, state: PageRenderState, lookup: Lookup,
+  ctx: Context, key: WorkPage, prints: WorkCard[], state: PageRenderState, lookup: Lookup,
   grain: HTMLImageElement | null,
 ) {
   ctx.save();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   const archive = book.byKey.get(key)!.theme === 'mint';
-  const { width, height } = ctx.canvas;
+  const { a, e, f } = ctx.getTransform();
+  const margin = e / a;
+  const width = ctx.canvas.width / a;
+  const height = ctx.canvas.height / a;
   if (archive) {
     // Fine, ruled mint ledger stock.
     ctx.fillStyle = 'rgba(17,85,65,0.16)';
-    for (let y = 136; y < height; y += 44) ctx.fillRect(0, y, width, 2);
+    for (let y = 136; y < height - f / a; y += 44) ctx.fillRect(-margin, y, width, 2);
   }
-  header(ctx, key, state);
-  for (const card of WORK_PAGES[key]!) drawCard(ctx, card, state, lookup, archive);
+  header(ctx, key, state, margin);
+  for (const card of prints) drawCard(ctx, card, state, lookup, archive);
   const pat = grain && ctx.createPattern(grain, 'repeat');
   if (pat) {
     ctx.globalCompositeOperation = 'multiply';
     ctx.globalAlpha = 0.16;
     ctx.fillStyle = pat;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(-margin, -f / a, width, height);
   }
   ctx.restore();
 }

@@ -1,4 +1,5 @@
 ---
+import BookFormat from '../components/passport/BookFormat.astro';
 import PassportStory from '../components/passport/PassportStory.astro';
 import Base from '../layouts/Base.astro';
 import LangToggle from '../components/LangToggle.astro';
@@ -239,6 +240,7 @@ const SHADOW_OVERLAYS = [
       </nav>
     </header>
 
+    <BookFormat />
     <PassportStory />
 
     <!-- Floating Raycast Hover Caption Pill -->
@@ -422,6 +424,7 @@ const SHADOW_OVERLAYS = [
 </Base>
 
 <script>
+  import { defaultFormat, formatId } from '../data/book-format';
   import type { Passport3dCallbacks, Passport3dController } from '../lib/passport3d/PassportScene3D';
   import { book } from '../data/passport-book';
   const lastSpread = book.navigation.length - 1;
@@ -665,6 +668,45 @@ const SHADOW_OVERLAYS = [
       },
     };
 
+    const formatPanel = document.querySelector<HTMLElement>('#book-formats')!;
+    const formatButtons = [...formatPanel.querySelectorAll<HTMLButtonElement>('[data-format]')];
+    const zoom = formatPanel.querySelector<HTMLInputElement>('#book-zoom')!;
+    const zoomIn = formatPanel.querySelector<HTMLButtonElement>('[data-zoom-in]')!;
+    const zoomOut = formatPanel.querySelector<HTMLButtonElement>('[data-zoom-out]')!;
+    const reset = formatPanel.querySelector<HTMLButtonElement>('[data-zoom-reset]')!;
+    let format = formatId(new URLSearchParams(location.search).get('format'));
+
+    function syncZoom() {
+      reset.textContent = zoom.value + '%';
+      zoomIn.disabled = zoom.value === zoom.max;
+      zoomOut.disabled = zoom.value === zoom.min;
+      controller?.setZoom(zoom.valueAsNumber);
+    }
+    zoom.addEventListener('input', syncZoom);
+    zoomIn.addEventListener('click', () => { zoom.stepUp(); syncZoom(); });
+    zoomOut.addEventListener('click', () => { zoom.stepDown(); syncZoom(); });
+    reset.addEventListener('click', () => { zoom.value = '100'; syncZoom(); });
+
+    // Format changes replace the physical assembly. Keep the chapter hash,
+    // dye, lighting and zoom, and only mount one renderer at a time.
+    formatButtons.forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.format === format));
+      button.addEventListener('click', () => {
+        const next = formatId(button.dataset.format ?? null);
+        if (next === format || mounting || mobile.matches) return;
+        format = next;
+        const url = new URL(location.href);
+        if (format === defaultFormat) url.searchParams.delete('format');
+        else url.searchParams.set('format', format);
+        history.replaceState(history.state, '', url);
+        formatButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+        controller?.destroy();
+        controller = null;
+        if (hoverPill) hoverPill.hidden = true;
+        void layout();
+      });
+    });
+
     // Only load Three.js for a wide viewport. Never leave a hidden canvas or
     // a second set of page-turn listeners running after a breakpoint change.
     let mounting = false;
@@ -676,6 +718,7 @@ const SHADOW_OVERLAYS = [
       (small ? mirror : reader).removeAttribute('id');
       (small ? reader : mirror).id = 'main';
       if (small) {
+        formatPanel.hidePopover?.();
         controller?.destroy();
         controller = null;
         canvasHost.querySelector('canvas')?.remove();
@@ -686,18 +729,23 @@ const SHADOW_OVERLAYS = [
         story = undefined;
         if (mounting || controller) return;
         mounting = true;
+        formatPanel.setAttribute('aria-busy', 'true');
+        formatButtons.forEach(b => b.setAttribute('aria-disabled', 'true'));
         try {
           const { mountPassportScene3D } = await import('../lib/passport3d/PassportScene3D');
           if (closed || mobile.matches) return;
-          const scene = await mountPassportScene3D(canvasHost, callbacks, sfx);
+          const scene = await mountPassportScene3D(canvasHost, callbacks, sfx, format);
           if (closed || mobile.matches) {
             scene.destroy();
             canvasHost.querySelector('canvas')?.remove();
             return;
           }
           controller = scene;
+          syncZoom();
         } finally {
           mounting = false;
+          formatPanel.removeAttribute('aria-busy');
+          formatButtons.forEach(b => b.removeAttribute('aria-disabled'));
         }
       }
       syncSwatchUI(controller?.getCoverColor() ?? loadCoverColor());
@@ -1308,7 +1356,8 @@ const SHADOW_OVERLAYS = [
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     box-shadow: 0 10px 28px rgb(4 18 12 / 0.2);
-    max-width: calc(100vw - 24px);
+    /* Leave both sides clear for Format and keep longer chapter lists scrollable. */
+    max-width: calc(100vw - 272px);
   }
   .pp3d-pager-btn {
     display: inline-flex;
@@ -1399,9 +1448,11 @@ const SHADOW_OVERLAYS = [
       width: 52px;
     }
   }
+  @media (max-width: 1023px) {
+    .pp3d-hint { display: none; }
+  }
   @media (max-width: 960px) {
     .pp3d-dots,
-    .pp3d-hint,
     .pp3d-hide-sm {
       display: none;
     }
