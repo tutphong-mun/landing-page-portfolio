@@ -13,8 +13,7 @@ import { defaultFormat, formats, zoomRange, type FormatId } from '../../data/boo
 import { BEVEL, fitBook, measureBook, type BookSize } from './book-size';
 import { book } from '../../data/passport-book';
 import { containsPoint, WORK_PAGES, type WorkPage } from './work-pages';
-import type { CoverMaterial } from '../../data/cover-samples';
-import { finishes, samples } from './cover-material';
+import { finishes, resolveCover, type CoverSelection } from '../../data/cover-samples';
 import { createBookInspection } from './book-inspection';
 import { contact } from '../../data/site';
 import { createPassportSfx, type PassportSfxApi } from '../passport-sfx';
@@ -30,7 +29,6 @@ import {
   createInnerPageTextureStore,
   createPageAlphaMap,
   createPostcardReverse,
-  getCoverTheme,
   loadStickerTexture,
   PASSPORT_COVER_THEMES,
   type CoverColorId,
@@ -42,7 +40,7 @@ import {
 
 import {
   PASSPORT_3D_SPREADS, HASH_PREFIX, parseHashSpread, loadVisitedSlugs,
-  saveVisitedSlugs, loadCoverColor, saveCoverColor, type Passport3dSpreadMeta,
+  saveVisitedSlugs, type Passport3dSpreadMeta,
 } from './passport-state';
 
 export { PASSPORT_COVER_THEMES, type CoverColorId, type CoverThemeSpec };
@@ -81,9 +79,7 @@ export interface Passport3dController {
   prev(): void;
   setDarkMode(isDark: boolean): Promise<void>;
   setLang(lang: 'en' | 'th'): void;
-  setCoverColor(colorId: CoverColorId): CoverThemeSpec;
-  previewCover(material: CoverMaterial): void;
-  getCoverColor(): CoverColorId;
+  setCover(selection: CoverSelection): void;
   markVisited(slug: string): void;
   goToProjectSpread(slug: string): void;
   clearEntryStamp(): void;
@@ -458,7 +454,7 @@ export async function mountPassportScene3D(
   callbacks: Passport3dCallbacks = {},
   sfx = createPassportSfx(),
   format: FormatId = defaultFormat,
-  preview?: CoverMaterial,
+  initialCover: CoverSelection = resolveCover('passport'),
 ): Promise<Passport3dController> {
   const size = measureBook(formats[format], book.sheets.length);
   const {
@@ -578,7 +574,6 @@ export async function mountPassportScene3D(
 
   /* ── 3. Interactive State + Stateful Textures ── */
   const visitedSlugs = loadVisitedSlugs();
-  let currentCoverColor: CoverColorId = preview ? 'cobalt' : loadCoverColor();
   const renderState: PageRenderState = {
     lang: document.documentElement.dataset.lang === 'th' ? 'th' : 'en',
     visited: visitedSlugs,
@@ -589,7 +584,7 @@ export async function mountPassportScene3D(
 
   const [mat, coverPbr, pageStore, postcardTex, craftStickerTex] = await Promise.all([
     createCuttingMatTexture(isDarkInit, maxAniso),
-    createCoverPbrTextures(size, currentCoverColor, maxAniso, preview),
+    createCoverPbrTextures(size, initialCover, maxAniso),
     createInnerPageTextureStore(size, renderer, renderState, maxAniso),
     loadStickerTexture('/media/passport/postcard-bangkok.webp', maxAniso),
     loadStickerTexture('/media/passport/sticker-bkk-craft.webp', maxAniso),
@@ -718,16 +713,16 @@ export async function mountPassportScene3D(
     bumpMap: coverPbr.spineBump,
   });
 
-  function applyFinish(material: CoverMaterial, color: CoverColorId) {
+  function applyFinish({ material, color }: CoverSelection) {
     const finish = finishes[material];
     Object.assign(frontFaceMat, finish.front);
     Object.assign(backFaceMat, finish.back);
     Object.assign(spineMat, finish.back);
     if (material === 'passport') spineMat.bumpScale = 0.04;
     Object.assign(sideRimMat, finish.rim);
-    sideRimMat.color.set(material === 'passport' ? getCoverTheme(color).rimHex : samples[material].rim);
+    sideRimMat.color.set(color.rim);
   }
-  applyFinish(preview ?? 'passport', currentCoverColor);
+  applyFinish(initialCover);
 
   const spineMesh = new THREE.Mesh(spineGeo, spineMat);
   spineMesh.position.set(-0.045, (BOOK_STACK_TOP + BOARD_TOTAL_THICK) * 0.5, 0);
@@ -1490,6 +1485,7 @@ export async function mountPassportScene3D(
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (document.querySelector('#cover-picker:popover-open')) return;
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape' && (deskDrag || inspection.active)) {
       e.preventDefault();
@@ -1829,21 +1825,11 @@ export async function mountPassportScene3D(
       emitSpread();
       invalidate();
     },
-    setCoverColor(colorId: CoverColorId) {
-      const theme = coverPbr.setColor(colorId);
-      currentCoverColor = theme.id;
-      saveCoverColor(theme.id);
-      applyFinish('passport', colorId);
-      invalidate();
-      return theme;
-    },
-    previewCover(material) {
-      // A proof must not replace the reader's saved leather colour.
-      coverPbr.setColor('cobalt', material);
-      applyFinish(material, 'cobalt');
+    setCover(selection) {
+      coverPbr.setCover(selection);
+      applyFinish(selection);
       invalidate();
     },
-    getCoverColor: () => currentCoverColor,
     markVisited(slug: string) {
       if (!slug) return;
       const key = PROJECT_TO_PAGE_KEY[slug];

@@ -90,12 +90,12 @@ export function tooling(c: Surface, material: CoverMaterial, scale: number, ink:
 
 // Inked maker's seal. Small gaps and a second imperfect contour leave
 // some of the paper fibres visible through the impression.
-export function seal(c: Surface, scale: number) {
+export function seal(c: Surface, scale: number, ink = '#ac331f') {
   c.save();
   c.translate(c.canvas.width - 191 * scale, c.canvas.height - 264 * scale);
   c.scale(scale, scale);
   c.rotate(-0.105);
-  c.strokeStyle = c.fillStyle = '#ac331f';
+  c.strokeStyle = c.fillStyle = ink;
   c.globalAlpha = 0.86;
   c.lineWidth = 6;
   c.beginPath();
