@@ -113,6 +113,13 @@ const SHADOW_OVERLAYS = [
       <!-- Center Studio Bar: Cover Picker + 4-Preset Shadow Overlay & Opacity Slider -->
       <div class="pp3d-studio-bar">
         <CoverPicker />
+        <button type="button" class="pp3d-resume" data-pp3d-resume hidden>
+          <svg width="16" height="18" viewBox="0 0 16 18" fill="none" aria-hidden="true">
+            <path d="M3 2.5A1 1 0 0 1 4 1.5h8a1 1 0 0 1 1 1v13L8 12l-5 3.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+          <span data-lang-text="en">Resume<span aria-hidden="true"> · </span><span data-resume-en></span></span>
+          <span data-lang-text="th">กลับไปอ่านต่อ<span aria-hidden="true"> · </span><span data-resume-th></span></span>
+        </button>
         <div class="pp3d-picker-group story-colors" role="radiogroup" aria-label="Passport cover color">
           <span class="pp3d-picker-label" data-lang-text="en">Cover</span>
           <span class="pp3d-picker-label" data-lang-text="th">ปก</span>
@@ -432,7 +439,7 @@ const SHADOW_OVERLAYS = [
   import { book } from '../data/passport-book';
   const lastSpread = book.navigation.length - 1;
   const spreadTotal = String(lastSpread).padStart(2, '0');
-  import { loadCoverColor, saveCoverColor, type CoverColorId } from '../lib/passport3d/passport-state';
+  import { HASH_PREFIX, loadCoverColor, saveCoverColor, type CoverColorId } from '../lib/passport3d/passport-state';
   import { createPassportSfx } from '../lib/passport-sfx';
   import { mountStory } from '../lib/passport3d/mobile-story';
 
@@ -572,6 +579,36 @@ const SHADOW_OVERLAYS = [
       target?.focus({ preventScroll: true });
     };
 
+    // This bookmark belongs to the reading session, not to a particular
+    // canvas. Changing the book format replaces the scene at the cover.
+    const resume = studio.querySelector<HTMLButtonElement>('[data-pp3d-resume]')!;
+    let bookmark: typeof book.navigation[number] | undefined;
+    let coverFrame = 0;
+
+    function previewCover() {
+      if (!controller) return;
+      // Queue the latest paint before the closing frame, even with reduced
+      // motion. Capture the chapter now so a later page turn wins.
+      if (!coverFrame) coverFrame = requestAnimationFrame(() => {
+        coverFrame = 0;
+        if (picker) controller?.setCover(picker.selection);
+      });
+      const spread = controller.getSpread();
+      if (spread > 0 && spread < lastSpread) {
+        bookmark = book.navigation[spread];
+        resume.querySelector('[data-resume-en]')!.textContent = bookmark.labelEn;
+        resume.querySelector('[data-resume-th]')!.textContent = bookmark.labelTh;
+        resume.hidden = false;
+        controller.goToSpread(0);
+      }
+    }
+
+    resume.addEventListener('click', () => {
+      if (!controller || !bookmark) return;
+      picker?.close();
+      controller.goToSpread(bookmark.index);
+    });
+
     let keyboardProject = false;
     let pendingReturn: string | undefined;
 
@@ -617,6 +654,12 @@ const SHADOW_OVERLAYS = [
         const leavingPanel = a11ySpreads.some((panel) =>
           Number(panel.dataset.pp3dA11ySpread) !== spread && panel.contains(focused)
         );
+        if (spread !== 0 && bookmark) {
+          // Any other navigation (including drag, links and Case Study
+          // returns) also ends the preview.
+          bookmark = undefined;
+          resume.hidden = true;
+        }
         if (prevBtn) prevBtn.disabled = spread <= 0;
         if (nextBtn) nextBtn.disabled = spread >= lastSpread;
         workBtn?.classList.toggle('is-active', book.inner[spread - 1]?.kind === 'gallery');
@@ -632,7 +675,11 @@ const SHADOW_OVERLAYS = [
         });
         if (leavingPanel) {
           focusSpreadAction();
-        } else if ((focused === prevBtn && prevBtn?.disabled) || (focused === nextBtn && nextBtn?.disabled)) {
+        } else if (
+          (focused === resume && resume.hidden) ||
+          (focused === prevBtn && prevBtn?.disabled) ||
+          (focused === nextBtn && nextBtn?.disabled)
+        ) {
           const dot = dotBtns[spread];
           if (dot?.getClientRects().length) dot.focus({ preventScroll: true });
           else focusSpreadAction();
@@ -643,6 +690,10 @@ const SHADOW_OVERLAYS = [
           a11yStatus.textContent = lang === 'th'
             ? `คู่หน้า ${number} จาก ${spreadTotal} · ${spreadLabel}`
             : `Spread ${number} of ${spreadTotal}: ${spreadLabel}`;
+          if (bookmark) {
+            a11yStatus.textContent += lang === 'th'
+              ? ` · กลับไปอ่านต่อที่${bookmark.labelTh}` : ` · Resume ${bookmark.labelEn}`;
+          }
         }
       },
       onHoverChange(label) {
@@ -720,11 +771,19 @@ const SHADOW_OVERLAYS = [
       if (closed) return;
       const small = mobile.matches;
       skinButton.disabled = small || !controller;
+      resume.disabled = skinButton.disabled;
       canvasHost.parentElement!.classList.toggle('is-story', small);
       (small ? mirror : reader).removeAttribute('id');
       (small ? reader : mirror).id = 'main';
       if (small) {
         picker?.close();
+        // Story has no desktop picker. Hand it the bookmarked chapter,
+        // including when a format change is still mounting.
+        if (bookmark) {
+          if (!location.hash) history.replaceState(history.state, '', HASH_PREFIX + bookmark.id);
+          bookmark = undefined;
+          resume.hidden = true;
+        }
         formatPanel.hidePopover?.();
         controller?.destroy();
         controller = null;
@@ -741,7 +800,7 @@ const SHADOW_OVERLAYS = [
         try {
           const { mountPassportScene3D } = await import('../lib/passport3d/PassportScene3D');
           if (closed || mobile.matches) return;
-          picker ??= createCoverPicker(studio, selection => controller?.setCover(selection));
+          picker ??= createCoverPicker(studio, previewCover);
           const scene = await mountPassportScene3D(canvasHost, callbacks, sfx, format, picker.selection);
           if (closed || mobile.matches) {
             scene.destroy();
@@ -750,6 +809,7 @@ const SHADOW_OVERLAYS = [
           }
           controller = scene;
           skinButton.disabled = false;
+          resume.disabled = false;
           syncZoom();
         } finally {
           mounting = false;
@@ -1343,6 +1403,36 @@ const SHADOW_OVERLAYS = [
     line-height: 1.35;
     text-align: center;
     overflow-wrap: anywhere;
+  }
+
+  /* Keep Resume next to Skin in the tab order and opposite Format on the desk. */
+  .pp3d-resume:not([hidden]) {
+    position: fixed;
+    right: 20px;
+    bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 216px;
+    min-height: 42px;
+    padding: 9px 13px;
+    color: white;
+    background: #2c4396;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgb(4 18 12 / 0.22);
+    font: 600 13px/1.35 var(--f-body);
+    cursor: pointer;
+  }
+  .pp3d-resume svg { flex: none; }
+  .pp3d-resume > span { overflow-wrap: anywhere; }
+  .pp3d-resume:hover { background: #213576; }
+  .pp3d-resume:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+  .pp3d-topbar:has(.pp3d-resume:not([hidden])) ~ .pp3d-pager {
+    max-width: calc(100vw - 492px);
+  }
+  @media (max-width: 1240px) {
+    .pp3d-topbar:has(.pp3d-resume:not([hidden])) ~ .pp3d-pager .pp3d-hint { display: none; }
   }
 
   /* Unified Bottom Pager */

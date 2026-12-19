@@ -1,13 +1,11 @@
-import {
-  coverSamples, readPreferences, resolveCover, type CoverSelection,
-} from '../../data/cover-samples';
+import { coverSamples, readPreferences, resolveCover } from '../../data/cover-samples';
 import { loadCoverColor } from './passport-state';
 
 const STORAGE_KEY = 'pp-cover-skins-v1';
 
 // Mounted once per Desktop visit, independently of the Three.js scene. Keep
 // the selection in memory even when storage is blocked or the format changes.
-export function createCoverPicker(bar: HTMLElement, onSelect: (next: CoverSelection) => void) {
+export function createCoverPicker(bar: HTMLElement, onSelect: () => void) {
   const trigger = bar.querySelector<HTMLButtonElement>('[popovertarget="cover-picker"]')!;
   const panel = bar.querySelector<HTMLElement>('#cover-picker')!;
   const skins = coverSamples.map(({ id }) => ({
@@ -56,7 +54,6 @@ export function createCoverPicker(bar: HTMLElement, onSelect: (next: CoverSelect
   });
   // Radio changes also cover arrow-key navigation. A click on an already
   // selected proof colour explicitly adopts it without firing a change.
-  let frame = 0;
   let preview = proofId !== null;
   function choose(event: Event) {
     const input = event.target;
@@ -78,11 +75,7 @@ export function createCoverPicker(bar: HTMLElement, onSelect: (next: CoverSelect
     if (next.color === selection.color) return;
     selection = next;
     sync();
-    // Only repaint the final choice when several inputs arrive in one frame.
-    if (!frame) frame = requestAnimationFrame(() => {
-      frame = 0;
-      onSelect(selection);
-    });
+    onSelect();
   }
   panel.addEventListener('change', choose);
   panel.addEventListener('click', event => { if (preview) choose(event); });
