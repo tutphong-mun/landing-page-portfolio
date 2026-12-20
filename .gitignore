@@ -14,5 +14,8 @@ assets-src/
 # Local preview screenshots
 previews/
 
+# Local design references
+reference/
+
 # Draco decoder, copied from three.js by scripts/copy-draco.mjs
 public/draco/
