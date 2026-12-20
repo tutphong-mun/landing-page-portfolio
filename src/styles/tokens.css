@@ -13,7 +13,8 @@
   --c-fg: #171514;
   --c-fg-soft: #3b3732;
   --c-muted: #6b655e;
-  --c-accent: #ff2b2b;
+  --c-accent: #d01b1b;
+  --c-accent-fill: #d01b1b;
   --c-ph-a: #f0e9dd;
   --c-ph-b: #e9e0d3;
   --c-shadow: rgb(40 20 10 / 0.22);
@@ -55,7 +56,8 @@
   --c-fg: #fbf5eb;
   --c-fg-soft: #d6d0c6; /* running copy */
   --c-muted: #9e988e;
-  --c-accent: #ff2b2b;
+  --c-accent: #ff6666;
+  --c-accent-fill: #d01b1b;
   --c-ph-a: #2b2b2b; /* placeholder stripes */
   --c-ph-b: #313131;
   --c-shadow: rgb(0 0 0 / 0.55);

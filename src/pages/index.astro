@@ -10,23 +10,48 @@ import Lightbox from '../components/Lightbox.astro';
 import ScrollSnap from '../components/ScrollSnap.astro';
 import CaseStudyReaders from '../components/CaseStudyReaders.astro';
 import { projects } from '../data/projects';
+const year = new Date().getFullYear();
 ---
 
 <Base>
   <StickyNav />
   <SideNav />
   <Hero />
-  <main id="main">
-    <div class="with-sidebar">
-      <section id="work" aria-label="Selected work">
+  <div class="with-sidebar">
+    <main id="main" tabindex="-1">
+      <section id="work" aria-labelledby="work-heading">
+        <h2 id="work-heading" class="visually-hidden">Selected work</h2>
         {projects.map((project) => <ProjectSection project={project} />)}
       </section>
       {/* Parked for future use: src/components/SideWorks.astro ("Selected Experiments") */}
       <Experience />
-      <Contact />
-    </div>
-  </main>
+      <Contact showFooter={false} />
+    </main>
+    <footer class="site-foot">
+      <div class="site-foot-inner">
+        <p>© {year} Tutphong Mungkalakul</p>
+      </div>
+    </footer>
+  </div>
   <CaseStudyReaders />
   <Lightbox />
   <ScrollSnap />
 </Base>
+
+<style>
+  .site-foot {
+    background: var(--c-bg);
+    color: var(--c-muted);
+    padding-inline: clamp(20px, 5vw, 64px);
+    padding-block: 0 clamp(40px, 5vw, 64px);
+    font-size: var(--fs-0);
+  }
+  .site-foot-inner {
+    width: 100%;
+    max-width: 1024px;
+    margin-inline: auto;
+  }
+  .site-foot p {
+    margin: 0;
+  }
+</style>

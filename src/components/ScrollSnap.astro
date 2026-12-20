@@ -235,10 +235,14 @@
 
       const targetId = decodeURIComponent(hash.slice(1));
       const destEl = targetId ? document.getElementById(targetId) : null;
-      if (!destEl || isBlocked() || activePreset === 'off') {
+      if (!destEl || isBlocked() || activePreset === 'off' || a.classList.contains('skip-link')) {
         stopLoop();
         clearIdle();
         suppressMagnetUntil = performance.now() + 950;
+        if (destEl && a.classList.contains('skip-link')) {
+          if (!destEl.hasAttribute('tabindex')) destEl.setAttribute('tabindex', '-1');
+          requestAnimationFrame(() => destEl.focus({ preventScroll: true }));
+        }
         return;
       }
 

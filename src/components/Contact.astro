@@ -2,17 +2,22 @@
 import { contact, profile } from '../data/site';
 import FadeContent from './FadeContent.astro';
 import Picture from './Picture.astro';
+
+interface Props {
+  showFooter?: boolean;
+}
+const { showFooter = true } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<section class="contact" id="contact" aria-labelledby="contact-title">
+<section class="contact" id="contact" aria-labelledby="contact-title" class:list={[!showFooter && 'is-flush-bottom']}>
   <FadeContent effect="focus" blur={2} duration={0.75} threshold={0.08} once={false} exit={true}>
     <div class="contact-inner">
       <div class="contact-hero">
         <div class="contact-avatar">
           <Picture
             name="about-portrait"
-            alt={`Portrait of ${profile.nickname} (${profile.fullName})`}
+            alt={`Portrait of ${profile.fullName}`}
             sizes="256px"
           />
         </div>
@@ -50,6 +55,10 @@ const year = new Date().getFullYear();
             <span data-lang-text="en">Copied</span>
             <span data-lang-text="th">คัดลอกแล้ว</span>
           </span>
+          <span class="cc-err" aria-hidden="true">
+            <span data-lang-text="en">Couldn’t copy</span>
+            <span data-lang-text="th">คัดลอกไม่สำเร็จ</span>
+          </span>
         </button>
         <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
       </div>
@@ -70,9 +79,11 @@ const year = new Date().getFullYear();
         </li>
       </ul>
 
-      <footer class="contact-foot">
-        <p>© {year} Tutphong Mungkalakul</p>
-      </footer>
+      {showFooter && (
+        <footer class="contact-foot">
+          <p>© {year} Tutphong Mungkalakul</p>
+        </footer>
+      )}
     </div>
   </FadeContent>
 </section>
@@ -94,12 +105,14 @@ const year = new Date().getFullYear();
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
+      const ok = document.execCommand('copy');
       ta.remove();
+      if (!ok) throw new Error('Clipboard copy failed');
     };
 
     btn.addEventListener('click', async () => {
       if (!email) return;
+      btn.classList.remove('is-copy-error');
       try {
         await copyText(email);
         btn.classList.add('is-copied');
@@ -109,7 +122,16 @@ const year = new Date().getFullYear();
           btn.classList.remove('is-copied');
           if (status) status.textContent = '';
         }, 2000);
-      } catch {}
+      } catch {
+        btn.classList.remove('is-copied');
+        btn.classList.add('is-copy-error');
+        if (status) status.textContent = `Couldn't copy ${email}. Use the email link instead.`;
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          btn.classList.remove('is-copy-error');
+          if (status) status.textContent = '';
+        }, 2500);
+      }
     });
   });
 </script>
@@ -122,6 +144,9 @@ const year = new Date().getFullYear();
     border-top: 1px solid var(--c-line);
     padding-inline: clamp(20px, 5vw, 64px);
     padding-block: clamp(88px, 11vw, 152px) clamp(40px, 5vw, 64px);
+  }
+  .contact.is-flush-bottom {
+    padding-bottom: clamp(48px, 7vw, 88px);
   }
 
   .contact-inner {
@@ -208,6 +233,9 @@ const year = new Date().getFullYear();
   }
 
   .contact-email {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-family: var(--f-heading);
     font-weight: 600;
     font-size: clamp(1.375rem, 2.8vw, 2.75rem);
@@ -234,8 +262,8 @@ const year = new Date().getFullYear();
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    min-height: 40px;
-    padding: 8px 15px;
+    min-height: 44px;
+    padding: 8px 16px;
     border-radius: 999px;
     border: 0;
     background: color-mix(in srgb, var(--c-fg) 4%, var(--c-bg));
@@ -266,7 +294,8 @@ const year = new Date().getFullYear();
     box-shadow: var(--focus);
   }
   .contact-copy .cc-ico-check,
-  .contact-copy .cc-done {
+  .contact-copy .cc-done,
+  .contact-copy .cc-err {
     display: none;
   }
   .contact-copy.is-copied,
@@ -280,6 +309,18 @@ const year = new Date().getFullYear();
   }
   .contact-copy.is-copied .cc-ico-check,
   .contact-copy.is-copied .cc-done {
+    display: inline-flex;
+  }
+  .contact-copy.is-copy-error,
+  :global(:root[data-theme='dark']) .contact-copy.is-copy-error {
+    background: var(--c-accent-fill, #d01b1b);
+    color: #ffffff;
+  }
+  .contact-copy.is-copy-error .cc-ico-copy,
+  .contact-copy.is-copy-error .cc-label {
+    display: none;
+  }
+  .contact-copy.is-copy-error .cc-err {
     display: inline-flex;
   }
 

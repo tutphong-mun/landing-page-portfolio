@@ -8,7 +8,7 @@ import LangToggle from './LangToggle.astro';
 const total = String(projects.length).padStart(2, '0');
 ---
 
-<header class="sticky-nav" data-sticky-nav aria-label="Page navigation" inert>
+<div class="sticky-nav" data-sticky-nav aria-label="Page navigation" inert>
   <div class="bar">
     <a class="brand" href="#top" aria-label="tutphong, back to top">
       <span class="brand-word">tutphong</span>
@@ -25,7 +25,7 @@ const total = String(projects.length).padStart(2, '0');
     <a class="now" href="#work" data-now hidden>
       <span class="now-no" data-now-no>01</span><span class="now-of">/ {total}</span>
       <span class="now-title" data-now-title></span>
-      <span class="now-back">Shelf ↑</span>
+      <span class="now-back">All work ↑</span>
     </a>
 
     <nav aria-label="Sections">
@@ -35,7 +35,7 @@ const total = String(projects.length).padStart(2, '0');
         <li><a href="#contact">Contact</a></li>
         <li class="nav-utils is-tablet">
           <LangToggle variant="surface" />
-          <ThemeToggle />
+          <ThemeToggle compact />
         </li>
         <li class="nav-utils is-mobile">
           <button
@@ -55,7 +55,7 @@ const total = String(projects.length).padStart(2, '0');
       </ul>
     </nav>
   </div>
-</header>
+</div>
 
 <script>
   const nav = document.querySelector<HTMLElement>('[data-sticky-nav]')!;
@@ -221,18 +221,52 @@ const total = String(projects.length).padStart(2, '0');
   .nav-utils.is-mobile {
     display: none;
   }
+  .nav-utils.is-tablet :global(.theme-toggle.is-compact) {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--c-fg) 6%, transparent);
+    background-clip: content-box;
+    border: 0;
+    color: var(--c-muted);
+    cursor: pointer;
+    transition:
+      color 0.18s ease,
+      background-color 0.18s ease,
+      transform 0.16s ease;
+  }
+  .nav-utils.is-tablet :global(.theme-toggle.is-compact .compact-ico) {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+  }
+  .nav-utils.is-tablet :global(.theme-toggle.is-compact:hover) {
+    color: var(--c-fg);
+    background: color-mix(in srgb, var(--c-fg) 12%, transparent);
+    background-clip: content-box;
+  }
   .sn-ico-btn,
   .nav-utils.is-mobile :global(.theme-toggle.is-compact) {
     display: inline-grid;
     place-items: center;
     flex: none;
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
-    padding: 0;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 5px;
+    box-sizing: border-box;
     border-radius: 999px;
     background: color-mix(in srgb, var(--c-fg) 6%, transparent);
+    background-clip: content-box;
     border: 0;
     color: var(--c-muted);
     cursor: pointer;
@@ -252,6 +286,7 @@ const total = String(projects.length).padStart(2, '0');
   .nav-utils.is-mobile :global(.theme-toggle.is-compact:hover) {
     color: var(--c-fg);
     background: color-mix(in srgb, var(--c-fg) 12%, transparent);
+    background-clip: content-box;
   }
   .sn-ico-btn:active,
   .nav-utils.is-mobile :global(.theme-toggle.is-compact:active) {
@@ -296,11 +331,16 @@ const total = String(projects.length).padStart(2, '0');
     box-shadow: var(--focus);
   }
 
+  @media (max-width: 1023px) {
+    .now {
+      display: none !important;
+    }
+  }
   @media (max-width: 760px) {
-    /* Mobile top bar matching reader .cs-topbar: circular "t" mark left, clean center, circular EN + theme right */
+    /* Mobile top bar matching reader .cs-topbar: standalone "t" mark left, clean center, circular EN + theme right */
     .sticky-nav {
-      padding: env(safe-area-inset-top, 0px) max(20px, env(safe-area-inset-right, 0px)) 0
-        max(20px, env(safe-area-inset-left, 0px));
+      padding: env(safe-area-inset-top, 0px) max(15px, env(safe-area-inset-right, 0px)) 0
+        max(15px, env(safe-area-inset-left, 0px));
       background: var(--c-bg);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
@@ -310,14 +350,16 @@ const total = String(projects.length).padStart(2, '0');
       justify-content: space-between;
       gap: 12px;
     }
+    .brand {
+      min-width: 44px;
+      min-height: 44px;
+      padding-left: 5px;
+    }
     .brand-word {
       display: none;
     }
     .brand-mark {
       display: inline-flex;
-    }
-    .now {
-      display: none !important;
     }
     nav {
       flex: none;
@@ -330,7 +372,7 @@ const total = String(projects.length).padStart(2, '0');
     }
     .nav-utils.is-mobile {
       display: inline-flex;
-      gap: 8px;
+      gap: 0;
     }
   }
   @media (min-width: 1200px) {
