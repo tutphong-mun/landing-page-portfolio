@@ -1,6 +1,8 @@
 // Run with Node 22.18+ (native TypeScript stripping).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { formats } from '../src/data/book-format.ts';
+import { measureBook, ART_W, ART_H } from '../src/lib/passport3d/book-size.ts';
 import { coverSamples, finishes, readPreferences, resolveCover } from '../src/data/cover-samples.ts';
 
 test('the 18 cover options and the original proof links resolve within their own skin', () => {
@@ -37,4 +39,34 @@ test('discard bad input per skin and keep other valid choices', () => {
   assert.equal(prefs.active, 'linen');
   assert.equal(prefs.colors.linen, 'natural');
   assert.equal(prefs.colors.grimoire, 'moss');
+});
+
+test('all 108 edition and colour pairs have valid print areas, finishes and paints', () => {
+  const pairs = new Set();
+  for (const [formatId, format] of Object.entries(formats)) {
+    const { cover } = measureBook(format, 5);
+    for (const skin of coverSamples) {
+      const finish = finishes[skin.id];
+      for (const color of skin.colors) {
+        const key = [formatId, skin.id, color.id].join('/');
+        assert.ok(!pairs.has(key), key);
+        pairs.add(key);
+        const { material, color: paint } = resolveCover(skin.id, color.id);
+        assert.equal(material, skin.id, key);
+        assert.equal(paint, color, key);
+        assert.ok(cover.scale > 0 && cover.scale * ART_W <= cover.w + 1e-6 &&
+          cover.scale * ART_H <= cover.h + 1e-6, key);
+        assert.equal(paint.base.length, 3, key);
+        for (const hex of [paint.ink, paint.swatch, paint.rim, paint.spine, ...paint.base, ...(paint.foilStops ?? [])]) {
+          assert.match(hex, /^#[a-f0-9]{6}$/i, key);
+        }
+        assert.notEqual(paint.ink, paint.swatch, key);
+        for (const surface of [finish.front, finish.back, finish.rim]) {
+          assert.ok(surface.metalness >= 0 && surface.metalness <= 1, key);
+          assert.ok(surface.roughness >= 0 && surface.roughness <= 1, key);
+        }
+      }
+    }
+  }
+  assert.equal(pairs.size, 108);
 });

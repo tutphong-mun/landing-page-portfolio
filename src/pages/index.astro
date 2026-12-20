@@ -117,8 +117,8 @@ const SHADOW_OVERLAYS = [
           <svg width="16" height="18" viewBox="0 0 16 18" fill="none" aria-hidden="true">
             <path d="M3 2.5A1 1 0 0 1 4 1.5h8a1 1 0 0 1 1 1v13L8 12l-5 3.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
           </svg>
-          <span data-lang-text="en">Resume<span aria-hidden="true"> · </span><span data-resume-en></span></span>
-          <span data-lang-text="th">กลับไปอ่านต่อ<span aria-hidden="true"> · </span><span data-resume-th></span></span>
+          <span data-lang-text="en">Resume · <span data-resume-en></span></span>
+          <span data-lang-text="th">กลับไปอ่านต่อ · <span data-resume-th></span></span>
         </button>
         <div class="pp3d-picker-group story-colors" role="radiogroup" aria-label="Passport cover color">
           <span class="pp3d-picker-label" data-lang-text="en">Cover</span>
@@ -433,7 +433,7 @@ const SHADOW_OVERLAYS = [
 </Base>
 
 <script>
-  import { createCoverPicker } from '../lib/passport3d/cover-picker';
+  import type { createCoverPicker } from '../lib/passport3d/cover-picker';
   import { defaultFormat, formatId } from '../data/book-format';
   import type { Passport3dCallbacks, Passport3dController } from '../lib/passport3d/PassportScene3D';
   import { book } from '../data/passport-book';
@@ -798,7 +798,10 @@ const SHADOW_OVERLAYS = [
         formatPanel.setAttribute('aria-busy', 'true');
         formatButtons.forEach(b => b.setAttribute('aria-disabled', 'true'));
         try {
-          const { mountPassportScene3D } = await import('../lib/passport3d/PassportScene3D');
+          const [{ mountPassportScene3D }, { createCoverPicker }] = await Promise.all([
+            import('../lib/passport3d/PassportScene3D'),
+            import('../lib/passport3d/cover-picker'),
+          ]);
           if (closed || mobile.matches) return;
           picker ??= createCoverPicker(studio, previewCover);
           const scene = await mountPassportScene3D(canvasHost, callbacks, sfx, format, picker.selection);

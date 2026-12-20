@@ -9,9 +9,9 @@ export interface Passport3dSpreadMeta {
 import { book } from '../../data/passport-book';
 export const PASSPORT_3D_SPREADS: readonly Passport3dSpreadMeta[] = book.navigation;
 
-import { getCoverTheme, PASSPORT_COVER_THEMES, type CoverColorId } from '../../data/cover-samples';
+import { getCoverTheme, PASSPORT_COVER_THEMES, type CoverColorId } from '../../data/passport-colors';
 export { getCoverTheme, PASSPORT_COVER_THEMES, type CoverColorId };
-export type { CoverThemeSpec } from '../../data/cover-samples';
+export type { CoverThemeSpec } from '../../data/passport-colors';
 
 export const DOTTED_T = [
   '....111.....',

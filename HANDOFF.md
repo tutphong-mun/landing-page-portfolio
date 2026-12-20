@@ -2,7 +2,7 @@
 
 > **For remote agents and other chats** — Read this file and verify your branch and worktree before editing. Follow Section 7 for Passport collaboration and production work.
 
-_Last updated: 2026-12-19 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** & **`v3.0` (`dev-3.0` — `/passport` WIP)** · Live URL: https://tutphong.com_
+_Last updated: 2026-12-20 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** & **`v3.0` (`dev-3.0` — `/passport` WIP)** · Live URL: https://tutphong.com_
 
 ---
 
@@ -63,6 +63,14 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 ---
 
 ## 4. Recent Progress Log (`main`, `dev`, `dev-2.0` & `dev-3.0`)
+
+- **2026-12-20 — Passport 3D CP09 Part 1 · Desktop cover skins on `dev-3.0-codex` (base `68d0a18`)**
+  - **A–B** (`5e152a7`, `6c627aa`) added five materials with coordinated front, back, spine, rim and print. **C** (`3757911`) added the bilingual Skin picker for 18 combinations across Passport, Grimoire, Linen, Thai Codex and Industrial. Desktop starts with Deep Navy or imports the old leather choice once, then remembers each skin’s colour in `pp-cover-skins-v1`. Story retains its six colours under `pp-cover-color`.
+  - **D** (`28d981a`) keeps a temporary bookmark when a new colour or skin closes an open spread. Resume restores that spread and hash after rotating, trying more covers or changing the format. Navigating elsewhere clears the bookmark. Try `/?format=archive#passport-work-a`, pick Linen then Industrial, and resume Work I.
+  - **E** split [shared leather colours](src/data/passport-colors.ts) from the [desktop catalogue](src/data/cover-samples.ts) and lazy-loaded the picker with the renderer. The uncompressed index entry fell from 30,266 to 23,976 bytes. A cold 390px Story load requested none of the picker, desktop catalogue, scene or Three.js modules. Reduced glare on Industrial and separated the Resume label from the chapter name for assistive technology. See [editing instructions](PASSPORT-EDITING.md).
+  - **Coverage** 12 Node tests including 108 format/colour pairs, targeted strict TypeScript and production build passed. Chrome 159 captured 108 WebGPU covers in EN/light and 43 forced WebGL2 covers in TH/dark. Reviewed 70% and 110% zoom on the cover and Work I across all formats, 1440×900, 1280×720 and 1024×640, plus Desktop/Story transitions through 820 → 768 → 390. Native Safari WebGPU smoke test covered Work I → Linen Cobalt → Resume and the restored hash.
+  - **Local performance** Apple M1 Pro, macOS 27.0.1, headless Chrome 159 WebGPU, 1280×720 at DPR 2. Three fresh contexts per build, median navigation to first rendered canvas attachment 712 ms at `68d0a18` and 782 ms with skins. The first baseline run was 4.36 s. Across 20 changes, median click to renderer return was 4.2 ms for legacy leather recolouring versus 18.1 ms for full material switches. Texture counts after each five-skin cycle stayed at 36 for four cycles (baseline 35). At Work I over 300 s in a visible tab, zero additional animation frame requests or GPU queue submissions. ArrowRight resumed rendering at Work II. Timings were sampled after splitting the modules, before the final Industrial roughness and accessibility adjustments.
+  - **Next** Codex owns follow-up after AGY’s read-only review. Physical touch devices, a wider Safari matrix, cold-load variance and controlled battery/temperature measurements remain open. No merge, push or deployment. The CSS comparison route and v2 files were left alone.
 
 - **2026-12-19 — Passport 3D CP08.1 · Dynamic Book Format on `dev-3.0-codex` (base `64416f0`)**
   - The lower-left Format button on desktop `/` switches between six physical editions and adjusts zoom from 70% to 110%. Passport remains the default. Try `/?format=archive#passport-work-a` or `/?format=grimoire`. Format is in the URL, zoom lasts for the current view. Changing format rebuilds the 3D scene at the current spread. Zoom and cover motion reuse the scene.

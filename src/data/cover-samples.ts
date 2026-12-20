@@ -1,118 +1,5 @@
-// Shared leather colours for the HTML Story and the Desktop cover catalogue.
-export type CoverColorId = 'navy' | 'cobalt' | 'burgundy' | 'forest' | 'cognac' | 'obsidian';
-
-export interface CoverThemeSpec {
-  id: CoverColorId;
-  labelEn: string;
-  labelTh: string;
-  swatch: string;
-  leatherTop: string;
-  leatherMid: string;
-  leatherDeep: string;
-  rimHex: string;
-  spineBase: string;
-  stitchRgba: string;
-  debossDark: string;
-  backTextRgba: string;
-  foilStops: readonly [string, string, string, string, string];
-}
-
-export const PASSPORT_COVER_THEMES: readonly CoverThemeSpec[] = [
-  {
-    id: 'navy',
-    labelEn: 'Deep Navy',
-    labelTh: 'น้ำเงินกรมท่า',
-    swatch: '#162d56',
-    leatherTop: '#4268af',
-    leatherMid: '#254783',
-    leatherDeep: '#183464',
-    rimHex: '#172e56',
-    spineBase: '#254480',
-    stitchRgba: 'rgba(181, 202, 234, 0.34)',
-    debossDark: 'rgba(2, 7, 20, 0.75)',
-    backTextRgba: 'rgba(210, 227, 245, 0.78)',
-    foilStops: ['#a4b7d0', '#fbfcff', '#b9c8e1', '#ffffff', '#a6b9d2'],
-  },
-  {
-    id: 'cobalt',
-    labelEn: 'Cobalt Blue',
-    labelTh: 'น้ำเงินโคบอลต์',
-    swatch: '#2a52de',
-    leatherTop: '#3b67f5',
-    leatherMid: '#264dd4',
-    leatherDeep: '#1a37a6',
-    rimHex: '#1f3eb3',
-    spineBase: '#2346c4',
-    stitchRgba: 'rgba(220, 236, 255, 0.28)',
-    debossDark: 'rgba(8, 16, 48, 0.58)',
-    backTextRgba: 'rgba(230, 240, 255, 0.86)',
-    foilStops: ['#d4e2fa', '#ffffff', '#b0c4e8', '#f5f9ff', '#9cb4de'],
-  },
-  {
-    id: 'burgundy',
-    labelEn: 'Oxblood Burgundy',
-    labelTh: 'แดงเบอร์กันดี',
-    swatch: '#a6263f',
-    leatherTop: '#c4324f',
-    leatherMid: '#9a2039',
-    leatherDeep: '#6f1427',
-    rimHex: '#821a2f',
-    spineBase: '#8d1d34',
-    stitchRgba: 'rgba(255, 226, 210, 0.26)',
-    debossDark: 'rgba(32, 4, 10, 0.62)',
-    backTextRgba: 'rgba(255, 236, 198, 0.86)',
-    foilStops: ['#f0d69c', '#fff9e6', '#ccad68', '#faebc2', '#b5934c'],
-  },
-  {
-    id: 'forest',
-    labelEn: 'Emerald Pine',
-    labelTh: 'เขียวมรกต',
-    swatch: '#1c7351',
-    leatherTop: '#268c64',
-    leatherMid: '#186b4a',
-    leatherDeep: '#0f4c34',
-    rimHex: '#14593e',
-    spineBase: '#166143',
-    stitchRgba: 'rgba(226, 250, 234, 0.26)',
-    debossDark: 'rgba(4, 20, 13, 0.62)',
-    backTextRgba: 'rgba(248, 232, 188, 0.86)',
-    foilStops: ['#edd394', '#fff8e2', '#c7a860', '#f8e8ba', '#b08e48'],
-  },
-  {
-    id: 'cognac',
-    labelEn: 'Saddle Cognac',
-    labelTh: 'น้ำตาลคอนญัก',
-    swatch: '#bf5a28',
-    leatherTop: '#da6f36',
-    leatherMid: '#b55422',
-    leatherDeep: '#873a15',
-    rimHex: '#9a441a',
-    spineBase: '#a84b1e',
-    stitchRgba: 'rgba(255, 238, 206, 0.32)',
-    debossDark: 'rgba(36, 12, 4, 0.58)',
-    backTextRgba: 'rgba(255, 240, 210, 0.88)',
-    foilStops: ['#f4dca6', '#fffbeb', '#d1ae6c', '#fceec9', '#b89250'],
-  },
-  {
-    id: 'obsidian',
-    labelEn: 'Slate Graphite',
-    labelTh: 'เทากราไฟต์',
-    swatch: '#3a4252',
-    leatherTop: '#4e586c',
-    leatherMid: '#373e4d',
-    leatherDeep: '#242934',
-    rimHex: '#2e3442',
-    spineBase: '#313847',
-    stitchRgba: 'rgba(226, 234, 246, 0.24)',
-    debossDark: 'rgba(4, 6, 10, 0.68)',
-    backTextRgba: 'rgba(232, 238, 248, 0.84)',
-    foilStops: ['#d6dfec', '#ffffff', '#a8b4c6', '#f2f6fc', '#94a2b6'],
-  },
-] as const;
-
-export function getCoverTheme(id: string | null | undefined): CoverThemeSpec {
-  return PASSPORT_COVER_THEMES.find((t) => t.id === id) ?? PASSPORT_COVER_THEMES[0];
-}
+// Keep the additional desktop skins out of the Story entry bundle.
+import { PASSPORT_COVER_THEMES, type CoverThemeSpec } from './passport-colors.ts';
 
 export interface CoverPaint {
   id: string;
@@ -254,7 +141,7 @@ export const finishes = {
     rim: { metalness: 0, roughness: 0.94 },
   },
   industrial: {
-    front: { bumpScale: 0.008, metalness: 0.66, roughness: 0.42, envMapIntensity: 1.22 },
+    front: { bumpScale: 0.008, metalness: 0.66, roughness: 0.78, envMapIntensity: 1.22 },
     back: { bumpScale: 0.008, metalness: 0.66, roughness: 0.35, envMapIntensity: 1.15 },
     rim: { metalness: 0.86, roughness: 0.27 },
   },
