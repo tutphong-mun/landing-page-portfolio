@@ -635,10 +635,10 @@ import ThemeToggle from './ThemeToggle.astro';
     }
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 1199px) {
     .hero-topbar {
-      top: max(6px, env(safe-area-inset-top, 0px));
-      right: max(15px, env(safe-area-inset-right, 0px));
+      top: max(5px, env(safe-area-inset-top, 0px));
+      right: max(clamp(15px, 2.5vw, 27px), env(safe-area-inset-right, 0px));
     }
     .hero-utils {
       gap: 0;

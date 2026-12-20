@@ -1,124 +1,65 @@
 ---
-// Compact nav that slides in once the hero is out of view. Shows which
-// project is on screen ("03 / 07 Thumbnails & Posters"), a jump back to the
-// bookshelf, the main links and the theme switch.
-import { projects } from '../data/projects';
+// Compact top bar shown below 1200px (tablet & mobile) once the hero is out of
+// view, matching the clean reader .cs-topbar layout: full "tutphong" wordmark
+// on the left and circular EN/TH + theme controls on the right.
 import ThemeToggle from './ThemeToggle.astro';
-import LangToggle from './LangToggle.astro';
-const total = String(projects.length).padStart(2, '0');
 ---
 
-<div class="sticky-nav" data-sticky-nav aria-label="Page navigation" inert>
+<div class="sticky-nav" data-sticky-nav inert>
   <div class="bar">
-    <a class="brand" href="#top" aria-label="tutphong, back to top">
-      <span class="brand-word">tutphong</span>
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="18 11 28 42" width="15" height="22">
-          <path
-            d="M34.4 51.0Q31.53 51.0 29.75 49.22Q27.97 47.43 27.97 44.45L27.97 28.08L20.72 28.08L20.72 22.0L27.97 22.0L27.97 13.0L35.33 13.0L35.33 22.0L43.28 22.0L43.28 28.08L35.33 28.08L35.33 43.17Q35.33 44.92 36.97 44.92L42.58 44.92L42.58 51.0Z"
-            fill="currentColor"
-          />
-        </svg>
-      </span>
-    </a>
+    <a class="brand" href="#top" aria-label="tutphong, back to top">tutphong</a>
 
-    <a class="now" href="#work" data-now hidden>
-      <span class="now-no" data-now-no>01</span><span class="now-of">/ {total}</span>
-      <span class="now-title" data-now-title></span>
-      <span class="now-back">All work ↑</span>
-    </a>
-
-    <nav aria-label="Sections">
-      <ul role="list">
-        <li><a href="#work">Work</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li class="nav-utils is-tablet">
-          <LangToggle variant="surface" />
-          <ThemeToggle compact />
-        </li>
-        <li class="nav-utils is-mobile">
-          <button
-            type="button"
-            class="sn-ico-btn sn-lang-btn"
-            data-toggle-lang
-            aria-pressed="false"
-            aria-label="Switch language to TH (current: EN)"
-            title="Switch language: EN / TH"
-          >
-            <span class="sn-lang-code" aria-hidden="true">
-              <span class="sn-lc-en">EN</span><span class="sn-lc-th">TH</span>
-            </span>
-          </button>
-          <ThemeToggle compact />
-        </li>
-      </ul>
-    </nav>
+    <div class="nav-utils" aria-label="Display preferences">
+      <button
+        type="button"
+        class="sn-ico-btn sn-lang-btn"
+        data-toggle-lang
+        aria-pressed="false"
+        aria-label="Switch language to TH (current: EN)"
+        title="Switch language: EN / TH"
+      >
+        <span class="sn-lang-code" aria-hidden="true">
+          <span class="sn-lc-en">EN</span><span class="sn-lc-th">TH</span>
+        </span>
+      </button>
+      <ThemeToggle compact />
+    </div>
   </div>
 </div>
 
 <script>
-  const nav = document.querySelector<HTMLElement>('[data-sticky-nav]')!;
+  const nav = document.querySelector<HTMLElement>('[data-sticky-nav]');
   const hero = document.querySelector('.hero');
   const contact = document.querySelector('#contact');
-  const now = nav.querySelector<HTMLAnchorElement>('[data-now]')!;
-  const nowNo = nav.querySelector<HTMLElement>('[data-now-no]')!;
-  const nowTitle = nav.querySelector<HTMLElement>('[data-now-title]')!;
 
-  // show the bar once the hero has scrolled away, hide it over the red contact block
-  let pastHero = false;
-  let atContact = false;
-  const sync = () => {
-    const show = pastHero && !atContact;
-    nav.classList.toggle('is-visible', show);
-    nav.inert = !show;
-  };
-  if (hero) new IntersectionObserver(([e]) => ((pastHero = !e.isIntersecting), sync())).observe(hero);
-  if (contact)
-    new IntersectionObserver(([e]) => ((atContact = e.isIntersecting), sync()), { rootMargin: '0px 0px -40% 0px' }).observe(contact);
-
-  // current project: the article crossing the middle of the viewport
-  const articles = [...document.querySelectorAll<HTMLElement>('article.project')];
-  const titles = new Map(
-    articles.map((a) => [
-      a,
-      a.dataset.projectTitle ??
-        a.querySelector('[data-open-case]')?.textContent?.replace(/^(?:Project|Work)\s+\d+:\s*/, '').trim() ??
-        '',
-    ]),
-  );
-  const io = new IntersectionObserver(
-    (entries) => {
-      const hit = entries.find((e) => e.isIntersecting);
-      if (hit) {
-        const a = hit.target as HTMLElement;
-        nowNo.textContent = String(articles.indexOf(a) + 1).padStart(2, '0');
-        nowTitle.textContent = titles.get(a) ?? '';
-        now.hidden = false;
-      } else if (!articles.some((a) => {
-        const r = a.getBoundingClientRect();
-        return r.top < innerHeight / 2 && r.bottom > innerHeight / 2;
-      })) {
-        now.hidden = true;
-      }
-    },
-    { rootMargin: '-50% 0px -50% 0px' },
-  );
-  articles.forEach((a) => io.observe(a));
+  if (nav) {
+    // show the bar once the hero has scrolled away, hide it over the contact block
+    let pastHero = false;
+    let atContact = false;
+    const sync = () => {
+      const show = pastHero && !atContact;
+      nav.classList.toggle('is-visible', show);
+      nav.inert = !show;
+    };
+    if (hero) new IntersectionObserver(([e]) => ((pastHero = !e.isIntersecting), sync())).observe(hero);
+    if (contact)
+      new IntersectionObserver(([e]) => ((atContact = e.isIntersecting), sync()), { rootMargin: '0px 0px -40% 0px' }).observe(contact);
+  }
 </script>
 
 <style>
+  /* Unified tablet + mobile top bar (< 1200px) matching reader .cs-topbar:
+     full "tutphong" wordmark left, clean center, circular EN/TH + theme right */
   .sticky-nav {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     z-index: 50;
-    padding: env(safe-area-inset-top, 0px) max(var(--gutter), env(safe-area-inset-right, 0px)) 0
-      max(var(--gutter), env(safe-area-inset-left, 0px));
-    background: color-mix(in srgb, var(--c-bg) 94%, transparent);
-    backdrop-filter: blur(16px) saturate(1.4);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    padding: env(safe-area-inset-top, 0px)
+      max(clamp(15px, 2.5vw, 27px), env(safe-area-inset-right, 0px)) 0
+      max(clamp(15px, 2.5vw, 27px), env(safe-area-inset-left, 0px));
+    background: var(--c-bg);
     border-bottom: 1px solid var(--c-line);
     transform: translateY(-110%);
     transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -129,14 +70,17 @@ const total = String(projects.length).padStart(2, '0');
   .bar {
     display: flex;
     align-items: center;
-    gap: clamp(12px, 2.5vw, 28px);
+    justify-content: space-between;
+    gap: 12px;
     max-width: var(--max-w);
-    min-height: 56px;
+    min-height: 54px;
     margin-inline: auto;
   }
   .brand {
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
+    padding-left: 5px;
     font-family: var(--f-display);
     font-weight: 700;
     font-size: 1.1875rem;
@@ -145,116 +89,20 @@ const total = String(projects.length).padStart(2, '0');
     text-transform: lowercase;
     text-decoration: none;
     color: var(--c-fg);
+    transition: opacity 0.16s ease, transform 0.16s ease;
   }
-  .brand-mark {
-    display: none;
-    align-items: center;
-    justify-content: flex-start;
-    min-width: 34px;
-    height: 34px;
-    color: var(--c-fg);
-    transition: transform 0.16s ease, opacity 0.16s ease;
-  }
-  .brand-mark svg {
-    display: block;
-    width: 15px;
-    height: 22px;
-  }
-  .brand:active .brand-mark {
-    transform: scale(0.94);
+  .brand:active {
+    transform: scale(0.97);
   }
 
-  .now {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    min-width: 0;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--c-bg-raised);
-    color: var(--c-fg);
-    text-decoration: none;
-    font-size: var(--fs-0);
-  }
-  .now[hidden] {
-    display: none;
-  }
-  .now-no {
-    flex: none;
-    white-space: nowrap;
-    font-family: var(--f-display);
-    color: var(--c-accent);
-  }
-  .now-of {
-    flex: none;
-    white-space: nowrap;
-    color: var(--c-muted);
-  }
-  .now-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: 700;
-  }
-  .now-back {
-    flex: none;
-    color: var(--c-muted);
-  }
-  .now:hover .now-back {
-    color: var(--c-accent);
-  }
-
-  nav {
-    margin-left: auto;
-  }
-  nav ul {
-    display: flex;
-    align-items: center;
-    gap: clamp(12px, 2.5vw, 28px);
-    margin: 0;
-  }
   .nav-utils {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-  }
-  .nav-utils.is-mobile {
-    display: none;
-  }
-  .nav-utils.is-tablet :global(.theme-toggle.is-compact) {
-    display: inline-grid;
-    place-items: center;
+    gap: 0;
     flex: none;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 5px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--c-fg) 6%, transparent);
-    background-clip: content-box;
-    border: 0;
-    color: var(--c-muted);
-    cursor: pointer;
-    transition:
-      color 0.18s ease,
-      background-color 0.18s ease,
-      transform 0.16s ease;
-  }
-  .nav-utils.is-tablet :global(.theme-toggle.is-compact .compact-ico) {
-    width: 100%;
-    height: 100%;
-    border-radius: 999px;
-    background: transparent;
-    color: inherit;
-  }
-  .nav-utils.is-tablet :global(.theme-toggle.is-compact:hover) {
-    color: var(--c-fg);
-    background: color-mix(in srgb, var(--c-fg) 12%, transparent);
-    background-clip: content-box;
   }
   .sn-ico-btn,
-  .nav-utils.is-mobile :global(.theme-toggle.is-compact) {
+  .nav-utils :global(.theme-toggle.is-compact) {
     display: inline-grid;
     place-items: center;
     flex: none;
@@ -275,7 +123,7 @@ const total = String(projects.length).padStart(2, '0');
       background-color 0.18s ease,
       transform 0.16s ease;
   }
-  .nav-utils.is-mobile :global(.theme-toggle.is-compact .compact-ico) {
+  .nav-utils :global(.theme-toggle.is-compact .compact-ico) {
     width: 100%;
     height: 100%;
     border-radius: 999px;
@@ -283,17 +131,17 @@ const total = String(projects.length).padStart(2, '0');
     color: inherit;
   }
   .sn-ico-btn:hover,
-  .nav-utils.is-mobile :global(.theme-toggle.is-compact:hover) {
+  .nav-utils :global(.theme-toggle.is-compact:hover) {
     color: var(--c-fg);
     background: color-mix(in srgb, var(--c-fg) 12%, transparent);
     background-clip: content-box;
   }
   .sn-ico-btn:active,
-  .nav-utils.is-mobile :global(.theme-toggle.is-compact:active) {
+  .nav-utils :global(.theme-toggle.is-compact:active) {
     transform: scale(0.94);
   }
   .sn-ico-btn:focus-visible,
-  .nav-utils.is-mobile :global(.theme-toggle.is-compact:focus-visible) {
+  .nav-utils :global(.theme-toggle.is-compact:focus-visible) {
     outline: none;
     box-shadow: var(--focus);
     border-radius: 999px;
@@ -316,65 +164,6 @@ const total = String(projects.length).padStart(2, '0');
     display: inline;
   }
 
-  nav a {
-    display: inline-block;
-    padding-block: 10px;
-    font-weight: 700;
-    font-size: var(--fs-0);
-    color: var(--c-fg);
-    text-decoration: none;
-  }
-  nav a:hover {
-    color: var(--c-accent);
-  }
-  .sticky-nav :global(.theme-toggle:focus-visible) {
-    box-shadow: var(--focus);
-  }
-
-  @media (max-width: 1023px) {
-    .now {
-      display: none !important;
-    }
-  }
-  @media (max-width: 760px) {
-    /* Mobile top bar matching reader .cs-topbar: standalone "t" mark left, clean center, circular EN + theme right */
-    .sticky-nav {
-      padding: env(safe-area-inset-top, 0px) max(15px, env(safe-area-inset-right, 0px)) 0
-        max(15px, env(safe-area-inset-left, 0px));
-      background: var(--c-bg);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    }
-    .bar {
-      min-height: 54px;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
-      min-width: 44px;
-      min-height: 44px;
-      padding-left: 5px;
-    }
-    .brand-word {
-      display: none;
-    }
-    .brand-mark {
-      display: inline-flex;
-    }
-    nav {
-      flex: none;
-    }
-    nav ul {
-      gap: 0;
-    }
-    nav li:not(.is-mobile) {
-      display: none;
-    }
-    .nav-utils.is-mobile {
-      display: inline-flex;
-      gap: 0;
-    }
-  }
   @media (min-width: 1200px) {
     .sticky-nav {
       display: none;
