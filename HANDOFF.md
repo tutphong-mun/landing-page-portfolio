@@ -2,7 +2,73 @@
 
 > **For remote agents and other chats** — Read this file and verify your branch and worktree before editing. Follow Section 7 for Passport collaboration and production work.
 
-_Last updated: 2026-12-20 · Release: **`v1.0.0`** (`main`) · Active WIP: **`v2.0` (`dev-2.0`)** & **`v3.0` (`dev-3.0` — `/passport` WIP)** · Live URL: https://tutphong.com_
+_Last updated 2026-12-20 · Codex **dev-3.0-codex** · AGY **dev-3.0** · Production **main** at https://tutphong.com_
+
+## เริ่มแชทใหม่ที่นี่ · Designer Passport 3D
+
+**จบ CP09.1E ที่ `f39c919` แล้ว** งานถัดไปที่เสนอคือ **CP09.2A สำรวจดีไซน์ปก** ยังไม่ได้เริ่มหรืออนุมัติแบบ อ่านส่วนนี้ก่อนประวัติเก่าในข้อ 1–6 และทำตามข้อ 7 ตอนส่งงาน คุยกับเจ้าของงานเป็นภาษาไทย
+
+### เปิดให้ถูกที่
+
+บน Mac เครื่องเดิมใช้ worktree ด้านล่าง ถ้าอยู่เครื่องอื่นให้เปิด checkout ของ `dev-3.0-codex` จาก GitHub โดยตรง อย่าแก้ในโฟลเดอร์หลักของ AGY หรือดึง main มารวม ตรวจไฟล์ค้างและ branch ก่อนเขียนเสมอ
+
+```sh
+cd "$HOME/.codex/worktrees/dev-3.0-codex/landing-page-portfolio"
+git status --short --branch
+git diff --cached
+git log -3 --oneline
+git merge-base --is-ancestor f39c919 HEAD
+cat AGENTS.md PASSPORT-EDITING.md
+```
+
+ถ้า branch ผิดหรือไม่มีฐาน CP09.1E ให้ตรวจ `git worktree list` และเทียบกับ `origin/dev-3.0-codex` ก่อนทำต่อ ผู้เขียนหลักคือ Codex ส่วน AGY ตรวจแบบอ่านอย่างเดียวใน branch นี้ ขอคำสั่งแยกก่อน merge หรือ deploy
+
+- เปิด `npm run dev -- --host 127.0.0.1 --port 4323` แล้วใช้ URL ที่ Astro แจ้ง ถ้ามี preview เก่าบนพอร์ตนี้ ให้ตรวจว่าเป็น build ล่าสุด
+- **เปิด `/`** เพื่อดู Three.js บน Desktop ใช้ WebGPU และมี WebGL2 สำรอง จอเล็กใช้ HTML Story ส่วน `/passport` เป็น CSS รุ่นเปรียบเทียบ
+- ลอง `/?format=archive#passport-work-a` → เลือก Linen → Industrial → Resume ต้องกลับ Work I พร้อม hash เดิม รีโหลดเพื่อตรวจการจำสี
+- ดู [คู่มือแก้ข้อมูล](PASSPORT-EDITING.md) และ [หน้าหลัก](src/pages/index.astro) เริ่มที่ [รูปเล่ม](src/data/book-format.ts), [วัสดุ](src/data/cover-samples.ts), [รายละเอียดปก](src/lib/passport3d/cover-detail.ts), [พื้นผิว](src/lib/passport3d/textures.ts), [คู่หน้า](src/data/passport-book.ts) และ [เนื้อหาโปรเจกต์](src/data/cases)
+
+### สิ่งที่เสร็จและต้องรักษาไว้
+
+- CP01–03 แก้ตำแหน่งของแทรก URL และโฟกัส ปรับหนัง ฟอยล์ สัน ขอบกระดาษ และการหมุนจากพื้นโต๊ะ
+- CP04–07 จัดหน้า Work และพื้นที่คลิกขณะหมุน ปรับหน้าภายในสองภาษา เพิ่ม Story บนมือถือ หยุดเรนเดอร์เมื่ออ่านนิ่ง และเลื่อนการโหลด 3D สายรัด K2O จนใกล้เห็น
+- CP08 `64416f0` จัดคู่หน้า Story และ Case Study จากข้อมูล CP08.1 `68d0a18` เพิ่ม 6 ทรง passport, grimoire, spellbook, archive, binder, notes และซูม 70–110%
+- CP09.1A–E ทำวัสดุ 5 แบบ รวม 18 คู่สีบน Desktop ค่าเริ่มต้นผู้ใช้ใหม่ Passport · Deep Navy จำสกินล่าสุดและสีแยกแต่ละสกิน เปลี่ยนระหว่างอ่านแล้วปิดเล่มพร้อมปุ่มอ่านต่อ มือถือยังใช้ปกหนัง 6 สี ดูผลวัดและ commit ย่อยในข้อ 4
+- ยังต้องทดสอบเครื่องสัมผัสจริง Safari เพิ่มเติม ความแปรปรวนตอนเปิดครั้งแรก ความร้อนและแบตเตอรี่ภายใต้เงื่อนไขเดียวกัน ผล idle 5 นาทีเป็นข้อมูลการเรนเดอร์เท่านั้น
+
+### CP09.2A · เมื่อผู้ใช้สั่งให้ลุย
+
+ทำภาพแนวคิด **5 วัสดุ × 3 แบบ = 15 ปก** ส่งให้เลือกก่อนแก้โค้ด จัดภาพเทียบทีละวัสดุ มีรหัส A/B/C ใช้ทรงเล่ม มุมกล้อง แสง และสีฐานเดียวกันในแต่ละชุด เห็นขอบปกครบ ลอง A เน้นตัวอักษร B เน้นตรา และ C เน้นกรอบหรือลวดลาย คงโครงร่วม ชื่อ Tutphong Mungkalakul โลโก้ t จุด และ DESIGNER PASSPORT เป็นฐาน แยกความต่างด้วยวิธีพิมพ์และผิวสัมผัส
+
+| วัสดุ | แนวภาพที่เสนอ | สีที่มี |
+|---|---|---|
+| Passport | หนังลายเม็ด ฟอยล์เงิน ตราประจำตัวและเลขเล่ม | Deep Navy, Cobalt Blue, Oxblood Burgundy, Emerald Pine, Saddle Cognac, Slate Graphite |
+| Grimoire | หนังเก่า ลายทอง มุมโลหะ | Oxblood, Moss, Chestnut |
+| Linen | ผ้าทอ ตัวพิมพ์สวิส หมึกซึมตามเส้นใย | Natural, Cobalt, Vermilion |
+| Thai Codex | กระดาษสา ลายเส้นไทยร่วมสมัย ตราหมึกแดง | Charcoal, Ivory, Earth |
+| Industrial | โลหะปัดลาย ป้ายกัด CNC หมุดและบาร์โค้ด | Silver, Gunmetal, Bronze |
+
+ภาพเทียบบน Mac อยู่ที่ `~/.codex/visualizations/2026/12/14/01a274ac-25fe-7462-9345-98a708da693a/` เปิด `CP09-1E/Preview.html`, `CP09-1E/Editions.jpg` และ `CP09-1C/All-18.jpg` ได้ถ้ายังมีไฟล์ อ้างอิงเพิ่มเติมในโฟลเดอร์ข้างโปรเจกต์หลัก `URL Portfolio Website/3.0 REF/` ได้แก่ `cover_concepts.pdf`, `Book REF 2/` และ `imtsh-search-ref.mov` ไฟล์เหล่านี้อยู่ในเครื่อง หากไม่มีให้ใช้ภาพจากเว็บที่รันเองและตารางด้านบน
+
+### แผนหลังเลือกแบบ · ยังปรับได้
+
+เป้าหมายคือให้เปลี่ยนทรง วัสดุ สี งานพิมพ์ การเข้าเล่ม ฉาก คู่หน้า และโปรเจกต์ได้แยกกัน โดยใช้ระบบเดิม
+
+| ขั้น | ผลงานและเกณฑ์ตรวจ |
+|---|---|
+| CP09.2B | แยกข้อมูลตำแหน่งโลโก้ ตัวอักษร กรอบ และลายออกจากวัสดุ ทดสอบปรับแบบเดียวข้ามทรง |
+| CP09.2C | ทำปกหน้าตามแบบที่เลือกทั้ง 5 วัสดุ ตรวจความชัดและความต่างของหมึกทุกสี |
+| CP09.2D | จัดปกหลังและสันให้สัมพันธ์กับปกหน้า ตรวจขณะหมุนและพลิก |
+| CP09.2E | เทียบ 18 คู่สี × 6 ทรง ตรวจซูม การอ่านต่อ EN/TH สว่าง/มืด WebGPU และ WebGL2 |
+| CP09.3 | ปรับความหนาปก ชั้นกระดาษ สันโค้ง รอยเย็บ ริบบิ้น คลิป โปสการ์ดและสติกเกอร์ ทดลองห่วงโลหะเฉพาะถ้าเลือกแนว Binder |
+| CP10 | ปรับแสง เงาใบไม้และพื้นโต๊ะ ตรวจการหยุดเรนเดอร์เมื่ออยู่นิ่ง |
+| CP11 | ปรับ Profile, Experience, Skills, Contact และตรวจการอ่านสองภาษา |
+| CP12 | ปรับ Selected Works ให้ภาพเด่น ตรวจจุดคลิกหลังหมุนและเพิ่มลดงานจากข้อมูล |
+| CP13 | ปรับ Case Study เต็ม ตรวจเปิดปิดครบ 7 งานและกลับคู่หน้าเดิม |
+| CP14 | ปรับ Story ตรวจการปัด เลื่อน สารบัญ โฟกัส และเครื่องจริง |
+| CP15 | วัดโหลดครั้งแรก อ่านนิ่ง 5 นาที พลิกต่อเนื่อง เปิดปิดงาน และเทียบความร้อนกับแบตเตอรี่ก่อนสรุป |
+
+เมื่อมีการแก้โค้ด รัน `node --test scripts/test-passport-book.mjs scripts/test-passport-format.mjs scripts/test-cover-skins.mjs` ตรวจภาพก่อนและหลังตามขอบเขต แล้วรัน `npm run build` ให้ผ่านก่อน commit และรันใหม่ก่อน push ทุกครั้ง บันทึกผล ข้อจำกัด และงานต่อที่ checkpoint สำคัญ
 
 ---
 
@@ -67,10 +133,10 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 - **2026-12-20 — Passport 3D CP09 Part 1 · Desktop cover skins on `dev-3.0-codex` (base `68d0a18`)**
   - **A–B** (`5e152a7`, `6c627aa`) added five materials with coordinated front, back, spine, rim and print. **C** (`3757911`) added the bilingual Skin picker for 18 combinations across Passport, Grimoire, Linen, Thai Codex and Industrial. Desktop starts with Deep Navy or imports the old leather choice once, then remembers each skin’s colour in `pp-cover-skins-v1`. Story retains its six colours under `pp-cover-color`.
   - **D** (`28d981a`) keeps a temporary bookmark when a new colour or skin closes an open spread. Resume restores that spread and hash after rotating, trying more covers or changing the format. Navigating elsewhere clears the bookmark. Try `/?format=archive#passport-work-a`, pick Linen then Industrial, and resume Work I.
-  - **E** split [shared leather colours](src/data/passport-colors.ts) from the [desktop catalogue](src/data/cover-samples.ts) and lazy-loaded the picker with the renderer. The uncompressed index entry fell from 30,266 to 23,976 bytes. A cold 390px Story load requested none of the picker, desktop catalogue, scene or Three.js modules. Reduced glare on Industrial and separated the Resume label from the chapter name for assistive technology. See [editing instructions](PASSPORT-EDITING.md).
+  - **E** (`f39c919`) split [shared leather colours](src/data/passport-colors.ts) from the [desktop catalogue](src/data/cover-samples.ts) and lazy-loaded the picker with the renderer. The uncompressed index entry fell from 30,266 to 23,976 bytes. A cold 390px Story load requested none of the picker, desktop catalogue, scene or Three.js modules. Reduced glare on Industrial and separated the Resume label from the chapter name for assistive technology. See [editing instructions](PASSPORT-EDITING.md).
   - **Coverage** 12 Node tests including 108 format/colour pairs, targeted strict TypeScript and production build passed. Chrome 159 captured 108 WebGPU covers in EN/light and 43 forced WebGL2 covers in TH/dark. Reviewed 70% and 110% zoom on the cover and Work I across all formats, 1440×900, 1280×720 and 1024×640, plus Desktop/Story transitions through 820 → 768 → 390. Native Safari WebGPU smoke test covered Work I → Linen Cobalt → Resume and the restored hash.
   - **Local performance** Apple M1 Pro, macOS 27.0.1, headless Chrome 159 WebGPU, 1280×720 at DPR 2. Three fresh contexts per build, median navigation to first rendered canvas attachment 712 ms at `68d0a18` and 782 ms with skins. The first baseline run was 4.36 s. Across 20 changes, median click to renderer return was 4.2 ms for legacy leather recolouring versus 18.1 ms for full material switches. Texture counts after each five-skin cycle stayed at 36 for four cycles (baseline 35). At Work I over 300 s in a visible tab, zero additional animation frame requests or GPU queue submissions. ArrowRight resumed rendering at Work II. Timings were sampled after splitting the modules, before the final Industrial roughness and accessibility adjustments.
-  - **Next** Codex owns follow-up after AGY’s read-only review. Physical touch devices, a wider Safari matrix, cold-load variance and controlled battery/temperature measurements remain open. No merge, push or deployment. The CSS comparison route and v2 files were left alone.
+  - **Next** Codex owns follow-up after AGY’s read-only review. Physical touch devices, a wider Safari matrix, cold-load variance and controlled battery/temperature measurements remain open. At CP09.1E the work was local. The handoff targets only `origin/dev-3.0-codex`. The CSS comparison route and v2 files were left alone.
 
 - **2026-12-19 — Passport 3D CP08.1 · Dynamic Book Format on `dev-3.0-codex` (base `64416f0`)**
   - The lower-left Format button on desktop `/` switches between six physical editions and adjusts zoom from 70% to 110%. Passport remains the default. Try `/?format=archive#passport-work-a` or `/?format=grimoire`. Format is in the URL, zoom lasts for the current view. Changing format rebuilds the 3D scene at the current spread. Zoom and cover motion reuse the scene.
@@ -203,7 +269,7 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ---
 
-## 6. Web Portfolio 3.0 Roadmap & References ("Designer Passport" — Parked Until v2.0 Ships)
+## 6. Web Portfolio 3.0 Roadmap & References (historical proposal, superseded by the roadmap above)
 
 - **Notion Plan & Reference Hub:** [`Web Portfolio 3.0 — Designer Passport Plan & References`](https://app.notion.com/p/434e9bc27b358146aac7efe6d5c89efa) (under `Portfolio Library`) and [`Components` Database](https://app.notion.com/p/420e9bc27b35802aa52fc3dcdfb05363).
 - **Primary Concept & Drive Reference:** Google AI Studio 2026 Builder Passport ([Passport Idea — Google Drive](https://drive.google.com/drive/folders/1ICbs0M_yYB20gQjxqT98dk1EVzS8aO4j)) — pebble navy leather passport on an architectural green cutting mat (`1..21` × `1..11` ruler grid) with animated dappled leaf shadows, blue halftone portrait, MRZ code, clickable tilted project cards + pull-out index flap, career visa stamps, skill postage stamps, die-cut stickers, and gold embossed seal, wired via `CurvedCurtain.astro` to all 7 `CaseStudyReaders.astro` dialogs.
@@ -228,7 +294,7 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 1. **Use one writer per checkout.** For the current handover Codex works on `dev-3.0-codex` in its own worktree. AGY reviews the result. When sharing the original `dev-3.0` checkout, take turns. Pick one active editor per task or work session. The other agent can read and review during that session. The active editor handles file edits and Git operations that change the shared checkout or branch, including staging, committing, pulling, merging, and pushing.
 2. **Hand off before switching editors.** The outgoing editor stops editing and reports the task scope, changed files, staged or unfinished work, checks run, and the latest relevant commit if available. The incoming editor verifies `git status --short --branch` and `git diff --cached` before editing. Preserve unrelated changes and agree on any overlapping work before changing the same files.
-3. **Verify before committing or pushing.** Review the diff and stage only the files for the task. Run `npm run build` successfully before every commit and push. If the remote branch has advanced, coordinate with the other agent and sync `dev-3.0` before retrying the push. Use `dev-3.0-codex` only when a task calls for separate parallel work, then hand off the diff or PR for review and integration into `dev-3.0`.
+3. **Verify before committing or pushing.** Review the diff and stage only the files for the task. Run `npm run build` successfully before every commit and push. If the remote branch has advanced, compare the matching upstream and coordinate before retrying. Keep Codex work on `dev-3.0-codex` until integration is requested.
 4. **Keep the Passport safeguards.** Leave `FullscreenStage.astro`, `ParallaxSlider.css`, and `ParallaxSlider.tsx` untouched and unstaged. Stage only explicitly named files and review the staged diff before committing. Never use `git add .` or `git add -A`. Import Three.js only from `'three/webgpu'` in `src/lib/passport3d/*` and keep CSS `filter` off `.pp-book`.
 
 ### When to record a checkpoint
