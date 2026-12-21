@@ -6,11 +6,27 @@ interface Props {
   frameCount: number;
   label: string;
   fps?: number;
+  width?: number;
+  height?: number;
+  aspect?: string;
+  easing?: 'bezier' | 'linear';
+  bg?: string;
 }
 
-const { baseDir, frameCount, label, fps = 24 } = Astro.props;
+const {
+  baseDir,
+  frameCount,
+  label,
+  fps = 24,
+  width = 960,
+  height = 540,
+  aspect = '16 / 9',
+  easing = 'bezier',
+  bg,
+} = Astro.props;
 const basePrefix = assetUrl(baseDir.replace(/\/+$/, ''));
 const firstFrameUrl = `${basePrefix}/f000.webp`;
+const rootStyle = [`--tt-aspect:${aspect}`, bg ? `--tt-bg:${bg}` : ''].filter(Boolean).join(';');
 ---
 
 <div
@@ -19,17 +35,19 @@ const firstFrameUrl = `${basePrefix}/f000.webp`;
   data-base={basePrefix}
   data-count={frameCount}
   data-fps={fps}
+  data-easing={easing}
+  style={rootStyle}
   role="region"
   aria-label={label}
   tabindex="0"
 >
-  <canvas class="tt360-canvas" width="960" height="540" data-tt-canvas></canvas>
+  <canvas class="tt360-canvas" width={width} height={height} data-tt-canvas></canvas>
   <img
     class="tt360-poster"
     src={firstFrameUrl}
     alt={label}
-    width="960"
-    height="540"
+    width={width}
+    height={height}
     loading="lazy"
     decoding="async"
     data-tt-poster
@@ -77,6 +95,7 @@ const firstFrameUrl = `${basePrefix}/f000.webp`;
     const base = root.dataset.base || '';
     const count = Math.max(1, Number(root.dataset.count) || 120);
     const fps = Math.max(1, Number(root.dataset.fps) || 24);
+    const easing = root.dataset.easing || 'bezier';
 
     type FrameSource = ImageBitmap | HTMLImageElement;
     const frames: (FrameSource | null)[] = new Array(count).fill(null);
@@ -104,10 +123,14 @@ const firstFrameUrl = `${basePrefix}/f000.webp`;
 
     const wrap = (v: number) => ((v % count) + count) % count;
 
-    // Exact inverse of Blender's default Bezier ease-in/out (3t² - 2t³ = u)
-    // turns an eased 0°->360° render into a constant-velocity seamless 360° loop
+    // Linear turntables map 1:1; Bezier-eased renders apply exact inverse (3t² - 2t³ = u)
+    // to produce a constant-velocity seamless 360° loop
     const toSourceIdx = (uniformFrame: number) => {
-      const u = wrap(uniformFrame) / count;
+      const wrapped = wrap(uniformFrame);
+      if (easing === 'linear') {
+        return Math.floor(wrapped) % count;
+      }
+      const u = wrapped / count;
       const clamped = Math.max(-1, Math.min(1, 1 - 2 * u));
       const t = 0.5 - Math.sin(Math.asin(clamped) / 3);
       return Math.floor(t * count) % count;
@@ -349,9 +372,9 @@ const firstFrameUrl = `${basePrefix}/f000.webp`;
   .tt360 {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--tt-aspect, 16 / 9);
     overflow: hidden;
-    background: var(--cs-surface-2, #141414);
+    background: var(--tt-bg, var(--cs-surface-2, #141414));
     cursor: grab;
     touch-action: pan-y;
     user-select: none;

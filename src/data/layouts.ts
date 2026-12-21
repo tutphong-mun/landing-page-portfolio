@@ -178,6 +178,39 @@ export const layouts: Record<string, SlideLayout[]> = {
       items: [{ name: '07-sybil-landing', box: [0, 0, 1280, 720] }],
     },
   ],
+  'gldh-apple': [
+    {
+      frame: '11a',
+      items: [
+        { name: '08-gldh-cover-wide', box: [320, 42, 872, 352] },
+        { name: '08-gldh-globe-3d', box: [888, 42, 1228, 382] },
+        { name: '08-gldh-lookdev-shaders', box: [320, 368, 872, 678] },
+        { palette: true, box: [888, 398, 1228, 678] },
+      ],
+    },
+    {
+      frame: '11b',
+      items: [
+        { label: 'THE APPLE', sub: '(9:16 4K Motion Poster)', box: [50, 28, 1230, 82] },
+        { video: '08-gldh-poster', box: [50, 98, 376, 678] },
+        { name: '08-gldh-frame-rise', box: [394, 98, 550, 376] },
+        { name: '08-gldh-frame-sky', box: [564, 98, 720, 376] },
+        { name: '08-gldh-frame-burst', box: [734, 98, 890, 376] },
+        { name: '08-gldh-frame-orbit', box: [904, 98, 1060, 376] },
+        { name: '08-gldh-frame-endcard', box: [1074, 98, 1230, 376] },
+        { name: '08-gldh-bite-opt1-still', box: [394, 394, 804, 678] },
+        { name: '08-gldh-bite-opt2-still', box: [820, 394, 1230, 678] },
+      ],
+    },
+    {
+      frame: '11c',
+      items: [
+        { label: 'Apple Bite Transitions', sub: '(ProRes 4444 Alpha · Opt 1 vs Opt 2)', box: [50, 28, 1230, 82] },
+        { video: '08-gldh-bite-opt1', box: [50, 98, 630, 678] },
+        { video: '08-gldh-bite-opt2', box: [650, 98, 1230, 678] },
+      ],
+    },
+  ],
 };
 
 /** Page layout for the generated "Motion & 3D" slide (interactive map / video, 3D model). */

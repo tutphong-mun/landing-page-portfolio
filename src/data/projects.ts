@@ -283,4 +283,48 @@ export const projects: Project[] = [
       { kind: 'image', name: '07-sybil-landing', alt: 'Sybil Husky landing page UI shown on laptops and as a section overview' },
     ],
   },
+  {
+    no: '08',
+    slug: 'gldh-apple',
+    spine: { label: 'G&LDH — The Apple', bg: '#E6223B', ink: '#111111' },
+    title: 'G&LDH — THE APPLE',
+    indexTitle: 'G&LDH The Apple',
+    client: 'G&LDH',
+    description:
+      '3D motion poster ("THE APPLE") and alpha-channel bite transitions for G&LDH Global Audition Phase 1 (ADAM & EVE 1st Gen Audition, Bangkok). Covers Blender 3D look-development, a 9:16 4K motion poster, a 360° turntable, and ProRes 4444 stop-motion bite transitions built for editors.',
+    descriptionTh:
+      'งาน 3D Motion Poster ("THE APPLE") และทรานซิชันรอยกัดแบบ Alpha Channel สำหรับแคมเปญ G&LDH Global Audition Phase 1 (ADAM & EVE 1st Gen Audition) กรุงเทพฯ ครอบคลุมตั้งแต่ 3D Look-dev ใน Blender โปสเตอร์เคลื่อนไหว 4K แนวตั้ง 9:16 โมเดลหมุน 360° จนถึงทรานซิชัน ProRes 4444 ที่ทีมตัดต่อนำไปซ้อนฟุตเทจใช้งานได้ทันที',
+    role: [
+      '3D & Motion Poster ("THE APPLE", 9:16 4K)',
+      '3D Apple & Globe Lookdev + 360° Turntable',
+      'Stop-Motion Apple Bite Transitions (ProRes 4444 Alpha)',
+    ],
+    roleTh: [
+      'ออกแบบและทำ 3D Motion Poster ("THE APPLE" 4K แนวตั้ง 9:16)',
+      'ทำ 3D Look-dev แอปเปิล ลูกโลก G&LDH และโมเดลหมุน 360°',
+      'ออกแบบทรานซิชันรอยกัดแบบ Stop-Motion (ProRes 4444 Alpha)',
+    ],
+    tools: ['blender', 'ae', 'pr', 'ps'],
+    palette: [
+      { hex: '#B80F1E', name: 'Crimson Lacquer' },
+      { hex: '#0D0D0F', name: 'Obsidian Stage' },
+      { hex: '#C6CED8', name: 'Brushed Silver' },
+      { hex: '#0068E8', name: 'Cerulean Sky' },
+    ],
+    media: [
+      { kind: 'image', name: '08-gldh-cover-wide', alt: 'G&LDH — THE APPLE: glossy metallic crimson 3D apple framed against an obsidian studio backdrop' },
+      { kind: 'image', name: '08-gldh-frame-rise', alt: 'THE APPLE motion poster keyframe 01: glossy crimson 3D apple emerging from pure black' },
+      { kind: 'image', name: '08-gldh-frame-sky', alt: 'THE APPLE motion poster keyframe 02: sunlit crimson apple rising against a cerulean sky' },
+      { kind: 'image', name: '08-gldh-frame-burst', alt: 'THE APPLE motion poster keyframe 03: crimson splash bursting open to reveal the metallic G&LDH globe' },
+      { kind: 'image', name: '08-gldh-frame-orbit', alt: 'THE APPLE motion poster keyframe 04: metallic G&LDH globe surrounded by Thai–Japanese pop-culture orbit' },
+      { kind: 'image', name: '08-gldh-frame-endcard', alt: 'THE APPLE motion poster keyframe 05: minimal white ADAM & EVE 1st Gen Audition APPLY NOW end card' },
+      { kind: 'image', name: '08-gldh-lookdev-shaders', alt: 'Dual metallic crimson lacquer shader look-development study on a warm sand studio backdrop' },
+      { kind: 'image', name: '08-gldh-globe-3d', alt: '3D extruded metallic silver G&LDH globe emblem rendered on dark studio ground' },
+      { kind: 'image', name: '08-gldh-bite-opt1-still', alt: 'Apple Bite Transition Opt 1 (Outside to In): carved outer shell revealing brushed metallic silver core' },
+      { kind: 'image', name: '08-gldh-bite-opt2-still', alt: 'Apple Bite Transition Opt 2 (Inside to Out): outer crimson shell preserved around an expanding alpha window' },
+      { kind: 'video', name: '08-gldh-poster', label: 'G&LDH — THE APPLE 9:16 4K Motion Poster', poster: '08-gldh-poster-poster' },
+      { kind: 'video', name: '08-gldh-bite-opt1', label: 'Apple Bite Transition Opt 1 (Outside to In, ProRes 4444 alpha)', poster: '08-gldh-bite-opt1-poster' },
+      { kind: 'video', name: '08-gldh-bite-opt2', label: 'Apple Bite Transition Opt 2 (Inside to Out alpha window, ProRes 4444)', poster: '08-gldh-bite-opt2-poster' },
+    ],
+  },
 ];

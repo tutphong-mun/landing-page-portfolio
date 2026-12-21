@@ -964,6 +964,110 @@
       894
     ]
   },
+  "08-gldh-bite-opt1-poster": {
+    "width": 960,
+    "height": 960,
+    "sizes": [
+      800,
+      960
+    ]
+  },
+  "08-gldh-bite-opt1-still": {
+    "width": 1600,
+    "height": 1600,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "08-gldh-bite-opt2-poster": {
+    "width": 960,
+    "height": 960,
+    "sizes": [
+      800,
+      960
+    ]
+  },
+  "08-gldh-bite-opt2-still": {
+    "width": 1600,
+    "height": 1600,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "08-gldh-cover-wide": {
+    "width": 1920,
+    "height": 1080,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "08-gldh-frame-burst": {
+    "width": 2160,
+    "height": 3840,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "08-gldh-frame-endcard": {
+    "width": 2160,
+    "height": 3840,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "08-gldh-frame-orbit": {
+    "width": 2160,
+    "height": 3840,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "08-gldh-frame-rise": {
+    "width": 2160,
+    "height": 3840,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "08-gldh-frame-sky": {
+    "width": 2160,
+    "height": 3840,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "08-gldh-globe-3d": {
+    "width": 1600,
+    "height": 1600,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "08-gldh-lookdev-shaders": {
+    "width": 2560,
+    "height": 1440,
+    "sizes": [
+      800,
+      1600
+    ]
+  },
+  "08-gldh-poster-poster": {
+    "width": 1080,
+    "height": 1920,
+    "sizes": [
+      800,
+      1080
+    ]
+  },
   "about-portrait": {
     "width": 920,
     "height": 920,

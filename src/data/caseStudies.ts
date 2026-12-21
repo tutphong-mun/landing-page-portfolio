@@ -10,6 +10,7 @@ export type CaseCover =
       alt: string;
       bg: string;
       position?: string;
+      fit?: 'cover' | 'contain';
     }
   | {
       kind: 'framed';
@@ -63,7 +64,7 @@ export type CaseBlock =
     }
   | {
       kind: 'grid';
-      cols: 2 | 3;
+      cols: 2 | 3 | 5;
       items: { image: string; alt: string; label?: string; href?: string; linkLabel?: string }[];
       captionTitle?: string;
       captionTitleTh?: string;
@@ -71,6 +72,7 @@ export type CaseBlock =
       captionTh?: string;
       fit?: 'cover' | 'contain';
       aspect?: string;
+      overlay?: boolean;
     }
   | {
       kind: 'k2o-merch-bento';
@@ -167,6 +169,11 @@ export type CaseBlock =
       frameCount: number;
       label: string;
       fps?: number;
+      width?: number;
+      height?: number;
+      aspect?: string;
+      easing?: 'bezier' | 'linear';
+      bg?: string;
       captionTitle?: string;
       captionTitleTh?: string;
       caption?: string;
@@ -177,6 +184,64 @@ export type CaseBlock =
       name: string;
       label: string;
       poster?: string;
+      interactive?: boolean;
+      captionTitle?: string;
+      captionTitleTh?: string;
+      caption?: string;
+      captionTh?: string;
+    }
+  | {
+      kind: 'video-stage';
+      name: string;
+      label: string;
+      poster?: string;
+      aspect?: string;
+      maxWidth?: number;
+      bg?: string;
+      interactive?: boolean;
+      captionTitle?: string;
+      captionTitleTh?: string;
+      caption?: string;
+      captionTh?: string;
+    }
+  | {
+      kind: 'lookdev-duo';
+      turntable: {
+        baseDir: string;
+        frameCount: number;
+        label: string;
+        fps?: number;
+        width?: number;
+        height?: number;
+        aspect?: string;
+        easing?: 'bezier' | 'linear';
+        bg?: string;
+      };
+      still: {
+        image: string;
+        alt: string;
+        label?: string;
+        bg?: string;
+      };
+      captionTitle?: string;
+      captionTitleTh?: string;
+      caption?: string;
+      captionTh?: string;
+    }
+  | {
+      kind: 'video-duo';
+      items: {
+        badge: string;
+        title: string;
+        titleTh?: string;
+        note: string;
+        noteTh?: string;
+        name: string;
+        label: string;
+        poster?: string;
+        bg?: string;
+        interactive?: boolean;
+      }[];
       captionTitle?: string;
       captionTitleTh?: string;
       caption?: string;
@@ -1344,5 +1409,240 @@ export const caseStudies: Record<string, CaseStudy> = {
       'Shipped the full visual package and Next.js landing page: vector logo, dual 4K Day/Night environments, six character card tiers, and working mint and estimator controls.',
     outcomeTh:
       'ส่งมอบครบทั้งชุดภาพลักษณ์และหน้าเว็บไซต์ Next.js จริง ตั้งแต่โลโก้เวกเตอร์ ฉาก Day/Night 4K การ์ดคาแรคเตอร์ 6 ระดับ จนถึงหน้า Mint และตัวคำนวณที่กดใช้งานได้จริง',
+  },
+
+  'gldh-apple': {
+    slug: 'gldh-apple',
+    sidebarName: 'G&LDH — The Apple',
+    metaFirst: true,
+    hideSectionHeadings: true,
+    hideToc: true,
+    wideColumn: true,
+    subtitle:
+      '3D motion poster ("THE APPLE") and alpha-channel bite transitions for G&LDH Global Audition Phase 1 (ADAM & EVE 1st Gen Audition, Bangkok). Spans Blender 3D look-development, a 9:16 4K motion poster, a 360° turntable, and ProRes 4444 stop-motion bite transitions built for editors.',
+    subtitleTh:
+      'งาน 3D Motion Poster ("THE APPLE") และทรานซิชันรอยกัดแบบ Alpha Channel สำหรับแคมเปญ G&LDH Global Audition Phase 1 (ADAM & EVE 1st Gen Audition) กรุงเทพฯ ครอบคลุมตั้งแต่ 3D Look-dev ใน Blender โปสเตอร์เคลื่อนไหว 4K แนวตั้ง 9:16 โมเดลหมุน 360° จนถึงทรานซิชัน ProRes 4444 ที่ทีมตัดต่อนำไปซ้อนฟุตเทจใช้งานได้ทันที',
+    meta: [
+      { label: 'Role', value: 'Freelance 3D & Motion Designer' },
+      { label: 'Tags', value: '3D Motion, Motion Poster, Lookdev' },
+      { label: 'Year', value: '2026' },
+    ],
+    cover: {
+      kind: 'photo',
+      image: '08-gldh-cover-wide',
+      alt: 'G&LDH — THE APPLE: glossy metallic crimson 3D apple framed against an obsidian studio backdrop',
+      bg: '#050407',
+      position: 'center center',
+      fit: 'contain',
+    },
+    overviewParagraphs: [],
+    overviewParagraphsTh: [],
+    challengeHeading: 'Concept',
+    challengeTocLabel: 'Concept',
+    challenge: {
+      paragraphs: [
+        'For G&LDH’s ADAM & EVE 1st Gen Audition launch, the hero apple needed to carry two distinct roles: a 9:16 4K motion poster that shifts from stark studio tension into bright Thai–Japanese pop energy, and clean editor-ready transition assets.',
+        'Every shader, lighting pass, and Boolean bite cutout was engineered in Blender and finished across After Effects, Premiere Pro, and Photoshop so the glossy crimson skin and brushed silver core stay sharp under both dark and daylight backdrops.',
+      ],
+      paragraphsTh: [
+        'สำหรับการเปิดตัวแคมเปญ ADAM & EVE 1st Gen Audition ของ G&LDH โมเดลแอปเปิลหลักต้องทำหน้าที่สองบทบาท ทั้งเป็น 3D Motion Poster แนวตั้ง 9:16 4K ที่เปลี่ยนอารมณ์จากสตูดิโอมืดสู่ความสดใสแบบป๊อปไทย–ญี่ปุ่น และเป็นชุดทรานซิชันพร้อมใช้งานสำหรับทีมตัดต่อ',
+        'ทั้งงาน Shader แสง และรอยกัดแบบ Boolean ถูกสร้างใน Blender และคอมโพสิตต่อใน After Effects, Premiere Pro และ Photoshop เพื่อให้ผิวแล็กเกอร์แดงเงาและแกนโลหะเงินคมชัดทั้งในฉากมืดและฉากกลางวัน',
+      ],
+      callouts: [],
+    },
+    sections: [
+      {
+        id: 'motion-poster',
+        tocLabel: 'THE APPLE motion poster',
+        heading: 'THE APPLE — 9:16 4K Motion Poster',
+        paragraphs: [],
+        paragraphsTh: [],
+        blocks: [
+          {
+            kind: 'video-stage',
+            name: '08-gldh-poster',
+            label: 'G&LDH — THE APPLE 9:16 4K Motion Poster',
+            poster: '08-gldh-poster-poster',
+            aspect: '9 / 16',
+            maxWidth: 380,
+            bg: '#0c0c0e',
+            interactive: true,
+            captionTitle: 'THE APPLE — 9:16 4K Motion Poster',
+            captionTitleTh: 'THE APPLE — โปสเตอร์เคลื่อนไหว 4K แนวตั้ง 9:16',
+            caption:
+              'Glossy metallic crimson 3D apple rising from black into cerulean sky, exploding into the G&LDH globe and Thai–Japanese pop-culture orbit before landing on the minimal white APPLY NOW end card.',
+            captionTh:
+              'แอปเปิล 3D ผิวเงาสีแดงเข้มลอยขึ้นจากฉากดำสู่ท้องฟ้า ก่อนแตกออกเป็นลูกโลก G&LDH และวงโคจรวัฒนธรรมป๊อปไทย–ญี่ปุ่น ปิดจบด้วยเอนด์การ์ดสีขาว APPLY NOW',
+          },
+          {
+            kind: 'grid',
+            cols: 5,
+            aspect: '9 / 16',
+            overlay: true,
+            items: [
+              {
+                image: '08-gldh-frame-rise',
+                alt: 'THE APPLE motion poster frame 01: glossy crimson 3D apple emerging from black',
+                label: '01 · Black Rise',
+              },
+              {
+                image: '08-gldh-frame-sky',
+                alt: 'THE APPLE motion poster frame 02: sunlit crimson apple against cerulean sky',
+                label: '02 · Cerulean Sky',
+              },
+              {
+                image: '08-gldh-frame-burst',
+                alt: 'THE APPLE motion poster frame 03: crystalline splash burst revealing the metallic G&LDH globe',
+                label: '03 · Globe Burst',
+              },
+              {
+                image: '08-gldh-frame-orbit',
+                alt: 'THE APPLE motion poster frame 04: metallic G&LDH globe surrounded by Thai–Japanese pop-culture orbit',
+                label: '04 · Pop Orbit',
+              },
+              {
+                image: '08-gldh-frame-endcard',
+                alt: 'THE APPLE motion poster frame 05: minimal white ADAM & EVE APPLY NOW end card',
+                label: '05 · Apply Now',
+              },
+            ],
+            captionTitle: 'Sequence Breakdown',
+            captionTitleTh: 'ลำดับภาพสำคัญในแอนิเมชัน',
+            caption:
+              'Five key narrative beats from the 20-second vertical master. Click any frame to inspect full resolution.',
+            captionTh:
+              '5 จังหวะหลักจากมาสเตอร์แนวตั้งความยาว 20 วินาที คลิกที่แต่ละเฟรมเพื่อขยายดูรายละเอียดเต็มจอ',
+          },
+        ],
+      },
+      {
+        id: 'lookdev-3d',
+        tocLabel: '3D lookdev & turntable',
+        heading: '3D Lookdev & 360° Turntable',
+        paragraphs: [],
+        paragraphsTh: [],
+        blocks: [
+          {
+            kind: 'lookdev-duo',
+            turntable: {
+              baseDir: 'media/08-gldh-turntable',
+              frameCount: 50,
+              fps: 20,
+              width: 800,
+              height: 800,
+              aspect: '1 / 1',
+              easing: 'linear',
+              bg: 'radial-gradient(circle at 50% 50%, #1d1f26 0%, #111317 100%)',
+              label: 'G&LDH 3D crimson metallic apple interactive 360-degree turntable',
+            },
+            still: {
+              image: '08-gldh-globe-3d',
+              alt: '3D extruded metallic silver G&LDH globe emblem rendered on dark studio ground',
+              label: 'G&LDH 3D Globe',
+              bg: '#111317',
+            },
+            captionTitle: '360° Apple Turntable & 3D Globe',
+            captionTitleTh: 'โมเดลแอปเปิลหมุน 360° และลูกโลก G&LDH 3D',
+            caption:
+              '50-frame linear Blender turntable (drag left or right to rotate) paired with the extruded metallic silver G&LDH globe emblem.',
+            captionTh:
+              'โมเดลแอปเปิล 3D จาก Blender แบบหมุน 360° (50 เฟรม ลากซ้ายหรือขวาเพื่อหมุนดูรอบทิศ) คู่กับโลโก้ลูกโลกโลหะเงิน G&LDH',
+          },
+          {
+            kind: 'figure',
+            image: '08-gldh-lookdev-shaders',
+            alt: 'Side-by-side Blender look-development study comparing organic micro-pitted and satin-smooth metallic crimson lacquer shaders',
+            captionTitle: 'Crimson Lacquer Shader Look-Dev',
+            captionTitleTh: 'การทดสอบแสงและผิวแล็กเกอร์สีแดง (Look-Dev)',
+            caption:
+              'Side-by-side Blender shader study comparing organic micro-pitted skin (left) and satin-smooth metallic lacquer (right) so clearcoat reflections read crisply under both dark studio and bright sky lighting.',
+            captionTh:
+              'เปรียบเทียบงาน Shader ใน Blender ระหว่างผิวเมทัลลิกมีเท็กซ์เจอร์ละเอียด (ซ้าย) และผิวแล็กเกอร์เรียบเงา (ขวา) เพื่อให้แสงสะท้อนคมชัดทั้งในฉากสตูดิโอมืดและฉากท้องฟ้าสว่าง',
+          },
+          {
+            kind: 'palette',
+            variant: 'cards',
+            captionTitle: 'Material & Environment Palette',
+            captionTitleTh: 'ชุดโทนสีวัสดุและสภาพแวดล้อม',
+            caption:
+              'Four signature tones spanning glossy crimson skin, obsidian studio shadows, brushed silver metal, and cerulean sky.',
+            captionTh:
+              '4 โทนสีหลักตั้งแต่ผิวแดงเมทัลลิก เงาสตูดิโอดำ โลหะเงินขัดลาย จนถึงสีท้องฟ้าสว่าง',
+          },
+        ],
+      },
+      {
+        id: 'bite-transitions',
+        tocLabel: 'Apple bite transitions',
+        heading: 'Apple Bite Transitions (Opt 1 vs Opt 2)',
+        paragraphs: [],
+        paragraphsTh: [],
+        blocks: [
+          {
+            kind: 'video-duo',
+            items: [
+              {
+                badge: 'OPT 01',
+                title: 'Outside → In',
+                titleTh: 'กัดจากด้านนอกเข้าด้านใน',
+                note: 'Stop-motion Boolean bites carve outer red geometry inward to expose the sculpted brushed-silver core.',
+                noteTh: 'กัดเซาะผิวแดงด้านนอกทีละจังหวะแบบ Stop-Motion จนเผยแกนโลหะเงินด้านใน',
+                name: '08-gldh-bite-opt1',
+                label: 'Apple Bite Transition Opt 1: Outside to In revealing silver core',
+                poster: '08-gldh-bite-opt1-poster',
+                bg: '#1b1b1d',
+                interactive: true,
+              },
+              {
+                badge: 'OPT 02',
+                title: 'Inside → Out · Alpha Window',
+                titleTh: 'เปิดช่องด้านในออกด้านนอก · Alpha Window',
+                note: 'Preserves the outer crimson shell while expanding a brushed-silver beveled ProRes 4444 alpha window so editors drop footage underneath without re-masking.',
+                noteTh: 'คงกรอบแอปเปิลสีแดงด้านนอกไว้ พร้อมขยายช่องโปร่งใสขอบโลหะเงินแบบ ProRes 4444 เพื่อให้ทีมตัดต่อซ้อนฟุตเทจด้านล่างได้ทันทีโดยไม่ต้องมาส์กใหม่',
+                name: '08-gldh-bite-opt2',
+                label: 'Apple Bite Transition Opt 2: Inside to Out expanding ProRes 4444 alpha window',
+                poster: '08-gldh-bite-opt2-poster',
+                bg: '#1b1b1d',
+                interactive: true,
+              },
+            ],
+            captionTitle: 'ProRes 4444 Alpha Transition Mechanics',
+            captionTitleTh: 'กลไกทรานซิชัน ProRes 4444 แบบมี Alpha Channel',
+            caption:
+              'Both stop-motion bite options were sculpted in Blender (Boolean/Sculpt) and exported with clean alpha channels—previewed here on a neutral #1B1B1D backdrop.',
+            captionTh:
+              'ทรานซิชันทั้งสองรูปแบบปั้นด้วย Blender (Boolean/Sculpt) และส่งออกเป็น ProRes 4444 แบบมี Alpha Channel แสดงบนฉากหลัง #1B1B1D เพื่อให้เห็นขอบรอยกัดและพื้นที่โปร่งใสชัดเจน',
+          },
+          {
+            kind: 'grid',
+            cols: 2,
+            aspect: '1 / 1',
+            overlay: true,
+            items: [
+              {
+                image: '08-gldh-bite-opt1-still',
+                alt: 'Apple Bite Transition Opt 1 high-resolution still showing sculpted outer bite and brushed silver core',
+                label: 'Opt 01 · Outside → In Core',
+              },
+              {
+                image: '08-gldh-bite-opt2-still',
+                alt: 'Apple Bite Transition Opt 2 high-resolution still showing glossy crimson outer frame around hollow alpha window',
+                label: 'Opt 02 · Inside → Out Alpha Portal',
+              },
+            ],
+            captionTitle: 'Sculpt & Cutout Detail Stills',
+            captionTitleTh: 'ภาพนิ่งรายละเอียดรอยกัดและขอบตัดโปร่งใส',
+            caption:
+              'Close-up comparison of Opt 1’s carved metallic core and Opt 2’s clean center cutout frame. Click to view full size.',
+            captionTh:
+              'ภาพเปรียบเทียบระยะใกล้ระหว่างแกนโลหะเงินของ Opt 1 และกรอบช่องโปร่งใสของ Opt 2 คลิกเพื่อขยายดูเต็มขนาด',
+          },
+        ],
+      },
+    ],
+    outcome:
+      'Delivered the 9:16 4K "THE APPLE" motion poster, 360° 3D apple turntable, and two ProRes 4444 alpha bite transitions (Opt 1 Outside→In and Opt 2 Inside→Out) ready for direct editorial integration in G&LDH Global Audition Phase 1.',
+    outcomeTh:
+      'ส่งมอบชุดงาน 3D Motion ครบพร้อมใช้งานสำหรับ G&LDH Global Audition Phase 1 ทั้งโปสเตอร์เคลื่อนไหว 4K แนวตั้ง "THE APPLE" โมเดลหมุน 360° และทรานซิชันรอยกัด ProRes 4444 ทั้ง Opt 1 และ Opt 2 ที่ทีมตัดต่อนำไปซ้อนฟุตเทจได้ทันที',
   },
 };

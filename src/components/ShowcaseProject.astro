@@ -4,7 +4,7 @@
 //   - "wide"    (Project 01): Full 1280px grid width, balanced hero height to fit 1 screen
 //   - "split"   (Project 02): 2-column horizontal split (60% visual left / 40% overview + meta + CTA right)
 //   - "gallery" (Project 03): 1280px grid with main hero + interactive 3-thumbnail preview strip on the right
-import type { Media, Project } from '../data/projects';
+import { projects, type Media, type Project } from '../data/projects';
 import { caseStudies } from '../data/caseStudies';
 import { tools } from '../data/site';
 import { posterUrl } from '../lib/media';
@@ -21,6 +21,7 @@ interface Props {
 
 const { project: p, variant = 'wide' } = Astro.props;
 const titleId = `${p.slug}-title`;
+const totalProjects = String(projects.length).padStart(2, '0');
 const cs = caseStudies[p.slug];
 
 const worachetCoverOverride: Record<string, { image: string; alt: string; pos: string }> = {
@@ -52,6 +53,11 @@ const worachetCoverOverride: Record<string, { image: string; alt: string; pos: s
   'sybil-husky': {
     image: '07-sybil-mac-mockup',
     alt: 'Sybil Husky landing page displayed on a MacBook mockup over an illustrated snowy mountain landscape',
+    pos: 'center center',
+  },
+  'gldh-apple': {
+    image: '08-gldh-cover-wide',
+    alt: 'G&LDH — THE APPLE: glossy metallic crimson 3D apple framed against an obsidian studio backdrop',
     pos: 'center center',
   },
 };
@@ -108,6 +114,11 @@ const curatedGalleryMap: Record<string, { name: string; alt: string }[]> = {
     { name: '07-sybil-bg-day', alt: 'Sybil Husky 4K Arctic fortress at alpine sunrise (Day mode)' },
     { name: '07-sybil-landing', alt: 'Sybil Husky Next.js landing page UI overview' },
   ],
+  'gldh-apple': [
+    { name: '08-gldh-cover-wide', alt: 'Glossy metallic crimson 3D apple framed against an obsidian studio backdrop' },
+    { name: '08-gldh-lookdev-shaders', alt: 'Dual crimson metallic lacquer shader look-development study in Blender' },
+    { name: '08-gldh-bite-opt2-still', alt: 'Apple Bite Transition Opt 2 (Inside to Out) ProRes 4444 alpha window frame' },
+  ],
 };
 
 const galleryItems = (
@@ -136,6 +147,7 @@ const clientMap: Record<string, string> = {
   infographic: 'Enter to Start',
   '16-personalities': 'Editorial Book Project',
   'sybil-husky': 'Web3 NFT Brand',
+  'gldh-apple': 'G&LDH',
 };
 const clientLabel =
   clientMap[p.slug] ?? (p.client && !p.client.includes('[TODO]') ? p.client : '');
@@ -185,6 +197,11 @@ const worachetMetricsMap: Record<string, { value: string; labelEn: string; label
     { value: '8', labelEn: 'Arctic character companions', labelTh: 'คาแรคเตอร์ฮัสกี้ขั้วโลก' },
     { value: yearVal || '2024', labelEn: 'Brand Identity & Next.js UI', labelTh: 'อัตลักษณ์แบรนด์และหน้าเว็บ Next.js' },
   ],
+  'gldh-apple': [
+    { value: '4K 9:16', labelEn: 'THE APPLE motion poster', labelTh: 'โปสเตอร์เคลื่อนไหว THE APPLE' },
+    { value: '360° + 2×', labelEn: 'Turntable & ProRes 4444 bite transitions', labelTh: 'โมเดลหมุน 360° และทรานซิชัน ProRes 4444' },
+    { value: yearVal || '2026', labelEn: 'G&LDH · Bangkok', labelTh: 'G&LDH · กรุงเทพฯ' },
+  ],
 };
 const worachetMetrics = worachetMetricsMap[p.slug] ?? [
   { value: roleVal, labelEn: 'Role', labelTh: 'บทบาท' },
@@ -198,10 +215,11 @@ const worachetRoleMap: Record<string, string> = {
   infographic: 'Visual & Graphic Designer · Enter to Start, Bangkok',
   '16-personalities': 'Book Designer & Illustrator · Editorial Project',
   'sybil-husky': 'Brand, Character & UI Designer · Web3 Project',
+  'gldh-apple': 'Freelance 3D & Motion Designer · G&LDH, Bangkok',
 };
 const worachetRoleLine = worachetRoleMap[p.slug] ?? `Graphic & Visual Designer · ${clientLabel || 'Bangkok'}`;
 const isWorachetMediaFirst = variant === 'worachet';
-const hasParallaxCover = ['k2o', 'startup-standup', 'sybil-husky'].includes(p.slug);
+const hasParallaxCover = ['k2o', 'startup-standup', 'sybil-husky', 'gldh-apple'].includes(p.slug);
 const hasBookBento = p.slug === '16-personalities';
 const hasCardSurface = variant === 'worachet';
 const hasFeaturedTriptych =
@@ -655,7 +673,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
           <FadeContent once={false} exit={true} effect="focus" duration={0.85} threshold={0.1}>
             <header class="sp-head">
               <p class="sp-no" aria-hidden="true">
-                {p.no} / 07
+                {p.no} / {totalProjects}
               </p>
               <h3 id={titleId} class="sp-title">
                 <a
@@ -718,7 +736,7 @@ const triptychCards = triptychMap[p.slug] ?? [];
       <FadeContent once={false} exit={true} effect="focus" duration={0.85} threshold={0.12}>
         <header class="sp-head">
           <p class="sp-no" aria-hidden="true">
-            {p.no} / 07
+            {p.no} / {totalProjects}
           </p>
           <h3 id={titleId} class="sp-title">
             <a
