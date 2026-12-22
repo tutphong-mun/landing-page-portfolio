@@ -7,23 +7,24 @@
 
 ## 1. Visual Theme & Atmosphere
 
-**Editorial Warm-Minimal Portfolio.** `tutphong.com` pairs a tactile warm-cream paper canvas (`#fbf5eb`) and subtle dot-grid hero surface with near-black typographic ink (`#171514`), soft squircle containers, and a single disciplined crimson accent (`#d01b1b` light / `#ff6666` dark) reserved for active indicators, editorial numbers, and primary hover highlights.
+**Editorial Warm-Monochrome Portfolio.** `tutphong.com` pairs a tactile warm-cream paper canvas (`#fbf5eb`) and subtle dot-grid hero surface with near-black typographic ink (`#171514`) and soft squircle containers — keeping the UI chrome strictly monochrome so vibrant 3D, motion, key visual, and illustration case studies own 100% of the color.
 
 - **Mood:** Calm, curated, studio-grade, craft-focused — lets vibrant 3D, motion, key visual, and illustration case studies carry the visual weight without UI chrome competing for attention.
 - **Density:** Generous whitespace with gallery-style framing (`max-width: 1024px` reading/media column inside a `256px` left sidebar layout on desktop).
-- **Theme parity:** Light-first default (`#fbf5eb`) with a smooth radial View Transition toggle into warm charcoal dark mode (`#242424`, `#fbf5eb` ink).
+- **Theme parity:** Light-first default (`#fbf5eb` / `#171514`) with a smooth radial View Transition toggle into warm charcoal dark mode (`#242424` / `#fbf5eb`).
 - **Bilingual parity:** Seamless EN / TH toggle (`data-lang="en" | "th"`) using Space Grotesk + Plus Jakarta Sans paired with IBM Plex Sans Thai so Thai and Latin copy share identical visual rhythm.
 
 ---
 
 ## 2. Color Palette & Roles
 
-### Brand & Accent
+### Brand & Accent (Pure Monochrome UI)
 | Role | Token | Light Hex | Dark Hex | Usage |
 | :--- | :--- | :--- | :--- | :--- |
-| Primary Accent (text/indicators) | `--c-accent` | `#d01b1b` | `#ff6666` | Active sidebar bounce dot, section highlights, hover link states, editorial numbers |
-| Primary Accent Fill (buttons) | `--c-accent-fill` | `#d01b1b` | `#d52321` | Primary CTA hover fill paired with pure `#ffffff` text (`5.45:1` light / `5.13:1` dark, `3.02:1` against `#242424`) |
-| Legacy Hero Crimson | `--c-hero` | `#ff2b2b` | `#ff2b2b` | Fixed high-energy accent token (never used for small body text on light ground) |
+| Primary Accent (indicators/hovers) | `--c-accent` | `#171514` | `#fbf5eb` | Active sidebar bounce dot, hover link states, scroll cue arrow, reader accents |
+| Primary Accent Fill (button hover) | `--c-accent-fill` | `#332f2b` | `#e3dace` | Subtle tonal shift on hover for solid primary CTAs paired with `--c-bg` text |
+| Semantic Error State | `--c-danger` | `#c41e1e` | `#d52321` | Strictly reserved for error feedback (e.g., clipboard copy failure with `#ffffff` text) |
+| Legacy Hero Crimson | `--c-hero` | `#ff2b2b` | `#ff2b2b` | Legacy fixed token retained for parked components only (not used in active chrome) |
 
 ### Surfaces & Borders
 | Role | Token | Light Hex | Dark Hex | Usage |
@@ -82,7 +83,7 @@
 - **Hero Topbar (`Hero.astro`):** Full-width header with lowercase `tutphong` wordmark on the left and `[EN | TH]` pill + Theme toggle on the right (`>= 1200px`); below `1200px`, matches `StickyNav` height (`54px`), padding, and circular controls pixel-for-pixel.
 
 ### Buttons & Interactive Controls
-- **Primary Pill CTA (`.hc-pill.is-primary`, `.wr-cta`):** Full pill (`border-radius: 999px`), `min-height: 44px`, solid `--c-fg` background with `--c-bg` text (`View Work ↓` on Hero, `Explore Work →` on cards); hover transitions to `--c-accent-fill` (`#d01b1b` light / `#d52321` dark) with `#ffffff` text and `-1px` vertical lift.
+- **Primary Pill CTA (`.hc-pill.is-primary`, `.wr-cta`):** Full pill (`border-radius: 999px`), `min-height: 44px`, solid `--c-fg` background with `--c-bg` text (`View Work ↓` on Hero, `Explore Work →` on cards); hover shifts tonally to `--c-accent-fill` (`#332f2b` light / `#e3dace` dark) with `--c-bg` text and `-1px` vertical lift.
 - **Secondary Pill CTA (`.hc-pill`):** Soft tonal fill (`color-mix(in srgb, var(--c-fg) 6%, var(--c-bg))`), `min-height: 44px`, `--c-fg-soft` text (`Contact` beside `View Work ↓` on Hero).
 - **Circular Utility Buttons (`.sn-ico-btn`, `.cs-ico-btn`, `.hero-ico-btn`):** `44×44px` tap target with `5px` padding + `background-clip: content-box` creating a crisp `34px` circular fill (`color-mix(in srgb, var(--c-fg) 6%, transparent)` idle, `12%` hover, `scale(0.94)` active).
 - **Focus Ring (`--focus`):** Dual-ring high-contrast outline (`0 0 0 3px var(--c-bg), 0 0 0 6px var(--c-fg)`).
@@ -125,7 +126,7 @@
 ### Don't
 - Don't introduce generic AI-slop styling (purple/cyan neon gradients, glowing orbs, decorative gradient text, emoji prefixes on UI labels, or heavy drop-shadow glassmorphism cards).
 - Don't abbreviate the `tutphong` wordmark to `"t"` in the topbar; always show the full lowercase `tutphong` wordmark.
-- Don't use `#ff2b2b` for small text on `#fbf5eb` (fails contrast) — always use `--c-accent` (`#d01b1b` light / `#ff6666` dark) and `--c-accent-fill` (`#d01b1b` + `#ffffff` text).
+- Don't add decorative chromatic UI accents to active chrome — keep the site monochrome so portfolio artwork owns the color, reserving `--c-danger` strictly for error feedback.
 - Don't expose internal project notes, pricing, or unapproved client drafts in public case study copy.
 
 ---
@@ -145,7 +146,7 @@
 
 Quick reference when asking an AI agent to build or refine pages/components in this repo:
 
-- **Palette cheat sheet:** Light ground `#fbf5eb`, raised `#ffffff`, divider `#e4ddd2`, primary ink `#171514`, soft copy `#3b3732`, muted `#6b655e`, accent `#d01b1b`. Dark ground `#242424`, raised `#2d2d2d`, primary ink `#fbf5eb`, accent `#ff6666`.
+- **Palette cheat sheet:** Light ground `#fbf5eb`, raised `#ffffff`, divider `#e4ddd2`, primary ink / accent `#171514`, hover fill `#332f2b`, soft copy `#3b3732`, muted `#6b655e`. Dark ground `#242424`, raised `#2d2d2d`, primary ink / accent `#fbf5eb`, hover fill `#e3dace`, muted `#9e988e`. Semantic error only: `--c-danger` (`#c41e1e` light / `#d52321` dark).
 - **Fonts:** Space Grotesk (display/headings, `-0.03em` tracking) + Plus Jakarta Sans (UI/body) + IBM Plex Sans Thai (Thai fallback).
 - **Example prompt:**
-  > *"Follow `DESIGN.md` to build a new section/component for `tutphong.com`: use existing CSS custom properties from `src/styles/tokens.css`, 32px squircle outer / 12px inner radii, warm paper light + charcoal dark parity, bilingual EN/TH copy via `data-lang-text`, `>= 44px` touch targets, and zero purple gradients or heavy shadows."*
+  > *"Follow `DESIGN.md` to build a new section/component for `tutphong.com`: use existing monochrome CSS custom properties from `src/styles/tokens.css`, 32px squircle outer / 12px inner radii, warm paper light + charcoal dark parity, bilingual EN/TH copy via `data-lang-text`, `>= 44px` touch targets, and zero decorative accent colors or heavy shadows."*
