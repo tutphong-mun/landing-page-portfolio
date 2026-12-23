@@ -7,7 +7,7 @@ const mark = DOTTED_T.map((line, y) => [...line].map((dot, x) =>
 ).join('')).join('');
 ---
 <button type="button" class="skin-trigger" popovertarget="cover-picker" disabled>
-  <span data-lang-text="en">Skin</span><span data-lang-text="th">ปก</span>
+  <span data-lang-text="en">Material</span><span data-lang-text="th">วัสดุ</span>
   <i class="mini" aria-hidden="true"><svg viewBox="0 0 12 13"><path d={mark} stroke="currentColor" stroke-width=".85" stroke-linecap="round"/></svg></i>
   <strong data-name>Passport</strong>
   <span class="sr" data-color-name="en" data-lang-text="en"></span>
@@ -16,7 +16,7 @@ const mark = DOTTED_T.map((line, y) => [...line].map((dot, x) =>
 </button>
 <div id="cover-picker" popover="auto" role="group" aria-labelledby="skin-title">
   <header>
-    <strong id="skin-title"><span data-lang-text="en">Cover skin</span><span data-lang-text="th">วัสดุปก</span></strong>
+    <strong id="skin-title"><span data-lang-text="en">Cover material</span><span data-lang-text="th">วัสดุปก</span></strong>
     <button type="button" popovertarget="cover-picker" popovertargetaction="hide" aria-label="Close / ปิด">×</button>
   </header>
   <div role="radiogroup" aria-labelledby="skin-title">

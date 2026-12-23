@@ -24,8 +24,7 @@ const passport: BookFormat = {
   openedScale: 1,
 };
 
-// These are cuts of the same edition. Changing format keeps the artwork,
-// chapter order, selected leather and reader content.
+// Physical dimensions only. The design determines page order and binding.
 export const formats = {
   passport,
   grimoire: {
@@ -53,10 +52,15 @@ export const formats = {
     coverThickness: 0.035, spineThickness: 0.17, cornerRadius: 0.2,
     closedScale: 0.86, openedScale: 1.07,
   },
+  a5: {
+    name: 'A5', width: 2.96, height: 4.2, overhang: 0.052,
+    coverThickness: 0.024, spineThickness: 0.20, cornerRadius: 0.05,
+    closedScale: 1, openedScale: 1,
+  },
 } satisfies Record<string, BookFormat>;
 
 export type FormatId = keyof typeof formats;
-export const defaultFormat: FormatId = 'passport';
+export const defaultFormat: FormatId = 'a5';
 export const zoomRange = { min: 70, max: 110, step: 5 };
 
 export function formatId(value: string | null): FormatId {

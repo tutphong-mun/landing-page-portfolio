@@ -1,32 +1,305 @@
-# HANDOFF — Portfolio Progress & Cross-Chat Sync
+# HANDOFF — Tutphong Portfolio v3.0 · รับช่วงชั่วคราวโดย AGY
 
-> **For remote agents and other chats** — Read this file and verify your branch and worktree before editing. Follow Section 7 for Passport collaboration and production work.
+_Last updated 2026-12-22 (Asia/Bangkok) · Desktop A5 ผ่าน CP09.2A.11F ในเครื่อง · ฐาน Git `d335e37` · ผู้รับช่วง AGY_
 
-_Last updated 2026-12-20 · Codex **dev-3.0-codex** · AGY **dev-3.0** · Production **main** at https://tutphong.com_
+> **เปิด worktree ข้างล่างบน Mac เครื่องนี้ก่อน** งาน A5 ตั้งแต่ .01 ถึง .11F รวมถึงเอกสารฉบับนี้ยังอยู่ใน working tree เท่านั้น GitHub ทั้งสอง branch ยังไม่มีงานชุดนี้ การ clone หรือ pull อย่างเดียวจะทำให้งานดูเหมือนหาย ห้ามเริ่มทำ A5 ซ้ำ
+>
+> **สิทธิ์รอบนี้** ผู้ใช้ให้ AGY รับช่วงชั่วคราว เมื่อส่งเอกสารนี้แล้ว Codex หยุดเขียน AGY เป็นผู้เขียนคนเดียวสำหรับงานที่รับต่อใน worktree `dev-3.0-codex` ด้านล่าง กติกาเดิมเรื่อง AGY อ่านอย่างเดียวในบันทึกเก่าเป็นของรอบก่อน คง checkout หลัก `dev-3.0` แยกไว้ ผู้ใช้ยังไม่อนุมัติ stage, commit หรือ push และไม่มีคำสั่งให้ merge, rebase, deploy หรือเปลี่ยน default ของเว็บ
+>
+> อ่านส่วน 0 นี้ก่อน ถ้าเวลาเหลือน้อยให้ใช้ [ขั้นตอนรับช่วง](#agy-start) และ [รายการไฟล์](#local-files) เป็นหลัก ส่วนประวัติด้านล่างเก็บลำดับเหตุการณ์และแผนเก่าไว้ คุยกับเจ้าของงานเป็นภาษาไทย
 
-## เริ่มแชทใหม่ที่นี่ · Designer Passport 3D
+<a id="agy-start"></a>
 
-**จบ CP09.1E ที่ `f39c919` แล้ว** งานถัดไปที่เสนอคือ **CP09.2A สำรวจดีไซน์ปก** ยังไม่ได้เริ่มหรืออนุมัติแบบ อ่านส่วนนี้ก่อนประวัติเก่าในข้อ 1–6 และทำตามข้อ 7 ตอนส่งงาน คุยกับเจ้าของงานเป็นภาษาไทย
+## 0.1 เปิดงานและเริ่มตรวจได้ทันที
 
-### เปิดให้ถูกที่
-
-บน Mac เครื่องเดิมใช้ worktree ด้านล่าง ถ้าอยู่เครื่องอื่นให้เปิด checkout ของ `dev-3.0-codex` จาก GitHub โดยตรง อย่าแก้ในโฟลเดอร์หลักของ AGY หรือดึง main มารวม ตรวจไฟล์ค้างและ branch ก่อนเขียนเสมอ
+1. เปิดโฟลเดอร์นี้ใน AGY โดยตรง ตรวจ branch, Git root และรายการไฟล์ก่อนแก้ทุกครั้ง ลำดับนี้อ่านอย่างเดียว
 
 ```sh
 cd "$HOME/.codex/worktrees/dev-3.0-codex/landing-page-portfolio"
 git status --short --branch
 git diff --cached
-git log -3 --oneline
-git merge-base --is-ancestor f39c919 HEAD
+git rev-parse --show-toplevel
+git worktree list
+git log -1 --format='%H %s'
+git status --short --untracked-files=all
+git diff --stat
 cat AGENTS.md PASSPORT-EDITING.md
 ```
 
-ถ้า branch ผิดหรือไม่มีฐาน CP09.1E ให้ตรวจ `git worktree list` และเทียบกับ `origin/dev-3.0-codex` ก่อนทำต่อ ผู้เขียนหลักคือ Codex ส่วน AGY ตรวจแบบอ่านอย่างเดียวใน branch นี้ ขอคำสั่งแยกก่อน merge หรือ deploy
+2. ณ วันส่งต่อควรอยู่ `dev-3.0-codex` ที่ `d335e3732ae991e4a25279f5f653c1e5622193aa`, staged ว่าง, M 8 และ ?? 25 รวม 33 ไฟล์ ดูรายการข้อ 0.4 โดยเฉพาะ `src/lib/passport3d/archive-scene.ts` และ `public/media/passport/desks/` ถ้าเห็นแค่ไฟล์ v2 สามไฟล์ให้เปิดโฟลเดอร์ด้านบนใหม่ ถ้าสถานะเปลี่ยนให้ตรวจงานที่เจ้าของหรือผู้เขียนคนก่อนเพิ่ม ห้ามสั่งล้างเพื่อให้ยอดตรง
+3. เปิด [K2O / แผ่นรองตัด](http://127.0.0.1:4324/?format=a5&bg=cutting#passport-k2o), [ปก A5](http://127.0.0.1:4324/?format=a5&bg=auto), [K2O / GPU](http://127.0.0.1:4324/?format=a5&bend=gpu&bg=graphite#passport-k2o) บน Desktop พอร์ต 4324 ตอบ HTTP 200 จาก worktree นี้ตอนตรวจ ถ้ายังไม่มี server ใช้ `npm run dev -- --host 127.0.0.1 --port 4324` แล้วใช้พอร์ตจริงที่ Astro แจ้ง ตรวจเจ้าของพอร์ตด้วย `lsof -nP -iTCP:4324 -sTCP:LISTEN` และ `lsof -a -p <PID> -d cwd` ถ้าชนงานอื่นอย่าปิด process นั้น
+4. เทียบภาพปัจจุบันกับ `11F-EN.jpg` และ `11F-TH.jpg` ในข้อ 0.8 แล้วตรวจปก → Profile → Index → K2O → View Full Work → Esc → Experience → Back Cover ลองลากหน้า สลับ B และเปลี่ยน BG ขณะอยู่ K2O ตรวจว่าอยู่คู่เดิม การเปลี่ยน Format หรือ Design ต้องกลับปก
+5. **หลังตรวจฐาน ให้เริ่มจากรีวิวงานพิมพ์ .12** จดรายการแก้รายหน้าก่อนเริ่มเขียนตามคำสั่งถัดไปของผู้ใช้ งานรอบส่งต่อนี้เป็นเอกสารและการตรวจสอบ ยังไม่มีการลงมือทำ .12 หรืออนุมัติปิดงานภาพทั้งเล่ม ห้ามถือว่าภาพตัวอย่างหรือข้อเสนอคือคำอนุมัติให้เผยแพร่
+6. เมื่อคืนงานให้ Codex ให้หยุดเขียน แจ้งไฟล์ที่ตนเพิ่มจากฐาน 33 ไฟล์ ผลทดสอบ งานค้าง และ HEAD ล่าสุด แยก diff ของตนจากงานที่รับมาโดยเทียบกับสำเนาในข้อ 0.8 เพราะ `git diff` อย่างเดียวไม่แสดงเนื้อหาไฟล์ใหม่
 
-- เปิด `npm run dev -- --host 127.0.0.1 --port 4323` แล้วใช้ URL ที่ Astro แจ้ง ถ้ามี preview เก่าบนพอร์ตนี้ ให้ตรวจว่าเป็น build ล่าสุด
-- **เปิด `/`** เพื่อดู Three.js บน Desktop ใช้ WebGPU และมี WebGL2 สำรอง จอเล็กใช้ HTML Story ส่วน `/passport` เป็น CSS รุ่นเปรียบเทียบ
-- ลอง `/?format=archive#passport-work-a` → เลือก Linen → Industrial → Resume ต้องกลับ Work I พร้อม hash เดิม รีโหลดเพื่อตรวจการจำสี
-- ดู [คู่มือแก้ข้อมูล](PASSPORT-EDITING.md) และ [หน้าหลัก](src/pages/index.astro) เริ่มที่ [รูปเล่ม](src/data/book-format.ts), [วัสดุ](src/data/cover-samples.ts), [รายละเอียดปก](src/lib/passport3d/cover-detail.ts), [พื้นผิว](src/lib/passport3d/textures.ts), [คู่หน้า](src/data/passport-book.ts) และ [เนื้อหาโปรเจกต์](src/data/cases)
+## 0.2 ภาพรวมและขอบเขต
+
+- Portfolio ของ **Tutphong Mungkalakul (Pun)** นักออกแบบ Graphic & Visual จุดหมายของ v3 คือเปิดดูประวัติ ผลงานจริง 7 โปรเจกต์ ประสบการณ์ และติดต่อได้ผ่านหนังสือ 3D ที่พลิกได้ รองรับไทย/อังกฤษ ธีมสว่าง/มืด และเข้าอ่าน Case Study ได้โดยกลับมาหน้าเดิม
+- `/` เป็น Three.js บน Desktop มี Passport เดิมเป็นค่าเริ่มต้นและ A5 Archival Binder เป็นตัวเลือก จอเล็กใช้ HTML Story เดิมตามเงื่อนไขด้านล่าง `/passport` คือ CSS 3D รุ่นเปรียบเทียบ ไม่มี route `/passport-3d` ใน build นี้
+- งานที่กำลังส่งคือ **Desktop A5, Edition 02 ที่ปรับเป็น A5 ขอบบางสมมาตร** ใช้งานจริงของเจ้าของจากข้อมูลใน repo ยึดวัสดุและงานภาพก่อนวัดความเร็ว เลี่ยงเปลี่ยนเนื้อหา ชื่อ เครดิต หรือลำดับผลงานโดยไม่มีข้อมูลจากเจ้าของ
+- v1 เป็นเว็บผลงานแนว editorial ที่มี reader และสื่อหลายชนิด v2 เป็นการทดลอง fullscreen parallax ทั้งสองสายมีประวัติแยกจาก v3 อ่านข้อ 1–6 เมื่อเกี่ยวข้องเท่านั้น สถานะ production บน GitHub แยกจากสิ่งที่เห็นที่ localhost ไม่มีการเผยแพร่รอบนี้
+
+## 0.3 สถานะ Git และ GitHub ที่ตรวจจริง
+
+ตรวจในวันที่ 22 ธ.ค. 2026 เวลาประมาณ 12.26–12.31 น. ไทย ด้วย `git ls-remote --symref` และ `git fetch --no-tags --no-recurse-submodules --no-write-fetch-head origin` จาก [tutphong-mun/landing-page-portfolio](https://github.com/tutphong-mun/landing-page-portfolio) อัปเดตเฉพาะข้อมูล remote-tracking และวัตถุ Git ไม่ได้ pull หรือเลื่อน local HEAD นับ ahead / behind ด้วย `git rev-list --left-right --count` เฉพาะ commit ไม่รวมไฟล์ค้าง
+
+| Branch | Local HEAD | GitHub | Ahead / behind | สถานะ |
+|---|---|---|---|---|
+| [dev-3.0-codex](https://github.com/tutphong-mun/landing-page-portfolio/tree/dev-3.0-codex) | `d335e37` | `d335e37` | 0 / 0 | เปิดใน worktree ที่ให้ AGY รับช่วง มีไฟล์ค้าง 33 ไฟล์ |
+| [dev-3.0](https://github.com/tutphong-mun/landing-page-portfolio/tree/dev-3.0) | `06167b1` | `06167b1` | 0 / 0 | โฟลเดอร์หลัก AGY มี v2 ค้าง 3 ไฟล์ |
+| `dev-2.0` | `6fff76a` | `6fff76a` | 0 / 0 | เก็บประวัติ v2 |
+| `main` | `c18497f` | `2758c45` | 0 / 22 | GitHub default และสาย production มีงานใหม่ อย่าใช้ local main เป็นฐานเปรียบเทียบ production |
+| `dev` | ไม่มี branch ในเครื่อง | `d98724e` | ไม่มี upstream ให้เทียบ | อยู่เหนือ `origin/main` 1 commit เป็น Work 08 G&LDH — THE APPLE ฉบับร่าง งานนี้ยังมีเพียง 7 งาน |
+| `codex/backup-css-v3-4fa0493` | `4fa0493` | ไม่มี branch ชื่อเดียวกัน | ไม่มี upstream | commit นี้อยู่ในประวัติ `origin/dev-3.0-codex` แล้ว |
+
+- ล่าสุดของ Codex คือ `d335e37` วันที่ 20 ธ.ค. “docs(passport): hand off CP09.1E and map cover exploration through CP15” ตัวงานที่ commit แล้วล่าสุดคือ `f39c919` (CP09.1E) ล่าสุดของ AGY คือ `06167b185760d023fd7a82eed30127777e09a53a` ปรับ `.gitignore` ให้ข้าม `reference/`
+- **ไม่มี commit ใน local branches ที่ GitHub ยังไม่มี** ผล `git rev-list --branches --not --remotes=origin --count` เป็น 0 ทั้งสอง worktree ไม่มี staged และไม่มี stash ที่บันทึกอยู่ การ push อย่างเดียวไม่พางาน A5 ขึ้น GitHub พบ `origin/backup/2026-12-02` ที่ `6171618` ใน cache เครื่อง แต่ไม่ปรากฏเป็น branch ใน `ls-remote` จึงไม่ใช้เป็นสำเนาบน GitHub
+- `dev-3.0-codex...dev-3.0` มี 24 / 1 commit เฉพาะฝั่ง ฐานร่วม `fc58b27` ฝั่ง AGY เพิ่มเพียง commit ignore ข้างต้น ส่วน 24 commit ของ Codex อยู่บน GitHub ใน branch ของตัวเองแล้ว ห้ามเข้าใจว่าเป็น 24 commit รอ push และอย่า merge หรือสลับ branch เพื่อเปิด A5
+- `dev-3.0-codex...origin/main` ต่าง 36 / 22 และ `dev-3.0...origin/main` ต่าง 13 / 22 ฐานร่วม `c18497f` ส่วน `dev-3.0-codex...origin/dev` ต่าง 36 / 23 ไฟล์ที่แก้ทั้งฝั่ง v3 Codex และ `origin/main` เมื่อเทียบฐานร่วมมี `HANDOFF.md`, `src/pages/index.astro`, `src/components/CaseStudyReaders.astro`, `src/components/FestivalMap.astro`, `src/components/WristbandStack3D.astro` ควรตรวจรายไฟล์เมื่อได้รับคำสั่ง integration ข้อมูลนี้เป็นการเทียบ path ยังไม่ได้ทดลอง merge
+- โฟลเดอร์รับงานคือ `/Users/macbook/.codex/worktrees/dev-3.0-codex/landing-page-portfolio` ส่วนโฟลเดอร์หลักที่ต้องเว้นไว้คือ `/Users/macbook/Documents/🐰 My Space/Vibe Code/Antigravity/landing-page-portfolio` มี unstaged `src/components/FullscreenStage.astro` (+135/−0), `src/components/ParallaxSlider.css` (+106/−38), `src/components/ParallaxSlider.tsx` (+100/−56) รวม +341/−94 ไม่มี untracked **ห้ามแก้ สั่ง stage ลบ ย้าย หรือรวม 3 ไฟล์นี้ในงาน A5**
+- ตรวจซ้ำก่อนตัดสินใจเรื่อง Git ด้วย `git worktree list --porcelain`, `git branch -avv`, `git ls-remote --symref origin HEAD 'refs/heads/*'`, `git rev-list --left-right --count HEAD...@{upstream}` และ `git log --oneline @{upstream}..HEAD` ผลข้างต้นเป็น snapshot ตามเวลาตรวจ ไม่ยืนยันสถานะ Cloudflare, Actions, PR หรือเนื้อหาที่ deploy จริง
+
+<a id="local-files"></a>
+
+## 0.4 ไฟล์ค้างทั้งหมดใน worktree รับช่วง
+
+M = tracked ที่แก้จาก `d335e37` แต่ยังไม่ stage, ?? = ยังไม่อยู่ใน index รายการนี้รวมการแก้ของทุก checkpoint หลัง .1E ไม่ใช่ไฟล์ที่แก้เฉพาะวันส่งต่อ วันนี้แก้ใน repo เฉพาะ `HANDOFF.md`
+
+| สถานะ | Path จาก root | หน้าที่ / สิ่งที่เปลี่ยน |
+|---|---|---|
+| M | `HANDOFF.md` | ประวัติ .01–.11F และใบส่งต่อฉบับนี้ |
+| M | `PASSPORT-EDITING.md` | วิธีแก้ข้อมูล ทรง ปก A5 หน้า BG และโหมดดัดกระดาษ |
+| M | `scripts/test-cover-skins.mjs` | ทดสอบสกินเดิมและคู่ที่ A5 รองรับ |
+| M | `src/components/passport/BookFormat.astro` | เพิ่ม A5 และ Design Skin ในเมนู Format |
+| M | `src/components/passport/CoverPicker.astro` | รองรับการซ่อนตัวเลือกวัสดุ Classic เมื่อเข้า A5 |
+| M | `src/data/book-format.ts` | เพิ่มสัดส่วน A5 มิติจริง ขอบและความหนา |
+| M | `src/lib/passport3d/PassportScene3D.ts` | แยก motion/paper ไปใช้ร่วมกัน คง Classic, environment และ demand clock การลบโค้ดจำนวนมากใน diff ต้องอ่านพร้อมสองโมดูลใหม่ |
+| M | `src/pages/index.astro` | เลือก scene, เปลี่ยนทรง/ดีไซน์, BG, Bend, pager, ภาษา, a11y, URL, reader และตรวจภาพก่อน build |
+| ?? | `src/components/passport/ArchiveBackground.astro` | ปุ่ม BG, popover, ภาพตัวอย่างและป้ายสองภาษา |
+| ?? | `src/data/book-design.ts` | ตารางคู่ที่รองรับ, ลำดับ 7 งาน, ภาพ, navigation และการย้ายแท็บ |
+| ?? | `src/data/archive-backgrounds.ts` | ชื่อไทย/อังกฤษ, สี, ID, Auto และการตรวจค่าลิงก์ |
+| ?? | `src/lib/passport3d/book-motion.ts` | กล้อง, zoom, หมุน, ลาก, wheel, keyboard, จังหวะพลิกและระดับกอง |
+| ?? | `src/lib/passport3d/book-paper.ts` | grid, ค่าความโค้งกลาง, CPU deformation, grip, recoil และจุดติดแท็บ |
+| ?? | `src/lib/passport3d/archive-scene.ts` | mount/destroy A5, วงจรเรนเดอร์, cache งานพิมพ์, raycast, state, URL, BG และ B |
+| ?? | `src/lib/passport3d/archive-bend.ts` | TSL บน GPU, ผิวหน้า/หลัง, normal และ sync วัสดุกับ CPU |
+| ?? | `src/lib/passport3d/archive-print.ts` | Canvas งานพิมพ์ 22 หน้า ตำแหน่งรูป ข้อความ เทป ซองบัตรและแผนที่ผิว |
+| ?? | `src/lib/passport3d/archive-hardware.ts` | ปก ห่วง รู สกรู สัน ขอบกระดาษ แท็บและตัวป้ายห้อย |
+| ?? | `src/lib/passport3d/archive-charm.ts` | การแกว่งและการคืนตัวของพวงกุญแจ |
+| ?? | `src/lib/passport3d/archive-inserts.ts` | ใบ Barcode TM 04 และแถบ CMYK/เทาใต้ปกหลัง |
+| ?? | `src/lib/passport3d/archive-studio.ts` | แสง ผิววัสดุ พื้นโต๊ะ และเงาสัมผัสแยกปก |
+| ?? | `scripts/make-archive-desks.mjs` | สร้างพื้นลาย 6 แบบและภาพตัวอย่างด้วย Sharp รันเฉพาะตอนปรับลาย เพราะเขียนทับไฟล์ปลายทาง |
+| ?? | `scripts/test-archive.mjs` | ทรง/ดีไซน์ จำนวนหน้า ลำดับแท็บ |
+| ?? | `scripts/test-archive-bend.mjs` | การสลับระบบ หน้าสัมผัสและการคืนทรัพยากร |
+| ?? | `scripts/test-archive-charm.mjs` | การแกว่ง การหยุดและ Reduce Motion |
+| ?? | `scripts/test-book-motion.mjs` | Gesture, หมุน, ตำแหน่งห่วงและแท็บ, การพลิก ย้อนทาง ความหนาและขอบแผ่น |
+| ?? | `scripts/test-archive-backgrounds.mjs` | URL, fallback, สีล้วนและขนาดไฟล์ภาพ |
+| ?? | `public/media/passport/desks/graphite.webp` | A · Graphite |
+| ?? | `public/media/passport/desks/cutting.webp` | B · Cutting Mat |
+| ?? | `public/media/passport/desks/concrete.webp` | C · Warm Grey Concrete |
+| ?? | `public/media/passport/desks/walnut.webp` | D · Walnut |
+| ?? | `public/media/passport/desks/burgundy.webp` | E · Burgundy Leather |
+| ?? | `public/media/passport/desks/blueprint.webp` | F · Blueprint |
+| ?? | `public/media/passport/desks/samples.webp` | ภาพรวมตัวอย่าง 6 แถวตามลำดับ A–F |
+
+**สิ่งที่ควรเก็บเมื่อเจ้าของอนุมัติ Git** เก็บ 33 ไฟล์นี้เป็นชุดที่ build ได้ (25 ไฟล์ใหม่ประมาณ 5.9 MiB รวมภาพจริง) หากเก็บแค่ tracked จะขาด imports และพื้นโต๊ะ หากเก็บแค่เอกสารจะไม่มีตัวงาน A5 บน GitHub ตรวจ diff รวมทั้งไฟล์ใหม่ ใช้ชื่อ path ชัดเจนทุกไฟล์ ห้าม `git add .` หรือ `git add -A` ห้ามรวม v2, `node_modules/`, `dist/`, `.astro/`, `public/draco/`, ภาพ QA หรือไฟล์อ้างอิงนอก repo รัน build ก่อนทุก commit และรันใหม่ก่อนทุก push เมื่อได้รับอนุมัติแยกแล้วจึงส่งไป `origin/dev-3.0-codex` ยังไม่ต้องรวมกับ `dev-3.0` หรือ `main` ผู้รวมงานค่อยเพิ่มรายการ shared log ในข้อ 4 ตอน integration
+
+## 0.5 ทำเสร็จแล้วและข้อเลือกที่ต้องรักษา
+
+| ช่วง | ผลลัพธ์ที่มีอยู่ |
+|---|---|
+| ฐาน v3 ก่อนแยก | ต้นแบบ CSS `/passport`, เสียง, Three.js ที่ `/`, WebGL2 fallback, เงาใบไม้ 4 แบบ, PMREM และการขอเฟรมเมื่อมีการเคลื่อนไหว ฐานร่วม `fc58b27` รวมเข้า Codex ที่ `930fae2` |
+| CSS รุ่นเปรียบเทียบ | ถึง `4fa0493` ทำปกมีความหนา ฟอยล์ รอยตรา ภาพพิมพ์ ลาก/แตะ อ่านงานและกลับหน้า ชื่อ CP01–05 ในประวัติ CSS เป็นคนละชุดกับ 3D |
+| 3D CP01–03 | `eccfb39` แก้ของแทรก URL และ focus, `1a1332c` หนัง/ฟอยล์/สันและ Deep Navy, `0a3d3ff` หมุนเล่มโดยลากพื้นและเห็นขอบกระดาษ |
+| CP04–07 | `feb9574` จัด Selected Works และ hit ตามมุมหมุน, `e4abf7f` หน้าภายในสองภาษา/คัดลอกอีเมล, `6821bfc` HTML Story จอเล็ก, `12782cc` หยุดขอเฟรมเมื่ออยู่นิ่ง ใช้ canvas ซ้ำ เลื่อนโหลด 3D ของ K2O |
+| CP08 / .1 | `64416f0` ใช้ข้อมูลสร้างคู่หน้า Story และ reader, `68d0a18` หกทรงและซูม 70–110% ทีละ 5% |
+| CP09.1A–E | `5e152a7`, `6c627aa`, `3757911`, `28d981a`, `f39c919` วัสดุ Passport, Grimoire, Linen, Thai Codex, Industrial รวม 18 ชุดสี × 6 ทรง = 108 คู่เดิม บันทึกสีแยกวัสดุ Resume เมื่อเปลี่ยนปกระหว่างอ่านและเลื่อนโหลดสกิน |
+| สำรวจแบบ A5 | พัก 15 ปกเดิม ผู้ใช้ชอบปกเข้มและขอบสัน Edition 02, รูปบุคคลใหญ่ ปรับขอบสมมาตรตามภาพอ้างอิง เลิกใช้รูหน้าต่างปกแบบ Edition 03, แท็บรุ้งและแท่งกระบอกสัน ต้นแบบ Desktop 22 หน้า และ Mobile Opt C พื้นกระดาษ 11 หน้าอยู่ข้างนอก repo |
+| .2A.01–08 ในเครื่อง | เพิ่ม A5 แยกจาก `binder` และ `archive` เดิม ใช้ Design Skin ที่จับคู่ได้เท่านั้น ปก Gunmetal ห่วง 6 จุด แท็บแดงอ่อน→เข้ม 01–07 คลิกเปิดงานได้และพลิกไปกับแผ่นจริง รวม 109 คู่เมื่อรวม A5 |
+| .09–10 และฮาร์ดแวร์ | ใช้ระบบพลิกและหมุนร่วม Passport ปกแข็งแยกจากแผ่นกระดาษ ลดห่วงวงนอก 25.2 → 17.8 มม. ลวด 2.7 → 1.8 มม. เล่ม 14 → 10 มม. เพื่อคืนพื้นที่พิมพ์ รักษาแนวรูห่วงตาม `04-Hardware.png` |
+| .11 / .11A | ปกปัดลายโลหะ โลโก้ t จุดหลุมตื้น สกรู บาร์โค้ด แถบสี พวงกุญแจสีน้ำเงินที่ห่วงแรก แกว่งตามแรงและเก็บใต้เล่มเมื่ออ่าน .11A เป็นเครื่องมืออ้างอิง Three.js/TSL/physics แบบ local ใน `~/.codex/skills/` ไม่มี dependency ใหม่หรือ API key ในเว็บ |
+| .11B–D | แผ่นโก่งตามแรง น้ำหนักและแรงคืนตัว จับบน/กลาง/ล่าง สะบัด ย้อนทาง ยกเลิก เก็บทั้ง CPU และ GPU/TSL กด B ระหว่างพลิกค้างได้ ค่าเริ่มต้น CPU |
+| .11E | เพิ่มการทิ้งปลายกระดาษ เหลื่อมกอง ค่าความหนาร่วมประมาณ 0.40 มม. รายละเอียดขอบแท็บ สกรู ป้ายอะคริลิก รูปเคลือบ เทป ซองบัตร ไฟและเงาตามระยะ |
+| .11F | BG เฉพาะ A5 Desktop มี A–F ตามตารางไฟล์และ `white` (#ffffff) / `black` (#000000) บวก Auto คืนพื้นเดิม สีล้วนปิด vignette และ overlay เงาใบไม้ แต่มีเงาตัวเล่ม คงหน้ากับซูมไว้เมื่อเปลี่ยน BG |
+
+## 0.6 แผนที่โค้ดและกติกาตอนพัฒนา
+
+**สภาพแวดล้อมที่ตรวจ** Node v24.22.1, npm 11.19.1 โครงการกำหนด Node ≥22.18 ใช้ `package-lock.json` และ `npm ci` เฉพาะตอนต้องตั้งเครื่องใหม่ มี `node_modules` ใน worktree นี้แล้ว Astro 7.3.8 static + TypeScript, `@astrojs/react` 7.1.0, React/DOM 19.3.1, motion 14.14.0, GSAP, Sharp 0.35.5 และ `@google/model-viewer` 4.4.0 ดึง Three.js 0.183.2 เข้ามา ตรวจด้วย `npm ls three` ก่อนเปลี่ยน lockfile อย่าอัปเกรดเพียงเพื่อให้ตรงตัวอย่าง r186+
+
+| เรื่อง | จุดที่ไปแก้ / สิ่งที่ต้องทดสอบตาม |
+|---|---|
+| Entry และการสลับโหมด | `src/pages/index.astro` มี `syncEdition`, `switchEdition`, `layout`, lifecycle, ภาษา/ธีม, วงจร reader, pager และข้อความสำหรับ screen reader เลือก Desktop เมื่อไม่ตรง `(max-width: 800px), (max-width: 960px) and (pointer: coarse)` ต้องมี canvas เดียว ถอน listener, dispose texture และหยุด clock ตอนเปลี่ยนโหมด |
+| Classic | `src/data/passport-book.ts` → `src/lib/passport3d/book-model.ts` (`compileBook`) → `work-pages.ts`, `inner-pages.ts`, `textures.ts`, `PassportScene3D.ts` และ Story ขณะนี้มี Profile, Work I/II, Experience, Skills, Contact กับสองปก แก้สกินที่ `src/data/cover-samples.ts`, `passport-colors.ts` และ `src/lib/passport3d/cover-{picker,material,detail}.ts` |
+| รูปเล่ม | `src/data/book-format.ts` กำหนดทรง `passport`, `grimoire`, `spellbook`, `archive`, `binder`, `notes` ใช้ `classic` และ `a5` ใช้ `archival` เท่านั้น `src/data/book-design.ts` → `pairs` / `edition()` คัดคู่ที่รองรับ ปัจจุบันแต่ละทรงมีดีไซน์เดียว เมนู Design Skin จึงมีตัวเลือกเดียวตามทรง ส่วน Skin เปลี่ยนวัสดุใน Classic ได้ตามเดิม |
+| เรขาคณิตและการควบคุม | `src/lib/passport3d/book-size.ts` แปลงขนาดกับ fit, `book-inspection.ts` คุม pivot, `book-motion.ts` คุมกล้อง timeline และ input, `book-paper.ts` คุมการโก่งของ grid 40×20 A5 กระดาษ 2.96×4.20 หน่วย เทียบ 148×210 มม. ที่ 50 มม./หน่วย มี 9 แผ่นยืดหยุ่น + ปกแข็ง 2 แผ่น พิมพ์สองด้านรวม 22 หน้า |
+| Rendering | `archive-scene.ts` ใช้ `createStudioEnvironment` และ `demandClock` ร่วม Classic ใช้ `three/webgpu` เท่านั้นใน `src/lib/passport3d/*` ร่วมกับ `T.TSL` จากโมดูลเดียวกัน WebGPU และ WebGL2 เป็น backend คนละเรื่องกับ CPU/GPU Bend GPU ยังใช้ CPU เป็นผิวอ้างอิงสำหรับขอบ ห่วง แท็บและการคลิก ระวัง normal, UV หลัง, cache และการกลับมาใช้ CPU ระหว่างลาก |
+| สิ่งพิมพ์ A5 | `archive-print.ts` → `ink` สร้าง canvas 888×1260 ใช้ `paint`, `label`, `paragraph`, `image`, `layouts` งานพิมพ์อิง Arial/Menlo และ fallback ไทย การห่อบรรทัดใช้ `Intl.Segmenter` แผนที่ผิวเสริมใช้ช่อง R ความนูนและ G ความหยาบ ระวังแผนที่สี sRGB กับแผนที่ข้อมูล linear เวลาสลับภาษาและคืน texture |
+| เนื้อหา | `src/data/site.ts` โปรไฟล์ เครื่องมือ ทักษะ ประสบการณ์และช่องทางติดต่อ, `projects.ts` ชื่อ description/role EN/TH, `cases/<slug>.ts` เนื้อหางานเต็ม, `caseStudies.ts` โหลดด้วย glob ตัวอ่าน `src/components/CaseStudyReaders.astro` รับ `selection={cards}` ในหน้าแรก มี `Lightbox.astro`, `FestivalMap.astro`, `ModelSlot.astro` และ `WristbandStack3D.astro` ตามชนิดสื่อ ตรวจ `src/data/media-manifest.json` กับ `public/media/` และ `src/lib/media.ts` เมื่อแก้ภาพ |
+| Mobile / CSS | `src/components/passport/PassportStory.astro` + `src/lib/passport3d/mobile-story.ts` เป็น Story จากหนังสือเดิม ปกหนัง 6 สี `src/pages/passport.astro` + `src/components/passport/PassportBook.astro` + `src/lib/passport-engine.ts` เป็น CSS 3D ห้ามใส่ CSS `filter` บน `.pp-book` เพราะทำให้ preserve-3d แบน เสียงอยู่ที่ `src/lib/passport-sfx.ts` |
+| Build / Hosting | `astro.config.mjs` ใช้ `ASTRO_SITE` (ค่าเดิม `https://tutphong.com`) และ `ASTRO_BASE` (ค่าเดิม `/`), `predev` และ `prebuild` เรียก `scripts/copy-draco.mjs` เพื่อวางไฟล์ใน `public/draco/` ส่วน Astro build ออก `dist/` ใช้ `wrangler.jsonc` สำหรับ Cloudflare Static Assets และ `.github/workflows/deploy-pages.yml` สำหรับ Pages เมื่อ push main หรือรันด้วยมือ เฉพาะการตั้งค่าใน repo ไม่มีการตรวจ production ในรอบนี้ |
+
+**พฤติกรรมที่ต้องรักษา**
+
+- ผู้ใช้ใหม่เข้าที่ `/` ได้ Passport · Deep Navy ถ้ามีการตั้งค่าสกินแล้วใช้ค่าที่จำไว้ เปลี่ยน Format หรือ Design กลับปกทุกครั้ง เปลี่ยนวัสดุ Classic ระหว่างอ่านมี Resume คืนคู่เดิม ทดสอบ `/?format=archive#passport-work-a` → Linen → Industrial → Resume การเปลี่ยน BG หรือ Bend ใน A5 ต้องไม่ปิดเล่ม
+- `?format=a5&bg=blueprint&bend=gpu#passport-k2o` เปิดตรงได้ `design` ตรวจผ่าน `pairs` ค่า BG จาก URL มาก่อน `pp-a5-background` เลือก Auto เพื่อล้างค่าจำ `bend=gpu` อยู่ใน URL เมื่อเปลี่ยนออกจาก A5 ลบ `bg` และ `bend` เก็บสีเดิมแยกด้วย `pp-cover-skins-v1` / `pp-cover-color` เงาภาพใช้ `pp-shadow-preset` และ `pp-shadow-opacity`
+- ลากแผ่นตรงมุมบน กลาง ล่างเพื่อกำหนด grip ปล่อยช้า/สะบัด/ย้อนทางได้ ลากพื้นโต๊ะเพื่อหมุน ปล่อยเพื่อคืนตำแหน่ง ลูกศรซ้ายขวาและ wheel เปลี่ยนหน้า Shift + ลูกศรใช้ตรวจมุม Esc ยกเลิก ลดการเคลื่อนไหวตามระบบ เป้าหมายขณะอ่านนิ่งคือไม่มีเฟรมที่ขอต่อเนื่อง ห้ามเพิ่ม loop ตลอดเวลา
+- `#passport-<id>` เป็นมุมมองของหนังสือ ปกหน้าปกติไม่มี hash ส่วน `#project-<slug>` เป็น reader เต็มและยังมีเส้นทางเดิม `#read-` อย่าทับ hash ของ reader ขณะเปิดอยู่ ตรวจ close, Back, focus และการสลับงาน
+
+**สารบัญจริงบน A5** ลำดับ `archiveNavigation` เริ่ม 0 ปุ่มแท็บใช้เลข 1–7 แล้วแปลงเป็น spread ด้วย `tabSpread(tab) = tab + 2` แท็บที่อ่านถึงย้ายไปซ้ายตามแผ่น
+
+| Spread | หน้าพิมพ์ | id / slug | เนื้อหา |
+|---|---|---|---|
+| 0 | 01 | `cover` | ปก Gunmetal |
+| 1 | 02–03 | `profile` | รูป halftone ในซองใหญ่ ชื่อ ประวัติและเครื่องมือ |
+| 2 | 04–05 | `index` | Selected Works + สารบัญกดได้ |
+| 3 | 06–07 | `k2o` | K2O Songkran Music Festival |
+| 4 | 08–09 | `startup-standup` | Startup Standup Comedy |
+| 5 | 10–11 | `thumbnails-posters` | Netflix Thailand |
+| 6 | 12–13 | `visual-content` | Article Visuals |
+| 7 | 14–15 | `infographic` | Infographic |
+| 8 | 16–17 | `16-personalities` | 16 Personalities |
+| 9 | 18–19 | `sybil-husky` | Sybil Husky |
+| 10 | 20–21 | `experience` | Experience และ Contact ในคู่เดียวกัน |
+| 11 | 22 | `back` | ปกหลัง |
+
+## 0.7 งานค้าง ข้อจำกัด และลำดับถัดไป
+
+**P0 · รับช่วงและป้องกันงานสูญหาย** เปิด worktree ตามข้อ 0.1 ตรวจไฟล์ใหม่ให้ครบ สำเนานอก Git ช่วยเทียบงานได้ แต่ recovery จาก GitHub อย่างเดียวหยุดที่ CP09.1E ตรวจ diff อีกครั้งก่อนขออนุมัติเก็บ checkpoint โดยเฉพาะส่วนที่แยกออกจาก `PassportScene3D.ts` ยังไม่มีการรับรองว่า .11F เป็นงานภาพ final ผู้ใช้ยังไม่ได้เลือกให้เปลี่ยน BG หรือ Bend เริ่มต้น
+
+**P1 · CP09.2A.12 เป็นข้อเสนอสำหรับรอบพัฒนาถัดไป** ตรวจ layout และ typography 22 หน้า EN/TH หลังเจ้าของส่งงานให้ทำต่อ
+
+1. เปิด `archive-print.ts` คู่กับ `archive-scene.ts` และ `src/pages/index.astro` ตรวจภาพขนาดจริงทั้งปก Profile และ K2O เป็นชุดนำร่อง เน้นสมมาตรของขอบกระดาษ ระยะจากห่วง ความคมชื่อและบรรทัดไทย ความต่างผิวพิมพ์/เทป และพื้นที่หายใจของรูป ไม่เปลี่ยนงานจริงหรือครอปสาระสำคัญทิ้ง
+2. ตรวจชื่อยาว เช่น Startup Standup, ภาพหลายสัดส่วนของ Netflix และ Infographic, ปุ่ม View Full Work, ข้อมูลท้ายหน้า 20–21 และปกหลังในสว่าง/มืด ที่ 70, 100, 110% จดปัญหาเป็นรายหน้า แยกการแก้พิมพ์จากการแก้ motion หรือ BG
+3. เมื่อย้ายงานพิมพ์ให้อัปเดต `hit()` ด้วย หน้า 05 ใช้ `indexY=310`, `indexStep=108`, หน้า 07–19 เลขคี่ใช้ `workY=1004` สูง 100 ช่วง x 96–808, หน้า 21 ใช้แถบ y 634–1100 แบ่งที่ 790 และทุก 103 หน่วย พิกัดอิง 888×1260 ตรวจทั้งเมาส์และปุ่ม a11y ใน DOM ให้เปิดจุดเดียวกัน
+4. เกณฑ์เสนอให้ปิด .12 คือ 12 มุมมอง × 2 ภาษา ไม่มีข้อความขาด/ชนขอบ/เล็กผิดปกติ สารบัญและแท็บตรง 7 งาน ปุ่มเปิดและปิดกลับถูกหน้า Contact ใช้ได้ พลิกไปกลับไม่หลุดห่วง เปรียบเทียบ CPU/GPU และภาพก่อน–หลัง พร้อมบันทึกข้อจำกัดจริง กรณีต้องใช้ clipboard หรือลิงก์ภายนอกให้ทดสอบโดยไม่ส่งข้อความ
+
+**P2 · หลัง Desktop** เก็บ regression เรื่อง resize, URL, การคืน focus, การเปิดปิดซ้ำ, theme/ภาษา และการเปลี่ยนข้ามเล่ม ทำ Mobile A5 แยกเมื่อผู้ใช้พร้อม ยึด Opt C ล่าสุด พื้นกระดาษ ระยะขอบสมมาตร UI บนล่างน้อย ไม่มีแท็บข้างหรือรูเจาะ 11 หน้าคือ Profile, Index, 7 งาน, Experience, Contact ยังไม่ได้ทำเป็นโหมดบนเว็บ อย่าเพิ่ม back cover เป็นหน้าที่ 12 โดยพลการ
+
+**P3 · แผนระยะถัดไป** พักงานสำรวจปก 5 × 3 แบบจนผู้ใช้เรียกกลับมา CP09.2B–E เป็นสายงานปกเดิมแบบมีเงื่อนไข CP09.3 และ CP10 มีบางส่วนทำเฉพาะ A5 แล้ว ตรวจส่วนที่เหลือก่อนทำซ้ำ CP11–14 ครอบคลุมเนื้อหา งาน reader และ Story ตามตารางถัดไป CP15 ค่อยวัดความเร็ว ความร้อนและหน่วยความจำตามที่ผู้ใช้จัดลำดับ ยังไม่ตัด CPU หรือ GPU ออก
+
+**ประเด็นเปิดจากโค้ดและการตรวจ**
+
+- รายการ A5 ผูก `archiveWorks`, `archivePhotos`, `layouts` และ `reds` ตาม index ส่วน reader รับ cards จาก Classic มีค่าคงที่ 7 งานและเลขหน้าหลายจุดใน print, scene, a11y ถ้าจะเพิ่ม/ซ่อน/สลับต้องตรวจทุกแหล่งและแก้ tests ด้วย เปลี่ยน `passport-book.ts` อย่างเดียวไม่เปลี่ยน A5
+- Canvas บางหัวข้อ ชื่อ และปีเป็นข้อความอังกฤษคงที่ `paragraph` ลดขนาดถึง 15 และ `fillText` จำกัดความกว้าง อาจบีบคำไทย ข้อความยาวและฟอนต์ fallback ต่างระบบยังต้องตรวจ ไม่มีข้อสรุปว่าทุกหน้าเสียหรือแปลครบทุกบรรทัด
+- GPU ใช้ค่าประมาณการหดตามแนวสูง หน้าสัมผัส CPU ยังจำเป็น ไม่รับประกันความเหมือนทุกพิกเซลหรือความเร็วสูงกว่าบนทุกเครื่อง ฟิสิกส์เป็นแบบจำลองตามเวลาและสปริง ไม่มีระบบตรวจการชนของทุกชิ้น
+- สลับ Desktop A5 ไป Story ใช้คนละชุด id โดยเฉพาะชื่อโปรเจกต์กับ `work-a` / `work-b` ทดสอบเปิด–ปิด canvas แล้ว ยังต้องตรวจตำแหน่งที่กลับมาครบทุก hash บนเครื่องสัมผัสจริง
+- `/media/` บางจุดใน `archive-print.ts` และ `archive-studio.ts` เป็น absolute path จาก root ก่อนใช้ Pages ที่มี base path ต้องตรวจภาพกับ `ASTRO_BASE` เพิ่ม การ build ที่ root ยังยืนยันเรื่องนี้ไม่ได้
+- `assets-src/` เป็นไฟล์ต้นฉบับนอก Git ไม่มี ledger `assets-src/images/.standins.json` ใน worktree นี้ ไม่รัน `assets:standins` เพื่อแก้ตัวเลขตรวจ เพราะอาจสร้างไฟล์แทนที่ไม่ต้องการ ให้ตามต้นฉบับจากเจ้าของหากต้องปรับภาพจริง
+
+## 0.8 สิ่งที่ตรวจแล้ว หลักฐาน และวิธีตรวจซ้ำ
+
+**ตรวจซ้ำ 22 ธ.ค. 2026 ก่อนส่งต่อ** โค้ดเว็บชุดเดิม ไม่ได้แก้หน้าเว็บหรือ dependencies รอบนี้
+
+| วิธีตรวจ | ผลและขอบเขต |
+|---|---|
+| `git status --short --branch`, `git diff --cached` และ `git diff --check` | ตรวจทั้งสอง worktree และเทียบรายการไฟล์ก่อนส่งต่อ ไม่มี staged ในทั้งสองที่ ตรวจไฟล์ใหม่แยกเพราะ diff ปกติไม่รวมไฟล์เหล่านั้น |
+| `node --test scripts/test-*.mjs` | ผ่าน 38/38 ไม่มี skip ครอบคลุมข้อมูลหนังสือ สกิน ทรง A5, motion, bend, charm และ BG |
+| `npm run build` | ผ่านทั้ง prebuild ที่คัดลอก Draco และ Astro static ได้ `dist/index.html` และ `dist/passport/index.html` การ build ไม่ได้ deploy |
+| TypeScript 5.9.3 เฉพาะส่วน | ผ่าน noEmit ตามคำสั่งด้านล่าง ใช้เครื่องมือชั่วคราวในเครื่อง ไม่ใช่การตรวจ Astro ทั้งโครงการ |
+| `npm run assets:check` | ออกด้วยรหัส 0 แต่ผ่านเกณฑ์ 52/72 ความกว้างต่ำกว่า 1200 px อีก 20 รายการ ไม่มีไฟล์ขาดในชุดที่ตรวจ งาน 01–07 มีคำเตือนตามลำดับ 2, 2, 3, 0, 4, 7, 2 ตัวเลขนี้คนละขอบเขตกับ manifest สื่อทั่วไป 123 รายการ |
+| Sharp ตรวจไฟล์จริง A5 | พบ `public/media/<name>-800.webp` ครบทั้ง 21 รูปใน `archivePhotos` กว้าง 800 px และมี `profile-halftone.webp` ในชุดคำเตือน 20 รายการ ชื่อที่ตรงกับภาพ A5 คือ `02-standup-kv` (960), `05-info-ev-sales` และ `05-info-skills` (1024) ต้นฉบับของการ์ด `07-sybil-card-supreme` กับ `07-sybil-card-mage` กว้าง 900 และอยู่นอกชุดตรวจดังกล่าว ตรวจภาพที่ซูมจริงก่อนตัดสินใจขอไฟล์เพิ่ม |
+| Chrome headless ผ่าน Playwright, WebGPU, 1440×900 | เปิด `/?format=a5&bg=cutting` ตั้งลดการเคลื่อนไหว เลือกทีละมุมมอง 0–11 สองรอบ EN + CPU และ TH + GPU ตรวจ hash, โหมด, หนึ่ง canvas และเก็บภาพครบ 24 ภาพ ดูภาพรวมแล้ว ตรวจช่วงนิ่ง 500 ms หลังถึงปกหลังพบคำขอเฟรมเพิ่ม 0 ครั้ง เป็นตัวอย่างสั้น ๆ |
+| Chrome WebGL2 สำรอง | ปิดการมองเห็น `navigator.gpu` ในหน้าทดสอบ เปิด `/?format=a5&bg=graphite#passport-k2o` คลิก View Full Work จริงครบ 7 งาน เข้า `#project-…` และ Esc กลับ `#passport-…` งานเดิมครบ ไม่พบ page error หรือ console error ในสองรอบ Chrome |
+| จอเล็กและ CSS | ย่อเป็น 390×844 แล้ว A5 canvas ถูกถอน ปุ่ม BG ซ่อน มี Story ตรวจ `/passport` พบ `.pp-book` หนึ่งเล่ม เป็นการตรวจเปิดหน้าเบื้องต้น |
+
+หากมี TypeScript 5.9.3 ให้ใช้ `tsc` ใน PATH แทนตำแหน่งชั่วคราวนี้เมื่อจำเป็น
+
+```sh
+/private/tmp/cp092a-tp/node_modules/.bin/tsc --noEmit --target es2022 --lib es2022,dom,dom.iterable --moduleResolution bundler --module esnext --allowImportingTsExtensions --skipLibCheck src/lib/passport3d/archive-*.ts src/lib/passport3d/book-motion.ts src/data/archive-backgrounds.ts src/data/book-design.ts
+```
+
+**ผลเดิมในบันทึก .09–.11F** เคยตรวจการลาก/หมุน ย้อนทาง หยุดนิ่ง แกว่งห้อย สลับ CPU → GPU → CPU ระหว่างจับหน้า เลือกพื้น 8 แบบกับ Auto การจำค่าหลังโหลดใหม่ สลับเร็ว แป้นพิมพ์ ซูม และสีขาว/ดำ ดูเงื่อนไขแต่ละรอบด้านล่าง รอบส่งต่อไม่ได้ทวนทุกชุดทดสอบเดิม
+
+**ยังต้องตรวจ** Safari และ touch บนเครื่องจริง รวมถึงการปัด การคัดลอกอีเมลและ focus เมื่อกลับจาก reader, ทุกคู่ภาษา × Bend × backend × BG และซูม, ตรวจภาษาและแนวขอบที่ขนาดจริงโดยเจ้าของงาน, การอ่านทิ้งไว้ 5 นาที หน่วยความจำ ความร้อนและแบตเตอรี่, build บน base path อื่นและสภาพ production ยังไม่รับรองการ deploy
+
+### สำเนาในเครื่องสำหรับรับช่วง
+
+โฟลเดอร์นี้อยู่ **นอก Git** แยกจากทั้งสอง worktree เก็บเป็นสำเนา ณ วันส่งงาน เนื้อหาจะไม่ตามการแก้ครั้งถัดไป
+
+`/Users/macbook/.codex/visualizations/2026/12/20/01a291ff-08c0-78b1-b766-7af85a75d0d1/AGY-Handoff-2026-12-22`
+
+- `HANDOFF.md` สำเนาเอกสาร ส่วนไฟล์ที่ใช้อัปเดตจริงอยู่ใน worktree ข้อ 0.1
+- `A5-local-d335e37-33-files.zip` เก็บเนื้อหาเต็มของ 8 M + 25 ?? ตาม path ข้อ 0.4 ไม่มีไฟล์อื่นจากฐาน Git ไม่มี .git, v2 ที่ค้าง, dependencies หรือไฟล์ ignored เป็นสำเนาเฉพาะงานค้าง ต้องใช้ร่วมกับฐาน `d335e37` หากต้องกู้ ให้เทียบในโฟลเดอร์แยกก่อนเสมอ ห้ามแตกทับ worktree ที่กำลังทำงาน
+- `SHA256SUMS.txt` เก็บ hash ของ 33 ไฟล์ ใช้ตรวจจาก root ของ worktree ก่อนเริ่มแก้ด้วย `shasum -a 256 -c "/Users/macbook/.codex/visualizations/2026/12/20/01a291ff-08c0-78b1-b766-7af85a75d0d1/AGY-Handoff-2026-12-22/SHA256SUMS.txt"` หลังเริ่มแก้จะพบความต่างตามปกติ ใช้เทียบกับสำเนา ZIP เมื่อต้องแยกงานที่ทำเพิ่ม
+- `11F-EN.jpg` และ `11F-TH.jpg` ภาพรวม 12 มุมมองต่อภาษา ส่วน `QA-11F.zip` เก็บภาพขนาดจริง `en-00.jpg` ถึง `en-11.jpg` และ `th-00.jpg` ถึง `th-11.jpg` กับผล build, tests, assets, การเปิดหน้าและ reader ในเครื่อง
+
+### ไฟล์อ้างอิงสำหรับรีวิวภาพ
+
+ตำแหน่งแม่บน Mac เครื่องนี้คือ `/Users/macbook/.codex/visualizations/2026/12/20/01a291ff-08c0-78b1-b766-7af85a75d0d1/`
+
+| ต้องการดู | เปิดใต้ตำแหน่งแม่ |
+|---|---|
+| เป้าหมาย A5 ขอบบาง | `Archive-04-A5-02/Compare.html`, `Archive-04-A5-02/Archive-04-A5-02.pdf`, `Archive-04-A5-02/Overview.jpg` และ `Screens/` ภายในโฟลเดอร์เดียวกัน |
+| ฮาร์ดแวร์และการเปรียบเทียบแนวทาง | `Archive-04-Red-3D-Open-Spine/04-Hardware.png` เป็นหลักสำหรับสัดส่วนห่วง เก็บ `Archive-04-Desktop-02/` กับ `Archive-04-Desktop-03-Complete/` สำหรับดูประวัติการเลือก |
+| ฟิสิกส์และวัสดุ | `CP09-2A-11D/CPU-vs-GPU.jpg` และ `CP09-2A-11E/` มี `A5-Visual.mp4`, `A5-Before-After.jpg`, `A5-Details.jpg` |
+| พื้นหลัง | `CP09-2A-11F/` มี `A5-BG-Overview.jpg`, `A5-BG-Covers.jpg`, `A5-BG-K2O.jpg`, `A5-BG-Menu.png` |
+| Mobile ที่ยังเป็นแบบ | `Archive-04-Mobile-Paper/Archive-04-Mobile-Paper.pdf` และ PNG รายหน้าในโฟลเดอร์นี้ |
+
+---
+
+## บันทึกเทคนิคย้อนหลังและแผนระยะยาว
+
+เรียง checkpoint ล่าสุดก่อน สถานะการทดสอบและขั้นถัดไปในแต่ละรายการเป็นของวันที่บันทึก ให้ใช้ข้อ 0.1–0.8 เป็นสถานะปัจจุบัน
+
+**CP09.2A.11F · 2026-12-21 · เลือกพื้นหลัง Desktop A5** ฐาน `d335e37` ใน worktree `dev-3.0-codex` ยังไม่ commit หรือ deploy
+
+- เปิด `/?format=a5&bg=cutting#passport-k2o` หรือกด BG บนแถบด้านบน ตัวเลือก A–F พร้อมขาวและดำล้วนใช้ได้ทั้ง CPU และ GPU คงหน้าและซูม พื้นล้วนปิดแสงขอบจอและเงาใบไม้ เก็บเงาจริงของหนังสือ เลือก Auto เพื่อคืนพื้นตามธีมและล้างค่าที่จำไว้
+- เมนูอยู่ใน `ArchiveBackground.astro` และ `index.astro` รายการอยู่ใน `src/data/archive-backgrounds.ts` การเลือกใน `archive-scene.ts` และพื้นผิวกับไฟใน `archive-studio.ts` ใช้แผนที่ผิวใน `public/media/passport/desks/` สร้างซ้ำได้ด้วย `node scripts/make-archive-desks.mjs` โหลดภาพขนาดเต็มเฉพาะแบบที่เลือก
+- ผ่าน build, TypeScript เฉพาะโมดูล 3D, Node 38 ข้อรวม `scripts/test-archive-backgrounds.mjs` และ Chrome WebGPU / WebGL2 ตรวจสีพิกเซลจริงบนพื้นขาวและดำ ทดสอบสลับเล่ม ภาษา ธีม จอแคบ คีย์บอร์ด การจำค่า การพลิกและการหยุดขอเฟรม ภาพปกและ K2O ทั้ง 8 แบบอยู่ในโฟลเดอร์ภาพ Codex `CP09-2A-11F`
+- ยังไม่ได้ทดสอบ Safari หรือวัดประสิทธิภาพ ขั้น .12 เป็นงานพิมพ์และตัวอักษร 22 หน้า EN/TH ส่วน Mobile ยังใช้ Story เดิม
+
+**CP09.2A.11E · 2026-12-21 · แสง วัสดุ และน้ำหนักกระดาษ Desktop A5** ฐาน `d335e37` ใน worktree `dev-3.0-codex` ยังไม่ commit หรือ deploy
+
+- ยังมีทั้งสองโหมด เปิด `/?format=a5#passport-k2o` สำหรับ CPU หรือ `/?format=a5&bend=gpu#passport-k2o` สำหรับ TSL กด B สลับขณะจับหน้าได้ เล่มแรกและค่าเริ่มต้น CPU ยังเหมือนเดิม
+- `book-paper.ts` กับ `book-motion.ts` ปรับการโก่งใกล้ห่วง การทิ้งน้ำหนัก ปลายแผ่นคืนตัว และตำแหน่งของแต่ละชั้น A5 ใช้ความหนาเดียวกันประมาณ 0.40 มม. ทั้งสองหน้า ขอบตัด และแผ่นใน `archive-bend.ts` เป็นการจำลองด้วยเส้นโค้งและแรงสปริง การหดตามความสูงบน GPU ยังเป็นค่าประมาณ
+- `archive-studio.ts` แยกเงารองปกสองฝั่งและปรับแสงตามธีม `archive-hardware.ts` กับ `archive-scene.ts` เพิ่มความลึกของหัวสกรู ขอบป้ายอะคริลิกและแท็บแดง `archive-print.ts` แยกผิวด้านของกระดาษกับความเงาของภาพ เทป และซองบัตร โดยใช้ผลงานและเลย์เอาต์เดิม
+- ผ่าน build, TypeScript เฉพาะโมดูลที่เกี่ยวข้อง และ Node 36 ข้อ รวมการทดสอบใหม่ใน `scripts/test-book-motion.mjs` และ `scripts/test-archive-bend.mjs` ตรวจครบ 22 หน้าใน Chrome และเทียบ CPU → GPU → CPU ขณะจับ 4 ท่าทั้ง WebGPU และ WebGL2 ทดสอบสลับภาษา ธีม แท็บ ลิงก์เคส และกลับมาหยุดขอเฟรมเมื่ออ่านนิ่ง
+- ภาพจากเว็บและคลิปอยู่ในโฟลเดอร์ภาพ Codex `CP09-2A-11E` ชื่อ `A5-Before-After.jpg`, `A5-Details.jpg` และ `A5-Visual.mp4` ให้ดูภาพและจังหวะก่อนคุยเรื่องประสิทธิภาพ ยังไม่ได้วัดหรือทดสอบ Safari ขั้น .12 ตามแผนเป็นงานพิมพ์และตัวอักษร EN/TH ทั้ง 22 หน้า เก็บ Mobile แยกภายหลัง
+
+**CP09.2A.11D · 2026-12-21 · เทียบ CPU กับ GPU (TSL) สำหรับการพลิกกระดาษ A5 บน Desktop** ฐาน `d335e37` ใน worktree `dev-3.0-codex` ยังไม่ commit หรือ deploy
+
+- เปิด `/?format=a5#passport-k2o` (CPU เดิม) หรือ `/?format=a5&bend=gpu#passport-k2o` (ทดลอง GPU) เลือก Bend บนแถบด้านบน หรือกด B ระหว่างลากค้าง สลับได้โดยคงหน้า มุม และซูม บันทึกโหมดใน URL ออกจาก A5 แล้วกลับมาใช้ CPU
+- `src/pages/index.astro` และ `archive-scene.ts` จัดการปุ่มและวงจรของฉาก `archive-bend.ts` ใช้ TSL positionNode กับ normalLocal บนแผ่นราบสองด้าน ใช้ค่าความโค้งและท่าพลิกร่วมกับ `book-paper.ts` การหดตามความสูงเป็นค่าประมาณใน shader ส่วน CPU ยังคำนวณผิวหน้าสำหรับห่วง ขอบและแท็บ และคืนข้อมูลคลิกครบเมื่อวางแผ่น
+- ผ่าน build, TypeScript ส่วนที่แก้, Node 34 ข้อรวม `scripts/test-archive-bend.mjs` และ Chrome WebGPU / WebGL2 เทียบสี่ท่าบนหน้า K2O ทั้งจับบน กลาง ล่าง และย้อนกลับ ทดสอบปุ่ม B การเปลี่ยนภาษา ธีม URL สลับเล่ม การหยุดขอเฟรมเมื่ออ่านนิ่ง และการซ่อนปุ่มบนมือถือ ภาพจากเว็บอยู่ในโฟลเดอร์ภาพ Codex `CP09-2A-11D/CPU-vs-GPU.jpg`
+- คง CPU เป็นค่าเริ่มต้น ยังไม่สรุปเรื่องความเร็ว พลังงานและหน่วยความจำ ควรวัดบนอุปกรณ์จริงและตรวจ Safari ก่อนพิจารณาเปลี่ยนค่าเริ่มต้น ขั้นถัดไปตามแผน .12 เก็บงานพิมพ์และ typography 22 หน้า EN/TH จากนั้นค่อยทำ Mobile แยก
+
+**CP09.2A.11C · 2026-12-21 · ทดลองจับมุมและสะบัดกระดาษ A5 บน Desktop** ฐาน `d335e37` ใน worktree `dev-3.0-codex` ยังไม่ commit หรือ deploy
+
+- เปิด `/?format=a5#passport-k2o` ลากจากบน กลาง และล่างในระยะเดียวกัน เทียบการสะบัดสั้นกับหยุดค้างก่อนปล่อย ลองสะบัดย้อนขณะยกแผ่นไว้ประมาณหนึ่งในสามของหน้า
+- `book-motion.ts` ใช้จุดจับในพิกัดเล่มกับทิศและความเร็วแนวนอนในช่วงท้าย 90 มิลลิวินาที กำหนดว่าจะพลิกหรือคืนหน้า ระยะเวลาหลังปล่อย และแรงส่ง `book-paper.ts` ปรับแนวโค้งตามจุดเริ่มจับและชดเชยความสูงกระดาษช่วงบิด คงแนวรูและแท็บ ปกแข็งและ Passport ใช้จังหวะเดิม ดูวิธีลองใน `PASSPORT-EDITING.md`
+- ผ่าน build, TypeScript ส่วนที่แก้, Node 32 ข้อ รวม `scripts/test-book-motion.mjs` ตรวจตำแหน่งจับสองทิศทาง การหยุดค้าง สะบัดย้อน และการยืดเมื่อสะบัดแรง ลอง Chrome WebGPU และ WebGL2 หน้า K2O และตรวจว่าไม่มีเฟรมเพิ่มเมื่ออ่านนิ่ง ทดสอบสลับเล่มแบบ Reduce Motion คลิปกับภาพเทียบอยู่ในโฟลเดอร์ภาพ Codex `CP09-2A-11C` นอก repo
+- ใช้จุดจับแรกตลอดการลาก ความเร็วแนวตั้งไม่มีผลต่อแรงสะบัด ยังไม่ได้ทดสอบ Safari หรือจำลองการชนทุกชิ้น ขั้นถัดไปที่เสนอ .11D ทดลองเปรียบเทียบ TSL กับ CPU หากต้องการ แล้ว .12 เก็บงานพิมพ์ 22 หน้า งานวัดระยะยาวและ Mobile แยกทำภายหลัง
+
+**CP09.2A.11B · 2026-12-21 · ทดลองพลิกกระดาษ A5 บน Desktop** ฐาน `d335e37` ใน worktree `dev-3.0-codex` ยังไม่ commit หรือ deploy
+
+- เปิด `/?format=a5#passport-k2o` ลากสั้นช้า ๆ แล้วปล่อย ลากค้างที่กลางเล่ม พลิกย้อนและกดลูกศรเทียบกัน `archive-scene.ts` เลือกกระดาษ archive เฉพาะ A5 ปกยังแข็งและ Passport ใช้เส้นโค้งเดิม
+- `book-paper.ts` คุมแนวโค้งจากขอบรูไปถึงปลายแผ่นและแรงคืนตัวแบบสปริงตามเวลาที่ผ่านไป `book-motion.ts` กำหนดเวลาหลังปล่อยตามระยะที่เหลือ และให้ปกเปิดนำ 135 มิลลิวินาทีเวลาข้ามหลายหน้า
+- ผ่าน build, TypeScript ส่วนที่แก้, Node 28 ข้อ รวม `scripts/test-book-motion.mjs` ตรวจความกว้างแผ่น ความต่อเนื่องเมื่อปล่อยและย้อนกลับ การหยุดเรนเดอร์ และระยะห่างปกขณะข้ามเล่ม ลอง Chrome WebGPU / WebGL2 และสลับเล่มแบบ Reduce Motion แล้ว คลิปจากเว็บอยู่ในโฟลเดอร์ภาพ Codex `CP09-2A-11B/A5-Curl.mp4` นอก repo
+- .11A ติดตั้งคู่มือ 3D ในเครื่อง Codex แล้ว ขั้นถัดไปที่เสนอ .11C ให้ความสูงจุดจับและความเร็วสะบัดมีผลต่อแผ่น ตอนนี้แนวบิดยังคงที่ ความเร็วช่วยตัดสินว่าจะพลิกหรือคืนหน้าเท่านั้น .11D ค่อยพิจารณาทดลอง TSL เทียบกับผิว CPU เดิม ยังเหลือ Safari, การวัดระยะยาวและ Mobile
+
+**CP09.2A.11 · 2026-12-21 · วัสดุและแสง A5 พร้อมทดลองบน Desktop** ฐาน `d335e37` ใน worktree `dev-3.0-codex` งานยังอยู่ในเครื่อง ไม่มี commit ใหม่หรือ deploy
+
+- เปิด `/?format=a5` คลิกป้ายสีน้ำเงินให้แกว่ง หรือลากพื้นโต๊ะแล้วปล่อย พวงกุญแจยึดห่วงแรก แกว่งตามการหมุนและเก็บใต้เล่มขณะอ่าน ใช้ `archive-charm.ts` กับ `archive-hardware.ts` เมื่อเปิด Reduce Motion งดแรงสะบัด
+- `archive-studio.ts` จัดไฟ เงาจากรูปทรงจริงบนโต๊ะและกระดาษ รวมทั้งผิวโลหะและเส้นใย `archive-print.ts` และ `archive-scene.ts` เชื่อมงานพิมพ์กับวัสดุ โลโก้จุดเป็นหลุมตื้นบนปกหน้า `archive-inserts.ts` สร้างใบ TM 04 กับแถบ CMYK และเทาที่ติดไปกับปกหลัง ปรับกรอบกล้อง A5 ให้เห็นของแทรกถึงซูม 110%
+- ผ่าน build, TypeScript ส่วนที่แก้, Node 24 ข้อรวม `scripts/test-archive-charm.mjs` และทดสอบ Chrome WebGPU / WebGL2 ทั้งป้ายห้อย แท็บ การพลิก การหมุนและกลับจาก K2O ตรวจกรอบที่ 110% ห้าขนาดจอ ภาพและคลิปจากเว็บอยู่ในโฟลเดอร์ภาพ Codex `CP09-2A-11` นอก repo
+- ต่อไปเสนอ .12 เก็บ layout และ typography ทั้ง 22 หน้า EN/TH ผู้ใช้เน้นภาพก่อน วัดประสิทธิภาพและหน่วยความจำ GPU ระยะยาวภายหลัง ยังไม่ได้ตรวจ Safari หรือจำลองการชนทุกชิ้น Mobile Opt C แยกทำภายหลัง
+
+**CP09.2A · 2026-12-21 · เก็บปก สัน และห่วง A5 ต่อจาก .09–10** ใน worktree `dev-3.0-codex` ฐาน `d335e37` ยังไม่ commit หรือ deploy
+
+- ใช้ภาพ `04-Hardware.png` ของผู้ใช้เป็นหลัก เทียบสเกลกระดาษ 148 × 210 มม. ลดวงนอกห่วง 25.2 → 17.8 มม. ลวด 2.7 → 1.8 มม. ความหนาเล่ม 14 → 10 มม. ขอบรูเจาะอยู่ห่างขอบใน 8.7 มม. จากเดิม 11.8 มม. คงขนาดงานพิมพ์ด้านใน
+- `archive-hardware.ts` เก็บตำแหน่งห่วง รูเจาะ ขอบพับ สกรู ป้ายชื่อ พวงกุญแจและขอบแผ่น ประกอบใน `archive-scene.ts` ใช้แสงสะท้อนจาก `PassportScene3D.ts` และผิวปกใน `archive-print.ts` ขนาดเล่มอยู่ใน `book-format.ts` คงระบบการพลิกและหมุนร่วมเดิม
+- Build และ TypeScript ส่วนที่แก้ผ่าน Node 22 ข้อ รวมตรวจระยะลวดกับรูทั้งตอนเปิดปกและพลิกสองทิศทางใน `scripts/test-book-motion.mjs` ตรวจ Chrome WebGPU และ WebGL2 ทั้งการหมุน พลิก แท็บ 03 → 01 และ Case Study ดูภาพเทียบจากเว็บในโฟลเดอร์ภาพ Codex `CP09-2A-Hardware` นอก repo
+- ให้เจ้าของลองบนจอจริงที่ `/?format=a5` และ `/?format=a5#passport-k2o` ก่อนปรับเพิ่ม แนวรูยึดตามเส้นโค้งห่วง ยังไม่มีการจำลองการชนเต็มรูปแบบ เหลือตรวจ Safari และหน่วยความจำ GPU ระยะยาว Mobile Opt C ทำแยก
+
+**CP09.2A.09–10 · 2026-12-21 · พร้อมลองการพลิกหน้าและหมุนเล่ม** ฐาน `d335e37` ใน worktree `dev-3.0-codex` งาน A5 ทั้งหมดยังอยู่ในเครื่อง ยังไม่มี commit ใหม่หรือ deploy
+
+- `PassportScene3D.ts` และ `archive-scene.ts` ใช้กล้อง การหมุนและการควบคุมจาก Passport ร่วมกันใน `book-motion.ts` และใช้ผิวกระดาษ 40 × 20 ช่องใน `book-paper.ts` แท็บแดงติดขอบแผ่นที่โค้งขณะพลิก A5 คงดีไซน์ปก สัน ห่วง และงานพิมพ์เดิม
+- ลอง Desktop ที่ `/?format=a5#passport-k2o` ลากแผ่นค้างแล้วปล่อยหรือย้อนกลับ ลากบนพื้นโต๊ะแล้วปล่อยให้เล่มคืนมุมอ่าน สลับแท็บ 03 → 01 และตรวจปุ่มดูงาน คลิปจาก Chrome อยู่ที่ `CP09-2A-Motion/Flip.webm` นอก repo
+- ผ่าน build, TypeScript ในส่วนที่แก้ และ Node 20 ข้อ รวม 6 ข้อใน `scripts/test-book-motion.mjs` ตรวจ Chrome WebGPU และ WebGL2 ทั้งลาก ยกเลิก หมุน คืนมุม หยุดเรนเดอร์ เปิดปิด K2O และปกหลัง รวมทั้งสลับเล่มเดิมกับ A5 และทดสอบลดการเคลื่อนไหว
+
+**CP09.2A.01–08 · Desktop A5 พร้อมทดลองใน worktree ของ Codex** ฐาน `d335e37` ต่อจาก CP09.1E ผู้ใช้พักงานสำรวจ 15 ปกและอนุมัติแผน A5 Archival Binder Edition 02 ขอบบางแทน รอบนี้ไม่มี merge หรือ deploy คุยกับเจ้าของงานเป็นภาษาไทย
+
+- เปิด `/?format=a5` หรือ Format → A5 บน Desktop เท่านั้น หน้าแรกยังใช้ Designer Passport เป็นค่าเริ่มต้น ใช้ `book-design.ts` กำหนดคู่ที่รองรับ ฉากแยก `archive-scene.ts` กับลายพิมพ์ `archive-print.ts` ใช้ตัวอ่านโครงการเดิม มี 22 หน้า 12 มุมมอง สันแบน ห่วง 6 ตัว แท็บแดง 7 ชิ้นติดแผ่น พลิกกลับปกทุกครั้งที่เปลี่ยนทรงหรือดีไซน์
+- Build และ Node 14 ข้อผ่าน รวม 108 คู่เดิมกับ A5 Gunmetal ตรวจ Chrome WebGPU ครบ 12 มุมมอง EN/TH กับ Case Study ทั้ง 7 และ WebGL2 เมื่อปิด GPU API ทั้งสลับเล่ม Resume และแท็บ 03 → 01 ตรวจ Story และ CSS เดิม ภาพและคลิปในโฟลเดอร์ภาพของ Codex `CP09-2A-Desktop` นอก repo
 
 ### สิ่งที่เสร็จและต้องรักษาไว้
 
@@ -36,7 +309,7 @@ cat AGENTS.md PASSPORT-EDITING.md
 - CP09.1A–E ทำวัสดุ 5 แบบ รวม 18 คู่สีบน Desktop ค่าเริ่มต้นผู้ใช้ใหม่ Passport · Deep Navy จำสกินล่าสุดและสีแยกแต่ละสกิน เปลี่ยนระหว่างอ่านแล้วปิดเล่มพร้อมปุ่มอ่านต่อ มือถือยังใช้ปกหนัง 6 สี ดูผลวัดและ commit ย่อยในข้อ 4
 - ยังต้องทดสอบเครื่องสัมผัสจริง Safari เพิ่มเติม ความแปรปรวนตอนเปิดครั้งแรก ความร้อนและแบตเตอรี่ภายใต้เงื่อนไขเดียวกัน ผล idle 5 นาทีเป็นข้อมูลการเรนเดอร์เท่านั้น
 
-### CP09.2A · เมื่อผู้ใช้สั่งให้ลุย
+### แผนเดิม CP09.2A · พักการสำรวจ 15 ปกตามคำสั่งผู้ใช้
 
 ทำภาพแนวคิด **5 วัสดุ × 3 แบบ = 15 ปก** ส่งให้เลือกก่อนแก้โค้ด จัดภาพเทียบทีละวัสดุ มีรหัส A/B/C ใช้ทรงเล่ม มุมกล้อง แสง และสีฐานเดียวกันในแต่ละชุด เห็นขอบปกครบ ลอง A เน้นตัวอักษร B เน้นตรา และ C เน้นกรอบหรือลวดลาย คงโครงร่วม ชื่อ Tutphong Mungkalakul โลโก้ t จุด และ DESIGNER PASSPORT เป็นฐาน แยกความต่างด้วยวิธีพิมพ์และผิวสัมผัส
 
@@ -50,7 +323,7 @@ cat AGENTS.md PASSPORT-EDITING.md
 
 ภาพเทียบบน Mac อยู่ที่ `~/.codex/visualizations/2026/12/14/01a274ac-25fe-7462-9345-98a708da693a/` เปิด `CP09-1E/Preview.html`, `CP09-1E/Editions.jpg` และ `CP09-1C/All-18.jpg` ได้ถ้ายังมีไฟล์ อ้างอิงเพิ่มเติมในโฟลเดอร์ข้างโปรเจกต์หลัก `URL Portfolio Website/3.0 REF/` ได้แก่ `cover_concepts.pdf`, `Book REF 2/` และ `imtsh-search-ref.mov` ไฟล์เหล่านี้อยู่ในเครื่อง หากไม่มีให้ใช้ภาพจากเว็บที่รันเองและตารางด้านบน
 
-### แผนหลังเลือกแบบ · ยังปรับได้
+### แผนระยะถัดไป CP09.2B–CP15 · CP09.2B–E ขึ้นกับการกลับมาทำชุดปกเดิม
 
 เป้าหมายคือให้เปลี่ยนทรง วัสดุ สี งานพิมพ์ การเข้าเล่ม ฉาก คู่หน้า และโปรเจกต์ได้แยกกัน โดยใช้ระบบเดิม
 
@@ -68,9 +341,11 @@ cat AGENTS.md PASSPORT-EDITING.md
 | CP14 | ปรับ Story ตรวจการปัด เลื่อน สารบัญ โฟกัส และเครื่องจริง |
 | CP15 | วัดโหลดครั้งแรก อ่านนิ่ง 5 นาที พลิกต่อเนื่อง เปิดปิดงาน และเทียบความร้อนกับแบตเตอรี่ก่อนสรุป |
 
-เมื่อมีการแก้โค้ด รัน `node --test scripts/test-passport-book.mjs scripts/test-passport-format.mjs scripts/test-cover-skins.mjs` ตรวจภาพก่อนและหลังตามขอบเขต แล้วรัน `npm run build` ให้ผ่านก่อน commit และรันใหม่ก่อน push ทุกครั้ง บันทึกผล ข้อจำกัด และงานต่อที่ checkpoint สำคัญ
+เมื่อมีการแก้โค้ด รัน `node --test scripts/test-*.mjs` ตรวจภาพก่อนและหลังตามขอบเขต แล้วรัน `npm run build` ให้ผ่านก่อน commit และรันใหม่ก่อน push ทุกครั้ง บันทึกผล ข้อจำกัด และงานต่อที่ checkpoint สำคัญ
 
 ---
+
+> ข้อ 1–6 เป็นเอกสารอ้างอิงเดิมของ v1, v2 และประวัติ v3 คำว่าเสร็จหรือรอดำเนินการในประวัติอ้างถึงเวลานั้น กติกาการส่งต่องานปัจจุบันอยู่ในข้อ 0 และข้อ 7
 
 ## 1. Architecture & Site Rules (v1.0.0 Final)
 
@@ -292,7 +567,7 @@ Live A/B tuner UI panels have been removed from the live site (preserved in Git 
 
 ### Gemini AGY and Codex on Portfolio 3.0
 
-1. **Use one writer per checkout.** For the current handover Codex works on `dev-3.0-codex` in its own worktree. AGY reviews the result. When sharing the original `dev-3.0` checkout, take turns. Pick one active editor per task or work session. The other agent can read and review during that session. The active editor handles file edits and Git operations that change the shared checkout or branch, including staging, committing, pulling, merging, and pushing.
+1. **Use one writer per checkout.** During the temporary handoff of 2026-12-22 AGY takes over the existing `dev-3.0-codex` worktree and Codex pauses edits until handback. Leave the primary `dev-3.0` checkout untouched. Wait for the owner to approve any commit or push. When sharing the original `dev-3.0` checkout, take turns. Pick one active editor per task or work session. The other agent can read and review during that session. The active editor handles file edits and Git operations that change the shared checkout or branch, including staging, committing, pulling, merging, and pushing.
 2. **Hand off before switching editors.** The outgoing editor stops editing and reports the task scope, changed files, staged or unfinished work, checks run, and the latest relevant commit if available. The incoming editor verifies `git status --short --branch` and `git diff --cached` before editing. Preserve unrelated changes and agree on any overlapping work before changing the same files.
 3. **Verify before committing or pushing.** Review the diff and stage only the files for the task. Run `npm run build` successfully before every commit and push. If the remote branch has advanced, compare the matching upstream and coordinate before retrying. Keep Codex work on `dev-3.0-codex` until integration is requested.
 4. **Keep the Passport safeguards.** Leave `FullscreenStage.astro`, `ParallaxSlider.css`, and `ParallaxSlider.tsx` untouched and unstaged. Stage only explicitly named files and review the staged diff before committing. Never use `git add .` or `git add -A`. Import Three.js only from `'three/webgpu'` in `src/lib/passport3d/*` and keep CSS `filter` off `.pp-book`.

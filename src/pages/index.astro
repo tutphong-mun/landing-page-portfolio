@@ -1,4 +1,6 @@
 ---
+import { archiveNavigation, archiveWorks, archivePhotos } from '../data/book-design';
+import ArchiveBackground from '../components/passport/ArchiveBackground.astro';
 import CoverPicker from '../components/passport/CoverPicker.astro';
 import BookFormat from '../components/passport/BookFormat.astro';
 import PassportStory from '../components/passport/PassportStory.astro';
@@ -14,10 +16,11 @@ import {
 } from '../lib/passport3d/passport-state';
 import { contact, education, experience, profile, skills, tools } from '../data/site';
 import { book } from '../data/passport-book';
+import { projects as archiveProjects } from '../data/projects';
 import { existsSync } from 'node:fs';
 import { cards, notes, WORK_IMAGES } from '../lib/passport3d/work-pages';
 
-for (const image of WORK_IMAGES) {
+for (const image of [...WORK_IMAGES,...archivePhotos.flat().map(name => '/media/'+name+'-800.webp')]) {
   if (!existsSync('public' + image)) throw new Error('Missing passport image: public' + image);
 }
 const total = String(book.navigation.length - 1).padStart(2, '0');
@@ -113,6 +116,17 @@ const SHADOW_OVERLAYS = [
       <!-- Center Studio Bar: Cover Picker + 4-Preset Shadow Overlay & Opacity Slider -->
       <div class="pp3d-studio-bar">
         <CoverPicker />
+        <span class="archive-material" title="Industrial · Gunmetal">Gunmetal</span>
+        <ArchiveBackground />
+        <div class="bend-control" data-page-bend role="group" aria-label="Page bending" aria-keyshortcuts="B">
+          <span class="pp3d-picker-label" data-lang-text="en">Bend</span>
+          <span class="pp3d-picker-label" data-lang-text="th">โค้ง</span>
+          <div class="pp3d-mode-switch">
+            <button type="button" class="pp3d-mode-pill is-active" data-bend="cpu" aria-pressed="true" title="CPU · B">CPU</button>
+            <button type="button" class="pp3d-mode-pill" data-bend="gpu" aria-pressed="false" title="GPU · TSL · B">GPU</button>
+          </div>
+          <kbd aria-hidden="true">B</kbd>
+        </div>
         <button type="button" class="pp3d-resume" data-pp3d-resume hidden>
           <svg width="16" height="18" viewBox="0 0 16 18" fill="none" aria-hidden="true">
             <path d="M3 2.5A1 1 0 0 1 4 1.5h8a1 1 0 0 1 1 1v13L8 12l-5 3.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
@@ -270,8 +284,8 @@ const SHADOW_OVERLAYS = [
       </div>
 
       <ol class="pp3d-dots" role="list" aria-label="Jump to spread">
-        {PASSPORT_3D_SPREADS.map((s) => (
-          <li>
+        {[...PASSPORT_3D_SPREADS,...archiveNavigation].map((s) => (
+          <li data-archive-dot={String(archiveNavigation.includes(s))} hidden={archiveNavigation.includes(s)}>
             <button
               type="button"
               class="pp3d-dot"
@@ -420,6 +434,40 @@ const SHADOW_OVERLAYS = [
           Return to Front Cover ↺
         </button>
       </div>
+      {archiveNavigation.map((entry) => (
+        <div class="pp3d-a11y-spread" data-archive-panel data-pp3d-a11y-spread={entry.index} hidden>
+          <div class="pp3d-sr-only">
+            <h3 data-lang-text="en">{entry.labelEn}</h3>
+            <h3 data-lang-text="th">{entry.labelTh}</h3>
+            {entry.index === 1 && <>
+              <p data-lang-text="en">{profile.fullName} · {profile.about.join(' ')}</p>
+              <p data-lang-text="th">{profile.fullNameTh} · {profile.aboutTh.join(' ')}</p>
+              <p>{skills.join(', ')}</p>
+            </>}
+            {entry.index === 10 && experience.map(job => <p>{job.period} · {job.company} · {job.title}</p>)}
+            {archiveProjects.filter(p => p.slug === entry.id).map(p => <>
+              <p data-lang-text="en">{[p.description, p.role].flat().join(' ')}</p>
+              <p data-lang-text="th">{[p.descriptionTh, p.roleTh].flat().join(' ')}</p>
+            </>)}
+          </div>
+          {entry.index === 10 && <>
+            <a class="pp3d-a11y-action" href={'mailto:' + contact.email}>{contact.email}</a>
+            {[contact.linkedin, contact.behance, contact.github].map(link =>
+              <a class="pp3d-a11y-action" href={link.href}>{link.label}</a>)}
+          </>}
+          {entry.index >= 3 && entry.index <= 9 &&
+            <button class="pp3d-a11y-action" data-pp3d-a11y-region={entry.id} data-pp3d-a11y-project={entry.id}>
+              <span data-lang-text="en">View full work</span><span data-lang-text="th">ดูผลงานทั้งหมด</span>
+            </button>}
+          {archiveWorks.map(([slug, title], i) =>
+            <button class="pp3d-a11y-action" data-pp3d-a11y-goto={i+3} data-pp3d-a11y-region={slug}>
+              {i+1} · {title}
+            </button>)}
+          <button class="pp3d-a11y-action" data-pp3d-a11y-goto={(entry.index+1)%archiveNavigation.length}>
+            <span data-lang-text="en">Next</span><span data-lang-text="th">ถัดไป</span>
+          </button>
+        </div>
+      ))}
     </section>
 
     <!-- Hidden Case Study Trigger (CaseStudyReaders global click delegation) -->
@@ -434,11 +482,11 @@ const SHADOW_OVERLAYS = [
 
 <script>
   import type { createCoverPicker } from '../lib/passport3d/cover-picker';
-  import { defaultFormat, formatId } from '../data/book-format';
+  import { defaultFormat } from '../data/book-format';
+  import { archiveNavigation, designs, edition } from '../data/book-design';
   import type { Passport3dCallbacks, Passport3dController } from '../lib/passport3d/PassportScene3D';
   import { book } from '../data/passport-book';
-  const lastSpread = book.navigation.length - 1;
-  const spreadTotal = String(lastSpread).padStart(2, '0');
+
   import { HASH_PREFIX, loadCoverColor, saveCoverColor, type CoverColorId } from '../lib/passport3d/passport-state';
   import { createPassportSfx } from '../lib/passport-sfx';
   import { mountStory } from '../lib/passport3d/mobile-story';
@@ -572,7 +620,7 @@ const SHADOW_OVERLAYS = [
     const projectButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-pp3d-a11y-project]')];
     const focusSpreadAction = (slug?: string) => {
       const panel = a11ySpreads.find((el) => !el.hidden);
-      const project = projectButtons.find((btn) => btn.dataset.pp3dA11yProject === slug);
+      const project = projectButtons.find((btn) => panel?.contains(btn) && btn.dataset.pp3dA11yProject === slug);
       const target = project && panel?.contains(project)
         ? project
         : panel?.querySelector<HTMLElement>('.pp3d-a11y-action');
@@ -648,7 +696,9 @@ const SHADOW_OVERLAYS = [
       },
       onSpreadChange(spread, meta) {
         const lang = document.documentElement.dataset.lang === 'th' ? 'th' : 'en';
-        if (numEl) numEl.textContent = `${String(spread).padStart(2, '0')} · ${spreadTotal}`;
+        if (numEl) numEl.textContent = archived
+          ? (spread === 0 ? '01' : spread === lastSpread ? '22' : [spread*2,spread*2+1].map(n=>String(n).padStart(2,'0')).join('–')) + ' / 22'
+          : String(spread).padStart(2, '0') + ' · ' + spreadTotal;
         if (titleEl) titleEl.textContent = lang === 'th' ? meta.labelTh : meta.labelEn;
         const focused = document.activeElement;
         const leavingPanel = a11ySpreads.some((panel) =>
@@ -662,16 +712,20 @@ const SHADOW_OVERLAYS = [
         }
         if (prevBtn) prevBtn.disabled = spread <= 0;
         if (nextBtn) nextBtn.disabled = spread >= lastSpread;
-        workBtn?.classList.toggle('is-active', book.inner[spread - 1]?.kind === 'gallery');
+        workBtn?.classList.toggle('is-active', archived ? spread >= 3 && spread <= 9 : book.inner[spread - 1]?.kind === 'gallery');
         dotBtns.forEach((btn) => {
           const idx = Number(btn.dataset.pp3dGoto);
-          const active = idx === spread;
+          const active = !btn.closest('li')!.hidden && idx === spread;
           btn.classList.toggle('is-active', active);
           if (active) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           btn.setAttribute('aria-current', active ? 'page' : 'false');
+          if(archived && !btn.closest('li')!.hidden){
+            btn.title = lang === 'th' ? archiveNavigation[idx].labelTh : archiveNavigation[idx].labelEn;
+            btn.setAttribute('aria-label',btn.title);
+          }
         });
         a11ySpreads.forEach((panel) => {
-          panel.hidden = Number(panel.dataset.pp3dA11ySpread) !== spread;
+          panel.hidden = panel.hasAttribute('data-archive-panel') !== archived || Number(panel.dataset.pp3dA11ySpread) !== spread;
         });
         if (leavingPanel) {
           focusSpreadAction();
@@ -680,7 +734,7 @@ const SHADOW_OVERLAYS = [
           (focused === prevBtn && prevBtn?.disabled) ||
           (focused === nextBtn && nextBtn?.disabled)
         ) {
-          const dot = dotBtns[spread];
+          const dot = dotBtns.find(b => b.classList.contains('is-active'));
           if (dot?.getClientRects().length) dot.focus({ preventScroll: true });
           else focusSpreadAction();
         }
@@ -730,7 +784,31 @@ const SHADOW_OVERLAYS = [
     const zoomIn = formatPanel.querySelector<HTMLButtonElement>('[data-zoom-in]')!;
     const zoomOut = formatPanel.querySelector<HTMLButtonElement>('[data-zoom-out]')!;
     const reset = formatPanel.querySelector<HTMLButtonElement>('[data-zoom-reset]')!;
-    let format = formatId(new URLSearchParams(location.search).get('format'));
+    const params = new URLSearchParams(location.search);
+    let selected = edition(params.get('format'), params.get('design'));
+    const backgroundControls = studio.querySelector<HTMLElement>('[data-archive-background]')!;
+    const bendControls = studio.querySelector<HTMLElement>('[data-page-bend]')!;
+    const designMenu = formatPanel.querySelector<HTMLSelectElement>('#design-skin')!;
+    let archived = false;
+    let lastSpread = book.navigation.length - 1;
+    let spreadTotal = String(lastSpread).padStart(2, '0');
+    function syncEdition() {
+      archived = selected.design === 'archival' && !mobile.matches;
+      const navigation = archived ? archiveNavigation : book.navigation;
+      lastSpread = navigation.length - 1;
+      spreadTotal = String(lastSpread).padStart(2, '0');
+      designMenu.replaceChildren(...selected.options.map(id => new Option(designs[id].name, id)));
+      designMenu.value = selected.design;
+      formatButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.format === selected.format)));
+      dotBtns.forEach(btn => {
+        const li = btn.closest('li')!;
+        li.hidden = (li.dataset.archiveDot === 'true') !== archived;
+      });
+      a11ySpreads.forEach(panel => panel.hidden = true);
+      skinButton.hidden = archived;
+      studio.classList.toggle('archive-active',archived);
+      shadowLayer?.classList.toggle('archive-active',archived);
+    }
 
     function syncZoom() {
       reset.textContent = zoom.value + '%';
@@ -745,23 +823,31 @@ const SHADOW_OVERLAYS = [
 
     // Format changes replace the physical assembly. Keep the chapter hash,
     // dye, lighting and zoom, and only mount one renderer at a time.
-    formatButtons.forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.format === format));
-      button.addEventListener('click', () => {
-        const next = formatId(button.dataset.format ?? null);
-        if (next === format || mounting || mobile.matches) return;
-        format = next;
-        const url = new URL(location.href);
-        if (format === defaultFormat) url.searchParams.delete('format');
-        else url.searchParams.set('format', format);
-        history.replaceState(history.state, '', url);
-        formatButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-        controller?.destroy();
-        controller = null;
-        if (hoverPill) hoverPill.hidden = true;
-        void layout();
-      });
-    });
+    function switchEdition(next: ReturnType<typeof edition>) {
+      if (mounting || mobile.matches || (next.format === selected.format && next.design === selected.design)) return;
+      selected = next;
+      picker?.close();
+      bookmark = undefined;
+      resume.hidden = true;
+      controller?.destroy();
+      controller = null;
+      const url = new URL(location.href);
+      url.hash = '';
+      if (next.design !== 'archival') {
+        url.searchParams.delete('bend');
+        url.searchParams.delete('bg');
+      }
+      if (next.format === defaultFormat) url.searchParams.delete('format');
+      else url.searchParams.set('format', next.format);
+      if (next.options.length > 1) url.searchParams.set('design', next.design);
+      else url.searchParams.delete('design');
+      history.replaceState(history.state, '', url);
+      if (hoverPill) hoverPill.hidden = true;
+      void layout();
+    }
+    formatButtons.forEach(btn => btn.addEventListener('click', () =>
+      switchEdition(edition(btn.dataset.format ?? null, selected.design))));
+    designMenu.addEventListener('change', () => switchEdition(edition(selected.format, designMenu.value)));
 
     // Only load Three.js for a wide viewport. Never leave a hidden canvas or
     // a second set of page-turn listeners running after a breakpoint change.
@@ -770,6 +856,7 @@ const SHADOW_OVERLAYS = [
     async function layout() {
       if (closed) return;
       const small = mobile.matches;
+      if (!controller || small) syncEdition();
       skinButton.disabled = small || !controller;
       resume.disabled = skinButton.disabled;
       canvasHost.parentElement!.classList.toggle('is-story', small);
@@ -795,6 +882,7 @@ const SHADOW_OVERLAYS = [
         story = undefined;
         if (mounting || controller) return;
         mounting = true;
+        designMenu.disabled = true;
         formatPanel.setAttribute('aria-busy', 'true');
         formatButtons.forEach(b => b.setAttribute('aria-disabled', 'true'));
         try {
@@ -804,18 +892,21 @@ const SHADOW_OVERLAYS = [
           ]);
           if (closed || mobile.matches) return;
           picker ??= createCoverPicker(studio, previewCover);
-          const scene = await mountPassportScene3D(canvasHost, callbacks, sfx, format, picker.selection);
+          const scene = archived
+            ? await (await import('../lib/passport3d/archive-scene')).mountArchive(canvasHost, callbacks, sfx, bendControls, backgroundControls)
+            : await mountPassportScene3D(canvasHost, callbacks, sfx, selected.format, picker.selection);
           if (closed || mobile.matches) {
             scene.destroy();
             canvasHost.querySelector('canvas')?.remove();
             return;
           }
           controller = scene;
-          skinButton.disabled = false;
+          skinButton.disabled = archived;
           resume.disabled = false;
           syncZoom();
         } finally {
           mounting = false;
+          designMenu.disabled = false;
           formatPanel.removeAttribute('aria-busy');
           formatButtons.forEach(b => b.removeAttribute('aria-disabled'));
         }
@@ -835,6 +926,7 @@ const SHADOW_OVERLAYS = [
     });
     workBtn?.addEventListener('click', () => {
       if (story) story.work();
+      else if (archived) controller?.goToSpread(2);
       else if (book.firstWork) controller?.goToSpread(book.firstWork);
     });
     prevBtn?.addEventListener('click', () => controller?.prev());
@@ -935,6 +1027,31 @@ const SHADOW_OVERLAYS = [
 </script>
 
 <style>
+  .bend-control { display:none; align-items:center; gap:6px; }
+  .archive-active .bend-control { display:inline-flex; }
+  .bend-control button { cursor:pointer; border:none; }
+  .bend-control button:not(.is-active):not(:hover) { background:transparent; }
+  .bend-control kbd {
+    border: 1px solid color-mix(in srgb, var(--muted) 36%, transparent);
+    border-radius: 4px;
+    color: var(--muted);
+    padding: 2px 4px;
+    font: 600 10px / 1.1 ui-monospace, monospace;
+  }
+  .bend-control button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  @media (max-width: 1110px) {
+    .bend-control kbd { display:none; }
+  }
+  .archive-material, .archive-active :global(.skin-trigger) { display:none !important; }
+  .archive-active .archive-material { display:inline-flex !important; align-items:center; gap:8px; font:600 12px var(--f-body); }
+  .archive-material::before { content:''; width:14px;height:18px; border-radius:3px; background:linear-gradient(115deg,#252529,#828282,#303136); }
+  .pp3d-root[data-solid-bg] :is(.pp3d-leaves, .pp3d-sun-glow, .pp3d-shadow-group),
+  .pp3d-root[data-solid-bg] .pp3d-studio-bar > .pp3d-sep { display:none; }
+  @media (max-width: 1190px) {
+    .pp3d-studio-bar.archive-active .archive-material { display:none !important; }
+  }
+  .pp3d-leaves.archive-active { opacity:calc(var(--shadow-opacity) * .24); }
+  [data-archive-dot][hidden], [data-archive-panel][hidden] { display:none !important; }
   :global(html),
   :global(body) {
     height: 100%;
@@ -952,7 +1069,7 @@ const SHADOW_OVERLAYS = [
     width: 100%;
     height: 100dvh;
     overflow: hidden;
-    background: #1b472d;
+    background: #000000;
     color: var(--ink);
   }
 
@@ -961,7 +1078,7 @@ const SHADOW_OVERLAYS = [
     --glass-border: rgb(255 245 225 / 0.2);
     --ink: #f7f2e8;
     --muted: #b0bdb6;
-    background: #08120e;
+    background: #000000;
   }
 
   .pp3d-canvas-host {

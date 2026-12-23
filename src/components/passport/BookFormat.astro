@@ -29,6 +29,10 @@ import { formats, zoomRange } from '../../data/book-format';
       ))}
     </div>
     <div class="line">
+      <label for="design-skin"><span data-lang-text="en">Design skin</span><span data-lang-text="th">ดีไซน์เล่ม</span></label>
+      <select id="design-skin"></select>
+    </div>
+    <div class="line">
       <label for="book-zoom"><span data-lang-text="en">Zoom</span><span data-lang-text="th">ขนาดบนจอ</span></label>
       <button type="button" class="value" data-zoom-reset title="Reset zoom / กลับสู่ขนาดเดิม">100%</button>
     </div>
@@ -41,6 +45,10 @@ import { formats, zoomRange } from '../../data/book-format';
 </div>
 
 <style>
+  select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--glass-border); border-radius: 8px; padding: 7px; }
+  .choices button[data-format="a5"] { grid-column: 1 / -1; }
+  [data-format="a5"]::after { content: "ARCHIVAL BINDER"; font: 10px monospace; letter-spacing: .06em; }
+
   .book-format {
     position: fixed;
     z-index: 41;

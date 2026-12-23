@@ -1,0 +1,62 @@
+---
+import { backgrounds, defaultBackground } from '../../data/archive-backgrounds';
+---
+<div class="bg-picker" data-archive-background>
+  <button type="button" class="trigger" popovertarget="archive-desks" data-bg-trigger disabled>
+    <span class="sample" aria-hidden="true"></span>
+    BG
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+  </button>
+  <div id="archive-desks" popover="auto" role="group" aria-labelledby="bg-heading">
+    <div class="heading">
+      <strong id="bg-heading">
+        <span data-lang-text="en">Background</span><span data-lang-text="th">พื้นหลัง</span>
+      </strong>
+      <button type="button" class="auto" data-bg="auto" aria-pressed={defaultBackground === 'auto' ? 'true' : 'false'}>
+        <span data-lang-text="en">Auto</span><span data-lang-text="th">ตามธีม</span>
+      </button>
+      <button type="button" class="close" popovertarget="archive-desks" popovertargetaction="hide" aria-label="Close / ปิด">×</button>
+    </div>
+    <div class="choices">
+      {backgrounds.map(({ id, code, name, th, color }, i) => (
+        <button type="button" data-bg={id} aria-pressed={id === defaultBackground ? 'true' : 'false'}>
+          <span aria-hidden="true" class:list={['swatch',{ textured: code }]} style={{ backgroundColor: color, backgroundPosition: '50% ' + i * 20 + '%' }}></span>
+          <span class="caption">
+            {code && <small aria-hidden="true">{code}</small>}
+            <span data-lang-text="en">{name}</span>
+            <span data-lang-text="th">{th}</span>
+            {!code && <small>{color}</small>}
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+<style>
+  .bg-picker { display:none; font:600 12px/1.35 var(--f-body); }
+  :global(.archive-active) .bg-picker { display:flex; }
+  button { display:flex; align-items:center; gap:6px; cursor:pointer; color:inherit; font:inherit; background:none; border:0; padding:0; }
+  button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  .trigger,.auto,.close { border-radius:99px; min-height:28px; padding:3px 8px; }
+  button:hover, .trigger, .auto[aria-pressed=true] { background:color-mix(in srgb, var(--ink) 9%, transparent); }
+  .trigger:hover,.trigger:has(+ :popover-open),.auto[aria-pressed=true] { background:var(--ink); color:var(--glass-bg); }
+  .sample { width:15px;height:15px; border-radius:50%; background:var(--sample,linear-gradient(120deg,#deddd9 50%,#242529 50%)); box-shadow:inset 0 0 0 1px #8888; }
+  #archive-desks { position:fixed; inset:68px 0 auto; margin:0 auto; width:min(388px,94vw); box-sizing:border-box;
+    max-height:calc(100dvh - 84px); overflow:auto; overscroll-behavior:contain; padding:14px;
+    color:var(--ink); background:#fcfaf5; border:1px solid var(--glass-border); border-radius:20px;
+    box-shadow:0 16px 55px #0003,0 2px 8px #0001; }
+  :global(:root[data-theme='dark']) #archive-desks { background:#141b19; }
+  .heading { display:flex; align-items:center; gap:10px; margin:0 0 10px 5px; }
+  strong { font-size:16px; margin-right:auto; }
+  .auto { padding:2px 12px; border:1px solid color-mix(in srgb,var(--ink) 20%,transparent); }
+  .close { font:22px/1 sans-serif; width:28px; justify-content:center; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+  .choices button { position:relative; flex-direction:column; align-items:stretch; padding:6px; border:1.5px solid transparent; border-radius:12px; }
+  .choices button[aria-pressed=true] { border-color:var(--ink); }
+  .choices button[aria-pressed=true]::after { content:'✓'; position:absolute; right:11px; top:10px; display:grid; place-items:center; border-radius:50%; background:white; color:#161919; width:20px; height:20px; box-shadow:0 1px 5px #0004; }
+  .swatch { height:clamp(28px,6.2vh,54px); border-radius:6px; box-shadow:inset 0 0 0 1px #8886; }
+  .textured { background-image:url('/media/passport/desks/samples.webp'); background-size:100% 600%; }
+  .caption { display:flex; align-items:baseline; gap:7px; text-align:left; padding:0 2px; }
+  small { font:11px/1 ui-monospace,monospace; color:var(--muted); }
+  @media (max-width:960px) { #archive-desks { top:116px; max-height:calc(100dvh - 128px); } }
+</style>

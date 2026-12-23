@@ -9,19 +9,15 @@
  * Strictly imports all Three.js symbols from 'three/webgpu'.
  */
 import * as THREE from 'three/webgpu';
-import { defaultFormat, formats, zoomRange, type FormatId } from '../../data/book-format';
-import { BEVEL, fitBook, measureBook, type BookSize } from './book-size';
+import { defaultFormat, formats, type FormatId } from '../../data/book-format';
+import { BEVEL, measureBook, type BookSize } from './book-size';
 import { book } from '../../data/passport-book';
 import { containsPoint, WORK_PAGES, type WorkPage } from './work-pages';
 import { finishes, resolveCover, type CoverSelection } from '../../data/cover-samples';
-import { createBookInspection } from './book-inspection';
+import { createBookMotion, MIN_FRAME_INTERVAL_MS } from './book-motion';
+import { createDeformableSheetGeometry, createPaperSheet, type PaperSheet3D, SEG_X } from './book-paper';
 import { contact } from '../../data/site';
 import { createPassportSfx, type PassportSfxApi } from '../passport-sfx';
-import {
-  createTiltSpring,
-  resetTiltSpring,
-  stepTiltSpring,
-} from '../tilt-spring';
 import {
   createContactShadowTexture,
   createCoverPbrTextures,
@@ -92,16 +88,7 @@ export interface Passport3dController {
   destroy(): void;
 }
 
-const SEG_X = 40;
-const SEG_Z = 20;
 const MAX_SPREAD = book.navigation.length - 1;
-// ~60 FPS cap on 120Hz ProMotion displays without dropping frames on 60Hz screens
-const MIN_FRAME_INTERVAL_MS = 14.5;
-
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
@@ -164,77 +151,6 @@ function createCoverBoardGeometry(
   return geo;
 }
 
-interface PaperSheet3D {
-  index: number; // one-based physical sheet
-  dirHint: number;
-  progress: number;
-  targetProgress: number;
-  startProgress: number;
-  animStartTime: number;
-  animDuration: number;
-  lastDeformP: number;
-  lastDeformOpen: number;
-  lastDeformDir: number;
-  group: THREE.Group;
-  frontGeo: THREE.BufferGeometry;
-  backGeo: THREE.BufferGeometry;
-  frontMesh: THREE.Mesh;
-  backMesh: THREE.Mesh;
-}
-
-function createDeformableSheetGeometry(size: BookSize, flipBackUv: boolean): THREE.BufferGeometry {
-  const { width: PAGE_W, height: PAGE_H } = size;
-  const geo = new THREE.BufferGeometry();
-  const cols = SEG_X + 1;
-  const rows = SEG_Z + 1;
-  const vCount = cols * rows;
-
-  const positions = new Float32Array(vCount * 3);
-  const normals = new Float32Array(vCount * 3);
-  const uvs = new Float32Array(vCount * 2);
-
-  for (let j = 0; j <= SEG_Z; j++) {
-    const vRatio = 1 - j / SEG_Z;
-    const z = -PAGE_H * 0.5 + (j / SEG_Z) * PAGE_H;
-    for (let i = 0; i <= SEG_X; i++) {
-      const uRatio = i / SEG_X;
-      const idx = j * cols + i;
-      positions[idx * 3] = uRatio * PAGE_W;
-      positions[idx * 3 + 1] = 0;
-      positions[idx * 3 + 2] = z;
-      normals[idx * 3 + 1] = flipBackUv ? -1 : 1;
-      uvs[idx * 2] = flipBackUv ? 1 - uRatio : uRatio;
-      uvs[idx * 2 + 1] = vRatio;
-    }
-  }
-
-  const indices: number[] = [];
-  for (let j = 0; j < SEG_Z; j++) {
-    for (let i = 0; i < SEG_X; i++) {
-      const v00 = j * cols + i;
-      const v01 = (j + 1) * cols + i;
-      const v10 = j * cols + (i + 1);
-      const v11 = (j + 1) * cols + (i + 1);
-      if (!flipBackUv) {
-        indices.push(v00, v01, v10);
-        indices.push(v10, v01, v11);
-      } else {
-        indices.push(v00, v10, v01);
-        indices.push(v10, v11, v01);
-      }
-    }
-  }
-
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geo.setIndex(indices);
-  // A sheet travels to the other side of the hinge. A sphere cached from
-  // its initial pose would reject ray hits near the far edge after a flip.
-  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Math.hypot(PAGE_W, PAGE_H / 2) + 0.004);
-  return geo;
-}
-
 // Join the exposed page to its endpaper along three edges. Sample the
 // resting gutter from the sheet itself and match createPageAlphaMap's corners.
 function createStackEdge(size: BookSize, left: boolean) {
@@ -288,93 +204,7 @@ function createStackEdge(size: BookSize, left: boolean) {
   return { mesh, update };
 }
 
-// Shared by every row and sheet. Only the bend, tilt and binding lift vary.
-const bends = Array.from({ length: SEG_X }, (_, i) => {
-  const u = (i + 0.5) / SEG_X;
-  return {
-    curve: 0.24 - 0.56 * Math.pow(u, 0.68),
-    twist: 0.022 * u,
-    lift: 0.075 * Math.sin(Math.PI * clamp(u / 0.38, 0, 1)),
-  };
-});
-
-function deformPaperSheet(size: BookSize, sheet: PaperSheet3D, openAmount: number, template?: PaperSheet3D) {
-  const { width: PAGE_W, height: PAGE_H } = size;
-  const p = clamp(sheet.progress, 0, 1);
-  const open = clamp(openAmount, 0, 1);
-  const dirSign = sheet.dirHint >= 0 ? 1 : -1;
-
-  // Geometry caching: skip expensive vertex & normal rebuild when sheet shape has not changed
-  if (
-    Math.abs(p - sheet.lastDeformP) < 1e-5 &&
-    Math.abs(open - sheet.lastDeformOpen) < 1e-5 &&
-    dirSign === sheet.lastDeformDir
-  ) {
-    return;
-  }
-  sheet.lastDeformP = p;
-  sheet.lastDeformOpen = open;
-  sheet.lastDeformDir = dirSign;
-
-  // Resting sheets on one side have identical local coordinates. Copy the
-  // first sheet of the stack, keeping independent buffers for the next turn.
-  if (template) {
-    const copyFace = (to: THREE.BufferGeometry, from: THREE.BufferGeometry) => {
-      const { position, normal } = to.attributes;
-      position.array.set(from.attributes.position.array);
-      normal.array.set(from.attributes.normal.array);
-      position.needsUpdate = normal.needsUpdate = true;
-    };
-    copyFace(sheet.frontGeo, template.frontGeo);
-    copyFace(sheet.backGeo, template.backGeo);
-    return;
-  }
-
-  const arch = Math.sin(Math.PI * p);
-  const curl = dirSign * arch;
-  const binding = (1 - arch) ** 2 * open * (p < 0.5 ? 1 : -1);
-  const du = PAGE_W / SEG_X;
-  const cols = SEG_X + 1;
-  const thetaBase = Math.PI * p;
-
-  const frontPos = sheet.frontGeo.attributes.position as THREE.BufferAttribute;
-  const backPos = sheet.backGeo.attributes.position as THREE.BufferAttribute;
-
-  for (let j = 0; j <= SEG_Z; j++) {
-    const zNorm = j / SEG_Z - 0.5;
-    const z = -PAGE_H * 0.5 + (j / SEG_Z) * PAGE_H;
-
-    let x = 0;
-    let y = 0;
-
-    for (let i = 0; i <= SEG_X; i++) {
-      const idx = j * cols + i;
-      frontPos.setXYZ(idx, x, y, z);
-
-      if (i < SEG_X) {
-        const { curve, twist, lift } = bends[i];
-        const phi = thetaBase + curl * (curve + twist * zNorm) + binding * lift;
-        x += Math.cos(phi) * du;
-        y += Math.sin(phi) * du;
-      }
-    }
-  }
-
-  frontPos.needsUpdate = true;
-  sheet.frontGeo.computeVertexNormals();
-
-  const fNorm = sheet.frontGeo.attributes.normal as THREE.BufferAttribute;
-  for (let k = 0; k < frontPos.count; k++) {
-    const bx = frontPos.getX(k) - fNorm.getX(k) * 0.0032;
-    const by = frontPos.getY(k) - fNorm.getY(k) * 0.0032;
-    const bz = frontPos.getZ(k) - fNorm.getZ(k) * 0.0032;
-    backPos.setXYZ(k, bx, by, bz);
-  }
-  backPos.needsUpdate = true;
-  sheet.backGeo.computeVertexNormals();
-}
-
-function createStudioEnvironment(renderer: THREE.WebGPURenderer): THREE.RenderTarget | null {
+export function createStudioEnvironment(renderer: THREE.WebGPURenderer): THREE.RenderTarget | null {
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envScene = new THREE.Scene();
@@ -436,7 +266,7 @@ function createStudioEnvironment(renderer: THREE.WebGPURenderer): THREE.RenderTa
 // Three r183 starts an internal RAF in init(), even with setAnimationLoop(null).
 // Keep Three's own node clock running during motion only. The private adapter
 // is optional: if the engine changes, leave the default clock alone.
-function demandClock(renderer: THREE.WebGPURenderer) {
+export function demandClock(renderer: THREE.WebGPURenderer) {
   const clock = renderer['_animation'];
   if (THREE.REVISION !== '183' || typeof clock?.stop !== 'function' ||
       typeof clock.start !== 'function' || renderer.getAnimationLoop() !== null) return;
@@ -461,12 +291,7 @@ export async function mountPassportScene3D(
     width: PAGE_W, height: PAGE_H, coverW: COVER_W, coverH: COVER_H,
     board: BOARD_TOTAL_THICK, stackTop: BOOK_STACK_TOP, step: SHEET_STEP_Y, base: PAPER_BASE_Y,
   } = size;
-  let fit = 1;
-  let toolbarSlope = 0;
-  let zoom = 1;
-  let targetZoom = 1;
   const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointerMq = window.matchMedia('(pointer: fine)');
 
   /* ── 1. Initialize WebGPURenderer (low-power preference, automatic WebGL2 fallback) ── */
   let renderer: THREE.WebGPURenderer;
@@ -517,28 +342,6 @@ export async function mountPassportScene3D(
     scene.environment = envRT.texture;
     scene.environmentIntensity = isDarkInit ? 0.55 : 0.85;
   }
-
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
-
-  const updateCameraFit = (w: number, h: number) => {
-    const aspect = Math.max(0.4, w / Math.max(1, h));
-    camera.aspect = aspect;
-    const targetHalfW = 4.15;
-    const targetHalfH = 2.85;
-    const vFovRad = (camera.fov * Math.PI) / 180;
-    const distH = targetHalfH / Math.tan(vFovRad * 0.5);
-    const distW = targetHalfW / (Math.tan(vFovRad * 0.5) * aspect);
-    const dist = Math.max(distH, distW, 9.6);
-    camera.position.set(0, dist * 0.992, dist * 0.125);
-    camera.lookAt(0, 0.12, 0);
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-    // The postcard can peek out as far as the lower edge of the toolbar.
-    const topRay = new THREE.Vector3(0, 1 - 132 / h, 0).unproject(camera).sub(camera.position);
-    toolbarSlope = topRay.z / topRay.y;
-    const viewH = 2 * dist * Math.tan(vFovRad * 0.5);
-    fit = fitBook(size, viewH * aspect, viewH, h, zoomRange.max / 100);
-  };
 
   // Controlled ambient fill preserves deep shadows & crisp pebbled leather relief without harsh black page slabs
   const hemiLight = new THREE.HemisphereLight('#f2f6ff', '#163824', isDarkInit ? 0.26 : 0.48);
@@ -622,14 +425,9 @@ export async function mountPassportScene3D(
   scene.add(scaleGroup);
 
   /* ── 5. Extruded 3D Hardcover Passport Assembly (`tiltGroup -> bookPivot -> bookGroup`) ── */
-  const tiltGroup = new THREE.Group();
-  const bookPivot = new THREE.Group();
   const bookGroup = new THREE.Group();
-  bookPivot.add(bookGroup);
-  tiltGroup.add(bookPivot);
-  const inspection = createBookInspection(camera, size.spineThickness);
-  inspection.pivot.add(tiltGroup);
-  scaleGroup.add(inspection.pivot, contactShadowMesh);
+
+  scaleGroup.add(contactShadowMesh);
 
   const sideRimMat = new THREE.MeshStandardMaterial({ map: coverPbr.rimMap });
 
@@ -819,11 +617,6 @@ export async function mountPassportScene3D(
 
   // The first and last prints are glued to the boards.
   const paperSheets: PaperSheet3D[] = book.sheets.map(([frontKey, backKey], idx) => {
-    const sheetNumber = idx + 1;
-    const group = new THREE.Group();
-    const frontGeo = createDeformableSheetGeometry(size, false);
-    const backGeo = createDeformableSheetGeometry(size, true);
-
     const frontMat = new THREE.MeshStandardMaterial({
       alphaMap: pageAlphaRight,
       alphaTest: 0.5,
@@ -841,76 +634,23 @@ export async function mountPassportScene3D(
 
     pageStore.bind(frontKey, frontMat);
     pageStore.bind(backKey, backMat);
-    const frontMesh = new THREE.Mesh(frontGeo, frontMat);
+    const sheet = createPaperSheet(size, idx + 1, frontMat, backMat);
+    const { frontMesh, backMesh } = sheet;
     frontMesh.castShadow = true;
     frontMesh.receiveShadow = true;
     frontMesh.userData.pageKey = frontKey;
 
-    const backMesh = new THREE.Mesh(backGeo, backMat);
     backMesh.castShadow = true;
     backMesh.receiveShadow = true;
     backMesh.userData.pageKey = backKey;
 
-    group.add(frontMesh, backMesh);
-    bookGroup.add(group);
-
-    return {
-      index: sheetNumber,
-      dirHint: 1,
-      progress: 0,
-      targetProgress: 0,
-      startProgress: 0,
-      animStartTime: 0,
-      animDuration: 680,
-      lastDeformP: Number.NaN,
-      lastDeformOpen: Number.NaN,
-      lastDeformDir: Number.NaN,
-      group,
-      frontGeo,
-      backGeo,
-      frontMesh,
-      backMesh,
-    };
+    bookGroup.add(sheet.group);
+    return sheet;
   });
 
   const leftEdge = createStackEdge(size, true);
   const rightEdge = createStackEdge(size, false);
   bookGroup.add(leftEdge.mesh, rightEdge.mesh);
-
-  /* ── 7. Cover Hinge, Spring Tilt, Glow & Drag-to-Flip State ── */
-  let currentSpread = 0;
-  let frontCoverP = 0;
-  let frontCoverTarget = 0;
-  let frontCoverStart = 0;
-  let frontAnimStart = 0;
-
-  let backCoverP = 0;
-  let backCoverTarget = 0;
-  let backCoverStart = 0;
-  let backAnimStart = 0;
-
-  let bookCenterX = -PAGE_W * 0.5;
-  let bookTargetX = -PAGE_W * 0.5;
-
-  const tiltSpring = createTiltSpring();
-
-  interface DragFlipState {
-    kind: 'front-cover' | 'back-cover' | 'sheet';
-    dir: 'next' | 'prev';
-    sheet?: PaperSheet3D;
-    rawP: number;
-  }
-
-  let pointerDown = false;
-  let pointerId = -1;
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let dragStartTime = 0;
-  let dragMoved = false;
-  let deskDrag = false;
-  let lastX = 0;
-  let lastY = 0;
-  let dragFlip: DragFlipState | null = null;
 
   let hoveredPageKey: PageKey | null = null;
   let entryTimer = 0;
@@ -928,12 +668,6 @@ export async function mountPassportScene3D(
     if (updateShadow) shadowDirty = true;
     if (disposed || document.hidden) return;
     scheduleRenderFn();
-  };
-
-  const returnToReading = (immediate = false) => {
-    if (!inspection.active) return;
-    inspection.release(immediate || reducedMotionMq.matches);
-    invalidate(true);
   };
 
   const updateHash = (spread: number, closedSlug?: string) => {
@@ -959,6 +693,7 @@ export async function mountPassportScene3D(
   };
 
   const emitSpread = () => {
+    const currentSpread = motion.spread;
     const meta = PASSPORT_3D_SPREADS[currentSpread] ?? PASSPORT_3D_SPREADS[0];
     callbacks.onSpreadChange?.(currentSpread, meta);
   };
@@ -977,105 +712,13 @@ export async function mountPassportScene3D(
     renderer.domElement.style.cursor = 'grab';
   };
 
-  const goToSpread = (targetInput: number, forceInstant = false) => {
-    const target = clamp(Math.round(targetInput), 0, MAX_SPREAD);
-    returnToReading(true);
-    const sameSpread = target === currentSpread;
-    const needsCoverSnap =
-      (target >= 1 ? 1 : 0) !== frontCoverTarget ||
-      (target >= MAX_SPREAD ? 1 : 0) !== backCoverTarget;
-    if (sameSpread && !forceInstant && !needsCoverSnap) return;
-
-    clearHover();
-    resetTiltSpring(tiltSpring, forceInstant);
-
-    const prev = currentSpread;
-    currentSpread = target;
-    const now = performance.now();
-    const instant = forceInstant || reducedMotionMq.matches;
-    const forward = target >= prev;
-
-    const nextFrontTarget = target >= 1 ? 1 : 0;
-    if (nextFrontTarget !== frontCoverTarget || instant) {
-      frontCoverStart = frontCoverP;
-      frontCoverTarget = nextFrontTarget;
-      frontAnimStart = now;
-      if (instant) frontCoverP = nextFrontTarget;
-    }
-
-    const nextBackTarget = target >= MAX_SPREAD ? 1 : 0;
-    if (nextBackTarget !== backCoverTarget || instant) {
-      backCoverStart = backCoverP;
-      backCoverTarget = nextBackTarget;
-      backAnimStart = now;
-      if (instant) backCoverP = nextBackTarget;
-    }
-
-    bookTargetX = target === 0 ? -PAGE_W * 0.5 : target === MAX_SPREAD ? PAGE_W * 0.5 : 0;
-    if (instant) bookCenterX = bookTargetX;
-
-    // On multi-spread jumps the opening board leads the paper stack.
-    // The closing board follows the last sheet in either direction.
-    const staggerMs = Math.min(85, 510 / Math.max(1, Math.abs(target - prev)));
-    const openingCover = (forward && prev === 0) || (!forward && prev === MAX_SPREAD);
-    let staggerIndex = openingCover ? 1 : 0;
-    const orderedSheets = forward ? paperSheets : [...paperSheets].reverse();
-    orderedSheets.forEach((sheet) => {
-      const shouldFlip = sheet.index < target ? 1 : 0;
-      if (shouldFlip !== sheet.targetProgress || instant) {
-        sheet.dirHint = shouldFlip > sheet.progress ? 1 : -1;
-        sheet.startProgress = sheet.progress;
-        sheet.targetProgress = shouldFlip;
-        sheet.animStartTime = now + staggerIndex * staggerMs;
-        sheet.animDuration = 680;
-        if (instant) sheet.progress = shouldFlip;
-        staggerIndex++;
-      }
-    });
-
-    if (!instant && prev !== target) {
-      if (target === 0) frontAnimStart = now + staggerIndex * staggerMs;
-      if (target === MAX_SPREAD) backAnimStart = now + staggerIndex * staggerMs;
-    }
-
-    if (!forceInstant && prev !== target) {
-      sfx.play('flip');
-    }
-    emitSpread();
-    updateHash(currentSpread);
-    invalidate(true);
-  };
-
-  const next = () => {
-    if (currentSpread < MAX_SPREAD) goToSpread(currentSpread + 1);
-  };
-
-  const prev = () => {
-    if (currentSpread > 0) goToSpread(currentSpread - 1);
-  };
-
-  /* ── 8. Active-Spread Three.js Raycaster (Hover, Tilt, Click) ── */
+  // Active-spread hit regions on the shared deformable surfaces.
   const raycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
 
-  const isAnimatingBook = () =>
-    frontCoverP !== frontCoverTarget ||
-    backCoverP !== backCoverTarget ||
-    paperSheets.some((s) => s.progress !== s.targetProgress);
-
-  // Choose one gesture at pointer-down, even if the drag crosses the book.
-  const hitsBook = (e: PointerEvent) => {
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointerNdc.set(
-      ((e.clientX - rect.left) / rect.width) * 2 - 1,
-      1 - ((e.clientY - rect.top) / rect.height) * 2,
-    );
-    raycaster.setFromCamera(pointerNdc, camera);
-    return raycaster.intersectObject(bookGroup, true).length > 0;
-  };
-
   const getActiveInteractiveMeshes = (): THREE.Mesh[] => {
-    if (document.querySelector('dialog[open]') || isAnimatingBook() || dragFlip) return [];
+    if (document.querySelector('dialog[open]') || motion.isAnimatingBook() || motion.dragging) return [];
+    const currentSpread = motion.spread;
     if (currentSpread === 0 || currentSpread === MAX_SPREAD) return [];
     return [
       paperSheets[currentSpread - 2]?.backMesh ?? endpaperLeftMesh,
@@ -1110,184 +753,6 @@ export async function mountPassportScene3D(
       }
     }
     return null;
-  };
-
-  const updateClosedCoverHoverTilt = (clientX: number, clientY: number) => {
-    if (
-      !finePointerMq.matches ||
-      reducedMotionMq.matches ||
-      dragFlip ||
-      isAnimatingBook() ||
-      document.querySelector('dialog[open]') ||
-      (currentSpread !== 0 && currentSpread !== MAX_SPREAD)
-    ) {
-      if (tiltSpring.tHover !== 0) resetTiltSpring(tiltSpring, false);
-      return;
-    }
-
-    const rect = renderer.domElement.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-
-    const coverMesh = currentSpread === 0 ? frontBoardMesh : backBoardMesh;
-    raycaster.setFromCamera(pointerNdc, camera);
-    const hits = raycaster.intersectObject(coverMesh, false);
-    if (hits.length > 0 && hits[0].uv) {
-      const nx = clamp(hits[0].uv.x * 2 - 1, -1, 1);
-      const ny = clamp((1 - hits[0].uv.y) * 2 - 1, -1, 1);
-      tiltSpring.tx = nx;
-      tiltSpring.ty = ny;
-      tiltSpring.tHover = 1;
-      renderer.domElement.style.cursor = 'pointer';
-      invalidate(true);
-    } else {
-      if (tiltSpring.tHover !== 0 || tiltSpring.tx !== 0 || tiltSpring.ty !== 0) {
-        resetTiltSpring(tiltSpring, false);
-        invalidate(true);
-      }
-      renderer.domElement.style.cursor = 'grab';
-    }
-  };
-
-  /* ── 9. Pointer Drag-to-Flip, Hover Tilt & Click ── */
-  const onPointerDown = (e: PointerEvent) => {
-    if (!e.isPrimary || pointerDown || isAnimatingBook() || e.button !== 0 ||
-        document.querySelector('dialog[open]')) return;
-    deskDrag = !hitsBook(e);
-    if (!deskDrag && inspection.active) {
-      returnToReading();
-      return;
-    }
-    lastX = e.clientX;
-    lastY = e.clientY;
-    pointerDown = true;
-    dragMoved = false;
-    dragFlip = null;
-    pointerId = e.pointerId;
-    dragStartX = e.clientX;
-    dragStartY = e.clientY;
-    dragStartTime = performance.now();
-    try {
-      renderer.domElement.setPointerCapture(e.pointerId);
-    } catch {}
-  };
-
-  const onPointerMove = (e: PointerEvent) => {
-    if (!pointerDown) {
-      if (inspection.active) return;
-      if (currentSpread === 0 || currentSpread === MAX_SPREAD) {
-        updateClosedCoverHoverTilt(e.clientX, e.clientY);
-      } else {
-        if (tiltSpring.tHover !== 0) {
-          resetTiltSpring(tiltSpring, false);
-          invalidate();
-        }
-        const hit = hitTestPointer(e.clientX, e.clientY);
-        const nextId = hit?.region.id ?? null;
-        const nextKey = hit?.pageKey ?? null;
-        if (nextId !== renderState.hoveredId) {
-          const prevKey = hoveredPageKey;
-          renderState.hoveredId = nextId;
-          hoveredPageKey = nextKey;
-          if (prevKey && prevKey !== nextKey) pageStore.invalidate(prevKey);
-          if (nextKey) pageStore.invalidate(nextKey);
-          renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
-          callbacks.onHoverChange?.(
-            hit ? (renderState.lang === 'th' ? hit.region.labelTh : hit.region.labelEn) : null,
-          );
-          invalidate();
-        }
-      }
-      return;
-    }
-
-    if (e.pointerId !== pointerId) return;
-    const rect = renderer.domElement.getBoundingClientRect();
-    const dx = e.clientX - dragStartX;
-    const dy = e.clientY - dragStartY;
-    if (!dragMoved && Math.hypot(dx, dy) > 6) {
-      dragMoved = true;
-      if (deskDrag) {
-        clearHover();
-        resetTiltSpring(tiltSpring, true);
-        renderer.domElement.style.cursor = 'grabbing';
-      }
-    }
-
-    if (deskDrag) {
-      if (!dragMoved) return;
-      const sensitivity = Math.PI / Math.max(150, Math.min(rect.width, rect.height) * 0.49);
-      inspection.rotate((e.clientX - lastX) * sensitivity, (e.clientY - lastY) * sensitivity);
-      lastX = e.clientX;
-      lastY = e.clientY;
-      invalidate(true);
-      return;
-    }
-
-    if (!dragFlip) {
-      if (
-        Math.abs(dx) < 10 ||
-        Math.abs(dy) > Math.abs(dx) * 1.15 ||
-        reducedMotionMq.matches ||
-        document.querySelector('dialog[open]')
-      ) {
-        return;
-      }
-
-      const dir: 'next' | 'prev' = dx < 0 ? 'next' : 'prev';
-      if ((dir === 'next' && currentSpread >= MAX_SPREAD) || (dir === 'prev' && currentSpread <= 0)) {
-        return;
-      }
-
-      if (dir === 'next') {
-        if (currentSpread === 0) {
-          dragFlip = { kind: 'front-cover', dir, rawP: 0 };
-        } else if (currentSpread === MAX_SPREAD - 1) {
-          dragFlip = { kind: 'back-cover', dir, rawP: 0 };
-        } else {
-          dragFlip = { kind: 'sheet', dir, sheet: paperSheets[currentSpread - 1], rawP: 0 };
-        }
-      } else {
-        if (currentSpread === MAX_SPREAD) {
-          dragFlip = { kind: 'back-cover', dir, rawP: 0 };
-        } else if (currentSpread === 1) {
-          dragFlip = { kind: 'front-cover', dir, rawP: 0 };
-        } else {
-          dragFlip = { kind: 'sheet', dir, sheet: paperSheets[currentSpread - 2], rawP: 0 };
-        }
-      }
-
-      resetTiltSpring(tiltSpring, false);
-      clearHover();
-      renderer.domElement.style.cursor = 'grabbing';
-    }
-
-    if (dragFlip) {
-      const viewH = 2 * camera.position.length() * Math.tan(camera.fov * Math.PI / 360);
-      const dragSpan = Math.max(140, rect.height * PAGE_W * scaleGroup.scale.x / viewH);
-      const rawP = clamp(dragFlip.dir === 'next' ? -dx / dragSpan : dx / dragSpan, 0, 1);
-      dragFlip.rawP = rawP;
-      const val = dragFlip.dir === 'next' ? rawP : 1 - rawP;
-
-      if (dragFlip.kind === 'front-cover') {
-        frontCoverP = val;
-        frontCoverTarget = val;
-        frontCoverStart = val;
-        bookTargetX = lerp(-PAGE_W * 0.5, 0, val);
-      } else if (dragFlip.kind === 'back-cover') {
-        backCoverP = val;
-        backCoverTarget = val;
-        backCoverStart = val;
-        bookTargetX = lerp(0, PAGE_W * 0.5, val);
-      } else if (dragFlip.sheet) {
-        dragFlip.sheet.dirHint = dragFlip.dir === 'next' ? 1 : -1;
-        dragFlip.sheet.progress = val;
-        dragFlip.sheet.targetProgress = val;
-        dragFlip.sheet.startProgress = val;
-      }
-      invalidate(true);
-    }
   };
 
   const triggerProject = (slug: string) => {
@@ -1352,193 +817,59 @@ export async function mountPassportScene3D(
     invalidate();
   };
 
-  const finishDragOrClick = (e: PointerEvent, cancelled = false) => {
-    if (!pointerDown || e.pointerId !== pointerId) return;
-    pointerDown = false;
-    pointerId = -1;
-    renderer.domElement.style.cursor = 'grab';
+  const motion = createBookMotion({
+    size, canvas: renderer.domElement, scaleGroup, bookGroup, paperSheets,
+    frontBoardMesh, backBoardMesh, sfx, invalidate, clearHover,
+    onHover(e) {
+      if (motion.spread === 0 || motion.spread === MAX_SPREAD) return false;
+      const hit = hitTestPointer(e.clientX, e.clientY);
+      const nextId = hit?.region.id ?? null;
+      const nextKey = hit?.pageKey ?? null;
+      if (nextId !== renderState.hoveredId) {
+        const prevKey = hoveredPageKey;
+        renderState.hoveredId = nextId;
+        hoveredPageKey = nextKey;
+        if (prevKey && prevKey !== nextKey) pageStore.invalidate(prevKey);
+        if (nextKey) pageStore.invalidate(nextKey);
+        renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
+        callbacks.onHoverChange?.(
+          hit ? (renderState.lang === 'th' ? hit.region.labelTh : hit.region.labelEn) : null,
+        );
+        invalidate();
+      }
 
-    if (deskDrag) {
-      deskDrag = false;
-      returnToReading();
-      return;
-    }
-
-    const dx = e.clientX - dragStartX;
-    const dt = Math.max(1, performance.now() - dragStartTime);
-    const velocity = Math.abs(dx) / dt;
-
-    if (dragFlip) {
-      const activeDrag = dragFlip;
-      dragFlip = null;
-      const shouldCommit =
-        !cancelled &&
-        (activeDrag.rawP > 0.22 || (activeDrag.rawP > 0.08 && velocity > 0.42));
-
-      if (shouldCommit) {
-        goToSpread(activeDrag.dir === 'next' ? currentSpread + 1 : currentSpread - 1);
-      } else {
-        const now = performance.now();
-        if (activeDrag.kind === 'front-cover') {
-          frontCoverStart = frontCoverP;
-          frontCoverTarget = currentSpread >= 1 ? 1 : 0;
-          frontAnimStart = now;
-          bookTargetX = currentSpread === 0 ? -PAGE_W * 0.5 : 0;
-        } else if (activeDrag.kind === 'back-cover') {
-          backCoverStart = backCoverP;
-          backCoverTarget = currentSpread >= MAX_SPREAD ? 1 : 0;
-          backAnimStart = now;
-          bookTargetX = currentSpread >= MAX_SPREAD ? PAGE_W * 0.5 : 0;
-        } else if (activeDrag.sheet) {
-          const s = activeDrag.sheet;
-          s.startProgress = s.progress;
-          s.targetProgress = s.index < currentSpread ? 1 : 0;
-          s.animStartTime = now;
-          s.animDuration = 320;
+      return true;
+    },
+    onClick(e) {
+      const hit = hitTestPointer(e.clientX, e.clientY);
+      if (hit) {
+        const { region } = hit;
+        if (region.kind === 'project' && region.slug) {
+          triggerProject(region.slug);
+          return true;
         }
-        invalidate(true);
+        if (region.kind === 'email') {
+          triggerCopyEmail();
+          return true;
+        }
+        if (region.kind === 'link' && region.href) {
+          window.open(region.href, '_blank', 'noopener,noreferrer');
+          return true;
+        }
       }
-      return;
-    }
 
-    if (cancelled || dragMoved) return;
-
-    const hit = hitTestPointer(e.clientX, e.clientY);
-    if (hit) {
-      const { region } = hit;
-      if (region.kind === 'project' && region.slug) {
-        triggerProject(region.slug);
-        return;
-      }
-      if (region.kind === 'email') {
-        triggerCopyEmail();
-        return;
-      }
-      if (region.kind === 'link' && region.href) {
-        window.open(region.href, '_blank', 'noopener,noreferrer');
-        return;
-      }
-    }
-
-    const rect = renderer.domElement.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
-    if (currentSpread === 0) {
-      goToSpread(1);
-    } else if (currentSpread === MAX_SPREAD) {
-      goToSpread(MAX_SPREAD - 1);
-    } else if (relX < 0.45) {
-      prev();
-    } else if (relX > 0.55) {
-      next();
-    }
-  };
-
-  const onPointerUp = (e: PointerEvent) => finishDragOrClick(e, false);
-  const onPointerCancel = (e: PointerEvent) => finishDragOrClick(e, true);
-  const cancelDeskDrag = () => {
-    if (deskDrag) {
-      const id = pointerId;
-      pointerDown = deskDrag = false;
-      pointerId = -1;
-      if (renderer.domElement.hasPointerCapture(id)) renderer.domElement.releasePointerCapture(id);
-      renderer.domElement.style.cursor = 'grab';
-    }
-    returnToReading();
-  };
-  const onWindowBlur = () => {
-    if (deskDrag) cancelDeskDrag();
-  };
-  const onPointerLeave = () => {
-    if (tiltSpring.tHover !== 0 || tiltSpring.tx !== 0 || tiltSpring.ty !== 0) {
-      resetTiltSpring(tiltSpring, false);
-      invalidate(true);
-    }
-    clearHover();
-  };
-
-  // Mouse wheel & two-finger trackpad scroll page-turn (with momentum cooldown)
-  let wheelAccum = 0;
-  let lastWheelFlip = 0;
-  let wheelResetTimer = 0;
-  const onWheel = (e: WheelEvent) => {
-    if (e.ctrlKey || pointerDown || document.querySelector('dialog[open]')) return;
-    e.preventDefault();
-    const now = performance.now();
-    if (now - lastWheelFlip < 460) {
-      wheelAccum = 0;
-      return;
-    }
-    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    wheelAccum += delta;
-    window.clearTimeout(wheelResetTimer);
-    wheelResetTimer = window.setTimeout(() => {
-      wheelAccum = 0;
-    }, 180);
-
-    if (Math.abs(wheelAccum) >= 52) {
-      const goNext = wheelAccum > 0;
-      wheelAccum = 0;
-      lastWheelFlip = now;
-      if (goNext) next();
-      else prev();
-    }
-  };
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (document.querySelector('#cover-picker:popover-open')) return;
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'Escape' && (deskDrag || inspection.active)) {
-      e.preventDefault();
-      cancelDeskDrag();
-      return;
-    }
-    if (pointerDown) return;
-    if (document.querySelector('dialog[open]')) return;
-    const active = document.activeElement;
-    if (
-      active &&
-      (active.tagName === 'INPUT' ||
-        active.tagName === 'TEXTAREA' ||
-        active.tagName === 'SELECT' ||
-        (active as HTMLElement).isContentEditable)
-    ) {
-      return;
-    }
-    if (e.shiftKey && e.key.startsWith('Arrow')) {
-      e.preventDefault();
-      if (isAnimatingBook()) return;
-      clearHover();
-      resetTiltSpring(tiltSpring, true);
-      const angle = Math.PI / 6;
-      inspection.rotate(
-        e.key === 'ArrowRight' ? angle : e.key === 'ArrowLeft' ? -angle : 0,
-        e.key === 'ArrowDown' ? angle : e.key === 'ArrowUp' ? -angle : 0,
-      );
-      invalidate(true);
-      return;
-    }
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      next();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      prev();
-    }
-  };
-
-  renderer.domElement.addEventListener('pointerdown', onPointerDown);
-  renderer.domElement.addEventListener('pointermove', onPointerMove);
-  renderer.domElement.addEventListener('pointerup', onPointerUp);
-  renderer.domElement.addEventListener('pointercancel', onPointerCancel);
-  renderer.domElement.addEventListener('lostpointercapture', onPointerCancel);
-  window.addEventListener('blur', onWindowBlur);
-  renderer.domElement.addEventListener('pointerleave', onPointerLeave);
-  renderer.domElement.addEventListener('wheel', onWheel, { passive: false });
-  window.addEventListener('keydown', onKeyDown);
+      return false;
+    },
+    onSpread(index) {
+      emitSpread();
+      updateHash(index);
+    },
+  });
+  const { camera, goToSpread, next, prev, updateCameraFit } = motion;
 
   const onHashChange = () => {
     const target = parseHashSpread();
-    if (target !== null && target !== currentSpread) {
+    if (target !== null && target !== motion.spread) {
       goToSpread(target);
     }
   };
@@ -1582,39 +913,10 @@ export async function mountPassportScene3D(
     const dtSec = lastPhysicsNow > 0 ? clamp((now - lastPhysicsNow) / 1000, 0.001, 0.05) : 1 / 60;
     lastPhysicsNow = now;
 
-    let frontMoving = false;
-    if (frontCoverP !== frontCoverTarget) {
-      const dur = dragFlip ? 320 : 720;
-      const t = clamp((now - frontAnimStart) / dur, 0, 1);
-      frontCoverP = lerp(frontCoverStart, frontCoverTarget, easeInOutCubic(t));
-      if (t >= 1) {
-        frontCoverP = frontCoverTarget;
-      } else {
-        frontMoving = true;
-      }
-    }
 
-    let backMoving = false;
-    if (backCoverP !== backCoverTarget) {
-      const dur = dragFlip ? 320 : 720;
-      const t = clamp((now - backAnimStart) / dur, 0, 1);
-      backCoverP = lerp(backCoverStart, backCoverTarget, easeInOutCubic(t));
-      if (t >= 1) {
-        backCoverP = backCoverTarget;
-      } else {
-        backMoving = true;
-      }
-    }
-
-    const openOnly = clamp(frontCoverP - backCoverP, 0, 1);
-    const wasZooming = zoom !== targetZoom;
-    if (wasZooming) {
-      zoom = lerp(zoom, targetZoom, 1 - Math.exp(-18 * dtSec));
-      if (reducedMotionMq.matches || Math.abs(targetZoom - zoom) < 0.0005) zoom = targetZoom;
-    }
-    const scale = fit * zoom * lerp(size.closedScale, size.openedScale, openOnly);
-    scaleGroup.scale.setScalar(scale);
-
+    const { frontCoverP, backCoverP, openOnly, scale, bookCenterX, lift, hover, wasZooming,
+      needsMoreFrames, toolbarSlope, firstSpread, lastSpread } = motion.step(now, dtSec);
+    const currentSpread = motion.spread;
     frontCoverPivot.rotation.z = Math.PI * frontCoverP;
     frontCoverPivot.position.x = 0;
     frontCoverPivot.position.y = lerp(BOOK_STACK_TOP, BOARD_TOTAL_THICK + 0.004, frontCoverP);
@@ -1643,69 +945,12 @@ export async function mountPassportScene3D(
     // Show center saddle-stitch staples & binding tabs cleanly once book is open
     bindingStaplesGroup.visible = openOnly > 0.65;
 
-    let sheetsMoving = false;
-    let firstSpread = 1;
-    let lastSpread = 1;
-    let leftTemplate: PaperSheet3D | undefined;
-    let rightTemplate: PaperSheet3D | undefined;
-    paperSheets.forEach((sheet) => {
-      if (sheet.progress !== sheet.targetProgress) {
-        const elapsed = now - sheet.animStartTime;
-        if (elapsed >= 0) {
-          const t = clamp(elapsed / sheet.animDuration, 0, 1);
-          sheet.progress = lerp(sheet.startProgress, sheet.targetProgress, easeInOutCubic(t));
-          if (t >= 1) {
-            sheet.progress = sheet.targetProgress;
-          } else {
-            sheetsMoving = true;
-          }
-        } else {
-          // Staggered sheet waiting for its start delay
-          sheetsMoving = true;
-        }
-      }
-
-      const rightStackY = PAPER_BASE_Y + (paperSheets.length - sheet.index) * SHEET_STEP_Y;
-      const leftStackY = PAPER_BASE_Y + sheet.index * SHEET_STEP_Y;
-      const liftArc = Math.sin(Math.PI * sheet.progress) * 0.026;
-      sheet.group.position.x = 0;
-      sheet.group.position.y = lerp(rightStackY, leftStackY, sheet.progress) + liftArc;
-
-      const p = sheet.progress;
-      deformPaperSheet(size, sheet, openOnly, p === 0 ? rightTemplate : p === 1 ? leftTemplate : undefined);
-      if (p === 0) rightTemplate ??= sheet;
-      if (p === 1) leftTemplate ??= sheet;
-      if (p === 1 && sheet.index === firstSpread) firstSpread++;
-      if (p > 0) lastSpread = sheet.index + 1;
-    });
-
     // Use actual sheet positions, not the destination of a drag or jump.
     pageStore.paint(firstSpread, lastSpread);
 
-    // Center passport smoothly (frame-rate independent)
-    const centerRate =
-      dragFlip && (dragFlip.kind === 'front-cover' || dragFlip.kind === 'back-cover') ? 25.8 : 9.05;
-    if (Math.abs(bookTargetX - bookCenterX) < 0.0005) {
-      bookCenterX = bookTargetX;
-    } else {
-      bookCenterX += (bookTargetX - bookCenterX) * (1 - Math.exp(-centerRate * dtSec));
-      if (Math.abs(bookTargetX - bookCenterX) < 0.0005) bookCenterX = bookTargetX;
-    }
-    bookPivot.position.x = bookCenterX;
-    const centerMoving = bookCenterX !== bookTargetX;
-
-    // Motion-Primitives Spring Tilt on Closed Hardcover (`rotationFactor = 9.5`, `isReverse = true`)
-    const tiltMoving = stepTiltSpring(tiltSpring, dtSec);
-    const maxRad = (9.5 * Math.PI) / 180;
-    tiltGroup.rotation.x = tiltSpring.y * maxRad;
-    tiltGroup.rotation.z = -tiltSpring.x * maxRad;
-    tiltGroup.position.y = tiltSpring.hover * 0.42 - inspection.center;
-    const rotating = inspection.step(dtSec, reducedMotionMq.matches);
-    const lift = inspection.place(COVER_W * (0.5 + openOnly * 0.5), COVER_H * 0.5, scale);
-
     // Only bridge settled stacks. Thicker editions expose the cut even at rest.
     const closed = currentSpread === 0 || currentSpread === MAX_SPREAD;
-    if (!dragFlip && !isAnimatingBook() && (closed || inspection.active || size.paper > 0.1)) {
+    if (!motion.dragging && !motion.isAnimatingBook() && (closed || motion.inspecting || size.paper > 0.1)) {
       const leftCount = clamp(currentSpread - 1, 0, paperSheets.length);
       const leftY = frontCoverPivot.position.y - endpaperLeftMesh.position.y;
       const rightY = backCoverPivot.position.y + (backCoverP ? -1 : 1) * endpaperRightMesh.position.y;
@@ -1718,18 +963,15 @@ export async function mountPassportScene3D(
 
     // Grounded ambient occlusion shadow adapts to closed vs open footprint and tilt lift
     const footprintW = lerp(1, 1.92, openOnly);
-    const liftSpread = 1 + tiltSpring.hover * 0.08 + lift * 0.1;
+    const liftSpread = 1 + hover * 0.08 + lift * 0.1;
     contactShadowMat.opacity = shadowOpacity / (1 + lift * 3);
     contactShadowMesh.scale.set(footprintW * liftSpread, 1, liftSpread);
     contactShadowMesh.position.x =
       bookCenterX + lerp(PAGE_W * 0.5, -PAGE_W * 0.5, backCoverP) * (1 - openOnly) + 0.09;
-    contactShadowMesh.position.z = 0.09 + tiltSpring.hover * 0.06;
-
-    const needsMoreFrames =
-      frontMoving || backMoving || sheetsMoving || centerMoving || tiltMoving || rotating || zoom !== targetZoom;
+    contactShadowMesh.position.z = 0.09 + hover * 0.06;
 
     // Refresh shadow map ONLY when book geometry/pose changed (skip on pure texture redraws)
-    if (shadowDirty || wasZooming || needsMoreFrames || dragFlip !== null) {
+    if (shadowDirty || wasZooming || needsMoreFrames || motion.dragging) {
       keyLight.shadow.needsUpdate = true;
       shadowDirty = false;
     }
@@ -1775,7 +1017,7 @@ export async function mountPassportScene3D(
   const onVisibility = () => {
     if (document.hidden) {
       setClockActive?.(false);
-      cancelDeskDrag();
+      motion.cancelGesture();
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
@@ -1846,7 +1088,7 @@ export async function mountPassportScene3D(
       if (typeof targetSpread !== 'number') return;
       // Browser Back may already have restored a different Passport spread.
       const target = parseHashSpread() ?? targetSpread;
-      if (target !== currentSpread) goToSpread(target);
+      if (target !== motion.spread) goToSpread(target);
       updateHash(target, slug);
     },
     clearEntryStamp() {
@@ -1862,12 +1104,9 @@ export async function mountPassportScene3D(
     triggerProject,
     triggerCopyEmail,
     setKeyboardFocus,
-    getSpread: () => currentSpread,
-    setZoom(percent) {
-      if (!Number.isFinite(percent)) return;
-      targetZoom = clamp(percent, zoomRange.min, zoomRange.max) / 100;
-      invalidate(true);
-    },
+
+    getSpread: () => motion.spread,
+    setZoom: motion.setZoom,
     sfx,
     destroy() {
       if (disposed) return;
@@ -1876,7 +1115,7 @@ export async function mountPassportScene3D(
       setClockActive?.(false);
       window.clearTimeout(entryTimer);
       window.clearTimeout(copyTimer);
-      window.clearTimeout(wheelResetTimer);
+      motion.destroy();
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
@@ -1884,16 +1123,7 @@ export async function mountPassportScene3D(
       resizeObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener('close', onDialogClose, true);
-      window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('hashchange', onHashChange);
-      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
-      renderer.domElement.removeEventListener('pointermove', onPointerMove);
-      renderer.domElement.removeEventListener('pointerup', onPointerUp);
-      renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
-      renderer.domElement.removeEventListener('lostpointercapture', onPointerCancel);
-      window.removeEventListener('blur', onWindowBlur);
-      renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
-      renderer.domElement.removeEventListener('wheel', onWheel);
 
       keyLight.shadow.dispose();
       envRT?.dispose();
