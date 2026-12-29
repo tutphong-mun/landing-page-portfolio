@@ -1,12 +1,56 @@
-# HANDOFF — Tutphong Portfolio v3.0 · รับช่วงชั่วคราวโดย AGY
+# HANDOFF — Tutphong Portfolio v3.0 · ส่งคืนงานให้ Codex (หลัง CP09.2A.12)
 
-_Last updated 2026-12-29 (Asia/Bangkok) · Desktop A5 ผ่าน CP09.2A.12 (Foley, Light-Only, Clean Print & Liquid Glass UI) · Branch `dev-3.0-codex` · ผู้รับช่วง AGY_
+_Last updated 2026-12-29 (Asia/Bangkok) · Desktop A5 ผ่าน CP09.2A.12 และ Push ขึ้น `origin/dev-3.0-codex` แล้ว · ฐานโค้ดล่าสุด `adac534` · สิทธิ์เขียนคืนให้ **Codex**_
 
-> **เปิด worktree ข้างล่างบน Mac เครื่องนี้ก่อน** งาน A5 ตั้งแต่ .01 ถึง .11F รวมถึงเอกสารฉบับนี้ยังอยู่ใน working tree เท่านั้น GitHub ทั้งสอง branch ยังไม่มีงานชุดนี้ การ clone หรือ pull อย่างเดียวจะทำให้งานดูเหมือนหาย ห้ามเริ่มทำ A5 ซ้ำ
->
-> **สิทธิ์รอบนี้** ผู้ใช้ให้ AGY รับช่วงชั่วคราว เมื่อส่งเอกสารนี้แล้ว Codex หยุดเขียน AGY เป็นผู้เขียนคนเดียวสำหรับงานที่รับต่อใน worktree `dev-3.0-codex` ด้านล่าง กติกาเดิมเรื่อง AGY อ่านอย่างเดียวในบันทึกเก่าเป็นของรอบก่อน คง checkout หลัก `dev-3.0` แยกไว้ ผู้ใช้ยังไม่อนุมัติ stage, commit หรือ push และไม่มีคำสั่งให้ merge, rebase, deploy หรือเปลี่ยน default ของเว็บ
->
-> อ่านส่วน 0 นี้ก่อน ถ้าเวลาเหลือน้อยให้ใช้ [ขั้นตอนรับช่วง](#agy-start) และ [รายการไฟล์](#local-files) เป็นหลัก ส่วนประวัติด้านล่างเก็บลำดับเหตุการณ์และแผนเก่าไว้ คุยกับเจ้าของงานเป็นภาษาไทย
+> **สถานะล่าสุด (คืนงานจาก AGY → Codex)**
+> - **Worktree:** `/Users/macbook/.codex/worktrees/dev-3.0-codex/landing-page-portfolio`
+> - **Branch / HEAD:** `dev-3.0-codex` synced `0/0` กับ `origin/dev-3.0-codex` (working tree สะอาด ไม่เหลือไฟล์ค้าง)
+> - **สิทธิ์รอบนี้:** AGY หยุดเขียนแล้วและคืนสิทธิ์ single-writer ให้ **Codex** บน `dev-3.0-codex` (checkout หลัก `dev-3.0` ที่ `/Users/macbook/Documents/🐰 My Space/Vibe Code/Antigravity/landing-page-portfolio` คงอยู่ที่ `06167b1` พร้อม 3 ไฟล์ v2 เดิม ไม่ถูกแตะ)
+> - **Dev Server:** รันอยู่ที่ `http://127.0.0.1:4324/` (`pid 21855` ณ เวลาส่งคืน)
+> - **Commit ที่ AGY ทำต่อจากฐาน `d335e37` (2 commits โค้ด + commit เอกสารส่งคืนนี้):**
+>   1. `01cb4c6` — รวมงาน 33 ไฟล์ของ `CP09.2A.01–11F` + อัปเกรดฟอนต์ (`Space Grotesk` / `Plus Jakarta Sans` / `IBM Plex Sans Thai`) + ลบ fake shadow รอบรูกระดาษ + เพิ่ม hover-lift ทั้ง CPU/GPU (ครึ่งความสูง) + ตั้งค่าเริ่มต้น `/` เป็น A5 Gunmetal พื้นดำ `#000000`
+>   2. `adac534` — `CP09.2A.12`: เสียง Foley จริง 2 ไฟล์, ล็อก Light Mode, Clean Print (`PCFSoftShadowMap` แก้ IGN shadow acne + Retina 2×), กระดาษ `0.25 mm`, ลบฟุตเตอร์/Fake Gutter, BG Solid 7 โปรเจคจากสีเฉลี่ยจริง, ปลดล็อก Shadow 100%, ขอบปก `2.75 mm` สมมาตร, ถอดปุ่ม Work, และ Liquid Glass UI + Bottom Nav 3 ก้อนแบบ fix width
+
+<a id="codex-resume"></a>
+
+## 0.0 สรุปคำตัดสินใจของเจ้าของงานที่ล็อกไว้แล้ว (ห้ามย้อนกลับโดยไม่ถาม)
+
+1. **Default หน้าแรก `/`:** เปิดมาเป็น **Desktop A5 Archival Binder (Gunmetal)** บนพื้นหลัง **สีดำล้วน (`#000000`)**
+2. **Light Mode เท่านั้น:** ล็อก `document.documentElement.dataset.theme = 'light'` ใน `src/layouts/Base.astro` และถอด `<ThemeToggle />` ออกจากทุกหน้าที่ใช้งาน (`index.astro`, `CaseStudyReaders.astro`, `PassportDesk.astro`) *(ห้ามแตะ `FullscreenStage.astro` ของ v2)*
+3. **เสียง Foley จริง (`public/audio/page-flip.mp3`, `public/audio/book-close.mp3`):**
+   - `flip`: `gain: 0.86` (-25%), `rate: 1.25` (+25% เร็วขึ้น), `offset: 0.41`
+   - `close`: `gain: 0.42`, `rate: 1`, `offset: 0.02`
+   - ปกแข็งเปิด **เงียบ** (ไม่มีเสียงกระดาษ), พลิกแผ่นในเล่น `flip`, ปิดปกเล่นเฉพาะ `close` (`book-motion.ts`)
+4. **Clean Print & Shadow (`archive-studio.ts`, `archive-print.ts`, `archive-scene.ts`, `archive-inserts.ts`):**
+   - ใช้ `T.PCFSoftShadowMap` + `bias: -0.00025`, `normalBias: 0.012` (ห้ามกลับไปใช้ `PCFShadowMap` ที่เกิดลายทแยง IGN shadow acne บนหน้ากระดาษ/แท็บ/สลิป)
+   - เนื้อกระดาษละเอียด `1024×1448` (`±26`) วาด **ใต้ตัวหนังสือ** (`overlay 0.10` / ID card `0.08`) ไม่ทับบนหมึก; `bumpScale = 0.0022` บนกระดาษ/ปกใน, ถอด `bumpMap` ออกจากแท็บแดงและสลิปบาร์โค้ด
+   - ความคม Retina: `SCALE = 2` (`1776×2520`), แท็บแดง `512×768`, สลิปและป้ายชื่อ `2×`, `anisotropy = 8`
+   - ไม่มี fake shadow รอบรูกระดาษ, ไม่มี Fake Gutter Shadow แนวสันห่วง, ไม่มีเส้นขอบหลอก 3 ด้าน, และไม่มีฟุตเตอร์/เลขหน้าล่าง
+5. **มิติเล่มและสีพื้นหน้าโปรเจค:**
+   - ความหนากระดาษ A5: **`0.25 mm`** (`archiveThickness` = `Math.min(0.005, size.step * 0.8)`) ซิงก์ทั้ง CPU, GPU/TSL, ขอบตัด และแท็บ
+   - ขอบปก A5: **`2.75 mm`** (`overhang: 0.055`) พร้อมกรอบ Gunmetal สมมาตรบนปกในขวา (`page 21`) และแท็บแดง `0.33` จัดศูนย์เลขทั้งฝั่งซ้าย-ขวา (`reverse ? 52 : 76`)
+   - BG ฝั่งรูปโปรเจคทั้ง 7 งาน: **สี Solid จากค่าเฉลี่ยจริงของรูป 3 ใบ** (`['#4c5965', '#445754', '#665859', '#596e77', '#3c494b', '#ced7cb', '#b6b2ab']`) แทนรูปซ้ำเดิม
+6. **UI & HUD (`index.astro`, `BookFormat.astro`, `ArchiveBackground.astro`, `CoverPicker.astro`):**
+   - มุมขวาบนเหลือเฉพาะ **Sound + `EN/TH`** (ถอดปุ่ม `Work` และ Dark Mode ออกแล้ว)
+   - Bottom Nav แยกเป็น **3 ก้อนลอย**: ปุ่มลูกศรวงกลมซ้าย (`42×42`), กล่องชื่อหน้าความกว้างคงที่ (`248×42`), ปุ่มลูกศรวงกลมขวา (`42×42`)
+   - UI ลอยและ popover ทั้งหมดใช้ **Frosted Liquid Glass** (`--glass-surface` / `--glass-popover` / `--glass-blur` / `--glass-shadow`) อ่านง่ายทั้งบนพื้นดำ `#000000`, พื้นขาว `#ffffff` และพื้นโต๊ะลายต่างๆ
+   - เงาใบไม้/หน้าต่างใน Gunmetal ปลดล็อกเป็น **100% เต็มสเกล** (เอาตัวคูณ `.24` ออกแล้ว)
+7. **Hover-lift (`book-motion.ts`, `book-paper.ts`, `archive-bend.ts`):** แง้มปก/มุมกระดาษเบาๆ เมื่อ hover ฝั่งตรงข้าม (`COVER_PEEK = 0.034`, `SHEET_PEEK = 0.032`) รองรับ CPU + GPU/TSL, 0 idle frames เมื่อนิ่ง
+8. **ทิศทางงานศิลป์หากจะปรับเลย์เอาต์หน้าในเพิ่ม:** เจ้าของงานไม่ชอบเลย์เอาต์ที่เป็นระเบียบแบบ UX template เรียบๆ แต่อยากได้ฟีลสนุก เท่ เป็นตัวเองตามโฟลเดอร์อ้างอิง `/Users/macbook/Documents/🐰 My Space/Vibe Code/Antigravity/URL Portfolio Website/webfolio 3.0/03 Book References/03 Archival Binder`
+
+### ไฟล์ที่ AGY เพิ่ม/แก้นอกเหนือจากฐาน 33 ไฟล์ของ Codex (เทียบจาก `d335e37..adac534`)
+- **ไฟล์ใหม่ 2 ไฟล์:** `public/audio/page-flip.mp3`, `public/audio/book-close.mp3`
+- **ไฟล์ tracked ที่แก้เพิ่ม 4 ไฟล์:** `src/layouts/Base.astro`, `src/lib/passport-sfx.ts`, `src/components/CaseStudyReaders.astro`, `src/components/passport/PassportDesk.astro`
+- **ไฟล์ในชุดฐาน 33 ไฟล์ที่ AGY ปรับต่อ:** `HANDOFF.md`, `scripts/test-book-motion.mjs`, `scripts/test-archive-backgrounds.mjs`, `src/data/archive-backgrounds.ts`, `src/data/book-format.ts`, `src/pages/index.astro`, `src/components/passport/{ArchiveBackground,BookFormat,CoverPicker}.astro`, `src/lib/passport3d/{archive-inserts,archive-print,archive-scene,archive-studio,archive-bend,archive-hardware,book-motion,book-paper}.ts`
+- **ผลตรวจล่าสุด ณ `adac534`:** `node --test scripts/test-*.mjs` ผ่าน **41/41**, `npm run build` ผ่าน (`dist/index.html`, `dist/passport/index.html`, `dist/audio/*.mp3`), live WebGPU QA (CPU + GPU/TSL) บนพื้นดำ/ขาว/Blueprint ไร้ console error
+- **ข้อสังเกตเล็กที่ยังเปิดไว้ (pre-existing / minor):**
+  - แท็บ `07` มีจังหวะโผล่ฝั่งตรงข้ามแวบหนึ่งหลังกระโดด hash เร็วๆ
+  - เคยพบการกด `B` สลับ `CPU → GPU` ที่ `#passport-k2o` ทำ hash หลุด 1 ครั้งในการทดสอบรอบก่อน (`GPU → CPU` คง hash ปกติ)
+  - งานที่เหลือตามแผน: รีวิวเลย์เอาต์สร้างสรรค์/เนื้อหา EN/TH และ Case Study 7 งาน (`CP11`–`CP13`), **Mobile A5** (`CP14` 11 หน้า Opt C), และวัด Performance / Safari QA / Integration ขึ้น `main` (`CP15`)
+
+---
+
+> _หมายเหตุ: ข้อ 0.1–0.8 ด้านล่างเก็บประวัติใบส่งต่อจาก Codex ณ 22 ธ.ค. 2026 ไว้เพื่ออ้างอิงโครงสร้างโค้ดและกติกา — ให้ยึดสถานะ Git, HEAD และข้อตัดสินใจล่าสุดในส่วนบน (0.0) เป็นหลักครับ_
 
 <a id="agy-start"></a>
 
