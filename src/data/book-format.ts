@@ -53,7 +53,7 @@ export const formats = {
     closedScale: 0.86, openedScale: 1.07,
   },
   a5: {
-    name: 'A5', width: 2.96, height: 4.2, overhang: 0.052,
+    name: 'A5', width: 2.96, height: 4.2, overhang: 0.055,
     coverThickness: 0.024, spineThickness: 0.20, cornerRadius: 0.05,
     closedScale: 1, openedScale: 1,
   },

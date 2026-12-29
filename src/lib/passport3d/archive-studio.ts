@@ -9,8 +9,8 @@ function noise(seed: number) {
 // Heights stay linear. Surface colour and microrelief do not share a gamma curve.
 function relief(metal: boolean) {
   const c = document.createElement('canvas');
-  const w = (c.width = metal ? 1024 : 768),
-    h = (c.height = metal ? 1536 : 1088);
+  const w = (c.width = metal ? 1024 : 1024),
+    h = (c.height = metal ? 1536 : 1448);
   const ctx = c.getContext('2d')!,
     rand = noise(metal ? 307 : 129);
   const pixels = ctx.createImageData(w, h);
@@ -19,28 +19,28 @@ function relief(metal: boolean) {
     for (let x = 0; x < w; x++) {
       if (metal && rand() < 0.018) brush = rand() - 0.5;
       const i = (y * w + x) * 4;
-      const n = metal ? 135 + brush * 104 + (rand() - 0.5) * 19 : 132 + (rand() + rand() - 1) * 75;
+      const n = metal ? 135 + brush * 104 + (rand() - 0.5) * 19 : 128 + (rand() + rand() - 1) * 26;
       pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = n;
       pixels.data[i + 3] = 255;
     }
   }
   ctx.putImageData(pixels, 0, 0);
   if (!metal) {
-    ctx.lineWidth = 0.76;
-    for (let i = 0; i < 15900; i++) {
+    ctx.lineWidth = 0.55;
+    for (let i = 0; i < 7500; i++) {
       const x = rand() * w,
         y = rand() * h,
-        dx = rand() * 12 - 6,
-        dy = rand() * 9 - 4.5;
+        dx = rand() * 10 - 5,
+        dy = rand() * 8 - 4;
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.quadraticCurveTo(x + dx / 2 + rand() - 0.5, y + dy / 2 + rand() - 0.5, x + dx, y + dy);
-      ctx.strokeStyle = i % 2 ? '#e4e4e4ab' : '#22222299';
+      ctx.strokeStyle = i % 2 ? '#ededed48' : '#6c68602e';
       ctx.stroke();
     }
   }
   const t = new T.CanvasTexture(c);
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
 }
 
@@ -88,7 +88,8 @@ export function createArchiveStudio(scene: T.Scene, renderer: T.WebGPURenderer, 
   const metal = relief(true),
     paper = relief(false);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFShadowMap;
+  // Deterministic 9-tap hardware PCF avoids WebGPU IGN diagonal self-shadow striping on flat paper.
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
   const key = new T.DirectionalLight(0xfff7ee, 2.15);
   key.position.set(-4.3, 10, -4.8);
   key.castShadow = true;
@@ -102,8 +103,8 @@ export function createArchiveStudio(scene: T.Scene, renderer: T.WebGPURenderer, 
     far: 22,
   });
   key.shadow.camera.updateProjectionMatrix();
-  key.shadow.bias = -0.00014;
-  key.shadow.normalBias = 0.003;
+  key.shadow.bias = -0.00025;
+  key.shadow.normalBias = 0.012;
   const fill = new T.HemisphereLight(0xf9faff, 0xd8cfc0, 1.11);
   const rim = new T.DirectionalLight(0xd5e5ff, 0.49);
   rim.position.set(5, 1.75, -2.3);

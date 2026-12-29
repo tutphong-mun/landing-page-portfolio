@@ -19,7 +19,6 @@ import BookFlipbook from './BookFlipbook.astro';
 import PersonalityCast from './PersonalityCast.astro';
 import PosterDeck from './PosterDeck.astro';
 import ImageCompare from './ImageCompare.tsx';
-import ThemeToggle from './ThemeToggle.astro';
 import { projects as catalog, type Project } from '../data/projects';
 import { caseStudies } from '../data/caseStudies';
 import { tools } from '../data/site';
@@ -119,7 +118,6 @@ const projects: ReaderProject[] = selection?.map(({ slug, title }) => {
                       <span class="cs-lc-en">EN</span><span class="cs-lc-th">TH</span>
                     </span>
                   </button>
-                  <ThemeToggle compact />
                 </div>
               </div>
 
@@ -190,7 +188,6 @@ const projects: ReaderProject[] = selection?.map(({ slug, title }) => {
                       <span class="cs-lc-en">EN</span><span class="cs-lc-th">TH</span>
                     </span>
                   </button>
-                  <ThemeToggle compact />
                 </div>
               </header>
             )}

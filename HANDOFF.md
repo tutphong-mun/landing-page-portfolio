@@ -1,6 +1,6 @@
 # HANDOFF — Tutphong Portfolio v3.0 · รับช่วงชั่วคราวโดย AGY
 
-_Last updated 2026-12-22 (Asia/Bangkok) · Desktop A5 ผ่าน CP09.2A.11F ในเครื่อง · ฐาน Git `d335e37` · ผู้รับช่วง AGY_
+_Last updated 2026-12-29 (Asia/Bangkok) · Desktop A5 ผ่าน CP09.2A.12 (Foley, Light-Only, Clean Print & Liquid Glass UI) · Branch `dev-3.0-codex` · ผู้รับช่วง AGY_
 
 > **เปิด worktree ข้างล่างบน Mac เครื่องนี้ก่อน** งาน A5 ตั้งแต่ .01 ถึง .11F รวมถึงเอกสารฉบับนี้ยังอยู่ใน working tree เท่านั้น GitHub ทั้งสอง branch ยังไม่มีงานชุดนี้ การ clone หรือ pull อย่างเดียวจะทำให้งานดูเหมือนหาย ห้ามเริ่มทำ A5 ซ้ำ
 >
@@ -239,6 +239,19 @@ M = tracked ที่แก้จาก `d335e37` แต่ยังไม่ st
 ## บันทึกเทคนิคย้อนหลังและแผนระยะยาว
 
 เรียง checkpoint ล่าสุดก่อน สถานะการทดสอบและขั้นถัดไปในแต่ละรายการเป็นของวันที่บันทึก ให้ใช้ข้อ 0.1–0.8 เป็นสถานะปัจจุบัน
+
+**CP09.2A.12 · 2026-12-29 · Desktop A5 Polish, Real Foley, Light-Only, Clean Print & Liquid Glass UI** ฐาน `01cb4c6` บน `dev-3.0-codex` (โดย AGY)
+
+- **เสียง Foley จริง (`public/audio/page-flip.mp3`, `public/audio/book-close.mp3`, `src/lib/passport-sfx.ts`, `src/lib/passport3d/book-motion.ts`):** โหลดและ decode เสียงจริงผ่าน Web Audio API (คง synth fallback เดิม), เสียงพลิกกระดาษลดความดัง 25% (`gain: 0.86`) และเร่งเร็วขึ้น 25% (`rate: 1.25`), หน้าปกแข็งเงียบตอนเปิดและเล่นเฉพาะเสียง `close` ตอนปิดเล่ม พร้อมอัปเดตเทสต์ใน `scripts/test-book-motion.mjs`
+- **Light Mode เท่านั้น (`src/layouts/Base.astro`, `src/pages/index.astro`, `src/components/CaseStudyReaders.astro`, `src/components/passport/PassportDesk.astro`):** ล็อก `dataset.theme = 'light'` และถอดปุ่ม `<ThemeToggle />` ออกจากทุกหน้าที่ใช้งาน (ไม่แตะไฟล์ v2)
+- **Clean Print & Retina (`archive-studio.ts`, `archive-print.ts`, `archive-scene.ts`, `archive-inserts.ts`):** เปลี่ยน `PCFShadowMap` → `PCFSoftShadowMap` (`bias: -0.00025`, `normalBias: 0.012`) แก้ลายทแยง IGN Shadow Acne บนหน้ากระดาษ/แท็บ/สลิปบาร์โค้ดทั้งหมด, ย้ายเนื้อกระดาษละเอียด `1024×1448` ไปไว้ใต้หมึก, ลด `bumpScale` เหลือ `0.0022` (ถอด bump จากแท็บแดงและสลิปบาร์โค้ด), อัปคม `SCALE = 2` (`1776×2520`), แท็บแดง `512×768`, สลิปและป้ายชื่อ `2×` พร้อม `anisotropy = 8`
+- **รูปเล่มและงานพิมพ์ A5 (`book-paper.ts`, `book-format.ts`, `archive-print.ts`, `archive-inserts.ts`, `archive-hardware.ts`):** ลดความหนากระดาษจาก `0.40 mm` เหลือ `0.25 mm` (`0.005` หน่วย, ซิงก์ทั้ง CPU และ GPU/TSL), ลบฟุตเตอร์/เลขหน้าล่างและ Fake Gutter Shadow + เส้นขอบหลอก 3 ด้าน, เปลี่ยน BG ฝั่งรูปทั้ง 7 โปรเจคเป็นสี Solid จากค่าเฉลี่ยสีจริงของรูป 3 ใบ (`#4c5965`, `#445754`, `#665859`, `#596e77`, `#3c494b`, `#ced7cb`, `#b6b2ab`), ปรับขอบปกเป็น `2.75 mm` (`overhang: 0.055`) พร้อมกรอบ Gunmetal สมมาตรบนปกในขวา (`page 21`) และจัดศูนย์เลขแท็บแดงทั้งสองฝั่ง
+- **HUD & Liquid Glass (`index.astro`, `BookFormat.astro`, `ArchiveBackground.astro`, `CoverPicker.astro`):** ปลดล็อกเงาใบไม้/หน้าต่างใน Gunmetal เป็น 100% เต็มสเกล, ถอดปุ่ม `Work` ออกจากมุมขวาบน, แบ่ง Bottom Nav เป็น 3 ก้อนลอยแยก `[‹ 42×42]` `[ชื่อหน้าคงที่ 248×42]` `[› 42×42]` และอัปเกรด UI ลอยทั้งหมดเป็น Frosted Liquid Glass ที่อ่านง่ายทั้งบนพื้นดำ (`#000000`), พื้นขาว (`#ffffff`) และพื้นโต๊ะลายต่างๆ
+- **การตรวจ:** ผ่าน `tsc --noEmit`, `node --test scripts/test-*.mjs` (41/41), `npm run build` และตรวจ live WebGPU (CPU + GPU/TSL) ไร้ console error
+
+**CP09.2A.11F+ · 2026-12-22 · Checkpoint `01cb4c6` บน `origin/dev-3.0-codex`** (โดย AGY)
+
+- เก็บงานฐาน 33 ไฟล์จาก `CP09.2A.01–11F` ขึ้น `origin/dev-3.0-codex` พร้อมอัปเกรดฟอนต์ (`Space Grotesk`, `Plus Jakarta Sans`, `IBM Plex Sans Thai`), ลบ fake shadow รอบรูกระดาษ, เพิ่ม hover-lift ทั้ง CPU/GPU (ครึ่งความสูง) และตั้งค่าเริ่มต้น `/` เป็น A5 Gunmetal บนพื้นดำ `#000000`
 
 **CP09.2A.11F · 2026-12-21 · เลือกพื้นหลัง Desktop A5** ฐาน `d335e37` ใน worktree `dev-3.0-codex` ยังไม่ commit หรือ deploy
 

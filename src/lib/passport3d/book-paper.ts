@@ -188,8 +188,9 @@ export const bends = Array.from({ length: SEG_X }, (_, i) => {
 // Shared inputs for the CPU surface and the TSL vertex shader.
 export const GRIP_CURVE = 0.21;
 // The faces, moving perimeter and shader must agree on the stock gauge.
+// 1 scene unit = 50 mm -> 0.005 = 0.25 mm (~220 gsm archival stock).
 export function archiveThickness(size: BookSize) {
-  return size.step * 0.8;
+  return Math.min(0.005, size.step * 0.8);
 }
 
 export function bendPose(p: number, open: number, load: number, grip?: number, recoil = 0) {

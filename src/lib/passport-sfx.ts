@@ -10,7 +10,7 @@
  * AudioContext is lazily created & unlocked strictly on user gesture.
  */
 
-export type PassportSfxEvent = 'flip' | 'stamp' | 'hover' | 'copy';
+export type PassportSfxEvent = 'flip' | 'close' | 'stamp' | 'hover' | 'copy';
 
 export interface PassportSfxApi {
   readonly enabled: boolean;
@@ -21,6 +21,20 @@ export interface PassportSfxApi {
 }
 
 const SOUND_STORAGE_KEY = 'pp-sound';
+const BASE_URL = (
+  (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'
+).replace(/\/?$/, '/');
+
+type SampleEvent = 'flip' | 'close';
+const SAMPLE_CONFIG: Record<
+  SampleEvent,
+  { url: string; offset: number; gain: number; rate: number; pitchJitter: number }
+> = {
+  // page-flip.mp3 has ~469ms leading silence; trim dead air, play 25% faster and 25% softer.
+  flip: { url: `${BASE_URL}audio/page-flip.mp3`, offset: 0.41, gain: 0.86, rate: 1.25, pitchJitter: 0.06 },
+  // book-close.mp3 peaks sharply at -2.9 dB (~143ms); trim 20ms and balance gain with paper flip.
+  close: { url: `${BASE_URL}audio/book-close.mp3`, offset: 0.02, gain: 0.42, rate: 1, pitchJitter: 0.05 },
+};
 
 function createPinkNoiseBuffer(ctx: AudioContext, durationSec: number): AudioBuffer {
   const length = Math.max(1, Math.floor(ctx.sampleRate * durationSec));
@@ -57,12 +71,45 @@ export function createPassportSfx(): PassportSfxApi {
 
   const listeners: Record<PassportSfxEvent, Set<() => void>> = {
     flip: new Set(),
+    close: new Set(),
     stamp: new Set(),
     hover: new Set(),
     copy: new Set(),
   };
 
   let audioCtx: AudioContext | null = null;
+  const rawDownloads: Partial<Record<SampleEvent, Promise<ArrayBuffer | null>>> = {};
+  const decodedSamples: Partial<Record<SampleEvent, AudioBuffer>> = {};
+  const decodeInFlight: Partial<Record<SampleEvent, Promise<AudioBuffer | null>>> = {};
+
+  const fetchSampleRaw = (event: SampleEvent): Promise<ArrayBuffer | null> => {
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    rawDownloads[event] ??= fetch(SAMPLE_CONFIG[event].url)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .catch(() => null);
+    return rawDownloads[event]!;
+  };
+
+  const decodeSample = (event: SampleEvent, ctx: AudioContext): Promise<AudioBuffer | null> => {
+    if (decodedSamples[event]) return Promise.resolve(decodedSamples[event]!);
+    decodeInFlight[event] ??= fetchSampleRaw(event)
+      .then((raw) => (raw ? ctx.decodeAudioData(raw.slice(0)) : null))
+      .then((buf) => {
+        if (buf) decodedSamples[event] = buf;
+        return buf;
+      })
+      .catch(() => null);
+    return decodeInFlight[event]!;
+  };
+
+  const preloadSamples = (ctx?: AudioContext | null) => {
+    for (const event of ['flip', 'close'] as const) {
+      if (ctx) void decodeSample(event, ctx);
+      else void fetchSampleRaw(event);
+    }
+  };
+
+  if (enabled) preloadSamples(null);
 
   const ensureAudioCtx = (): AudioContext | null => {
     if (typeof window === 'undefined') return null;
@@ -80,7 +127,34 @@ export function createPassportSfx(): PassportSfxApi {
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
     }
+    preloadSamples(audioCtx);
     return audioCtx;
+  };
+
+  const playSample = (event: SampleEvent): boolean => {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return false;
+    const buffer = decodedSamples[event];
+    if (!buffer) return false;
+    try {
+      const { offset, gain: level, rate, pitchJitter } = SAMPLE_CONFIG[event];
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.playbackRate.value = rate * (1 + (Math.random() - 0.5) * pitchJitter);
+
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+      // Short 6ms fade-in avoids any click when starting mid-file past leading silence.
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(level, now + 0.006);
+
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now, Math.min(offset, Math.max(0, buffer.duration - 0.05)));
+      return true;
+    } catch {
+      return false;
+    }
   };
 
   const playSynth = (event: PassportSfxEvent) => {
@@ -124,6 +198,19 @@ export function createPassportSfx(): PassportSfxApi {
         whooshGain.connect(ctx.destination);
         whoosh.start(now + 0.05);
         whoosh.stop(now + 0.21);
+      } else if (event === 'close') {
+        // Fallback low hardcover close thud when sample is still loading
+        const thud = ctx.createOscillator();
+        const g = ctx.createGain();
+        thud.type = 'triangle';
+        thud.frequency.setValueAtTime(140, now);
+        thud.frequency.exponentialRampToValueAtTime(42, now + 0.095);
+        g.gain.setValueAtTime(0.28, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+        thud.connect(g);
+        g.connect(ctx.destination);
+        thud.start(now);
+        thud.stop(now + 0.12);
       } else if (event === 'stamp') {
         // Mechanical rubber-stamp double-thud: pad contact + desk settle
         const thud1 = ctx.createOscillator();
@@ -249,6 +336,8 @@ export function createPassportSfx(): PassportSfxApi {
             cb();
           } catch {}
         });
+      } else if ((event === 'flip' || event === 'close') && playSample(event)) {
+        return;
       } else {
         playSynth(event);
       }

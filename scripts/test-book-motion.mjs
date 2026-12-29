@@ -48,6 +48,7 @@ function fixture(t, format, reduced = false) {
   frontBoardMesh.position.set(size.coverW / 2, size.spineThickness, 0);
   bookGroup.add(frontBoardMesh);
   const changes = [];
+  const sounds = [];
   const motion = createBookMotion({
     size,
     canvas,
@@ -57,7 +58,7 @@ function fixture(t, format, reduced = false) {
     frontBoardMesh,
     backBoardMesh: frontBoardMesh,
     gutter: format === 'a5' ? binding.gutter : 0,
-    sfx: { play() {} },
+    sfx: { play: (event) => sounds.push(event) },
     invalidate() {},
     clearHover() {},
     onHover: () => false,
@@ -85,7 +86,7 @@ function fixture(t, format, reduced = false) {
     canvas.dispatchEvent(event);
   };
   frame();
-  return { motion, frame, pointer, paperSheets, changes };
+  return { motion, frame, pointer, paperSheets, changes, sounds };
 }
 
 for (const id of ['passport', 'a5']) {
@@ -595,4 +596,40 @@ test('A5 hover-peek stays off under reduced motion', (t) => {
   const state = frame();
   assert.equal(paperSheets[2].hover, undefined);
   assert.equal(state.needsMoreFrames, false);
+});
+
+test('paper turns play flip, rigid cover open is silent, and cover close plays close', (t) => {
+  const { motion, sounds } = fixture(t, 'a5', true);
+  // Opening rigid front cover alone produces no paper flip sound
+  motion.goToSpread(1);
+  assert.deepEqual(sounds, []);
+
+  // Turning an inner paper sheet plays flip
+  motion.goToSpread(2);
+  assert.deepEqual(sounds, ['flip']);
+  sounds.length = 0;
+
+  // Closing front cover from spread 1 plays only close
+  motion.goToSpread(1, true);
+  motion.goToSpread(0);
+  assert.deepEqual(sounds, ['close']);
+  sounds.length = 0;
+
+  // Closing back cover from final open spread plays only close; opening back cover alone is silent
+  motion.goToSpread(10, true);
+  motion.goToSpread(11);
+  assert.deepEqual(sounds, ['close']);
+  sounds.length = 0;
+  motion.goToSpread(10);
+  assert.deepEqual(sounds, []);
+
+  // Multi-spread close cascades paper first, then closes the cover
+  motion.goToSpread(4, true);
+  motion.goToSpread(0);
+  assert.deepEqual(sounds, ['flip', 'close']);
+  sounds.length = 0;
+
+  // Jumping straight from cover into inner spreads plays flip for the paper sheets
+  motion.goToSpread(3);
+  assert.deepEqual(sounds, ['flip']);
 });

@@ -20,11 +20,12 @@ const { width: w, height: h } = formats.a5;
 
 const last = nav.length - 1;
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
-function numberTexture(n: number) {
+function numberTexture(n: number, reverse = false) {
   const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 192;
+  c.width = 512;
+  c.height = 768;
   const ctx = c.getContext('2d')!;
+  ctx.scale(4, 4);
   ctx.fillStyle = reds[n - 1];
   ctx.fillRect(0, 0, 128, 192);
   const edge = ctx.createLinearGradient(0, 0, 0, 192);
@@ -35,11 +36,13 @@ function numberTexture(n: number) {
   ctx.fillStyle = edge;
   ctx.fillRect(0, 0, 128, 192);
   ctx.fillStyle = n > 3 ? 'white' : '#251611';
-  ctx.font = 'bold 48px monospace';
+  ctx.font = '700 48px ui-monospace, Menlo, monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(String(n).padStart(2, '0'), 71, 111);
+  // Center digits in the exposed tab strip beyond the 2.75 mm cover overhang on both sides.
+  ctx.fillText(String(n).padStart(2, '0'), reverse ? 52 : 76, 111);
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
+  t.anisotropy = 8;
   return t;
 }
 
@@ -66,7 +69,7 @@ function punchedPaper(back: boolean) {
     ctx.fill();
   }
   const map = new T.CanvasTexture(canvas);
-  map.anisotropy = 4;
+  map.anisotropy = 8;
   return map;
 }
 
@@ -107,7 +110,7 @@ export async function mountArchive(
   const hardware = makeHardware(book, size, envMap, DOTTED_T);
   const label = new T.CanvasTexture(nameplate());
   label.colorSpace = T.SRGBColorSpace;
-  label.anisotropy = 4;
+  label.anisotropy = 8;
   const add = (parent: T.Object3D, g: T.BufferGeometry, m: T.Material, x = 0, y = 0, z = 0) => {
     const obj = new T.Mesh(g, m);
     obj.position.set(x, y, z);
@@ -142,11 +145,11 @@ export async function mountArchive(
     prints.set(page, print);
     const t = new T.CanvasTexture(print.canvas);
     t.colorSpace = T.SRGBColorSpace;
-    t.anisotropy = 4;
+    t.anisotropy = 8;
     mat.map = t;
     if (print.finish) {
       const coat = new T.CanvasTexture(print.finish);
-      coat.anisotropy = 4;
+      coat.anisotropy = 8;
       mat.roughnessMap = mat.bumpMap = coat;
     }
     mat.needsUpdate = true;
@@ -189,12 +192,12 @@ export async function mountArchive(
             envMapIntensity: 1.34,
           })
         : new T.MeshPhysicalMaterial({
-            roughness: 0.84,
+            roughness: 0.9,
             bumpMap: studio.paper,
-            bumpScale: 0.011,
-            specularIntensity: 0.33,
+            bumpScale: 0.0022,
+            specularIntensity: 0.18,
             envMap,
-            envMapIntensity: 0.12,
+            envMapIntensity: 0.1,
           });
       if (sign < 0) mat.side = T.BackSide;
       const face = add(body, surfaceFor(sign < 0), mat, 0, 0, (sign * binding.depth) / 2);
@@ -226,12 +229,12 @@ export async function mountArchive(
       new T.MeshPhysicalMaterial({
         alphaMap,
         alphaTest: 0.5,
-        roughness: 0.86,
+        roughness: 0.9,
         bumpMap: studio.paper,
-        bumpScale: 0.011,
+        bumpScale: 0.0022,
         envMap,
-        envMapIntensity: 0.11,
-        specularIntensity: 0.32,
+        envMapIntensity: 0.1,
+        specularIntensity: 0.18,
         metalness: 0,
       });
     const front = material(rightMask),
@@ -253,8 +256,10 @@ export async function mountArchive(
         extension: 0,
         place: attachSheetTab(sheet, tag, 0.5 - (1.68 - (tab - 1) * 0.56) / h),
       });
-      const map = numberTexture(tab);
-      tabMaps.add(map);
+      const frontMap = numberTexture(tab, false);
+      const backMap = numberTexture(tab, true);
+      tabMaps.add(frontMap);
+      tabMaps.add(backMap);
       // The attachment is on the printed face. Straddle the stock so
       // the folded tab overlaps both faces by the same amount.
       const mid = -archiveThickness(size) / 2;
@@ -274,10 +279,8 @@ export async function mountArchive(
           tag,
           faceGeometry(outline(0.33, 0.5, 0.035), 0.33, 0.5),
           new T.MeshStandardMaterial({
-            map,
+            map: side > 0 ? frontMap : backMap,
             roughness: 0.56,
-            bumpMap: studio.paper,
-            bumpScale: 0.006,
             envMap,
             envMapIntensity: 0.35,
           }),

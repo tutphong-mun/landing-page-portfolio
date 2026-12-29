@@ -6,9 +6,11 @@ import { formats } from '../../data/book-format';
 import { DOTTED_T } from './passport-state';
 
 export const reds = ['#ff958b', '#ff796d', '#fd5748', '#ed352d', '#cf2224', '#ac1521', '#831324'];
+// Average RGB of each project's 3 mounted prints (dyed archival backing sheets).
+const workBg = ['#4c5965', '#445754', '#665859', '#596e77', '#3c494b', '#ced7cb', '#b6b2ab'];
 const W = 888,
   H = 1260,
-  SCALE = 1.5,
+  SCALE = 2,
   black = '#20201e',
   paper = '#f4f1e8',
   blue = '#193eee';
@@ -37,14 +39,17 @@ function brushed(c: CanvasRenderingContext2D, colors: string[]) {
 
 export function nameplate() {
   const canvas = document.createElement('canvas');
-  canvas.width = 880;
-  canvas.height = 127;
+  canvas.width = 1760;
+  canvas.height = 254;
   const c = canvas.getContext('2d')!;
   brushed(c, ['#c2c0b9', '#eeeae0', '#cecbc4', '#dcdad4']);
+  c.save();
+  c.scale(2, 2);
   c.font = `700 47px ${MONO}`;
   c.fillStyle = '#292a2d';
   c.textAlign = 'center';
   c.fillText('TUTPHONG // ARCHIVE 04', 440, 81, 706);
+  c.restore();
   return canvas;
 }
 
@@ -285,6 +290,11 @@ export function ink(page: number, th: boolean, grain: HTMLCanvasElement, invalid
       coat(-356, -500, 712, 1000, 109, 91);
       rect(-335, -472, 672, 954, '#20212769');
       rect(-333, -475, 666, 950, paper);
+      c.save();
+      c.globalCompositeOperation = 'overlay';
+      c.globalAlpha = 0.08;
+      c.drawImage(grain, -333, -475, 666, 950);
+      c.restore();
       coat(-333, -475, 666, 950, 158, 145);
       label('DESIGNER IDENTIFICATION       TP — 04', -300, -415, 22, black, 600, true);
       image(0, -300, -375, 600, 692, 0, false);
@@ -298,8 +308,12 @@ export function ink(page: number, th: boolean, grain: HTMLCanvasElement, invalid
       return;
     }
     if (page % 2 === 0 && work >= 0 && work < 7) {
-      image(0, 0, 0, W, H, 0, false);
-      rect(0, 0, W, H, '#0d111780');
+      rect(0, 0, W, H, workBg[work]);
+      c.save();
+      c.globalCompositeOperation = 'overlay';
+      c.globalAlpha = 0.08;
+      c.drawImage(grain, 0, 0, W, H);
+      c.restore();
       const layouts = [
         [
           [53, 117, 590, 836, -0.07],
@@ -345,8 +359,37 @@ export function ink(page: number, th: boolean, grain: HTMLCanvasElement, invalid
         tape(i === 0 ? 166 : 118, i === 0 ? 49 : 39);
         c.restore();
       });
-      label(num(page) + '   /   ' + archiveWorks[work][1].toUpperCase(), 65, 1200, 23, 'white', 600, true);
       return;
+    }
+    // Inside back metal board (page 21): expose the matching brushed gunmetal overhang
+    // around the mounted Contact sheet so left & right binder boards frame symmetrically.
+    if (page === 21) {
+      const { width, height, overhang } = formats.a5;
+      const insetR = (overhang * W) / (width + overhang);
+      const insetY = (overhang * H) / (height + 2 * overhang);
+      metal();
+      c.save();
+      c.shadowColor = '#08080b66';
+      c.shadowBlur = 10;
+      c.shadowOffsetX = 2;
+      c.shadowOffsetY = 3;
+      rect(0, insetY, W - insetR, H - insetY * 2, paper);
+      c.restore();
+      c.save();
+      c.beginPath();
+      c.rect(0, insetY, W - insetR, H - insetY * 2);
+      c.clip();
+      c.globalCompositeOperation = 'overlay';
+      c.globalAlpha = 0.1;
+      c.drawImage(grain, 0, 0, W, H);
+      c.restore();
+    } else {
+      // Fine cotton paper tooth strictly underneath the printed ink so typography stays crisp.
+      c.save();
+      c.globalCompositeOperation = 'overlay';
+      c.globalAlpha = 0.1;
+      c.drawImage(grain, 0, 0, W, H);
+      c.restore();
     }
     const heading =
       page === 3
@@ -361,9 +404,6 @@ export function ink(page: number, th: boolean, grain: HTMLCanvasElement, invalid
     label(heading, 96, 91, 23, black, 600, true);
     label('BANGKOK, TH', 637, 91, 22, black, 500, true);
     line(118);
-    line(1143);
-    label('TUTPHONG    /    ARCHIVE 04', 96, 1198, 22, black, 500, true);
-    label(num(page), 770, 1198, 23, black, 600, true);
     if (page === 3) {
       label(th ? profile.fullNameTh : 'Tutphong', 90, 262, 100);
       label(th ? 'ปั้น  /  Pun' : 'Mungkalakul', 90, 362, 100);
@@ -427,29 +467,11 @@ export function ink(page: number, th: boolean, grain: HTMLCanvasElement, invalid
       surface.setTransform(SCALE, 0, 0, SCALE, 0, 0);
       surface.save();
       surface.globalCompositeOperation = 'overlay';
-      surface.globalAlpha = 0.44;
+      surface.globalAlpha = 0.18;
       surface.drawImage(grain, 0, 0, W, H);
       surface.restore();
     }
-    if (page >= 2 && page <= 21) {
-      c.save();
-      c.globalCompositeOperation = 'overlay';
-      c.globalAlpha = page % 2 === 0 ? 0.11 : 0.33;
-      c.drawImage(grain, 0, 0, W, H);
-      c.restore();
-    }
     hardwareShade();
-    if (page === 1 || page === 22) return;
-    const left = page % 2 === 0;
-    const gutter = c.createLinearGradient(left ? W : 0, 0, left ? W - 82 : 82, 0);
-    gutter.addColorStop(0, '#15130f64');
-    gutter.addColorStop(0.18, '#17130d29');
-    gutter.addColorStop(0.55, '#17130d0f');
-    gutter.addColorStop(1, '#17130d00');
-    rect(0, 0, W, H, gutter);
-    rect(0, 0, W, 2, '#fffbf556');
-    rect(left ? 0 : W - 2, 0, 2, H, left ? '#fff8ed50' : '#2e241d33');
-    rect(0, H - 3, W, 3, '#24160b38');
   }
   draw();
   files.forEach((name, i) => {

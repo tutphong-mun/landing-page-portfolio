@@ -1,6 +1,5 @@
 ---
 import LangToggle from '../LangToggle.astro';
-import ThemeToggle from '../ThemeToggle.astro';
 import { PASSPORT_SPREADS } from '../../lib/passport-engine';
 
 const cols = Array.from({ length: 21 }, (_, i) => i + 1);
@@ -195,10 +194,6 @@ const rows = Array.from({ length: 11 }, (_, i) => i + 1);
 
       <div class="pp-control-wrap">
         <LangToggle variant="compact" />
-      </div>
-
-      <div class="pp-control-wrap">
-        <ThemeToggle compact />
       </div>
     </nav>
   </header>

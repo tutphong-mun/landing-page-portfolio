@@ -206,6 +206,7 @@ export function createBookMotion(options: BookMotionOptions) {
   let peekHeightTarget = 0;
   const peekInvMatrix = new THREE.Matrix4();
   const peekRay = new THREE.Ray();
+  let closeSoundTimer = 0;
 
   const clearPeek = (immediate = false) => {
     peekTarget = 0;
@@ -233,6 +234,8 @@ export function createBookMotion(options: BookMotionOptions) {
 
     clearHover();
     resetTiltSpring(tiltSpring, forceInstant);
+    window.clearTimeout(closeSoundTimer);
+    closeSoundTimer = 0;
 
     const prev = currentSpread;
     currentSpread = target;
@@ -293,9 +296,11 @@ export function createBookMotion(options: BookMotionOptions) {
       if (!forward && backCoverP > 0) nextTurn = Math.max(nextTurn, backAnimStart + 135);
     }
     const orderedSheets = forward ? paperSheets : [...paperSheets].reverse();
+    let turnedSheets = 0;
     orderedSheets.forEach((sheet) => {
       const shouldFlip = sheet.index < target ? 1 : 0;
       if (shouldFlip !== sheet.targetProgress || instant) {
+        if (prev !== target && shouldFlip !== sheet.targetProgress) turnedSheets++;
         startSheetTurn(sheet, shouldFlip, nextTurn);
         if (instant) {
           sheet.recoil = 0;
@@ -312,7 +317,20 @@ export function createBookMotion(options: BookMotionOptions) {
     }
 
     if (!forceInstant && prev !== target) {
-      sfx.play('flip');
+      const closingCover = target === 0 || target === MAX_SPREAD;
+      if (turnedSheets > 0) sfx.play('flip');
+      if (closingCover) {
+        if (instant) {
+          sfx.play('close');
+        } else {
+          const coverStart = target === 0 ? frontAnimStart : backAnimStart;
+          const delayMs = Math.max(0, Math.round(coverStart - now + 420));
+          closeSoundTimer = window.setTimeout(() => {
+            closeSoundTimer = 0;
+            sfx.play('close');
+          }, delayMs);
+        }
+      }
     }
 
     options.onSpread(currentSpread);
@@ -985,6 +1003,8 @@ export function createBookMotion(options: BookMotionOptions) {
 
     destroy() {
       window.clearTimeout(wheelResetTimer);
+      window.clearTimeout(closeSoundTimer);
+      closeSoundTimer = 0;
       window.removeEventListener('keydown', onKeyDown);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
