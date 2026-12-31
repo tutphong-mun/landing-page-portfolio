@@ -41,7 +41,7 @@ import ThemeToggle from './ThemeToggle.astro';
                 <Picture
                   name="about-portrait"
                   alt={`Portrait of ${profile.fullName}`}
-                  sizes="(min-width: 900px) 420px, 95vw"
+                  sizes="(min-width: 900px) 460px, 98vw"
                   loading="eager"
                 />
                 <span class="hero-glare" aria-hidden="true"></span>
@@ -271,7 +271,7 @@ import ThemeToggle from './ThemeToggle.astro';
   .hero-card {
     position: relative;
     margin: 0;
-    width: clamp(248px, 25vw, 286px);
+    width: clamp(273px, 27.5vw, 315px);
     transform-style: preserve-3d;
   }
 
@@ -299,8 +299,8 @@ import ThemeToggle from './ThemeToggle.astro';
     object-position: center top;
   }
   .hero-photo :global(img) {
-    transform-origin: 43% 7%;
-    transform: scale(1.4);
+    transform-origin: 43% 0%;
+    transform: translateY(5%) scale(1.4);
   }
 
   /* Soft pointer-following specular glare on 3D hover */
