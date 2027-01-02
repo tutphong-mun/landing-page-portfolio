@@ -1,0 +1,947 @@
+---
+// DEV-ONLY Identity & Logo Testing Switcher.
+// Remove this file and <DevLogoLab /> in src/pages/index.astro before merging to main.
+---
+
+<div class="dll-root" data-dev-logo-lab>
+  <div class="dll-panel" id="dll-panel" role="dialog" aria-label="Logo & font test controls" hidden>
+    <div class="dll-head">
+      <div class="dll-head-title">
+        <span class="dll-badge">DEV LAB</span>
+        <span class="dll-title">Logo &amp; Type Tester</span>
+      </div>
+      <div class="dll-head-actions">
+        <button type="button" class="dll-mini-btn" data-dll-copy title="Copy current setup">Copy</button>
+        <button type="button" class="dll-mini-btn" data-dll-reset title="Reset to default">Reset</button>
+        <button type="button" class="dll-close" data-dll-close aria-label="Close logo lab">×</button>
+      </div>
+    </div>
+
+    <!-- Mode Tabs -->
+    <div class="dll-tabs" role="tablist" aria-label="Logo style mode">
+      <button type="button" role="tab" class="dll-tab" data-dll-mode="text" aria-selected="true">Font Only</button>
+      <button type="button" role="tab" class="dll-tab" data-dll-mode="wordmark" aria-selected="false">Custom SVG</button>
+      <button type="button" role="tab" class="dll-tab" data-dll-mode="lockup" aria-selected="false">Mark + Type</button>
+    </div>
+
+    <div class="dll-body">
+      <!-- Accent & Quick Toggle Row -->
+      <div class="dll-row-between">
+        <span class="dll-label">Accent</span>
+        <div class="dll-seg" role="group" aria-label="Logo accent color">
+          <button type="button" class="dll-seg-btn" data-dll-accent="red" aria-pressed="true">Crimson</button>
+          <button type="button" class="dll-seg-btn" data-dll-accent="mono" aria-pressed="false">Mono</button>
+        </div>
+      </div>
+
+      <!-- Section: Custom SVG Wordmark (mode = wordmark) -->
+      <div class="dll-section" data-dll-sec="wordmark" hidden>
+        <div class="dll-label">Bespoke Wordmark (Space Grotesk SVG)</div>
+        <div class="dll-wm-list" data-dll-wm-list></div>
+      </div>
+
+      <!-- Section: Icon Mark Picker (mode = lockup) -->
+      <div class="dll-section" data-dll-sec="lockup" hidden>
+        <div class="dll-label">Icon Mark (Navbar + Live Favicon)</div>
+        <div class="dll-mark-grid" data-dll-mark-grid></div>
+        <div class="dll-slider-row">
+          <div class="dll-row-between">
+            <label class="dll-label" for="dll-gap">Mark ↔ Type Gap</label>
+            <span class="dll-mono" data-dll-gap-val>8px</span>
+          </div>
+          <input id="dll-gap" type="range" min="4" max="16" value="8" class="dll-range" data-dll-gap />
+        </div>
+      </div>
+
+      <!-- Section: Display Font Picker (modes = text & lockup) -->
+      <div class="dll-section" data-dll-sec="font">
+        <div class="dll-row-between">
+          <span class="dll-label">Display Font (Navbar + Hero H1)</span>
+          <span class="dll-mono" data-dll-font-status></span>
+        </div>
+        <div class="dll-font-grid" data-dll-font-grid></div>
+      </div>
+    </div>
+
+    <div class="dll-foot">
+      <span class="dll-summary" data-dll-summary>Original · Space Grotesk</span>
+    </div>
+  </div>
+
+  <!-- Compact Floating Pill -->
+  <div class="dll-pill">
+    <button type="button" class="dll-step" data-dll-prev aria-label="Previous logo preset" title="Previous preset">‹</button>
+    <button
+      type="button"
+      class="dll-toggle"
+      data-dll-toggle
+      aria-expanded="false"
+      aria-controls="dll-panel"
+      title="Open dev logo tester"
+    >
+      <span class="dll-dot" aria-hidden="true"></span>
+      <span class="dll-pill-name" data-dll-pill-label>Logo Lab</span>
+    </button>
+    <button type="button" class="dll-step" data-dll-next aria-label="Next logo preset" title="Next preset">›</button>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>('[data-dev-logo-lab]');
+    if (!root) return;
+
+    const STORAGE_KEY = 'dev_logo_lab_v1';
+
+    // Exact Space Grotesk Bold (wght 700, UPM 1000) glyph outlines for "tutphong"
+    const G: Record<string, string> = {
+      t: 'M260 0Q211 0 180.5 30.5Q150 61 150 112V392H26V496H150V650H276V496H412V392H276V134Q276 104 304 104H400V0Z',
+      u: 'M259 -8Q201 -8 157.5 18.5Q114 45 90.0 92.0Q66 139 66 200V496H192V210Q192 154 219.5 126.0Q247 98 298 98Q356 98 388.0 136.5Q420 175 420 244V496H546V0H422V65H404Q392 40 359.0 16.0Q326 -8 259 -8Z',
+      p: 'M70 -200V496H194V436H212Q229 465 265.0 487.5Q301 510 368 510Q428 510 479.0 480.5Q530 451 561.0 394.0Q592 337 592 256V240Q592 159 561.0 102.0Q530 45 479.0 15.5Q428 -14 368 -14Q323 -14 292.5 -3.5Q262 7 243.5 23.5Q225 40 214 57H196V-200ZM330 96Q389 96 427.5 133.5Q466 171 466 243V253Q466 325 427.0 362.5Q388 400 330 400Q272 400 233.0 362.5Q194 325 194 253V243Q194 171 233.0 133.5Q272 96 330 96Z',
+      h: 'M70 0V700H196V435H214Q222 451 239.0 467.0Q256 483 284.5 493.5Q313 504 357 504Q415 504 458.5 477.5Q502 451 526.0 404.5Q550 358 550 296V0H424V286Q424 342 396.5 370.0Q369 398 318 398Q260 398 228.0 359.5Q196 321 196 252V0Z',
+      o: 'M306 -14Q232 -14 173.0 16.0Q114 46 80.0 103.0Q46 160 46 240V256Q46 336 80.0 393.0Q114 450 173.0 480.0Q232 510 306 510Q380 510 439.0 480.0Q498 450 532.0 393.0Q566 336 566 256V240Q566 160 532.0 103.0Q498 46 439.0 16.0Q380 -14 306 -14ZM306 98Q364 98 402.0 135.5Q440 173 440 243V253Q440 323 402.5 360.5Q365 398 306 398Q248 398 210.0 360.5Q172 323 172 253V243Q172 173 210.0 135.5Q248 98 306 98Z',
+      n: 'M70 0V496H194V431H212Q224 457 257.0 480.5Q290 504 357 504Q415 504 458.5 477.5Q502 451 526.0 404.5Q550 358 550 296V0H424V286Q424 342 396.5 370.0Q369 398 318 398Q260 398 228.0 359.5Q196 321 196 252V0Z',
+      g: 'M46 246V262Q46 340 77.0 395.5Q108 451 159.5 480.5Q211 510 272 510Q340 510 375.0 486.0Q410 462 426 436H444V496H568V-88Q568 -139 538.0 -169.5Q508 -200 458 -200H126V-90H414Q442 -90 442 -60V69H424Q414 53 396.0 36.5Q378 20 348.0 9.0Q318 -2 272 -2Q211 -2 159.5 27.5Q108 57 77.0 112.5Q46 168 46 246ZM308 108Q366 108 405.0 145.0Q444 182 444 249V259Q444 327 405.5 363.5Q367 400 308 400Q250 400 211.0 363.5Q172 327 172 259V249Q172 182 211.0 145.0Q250 108 308 108Z',
+    };
+
+    const T_DOTNODE = 'M260 0Q211 0 180.5 30.5Q150 61 150 112V392H26V496H150V650H276V134Q276 104 304 104H400V0Z';
+    const T_SLASH = 'M260 0Q211 0 180.5 30.5Q150 61 150 112V392H26V496H150V554L246 650H276V496H412L364 392H276V134Q276 104 304 104H400V0Z';
+    const T_SLASH_OPEN = 'M260 0Q211 0 180.5 30.5Q150 61 150 112V392H26V496H150V554L246 650H276V134Q276 104 304 104H400V0Z';
+    const T_STENCIL_UP = 'M150 520V650H276V496H412V392H278Z';
+    const T_STENCIL_LO = 'M260 0Q211 0 180.5 30.5Q150 61 150 112V392H26V496H112L276 332V134Q276 104 304 104H400V0Z';
+    const T_FLAG = 'M260 0Q211 0 180.5 30.5Q150 61 150 112V650H276V496H412V392H276V134Q276 104 304 104H400V0Z';
+
+    const BASE_X = [0, 426, 1012, 1438, 2046, 2632, 3214, 3800];
+    const LETTERS = ['t', 'u', 't', 'p', 'h', 'o', 'n', 'g'];
+
+    function buildWordmarkSvg(id: string, ink: string, acc: string): string {
+      let viewW = 4460;
+      let inkParts: string[] = [];
+      let accParts: string[] = [];
+
+      const shift = id === 'w4' ? [-110, -110, -200, -200, -200, -200, -200, -200] : [0, 0, 0, 0, 0, 0, 0, 0];
+
+      LETTERS.forEach((ch, idx) => {
+        const x = BASE_X[idx] + shift[idx];
+        if (id === 'w1' && idx === 0) {
+          inkParts.push(`<path transform="translate(${x},0)" d="${T_DOTNODE}"/>`);
+          accParts.push(`<circle cx="${x + 352}" cy="444" r="54"/>`);
+        } else if (id === 'w2' && idx === 0) {
+          inkParts.push(`<path transform="translate(${x},0)" d="${T_SLASH_OPEN}"/>`);
+          accParts.push(`<polygon transform="translate(${x},0)" points="324,496 436,496 390,392 290,392"/>`);
+        } else if (id === 'w2' && idx === 2) {
+          inkParts.push(`<path transform="translate(${x},0)" d="${T_SLASH}"/>`);
+        } else if (id === 'w3' && idx === 0) {
+          inkParts.push(`<path transform="translate(${x},0)" d="${T_STENCIL_LO}"/>`);
+          inkParts.push(`<path transform="translate(${x},0)" d="${T_STENCIL_UP}"/>`);
+        } else if (id === 'w4' && (idx === 0 || idx === 2)) {
+          inkParts.push(`<path transform="translate(${x},0)" d="${T_FLAG}"/>`);
+        } else {
+          inkParts.push(`<path transform="translate(${x},0)" d="${G[ch]}"/>`);
+        }
+      });
+
+      if (id === 'w3') {
+        viewW = 4600;
+        accParts.push('<circle cx="4484" cy="64" r="64"/>');
+      } else if (id === 'w4') {
+        viewW = 4440;
+        accParts.push('<rect x="4258" y="0" width="122" height="122" rx="18"/>');
+      }
+
+      return `<svg viewBox="0 0 ${viewW} 980" class="dll-brand-wm" aria-hidden="true"><g transform="translate(0,740) scale(1,-1)"><g fill="${ink}">${inkParts.join('')}</g><g fill="${acc}">${accParts.join('')}</g></g></svg>`;
+    }
+
+    const WORDMARKS = [
+      { id: 'w1', label: 'W1 · Dot-Node t' },
+      { id: 'w2', label: 'W2 · Kinetic 45° Slash' },
+      { id: 'w3', label: 'W3 · Stencil + Dot' },
+      { id: 'w4', label: 'W4 · Swiss Flag + Sq' },
+    ];
+
+    const MARKS = [
+      {
+        id: 'dot-node',
+        no: '01',
+        name: 'Dot-Node',
+        svg: (ink: string, acc: string) =>
+          `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M31 12 H53 V62 A6 6 0 0 0 59 68 H81 V90 H59 A28 28 0 0 1 31 62 V50 H17 V30 H31 Z" fill="${ink}"/><circle cx="71" cy="40" r="10" fill="${acc}"/></svg>`,
+      },
+      {
+        id: 'kinetic-cut',
+        no: '02',
+        name: 'Kinetic Cut',
+        svg: (ink: string, acc: string) =>
+          `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M30 12 H52 V70 H84 L74 90 H46 L30 74 V52 H16 V32 H30 Z" fill="${ink}"/><polygon points="66,32 86,32 76,52 56,52" fill="${acc}"/></svg>`,
+      },
+      {
+        id: 'squircle-stamp',
+        no: '05',
+        name: 'Squircle',
+        svg: (ink: string, acc: string, isMono: boolean, bg: string) =>
+          `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M50 6 C80 6 94 20 94 50 C94 80 80 94 50 94 C20 94 6 80 6 50 C6 20 20 6 50 6 Z M35 20 H52 V35 H66 V49 H52 V60 A5 5 0 0 0 57 65 H72 V80 H55 A20 20 0 0 1 35 60 V49 H24 V35 H35 Z" fill="${ink}"/><circle cx="71" cy="24" r="5.5" fill="${isMono ? bg : acc}"/></svg>`,
+      },
+      {
+        id: 'kinetic-flare',
+        no: '07',
+        name: 'Flare',
+        svg: (ink: string, acc: string, isMono: boolean) =>
+          `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M51 8 H61 C62.8 8 63.8 9.8 62.6 11.4 L55.5 31.5 C52.8 39.2 46 45.8 36.6 46.6 L10.8 48.8 C8.8 49 7.2 47.4 7.2 45.2 V39.4 C7.2 37.5 8.7 36 10.6 36 H33.2 C40.2 36 44 31.8 46.2 25 L49.4 9.8 C49.7 8.7 50.2 8 51 8 Z" fill="${ink}"/><path d="M49 92 H39 C37.2 92 36.2 90.2 37.4 88.6 L44.5 68.5 C47.2 60.8 54 54.2 63.4 53.4 L89.2 51.2 C91.2 51 92.8 52.6 92.8 54.8 V60.6 C92.8 62.5 91.3 64 89.4 64 H66.8 C59.8 64 56 68.2 53.8 75 L50.6 90.2 C50.3 91.3 49.8 92 49 92 Z" fill="${isMono ? ink : acc}"/></svg>`,
+      },
+      {
+        id: 'modular-checker',
+        no: '08',
+        name: 'Checker',
+        svg: (ink: string, acc: string, isMono: boolean) =>
+          `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="28" y="8" width="22" height="22" fill="${ink}"/><rect x="50" y="30" width="22" height="22" fill="${isMono ? ink : acc}"/><path d="M28 52 H50 V66 A4 4 0 0 0 54 70 H72 V92 H52 C38.7 92 28 81.3 28 68 Z" fill="${ink}"/></svg>`,
+      },
+      {
+        id: 'speed-slice',
+        no: '09',
+        name: 'Speed T',
+        svg: (ink: string, acc: string, isMono: boolean) =>
+          `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="16" width="3.5" height="24" fill="${isMono ? ink : acc}"/><rect x="16" y="16" width="5" height="46" fill="${isMono ? ink : acc}"/><rect x="25.5" y="16" width="7.5" height="68" fill="${ink}"/><rect x="37.5" y="16" width="11" height="68" fill="${ink}"/><path d="M53 16 H92 V36 H77 V84 H53 Z" fill="${ink}"/></svg>`,
+      },
+    ];
+
+    const FONTS = [
+      { id: 'space', label: 'Space Grotesk', family: "'Space Grotesk'", gf: null, track: '-0.03em' },
+      { id: 'bricolage', label: 'Bricolage', family: "'Bricolage Grotesque'", gf: 'Bricolage+Grotesque:opsz,wght@12..96,600..700', track: '-0.03em' },
+      { id: 'syne', label: 'Syne', family: "'Syne'", gf: 'Syne:wght@700;800', track: '-0.02em' },
+      { id: 'funnel', label: 'Funnel Display', family: "'Funnel Display'", gf: 'Funnel+Display:wght@600;700', track: '-0.025em' },
+      { id: 'unbounded', label: 'Unbounded', family: "'Unbounded'", gf: 'Unbounded:wght@600;700', track: '-0.02em' },
+      { id: 'host', label: 'Host Grotesk', family: "'Host Grotesk'", gf: 'Host+Grotesk:wght@600;700', track: '-0.03em' },
+      { id: 'familjen', label: 'Familjen', family: "'Familjen Grotesk'", gf: 'Familjen+Grotesk:wght@600;700', track: '-0.025em' },
+    ];
+
+    // Quick-cycle presets for the ‹ › arrows on the floating pill
+    const QUICK_PRESETS = [
+      { name: 'Default', mode: 'text', font: 'space', wm: 'w1', mark: 'dot-node', accent: 'red', gap: 8 },
+      { name: 'W1 Dot-Node', mode: 'wordmark', font: 'space', wm: 'w1', mark: 'dot-node', accent: 'red', gap: 8 },
+      { name: 'W2 45° Slash', mode: 'wordmark', font: 'space', wm: 'w2', mark: 'kinetic-cut', accent: 'red', gap: 8 },
+      { name: 'W3 Stencil.', mode: 'wordmark', font: 'space', wm: 'w3', mark: 'dot-node', accent: 'red', gap: 8 },
+      { name: 'W4 Swiss▪', mode: 'wordmark', font: 'space', wm: 'w4', mark: 'modular-checker', accent: 'red', gap: 8 },
+      { name: 'Bricolage', mode: 'text', font: 'bricolage', wm: 'w1', mark: 'dot-node', accent: 'red', gap: 8 },
+      { name: 'Syne', mode: 'text', font: 'syne', wm: 'w1', mark: 'dot-node', accent: 'red', gap: 8 },
+      { name: 'Funnel', mode: 'text', font: 'funnel', wm: 'w1', mark: 'dot-node', accent: 'red', gap: 8 },
+      { name: '#01 + Space', mode: 'lockup', font: 'space', wm: 'w1', mark: 'dot-node', accent: 'red', gap: 8 },
+      { name: '#01 + Bricolage', mode: 'lockup', font: 'bricolage', wm: 'w1', mark: 'dot-node', accent: 'red', gap: 8 },
+      { name: '#05 Squircle', mode: 'lockup', font: 'space', wm: 'w1', mark: 'squircle-stamp', accent: 'red', gap: 8 },
+      { name: '#07 Flare', mode: 'lockup', font: 'space', wm: 'w1', mark: 'kinetic-flare', accent: 'red', gap: 8 },
+      { name: '#08 Checker', mode: 'lockup', font: 'space', wm: 'w1', mark: 'modular-checker', accent: 'red', gap: 8 },
+      { name: '#09 Speed T', mode: 'lockup', font: 'syne', wm: 'w1', mark: 'speed-slice', accent: 'red', gap: 9 },
+    ] as const;
+
+    type LabState = {
+      mode: 'text' | 'wordmark' | 'lockup';
+      font: string;
+      wm: string;
+      mark: string;
+      accent: 'red' | 'mono';
+      gap: number;
+    };
+
+    const DEFAULT_STATE: LabState = {
+      mode: 'text',
+      font: 'space',
+      wm: 'w1',
+      mark: 'dot-node',
+      accent: 'red',
+      gap: 8,
+    };
+
+    let state: LabState = { ...DEFAULT_STATE };
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = { ...DEFAULT_STATE, ...JSON.parse(saved) };
+    } catch {}
+
+    const loadedFonts = new Set<string>(['space']);
+    const svgIconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
+    const origFaviconHref = svgIconLink?.getAttribute('href') || '/favicon.svg';
+
+    const panel = root.querySelector<HTMLElement>('#dll-panel')!;
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-dll-toggle]')!;
+    const pillLabel = root.querySelector<HTMLElement>('[data-dll-pill-label]')!;
+    const summaryEl = root.querySelector<HTMLElement>('[data-dll-summary]')!;
+    const wmListEl = root.querySelector<HTMLElement>('[data-dll-wm-list]')!;
+    const markGridEl = root.querySelector<HTMLElement>('[data-dll-mark-grid]')!;
+    const fontGridEl = root.querySelector<HTMLElement>('[data-dll-font-grid]')!;
+    const fontStatusEl = root.querySelector<HTMLElement>('[data-dll-font-status]')!;
+    const gapInput = root.querySelector<HTMLInputElement>('[data-dll-gap]')!;
+    const gapValEl = root.querySelector<HTMLElement>('[data-dll-gap-val]')!;
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-dll-copy]')!;
+
+    function isDarkTheme(): boolean {
+      return document.documentElement.dataset.theme === 'dark';
+    }
+
+    function getThemeColors() {
+      const dark = isDarkTheme();
+      const isMono = state.accent === 'mono';
+      const bg = dark ? '#242424' : '#fbf5eb';
+      const ink = dark ? '#fbf5eb' : '#171514';
+      const acc = isMono ? ink : (dark ? '#ff6666' : '#d01b1b');
+      return { dark, isMono, bg, ink, acc };
+    }
+
+    function ensureGoogleFont(fontId: string) {
+      const f = FONTS.find((x) => x.id === fontId);
+      if (!f || !f.gf || loadedFonts.has(fontId)) {
+        fontStatusEl.textContent = '';
+        return;
+      }
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${f.gf}&display=swap`;
+      link.dataset.devLabFont = fontId;
+      fontStatusEl.textContent = 'loading…';
+      link.addEventListener('load', () => {
+        loadedFonts.add(fontId);
+        fontStatusEl.textContent = '';
+      });
+      link.addEventListener('error', () => {
+        fontStatusEl.textContent = 'offline';
+      });
+      document.head.appendChild(link);
+    }
+
+    function applySiteFont() {
+      const rootEl = document.documentElement;
+      const activeId = state.mode === 'wordmark' ? 'space' : state.font;
+      const f = FONTS.find((x) => x.id === activeId) || FONTS[0];
+      if (f.id === 'space') {
+        rootEl.style.removeProperty('--f-display');
+        rootEl.style.removeProperty('--f-heading');
+        rootEl.style.removeProperty('--f-clash');
+      } else {
+        ensureGoogleFont(f.id);
+        const stack = `${f.family}, 'IBM Plex Sans Thai', system-ui, sans-serif`;
+        rootEl.style.setProperty('--f-display', stack);
+        rootEl.style.setProperty('--f-heading', stack);
+        rootEl.style.setProperty('--f-clash', stack);
+      }
+    }
+
+    function applyFavicon() {
+      if (!svgIconLink) return;
+      if (state.mode === 'text' && state.font === 'space') {
+        svgIconLink.href = origFaviconHref;
+        return;
+      }
+      const { isMono, bg, ink, acc } = getThemeColors();
+      const mark = MARKS.find((m) => m.id === state.mark) || MARKS[0];
+      const inner = mark.svg(ink, acc, isMono, bg);
+      const favSvg = inner.replace(
+        '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">',
+        `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="22" fill="${bg}"/>`
+      );
+      svgIconLink.href = `data:image/svg+xml,${encodeURIComponent(favSvg)}`;
+    }
+
+    function applyBrands() {
+      const brands = document.querySelectorAll<HTMLAnchorElement>('a.brand');
+      const { isMono, bg, ink, acc } = getThemeColors();
+      const activeFont = FONTS.find((x) => x.id === state.font) || FONTS[0];
+      const activeMark = MARKS.find((m) => m.id === state.mark) || MARKS[0];
+
+      brands.forEach((a) => {
+        a.style.letterSpacing = state.mode === 'wordmark' ? '-0.03em' : activeFont.track;
+        if (state.mode === 'text') {
+          a.textContent = 'tutphong';
+        } else if (state.mode === 'wordmark') {
+          a.innerHTML = buildWordmarkSvg(state.wm, 'currentColor', isMono ? 'currentColor' : 'var(--c-accent)');
+        } else {
+          const markSvg = activeMark.svg('currentColor', isMono ? 'currentColor' : 'var(--c-accent)', isMono, bg);
+          a.innerHTML = `<span class="dll-lockup" style="gap:${state.gap}px"><span class="dll-lockup-ico">${markSvg}</span><span class="dll-lockup-txt">tutphong</span></span>`;
+        }
+      });
+    }
+
+    function getSummaryText(): { pill: string; full: string } {
+      const f = FONTS.find((x) => x.id === state.font) || FONTS[0];
+      const w = WORDMARKS.find((x) => x.id === state.wm) || WORDMARKS[0];
+      const m = MARKS.find((x) => x.id === state.mark) || MARKS[0];
+      const accTag = state.accent === 'mono' ? 'Mono' : 'Red';
+
+      if (state.mode === 'text') {
+        if (state.font === 'space') return { pill: 'Logo Lab', full: 'Default · Space Grotesk' };
+        return { pill: f.label, full: `Font: ${f.label}` };
+      }
+      if (state.mode === 'wordmark') {
+        return { pill: w.label, full: `Custom SVG: ${w.label} (${accTag})` };
+      }
+      return {
+        pill: `#${m.no} ${m.name}`,
+        full: `Lockup: #${m.no} ${m.name} + ${f.label} (${accTag}, gap ${state.gap}px)`,
+      };
+    }
+
+    function renderPanelUI() {
+      const { isMono, bg, ink, acc } = getThemeColors();
+
+      // Mode tabs & section visibility
+      root.querySelectorAll<HTMLButtonElement>('[data-dll-mode]').forEach((b) => {
+        b.setAttribute('aria-selected', b.dataset.dllMode === state.mode ? 'true' : 'false');
+      });
+      root.querySelector<HTMLElement>('[data-dll-sec="wordmark"]')!.hidden = state.mode !== 'wordmark';
+      root.querySelector<HTMLElement>('[data-dll-sec="lockup"]')!.hidden = state.mode !== 'lockup';
+      root.querySelector<HTMLElement>('[data-dll-sec="font"]')!.hidden = state.mode === 'wordmark';
+
+      // Accent segmented buttons
+      root.querySelectorAll<HTMLButtonElement>('[data-dll-accent]').forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset.dllAccent === state.accent ? 'true' : 'false');
+      });
+
+      // Wordmark choices
+      wmListEl.innerHTML = WORDMARKS.map(
+        (w) => `
+        <button type="button" class="dll-wm-card" data-pick-wm="${w.id}" data-active="${state.wm === w.id}">
+          <span class="dll-wm-preview">${buildWordmarkSvg(w.id, ink, acc)}</span>
+          <span class="dll-wm-lbl">${w.label}</span>
+        </button>`
+      ).join('');
+      wmListEl.querySelectorAll<HTMLButtonElement>('[data-pick-wm]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.wm = b.dataset.pickWm!;
+          commit();
+        });
+      });
+
+      // Mark grid
+      markGridEl.innerHTML = MARKS.map(
+        (m) => `
+        <button type="button" class="dll-mark-card" data-pick-mark="${m.id}" data-active="${state.mark === m.id}">
+          <span class="dll-mark-ico">${m.svg(ink, acc, isMono, bg)}</span>
+          <span class="dll-mark-name">#${m.no} ${m.name}</span>
+        </button>`
+      ).join('');
+      markGridEl.querySelectorAll<HTMLButtonElement>('[data-pick-mark]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.mark = b.dataset.pickMark!;
+          commit();
+        });
+      });
+
+      // Font pills
+      fontGridEl.innerHTML = FONTS.map(
+        (f) => `
+        <button type="button" class="dll-font-pill" data-pick-font="${f.id}" data-active="${state.font === f.id}">
+          ${f.label}
+        </button>`
+      ).join('');
+      fontGridEl.querySelectorAll<HTMLButtonElement>('[data-pick-font]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.font = b.dataset.pickFont!;
+          commit();
+        });
+      });
+
+      gapInput.value = String(state.gap);
+      gapValEl.textContent = `${state.gap}px`;
+
+      const { pill, full } = getSummaryText();
+      pillLabel.textContent = pill;
+      summaryEl.textContent = full;
+    }
+
+    function commit(save = true) {
+      if (save) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+      applySiteFont();
+      applyBrands();
+      applyFavicon();
+      renderPanelUI();
+    }
+
+    // Open / Close panel
+    function setOpen(open: boolean) {
+      panel.hidden = !open;
+      toggleBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    toggleBtn.addEventListener('click', () => setOpen(panel.hidden));
+    root.querySelector('[data-dll-close]')?.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) setOpen(false);
+    });
+
+    // Quick ‹ / › cycle through curated presets
+    let presetIdx = 0;
+    function stepPreset(delta: number) {
+      presetIdx = (presetIdx + delta + QUICK_PRESETS.length) % QUICK_PRESETS.length;
+      const p = QUICK_PRESETS[presetIdx];
+      state = {
+        mode: p.mode,
+        font: p.font,
+        wm: p.wm,
+        mark: p.mark,
+        accent: p.accent,
+        gap: p.gap,
+      };
+      commit();
+    }
+    root.querySelector('[data-dll-prev]')?.addEventListener('click', () => stepPreset(-1));
+    root.querySelector('[data-dll-next]')?.addEventListener('click', () => stepPreset(1));
+
+    // Mode tabs
+    root.querySelectorAll<HTMLButtonElement>('[data-dll-mode]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.mode = b.dataset.dllMode as LabState['mode'];
+        commit();
+      });
+    });
+
+    // Accent toggle
+    root.querySelectorAll<HTMLButtonElement>('[data-dll-accent]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.accent = b.dataset.dllAccent as LabState['accent'];
+        commit();
+      });
+    });
+
+    // Gap slider
+    gapInput.addEventListener('input', () => {
+      state.gap = Number(gapInput.value);
+      commit();
+    });
+
+    // Reset
+    root.querySelector('[data-dll-reset]')?.addEventListener('click', () => {
+      presetIdx = 0;
+      state = { ...DEFAULT_STATE };
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      commit(false);
+    });
+
+    // Copy config string
+    copyBtn.addEventListener('click', async () => {
+      const text = getSummaryText().full;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => (copyBtn.textContent = 'Copy'), 1400);
+      } catch {
+        copyBtn.textContent = 'Select';
+      }
+    });
+
+    // Sync SVGs & Favicon whenever user toggles Light / Dark theme
+    new MutationObserver(() => {
+      applyBrands();
+      applyFavicon();
+      renderPanelUI();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    // Initial render
+    commit(false);
+  })();
+</script>
+
+<style>
+  /* Global styles for injected SVG wordmarks & lockups inside Hero / StickyNav / SideNav .brand */
+  :global(a.brand .dll-brand-wm) {
+    display: block;
+    height: 1.22em;
+    width: auto;
+    overflow: visible;
+    transform: translateY(0.08em);
+  }
+  :global(a.brand .dll-lockup) {
+    display: inline-flex;
+    align-items: center;
+  }
+  :global(a.brand .dll-lockup-ico) {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    flex: none;
+  }
+  :global(a.brand .dll-lockup-ico svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  :global(a.brand .dll-lockup-txt) {
+    line-height: 1;
+  }
+
+  /* Floating Dev Switcher Shell */
+  .dll-root {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    font-family: var(--f-nav);
+  }
+
+  .dll-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--c-bg-raised);
+    border: 1px solid var(--c-line);
+    box-shadow: 0 12px 32px var(--c-shadow);
+    backdrop-filter: blur(12px);
+  }
+
+  .dll-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--c-fg);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .dll-toggle:hover {
+    background: color-mix(in srgb, var(--c-fg) 8%, transparent);
+  }
+  .dll-toggle:focus-visible,
+  .dll-step:focus-visible,
+  .dll-tab:focus-visible,
+  .dll-mini-btn:focus-visible,
+  .dll-close:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+
+  .dll-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--c-accent);
+    flex: none;
+  }
+
+  .dll-pill-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dll-step {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--c-muted);
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .dll-step:hover {
+    color: var(--c-fg);
+    background: color-mix(in srgb, var(--c-fg) 8%, transparent);
+  }
+
+  /* Popover Drawer */
+  .dll-panel {
+    width: min(344px, calc(100vw - 32px));
+    max-height: min(74svh, 580px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    background: var(--c-bg-raised);
+    color: var(--c-fg);
+    border: 1px solid var(--c-line);
+    box-shadow: 0 22px 56px var(--c-shadow);
+    overflow: hidden;
+  }
+  .dll-panel[hidden] {
+    display: none;
+  }
+
+  .dll-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .dll-head-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .dll-badge {
+    font: 700 10px / 1 ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    letter-spacing: 0.06em;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--c-accent) 14%, transparent);
+    color: var(--c-accent);
+    flex: none;
+  }
+  .dll-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .dll-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dll-mini-btn {
+    border: 1px solid var(--c-line);
+    background: transparent;
+    color: var(--c-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .dll-mini-btn:hover {
+    color: var(--c-fg);
+    border-color: var(--c-fg-soft);
+  }
+  .dll-close {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--c-muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .dll-close:hover {
+    color: var(--c-fg);
+    background: color-mix(in srgb, var(--c-fg) 8%, transparent);
+  }
+
+  .dll-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--c-line);
+    background: color-mix(in srgb, var(--c-fg) 3%, transparent);
+  }
+  .dll-tab {
+    border: 0;
+    border-radius: 9px;
+    padding: 7px 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--c-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .dll-tab:hover {
+    color: var(--c-fg);
+  }
+  .dll-tab[aria-selected='true'] {
+    background: var(--c-fg);
+    color: var(--c-bg);
+  }
+
+  .dll-body {
+    padding: 12px 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .dll-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dll-section[hidden] {
+    display: none;
+  }
+
+  .dll-row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dll-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+  .dll-mono {
+    font: 600 11px / 1 ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    color: var(--c-fg-soft);
+  }
+
+  .dll-seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--c-fg) 7%, transparent);
+  }
+  .dll-seg-btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--c-muted);
+    cursor: pointer;
+  }
+  .dll-seg-btn[aria-pressed='true'] {
+    background: var(--c-fg);
+    color: var(--c-bg);
+  }
+
+  /* Custom Wordmark List */
+  .dll-wm-list {
+    display: grid;
+    gap: 6px;
+  }
+  :global(.dll-wm-card) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid var(--c-line);
+    background: var(--c-bg);
+    color: var(--c-fg);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease;
+  }
+  :global(.dll-wm-card[data-active='true']) {
+    border-color: var(--c-accent);
+    box-shadow: inset 0 0 0 1px var(--c-accent);
+  }
+  :global(.dll-wm-preview svg) {
+    display: block;
+    height: 19px;
+    width: auto;
+  }
+  :global(.dll-wm-lbl) {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--c-muted);
+    white-space: nowrap;
+  }
+
+  /* Mark Grid */
+  .dll-mark-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  :global(.dll-mark-card) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 6px 7px;
+    border-radius: 11px;
+    border: 1px solid var(--c-line);
+    background: var(--c-bg);
+    color: var(--c-fg);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  :global(.dll-mark-card[data-active='true']) {
+    border-color: var(--c-accent);
+    box-shadow: inset 0 0 0 1px var(--c-accent);
+  }
+  :global(.dll-mark-ico) {
+    display: block;
+    width: 28px;
+    height: 28px;
+  }
+  :global(.dll-mark-ico svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  :global(.dll-mark-name) {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--c-muted);
+    white-space: nowrap;
+  }
+
+  /* Font Pills */
+  .dll-font-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  :global(.dll-font-pill) {
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--c-bg);
+    color: var(--c-fg-soft);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  :global(.dll-font-pill[data-active='true']) {
+    background: var(--c-fg);
+    color: var(--c-bg);
+    border-color: var(--c-fg);
+  }
+
+  .dll-slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 4px;
+  }
+  .dll-range {
+    width: 100%;
+    accent-color: var(--c-accent);
+    cursor: pointer;
+  }
+
+  .dll-foot {
+    padding: 8px 14px;
+    border-top: 1px solid var(--c-line);
+    background: color-mix(in srgb, var(--c-fg) 3%, transparent);
+  }
+  .dll-summary {
+    display: block;
+    font: 500 11px / 1.3 ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    color: var(--c-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
